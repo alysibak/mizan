@@ -313,11 +313,13 @@ test("who can receive zakat: each person answered, the reason a tap away", async
   await expect(page.locator("details", { hasText: "My husband" }).locator(":scope > summary")).toContainText(
     "Scholars differ",
   );
-  // Each answer carries its evidence, strongest first, with the views where scholars differ.
+  // Each answer carries its evidence and how many sources, with the views where scholars
+  // differ. How strong each is stays hidden until a scholar has checked the gradings.
   const husband = page.locator("#husband");
   await husband.locator("summary").first().click();
   const evidence = husband.locator("details details");
-  await expect(evidence.locator("summary")).toContainText("Strong");
+  await expect(evidence.locator("summary")).toContainText(/\d+ sources?/);
+  await expect(evidence.locator("summary")).not.toContainText("Strong");
   await evidence.locator("summary").click();
   await expect(evidence.getByText("Where scholars differ")).toBeVisible();
   await expect(evidence.getByText(/Sahih al-Bukhari and Sahih Muslim, from Zaynab/)).toBeVisible();

@@ -47,6 +47,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - End-to-end tests that choose a currency straight after loading a page wait
   for React first (`untilInteractive` in `e2e/helpers.ts`): chosen before
   then, on a slow machine, the choice can be lost.
+- Hadith grades ("Strong", "Sound", "Maybe", "weak", "graded hasan") are
+  hidden until `GRADES_REVIEWED_BY` and `GRADES_REVIEWED_ON` are set; every
+  citation and its source still shows.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.

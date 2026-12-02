@@ -5,6 +5,16 @@ import {
   type Evidence as EvidenceItem,
   type Tier,
 } from "@/content/evidence";
+import { gradesReview } from "@/lib/review";
+
+/**
+ * Whether to show how strong each piece of evidence is. Not until a named
+ * scholar has checked the gradings (GRADES_REVIEWED_BY): an unchecked "Strong"
+ * or "Weak" would speak with an authority Mizan does not have.
+ */
+function graded(): boolean {
+  return gradesReview() !== null;
+}
 
 const TIER_CLASS: Record<Tier, string> = {
   strong: "border-pine bg-pine text-surface",
@@ -26,18 +36,20 @@ export function TierTag({ tier, count }: { tier: Tier; count?: number }) {
   );
 }
 
-function Item({ e }: { e: EvidenceItem }) {
+function Item({ e, showGrade }: { e: EvidenceItem; showGrade: boolean }) {
   const { label, tier } = STRENGTH[e.strength];
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 w-[4.5rem] shrink-0">
-        <TierTag tier={tier} />
-      </span>
+      {showGrade ? (
+        <span className="mt-0.5 w-[4.5rem] shrink-0">
+          <TierTag tier={tier} />
+        </span>
+      ) : null}
       <div className="min-w-0">
         <p className="text-sm leading-relaxed text-ink">{e.text}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-sage">
           {/* The Quran and the two Sahihs name themselves in the reference. */}
-          {e.strength === "quran" || e.strength === "agreed" ? e.ref : `${label} · ${e.ref}`}
+          {!showGrade || e.strength === "quran" || e.strength === "agreed" ? e.ref : `${label} · ${e.ref}`}
         </p>
       </div>
     </li>
@@ -52,20 +64,23 @@ function allOf(key: string): EvidenceItem[] {
 }
 
 /**
- * The evidence behind one answer, folded: the summary shows only how strong
- * it is (Strong ×2 · Maybe ×1), and a tap opens each proof with its source,
- * and each scholarly view with its own. `suffix` marks it as English on
- * pages in other languages.
+ * The evidence behind one answer, folded: the summary shows how strong it is
+ * (Strong ×2 · Maybe ×1) once the gradings are reviewed, or how many sources
+ * until then, and a tap opens each proof with its source, and each scholarly
+ * view with its own. `suffix` marks it as English on pages in other
+ * languages.
  */
 export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string; suffix?: string }) {
   const data = EVIDENCE[caseKey];
   if (!data) return null;
+  const showGrade = graded();
+  const items = new Set(allOf(caseKey));
   const counts = new Map<Tier, number>();
-  for (const e of new Set(allOf(caseKey))) {
+  for (const e of items) {
     const tier = STRENGTH[e.strength].tier;
     counts.set(tier, (counts.get(tier) ?? 0) + 1);
   }
-  const tiers = (["strong", "sound", "maybe"] as const).filter((t) => counts.has(t));
+  const tiers = showGrade ? (["strong", "sound", "maybe"] as const).filter((t) => counts.has(t)) : [];
   return (
     <details className="group/ev mt-4 border border-mist bg-paper/60">
       <summary className="flex min-h-[44px] cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
@@ -75,6 +90,11 @@ export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string;
         {tiers.map((t) => (
           <TierTag key={t} tier={t} count={counts.get(t)} />
         ))}
+        {showGrade ? null : (
+          <span className="text-xs text-sage nums">
+            {items.size} {items.size === 1 ? "source" : "sources"}
+          </span>
+        )}
         {data.views?.length ? (
           <span className="text-xs text-sage nums">· {data.views.length} views</span>
         ) : null}
@@ -86,7 +106,7 @@ export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string;
         {data.evidence.length ? (
           <ul className="space-y-3">
             {data.evidence.map((e) => (
-              <Item key={e.text} e={e} />
+              <Item key={e.text} e={e} showGrade={showGrade} />
             ))}
           </ul>
         ) : null}
@@ -101,7 +121,7 @@ export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string;
                   {v.evidence.length ? (
                     <ul className="mt-2 space-y-2">
                       {v.evidence.map((e) => (
-                        <Item key={e.text} e={e} />
+                        <Item key={e.text} e={e} showGrade={showGrade} />
                       ))}
                     </ul>
                   ) : null}
@@ -115,11 +135,25 @@ export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string;
   );
 }
 
-/** What the three tags mean, once per page. */
+/**
+ * What the three tags mean, once per page; until the gradings are reviewed,
+ * why there are none.
+ */
 export function EvidenceKey({ suffix = "" }: { suffix?: string }) {
+  const review = gradesReview();
+  if (!review) {
+    return (
+      <p className="text-xs leading-relaxed text-sage">
+        <span className="font-medium text-ink">The evidence{suffix}:</span> each answer shows its sources. How strong
+        each hadith is will be shown once a scholar has checked the gradings.
+      </p>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs leading-relaxed text-sage">
-      <span className="font-medium text-ink">How strong the evidence is{suffix}:</span>
+      <span className="font-medium text-ink">
+        How strong the evidence is{suffix}, as checked by {review.by}:
+      </span>
       <span className="flex items-center gap-1.5">
         <TierTag tier="strong" /> Quran, Bukhari and Muslim, or all scholars agree
       </span>
