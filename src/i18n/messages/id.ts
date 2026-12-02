@@ -205,6 +205,9 @@ const id: Messages = {
     enterOwnPrices: "Masukkan harga sendiri",
     moreKinds: "Jenis harta lainnya",
     moreKindsHint: "Saham, kripto, barang dagangan, piutang, dana pensiun, dan lainnya.",
+    accountsTitle: "Rekening pensiun dan terdaftar",
+    accountsNote:
+      "Setiap rekening dihitung dengan cara yang Anda pilih, beserta pandangan di balik setiap cara (sementara dalam bahasa Inggris). Jika Anda memasukkan rekening di sini, jangan masukkan lagi di baris dana pensiun di atas.",
     optionsTitle: "Cara zakat dihitung",
     optionsHint: "Sudah diatur ke pilihan yang paling umum. Ubah hanya jika Anda mengikuti pendapat lain.",
     nextTitle: "Yang perlu dilakukan sekarang",
@@ -342,6 +345,10 @@ const id: Messages = {
       other: {
         label: "Harta lain yang wajib dizakati",
         hint: "Pendapatan sewa yang ditabung, uang jaminan yang akan kembali, dan sejenisnya.",
+      },
+      account: {
+        label: "Rekening pensiun atau terdaftar",
+        hint: "Seperti RRSP, 401(k), atau dana pensiun, di barisnya sendiri di bawah.",
       },
     },
   },

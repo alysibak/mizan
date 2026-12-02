@@ -216,6 +216,9 @@ const en = {
     enterOwnPrices: "Enter prices yourself",
     moreKinds: "More kinds of wealth",
     moreKindsHint: "Shares, crypto, business stock, money owed to you, pensions, and more.",
+    accountsTitle: "Retirement and registered accounts",
+    accountsNote:
+      "Each is counted the way you choose, with the views behind each choice. If you put an account here, leave it out of the pension line above.",
     optionsTitle: "How zakat is counted",
     optionsHint:
       "Already set to the most common choices. Change them only if you follow a different view.",
@@ -360,6 +363,10 @@ const en = {
       other: {
         label: "Anything else zakatable",
         hint: "Rental income saved, a deposit you will get back, and the like.",
+      },
+      account: {
+        label: "Retirement or registered account",
+        hint: "An RRSP, 401(k), pension or the like, on its own line below.",
       },
     },
   },

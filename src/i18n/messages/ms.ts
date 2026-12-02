@@ -206,6 +206,9 @@ const ms: Messages = {
     enterOwnPrices: "Masukkan harga sendiri",
     moreKinds: "Jenis harta lain",
     moreKindsHint: "Saham, kripto, stok perniagaan, hutang orang kepada anda, pencen, dan lain-lain.",
+    accountsTitle: "Akaun persaraan dan berdaftar",
+    accountsNote:
+      "Setiap akaun dikira mengikut cara yang anda pilih, berserta pandangan di sebalik setiap cara (dalam bahasa Inggeris buat masa ini). Jika anda memasukkan akaun di sini, jangan masukkannya lagi dalam baris pencen di atas.",
     optionsTitle: "Cara zakat dikira",
     optionsHint: "Sudah ditetapkan kepada pilihan yang paling biasa. Tukar hanya jika anda mengikut pandangan lain.",
     nextTitle: "Apa yang perlu dilakukan sekarang",
@@ -342,6 +345,10 @@ const ms: Messages = {
       other: {
         label: "Harta lain yang wajib dizakatkan",
         hint: "Pendapatan sewa yang disimpan, deposit yang akan dikembalikan, dan seumpamanya.",
+      },
+      account: {
+        label: "Akaun persaraan atau berdaftar",
+        hint: "Seperti RRSP, 401(k) atau pencen, pada barisnya sendiri di bawah.",
       },
     },
   },

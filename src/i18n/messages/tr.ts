@@ -205,6 +205,9 @@ const tr: Messages = {
     enterOwnPrices: "Fiyatları kendiniz girin",
     moreKinds: "Diğer mal türleri",
     moreKindsHint: "Hisseler, kripto, ticari mallar, alacaklarınız, emeklilik birikimi ve dahası.",
+    accountsTitle: "Emeklilik ve kayıtlı hesaplar",
+    accountsNote:
+      "Her hesap seçtiğiniz yöntemle sayılır; her yöntemin ardındaki görüşler şimdilik İngilizce. Bir hesabı buraya yazdıysanız, yukarıdaki emeklilik satırına yazmayın.",
     optionsTitle: "Zekât nasıl hesaplanır",
     optionsHint: "En yaygın tercihlere ayarlıdır. Yalnızca farklı bir görüşü izliyorsanız değiştirin.",
     nextTitle: "Şimdi ne yapmalı",
@@ -344,6 +347,10 @@ const tr: Messages = {
       other: {
         label: "Zekâta tabi diğer varlıklar",
         hint: "Biriktirilmiş kira geliri, geri alacağınız depozito ve benzerleri.",
+      },
+      account: {
+        label: "Emeklilik veya kayıtlı hesap",
+        hint: "RRSP, 401(k) veya emeklilik fonu gibi, aşağıda kendi satırında.",
       },
     },
   },

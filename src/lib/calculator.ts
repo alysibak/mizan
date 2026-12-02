@@ -6,6 +6,15 @@ import { calculateZakat, type ZakatResult } from "./zakat";
 import { TOLA_GRAMS, usesTola, valueByWeight, type Metal } from "./metals";
 import { toCents } from "./money";
 import type { CategoryKey } from "./categories";
+import {
+  ACCOUNT_KINDS,
+  accountZakatable,
+  accountsFor,
+  methodOf,
+  type AccountDraft,
+  type AccountKey,
+  type AccountMethod,
+} from "./accounts";
 
 export type CalcFieldKey =
   | "cash"
@@ -19,7 +28,9 @@ export type CalcFieldKey =
   | "business"
   | "receivables"
   | "pension"
-  | "other";
+  | "other"
+  /** A registered account (RRSP, 401(k), SIPP…): its own line, never a typed field. */
+  | "account";
 
 export type WeighableKey = "gold" | "silver" | "jewellery";
 export type PortionKey = "longterm" | "pension";
@@ -153,6 +164,8 @@ export interface CalcDraft {
    * currency (tola where gold is weighed in tola, else grams).
    */
   weightUnit: WeightUnit | null;
+  /** Registered accounts, where the currency has them (CAD, USD, GBP). */
+  accounts?: Partial<Record<AccountKey, AccountDraft>>;
 }
 
 export type WeightUnit = "g" | "tola";
@@ -187,6 +200,7 @@ export function emptyDraft(currency = "USD", decimal: DecimalMark | null = null)
     debts: "",
     given: "",
     weightUnit: null,
+    accounts: {},
   };
 }
 
@@ -278,6 +292,8 @@ export function parsePurity(raw: string | null | undefined): number {
 
 export interface CalcLine {
   key: CalcFieldKey;
+  /** For a registered account's line: which account. */
+  account?: AccountKey;
   category: CategoryKey;
   label: string;
   amount: number;
@@ -342,6 +358,40 @@ export function draftLines(draft: CalcDraft): CalcLine[] {
       metal: grams ? (field.metal ?? null) : null,
     });
   }
+
+  // Registered accounts in this currency, each counted the way chosen. The
+  // fund method counts the fund's shares at the long-term shares' share.
+  const sharesPortion = parsePercent(
+    draft.portions.longterm,
+    Number(DEFAULT_PORTION_PERCENT.longterm) / 100,
+  );
+  for (const kind of accountsFor(draft.currency)) {
+    const typed = draft.accounts?.[kind.key];
+    const balance = toCents(parseAmount(typed?.balance, draft.decimal));
+    if (!(balance > 0)) continue;
+    const zakatable = accountZakatable(
+      kind,
+      {
+        balance,
+        method: methodOf(kind, typed),
+        cost: typed?.cost?.trim() ? parsePercent(typed.cost, 0) : null,
+        cash: parsePercent(typed?.cash, 0),
+        contributions: parseAmount(typed?.contributions, draft.decimal),
+      },
+      sharesPortion,
+    );
+    lines.push({
+      key: "account",
+      account: kind.key,
+      category: "pension",
+      label: kind.label,
+      amount: balance,
+      zakatablePortion: zakatable / balance,
+      grams: null,
+      purity: null,
+      metal: null,
+    });
+  }
   return lines;
 }
 
@@ -403,6 +453,27 @@ const WEIGHABLE_KEYS: readonly WeighableKey[] = ["gold", "silver", "jewellery"];
 const PORTION_KEYS: readonly PortionKey[] = ["longterm", "pension"];
 
 /** A stored draft, checked field by field. Anything unreadable falls back. */
+const ACCOUNT_METHODS: readonly AccountMethod[] = ["accessible", "full", "locked", "fund", "contributions"];
+
+/** Registered accounts as stored: known accounts and methods only, every figure a short string. */
+function parseAccounts(raw: unknown): Partial<Record<AccountKey, AccountDraft>> {
+  const out: Partial<Record<AccountKey, AccountDraft>> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const { key } of ACCOUNT_KINDS) {
+    const a = (raw as Record<string, unknown>)[key];
+    if (!a || typeof a !== "object") continue;
+    const r = a as Record<string, unknown>;
+    out[key] = {
+      balance: str(r.balance),
+      method: ACCOUNT_METHODS.includes(r.method as AccountMethod) ? (r.method as AccountMethod) : null,
+      cost: str(r.cost),
+      cash: str(r.cash),
+      contributions: str(r.contributions),
+    };
+  }
+  return out;
+}
+
 export function parseDraft(raw: string | null | undefined): CalcDraft | null {
   if (!raw) return null;
   let data: Record<string, unknown>;
@@ -440,6 +511,7 @@ export function parseDraft(raw: string | null | undefined): CalcDraft | null {
         : "weightUnit" in data
           ? null
           : "g",
+    accounts: parseAccounts(data.accounts),
   };
 }
 

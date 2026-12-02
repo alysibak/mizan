@@ -32,6 +32,8 @@ import {
   weightUnitOf,
 } from "@/lib/calculator";
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
+import { accountKind, type AccountDraft, type AccountKey } from "@/lib/accounts";
+import AccountLines from "@/components/AccountLines";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
@@ -172,13 +174,14 @@ function Calculator({
     autoFetch ? { status: "loading" } : { status: "idle" },
   );
   const [ownPricesOpen, setOwnPricesOpen] = useState(live && typedPrices);
-  const [moreOpen, setMoreOpen] = useState(() =>
-    CALC_FIELDS.some(
-      (f) =>
-        !COMMON_FIELDS.has(f.key) &&
-        (parseAmount(initial.amounts[f.key], initial.decimal) > 0 ||
-          Boolean(f.portion && initial.portions[f.portion])),
-    ),
+  const [moreOpen, setMoreOpen] = useState(
+    () =>
+      CALC_FIELDS.some(
+        (f) =>
+          !COMMON_FIELDS.has(f.key) &&
+          (parseAmount(initial.amounts[f.key], initial.decimal) > 0 ||
+            Boolean(f.portion && initial.portions[f.portion])),
+      ) || Object.values(initial.accounts ?? {}).some((a) => Boolean(a?.balance)),
   );
   const requested = useRef<string | null>(null);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
@@ -199,6 +202,11 @@ function Calculator({
           ? { ...d.purity, [key]: String(purityOptionsFor(key)[0].purity) }
           : d.purity,
     }));
+  }
+
+  /** One registered account's figures, merged into what is there. */
+  function updateAccount(key: AccountKey, patch: AccountDraft) {
+    setDraft((d) => ({ ...d, accounts: { ...d.accounts, [key]: { ...d.accounts?.[key], ...patch } } }));
   }
 
   function updateIn<K extends "amounts" | "byWeight" | "grams" | "purity" | "portions">(
@@ -457,6 +465,13 @@ function Calculator({
             <div className="mt-2 divide-y divide-mist">
               {CALC_FIELDS.filter((f) => !COMMON_FIELDS.has(f.key)).map(holding)}
             </div>
+            <AccountLines
+              draft={draft}
+              onChange={updateAccount}
+              title={m.accountsTitle}
+              note={m.accountsNote}
+              intl={intl}
+            />
           </details>
         </section>
 
@@ -602,9 +617,9 @@ function Calculator({
           {!empty ? (
             <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
               {outcome.lines.map((line) => (
-                <div key={line.key} className="flex justify-between gap-3">
+                <div key={line.account ?? line.key} className="flex justify-between gap-3">
                   <dt className="text-sage">
-                    {m.fields[line.key].label}
+                    {line.account ? accountKind(line.account).label : m.fields[line.key].label}
                     {line.zakatablePortion === 0 && line.key === "jewellery" ? (
                       <span className="block text-xs">{m.jewelleryNo}</span>
                     ) : line.zakatablePortion < 1 ? (

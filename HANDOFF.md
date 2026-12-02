@@ -57,6 +57,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   income; the nisab pages for PKR, INR, BDT, MYR, IDR, CAD, USD and GBP carry
   a note from `src/content/local-rules.ts`, in the reader's language where it
   is written and English elsewhere; the Give page says where the law has a say.
+- Registered accounts (RRSP, TFSA, RESP; 401(k), IRA, Roth; workplace pensions
+  and SIPPs) have their own calculator lines for CAD, USD and GBP, in English
+  for now (`src/lib/accounts.ts`, `src/components/AccountLines.tsx`), kept in
+  the draft's `accounts`. The general pension line stays for other pensions.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.

@@ -206,6 +206,9 @@ const fr: Messages = {
     enterOwnPrices: "Saisir les prix vous-même",
     moreKinds: "Autres types de biens",
     moreKindsHint: "Actions, cryptomonnaies, stock commercial, argent qu’on vous doit, retraite, et plus.",
+    accountsTitle: "Comptes de retraite et comptes enregistrés",
+    accountsNote:
+      "Chaque compte est compté de la manière que vous choisissez, avec les avis derrière chaque choix (en anglais pour l’instant). Si vous inscrivez un compte ici, laissez-le hors de la ligne « pension » plus haut.",
     optionsTitle: "Comment la zakat est calculée",
     optionsHint: "Déjà réglé sur les choix les plus courants. Ne changez que si vous suivez un autre avis.",
     nextTitle: "Que faire maintenant",
@@ -340,6 +343,10 @@ const fr: Messages = {
       other: {
         label: "Autres biens soumis à la zakat",
         hint: "Revenus locatifs épargnés, caution qui vous sera rendue, etc.",
+      },
+      account: {
+        label: "Compte de retraite ou enregistré",
+        hint: "Un REER, un 401(k), une pension ou autre, sur sa propre ligne plus bas.",
       },
     },
   },
