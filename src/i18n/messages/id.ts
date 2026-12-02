@@ -199,6 +199,8 @@ const id: Messages = {
     currencyHint: "Mata uang yang Anda pakai. Jumlah dan harga hari ini mengikutinya.",
     pricesLine: "Emas {gold} per gram · Perak {silver} per gram",
     tolaLine: "Emas {gold} per tola · Perak {silver} per tola",
+    tolaNisab:
+      "Di Pakistan, India, dan Bangladesh, nisab dihitung dengan tola: 52,5 tola perak ({silver} g) dan 7,5 tola emas ({gold} g), seperti yang diumumkan masjid di sana. Mizan memakai berat ini untuk rupee dan taka.",
     usingOwnPrices: "Memakai harga yang Anda masukkan.",
     enterOwnPrices: "Masukkan harga sendiri",
     moreKinds: "Jenis harta lainnya",
@@ -234,10 +236,10 @@ const id: Messages = {
     refreshPrices: "Perbarui harga",
     fetchPrices: "Ambil harga terkini",
     nisabStandard: "Standar nisab",
-    silverTitle: "Perak · 595 g",
+    silverTitle: "Perak · {grams} g",
     silverDetailWithValue: "{amount} — batas yang lebih rendah, sehingga lebih banyak orang berzakat",
     silverDetail: "Batas yang lebih rendah, sehingga lebih banyak orang berzakat",
-    goldTitle: "Emas · 85 g",
+    goldTitle: "Emas · {grams} g",
     goldDetail: "Batas yang lebih tinggi",
     ownTitle: "Harta Anda",
     ownLede:
@@ -669,7 +671,8 @@ const id: Messages = {
       },
       salary: {
         label: "Gaji Anda",
-        answer: "Zakat tidak dibayar dari setiap gaji. Pada hari zakat Anda, sisa gaji yang masih Anda simpan dihitung bersama tabungan lainnya.",
+        answer:
+          "Di Indonesia, Fatwa MUI No. 3 Tahun 2003 menetapkan zakat penghasilan: 2,5% dari penghasilan setiap bulan yang mencapai nisab. Untuk 2026, BAZNAS menetapkan nisabnya Rp7.640.144 per bulan, berdasarkan harga 85 gram emas setahun. Pandangan lain, yaitu pandangan empat mazhab: zakat tidak dibayar dari setiap gaji; pada hari zakat Anda, sisa yang masih Anda simpan dihitung bersama tabungan lainnya.",
       },
       goals: {
         label: "Tabungan untuk haji, pernikahan, atau rumah",
@@ -1027,10 +1030,11 @@ const id: Messages = {
       "Jumlah harta paling sedikit yang wajib dizakati, menurut harga emas dan perak hari ini. Diperbarui setiap jam.",
     currencyMetaTitle: "Nisab hari ini dalam {currency} ({code})",
     currencyMetaDescription:
-      "Nisab zakat hari ini dalam {currency}: {silver} menurut standar perak (595 g) dan {gold} menurut standar emas (85 g). Diperbarui setiap jam.",
+      "Nisab zakat hari ini dalam {currency}: {silver} menurut standar perak ({silverGrams} g) dan {gold} menurut standar emas ({goldGrams} g). Diperbarui setiap jam.",
     currencyTitle: "Nisab hari ini dalam {currency}",
-    silverLabel: "Nisab perak · 595 g",
-    goldLabel: "Nisab emas · 85 g",
+    silverLabel: "Nisab perak · {grams} g",
+    goldLabel: "Nisab emas · {grams} g",
+    localTitle: "Praktik setempat: {country}",
     asOf: "Harga dari {source}, {when}. Diperbarui setiap jam; cocokkan dengan harga pasar setempat.",
     unavailable:
       "Harga terkini sedang tidak tersedia. Coba lagi sebentar lagi, atau masukkan harga hari ini di kalkulator.",

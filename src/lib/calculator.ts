@@ -365,6 +365,7 @@ export function computeDraft(draft: CalcDraft): CalcOutcome {
     prices,
     standard: draft.standard,
     basis: draft.basis,
+    currency: draft.currency,
   });
   const needsPrices =
     draft.standard === "gold" ? !(prices.goldPricePerGram > 0) : !(prices.silverPricePerGram > 0);

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { nisabGrams } from "@/lib/nisab";
 import { getMetalPrices } from "@/lib/price-fetch";
 
 export const NISAB_CARD_SIZE = { width: 1200, height: 630 };
@@ -20,6 +20,8 @@ function amount(n: number, code: string): string {
  */
 export async function nisabCard(code: string): Promise<ImageResponse> {
   const prices = await getMetalPrices(code);
+  // Rupees and taka by the tola weights, 612.36 g and 87.48 g.
+  const weights = nisabGrams(code);
   const day = new Date(prices?.asOf ?? Date.now()).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -56,8 +58,8 @@ export async function nisabCard(code: string): Promise<ImageResponse> {
         </div>
         {prices ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-            {row("SILVER", NISAB_SILVER_GRAMS, amount(NISAB_SILVER_GRAMS * prices.silverPricePerGram, code))}
-            {row("GOLD", NISAB_GOLD_GRAMS, amount(NISAB_GOLD_GRAMS * prices.goldPricePerGram, code))}
+            {row("SILVER", weights.silver, amount(weights.silver * prices.silverPricePerGram, code))}
+            {row("GOLD", weights.gold, amount(weights.gold * prices.goldPricePerGram, code))}
           </div>
         ) : (
           <div style={{ display: "flex", fontSize: 72, lineHeight: 1.1 }}>

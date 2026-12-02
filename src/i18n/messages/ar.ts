@@ -198,6 +198,8 @@ const ar: Messages = {
     currencyHint: "العملة التي تحسب بها. المبالغ وأسعار اليوم تتبعها.",
     pricesLine: "الذهب {gold} للغرام · الفضة {silver} للغرام",
     tolaLine: "الذهب {gold} للتولة · الفضة {silver} للتولة",
+    tolaNisab:
+      "في باكستان والهند وبنغلاديش يُحسب النصاب بالتولة: 52.5 تولة من الفضة ({silver} غرامًا) و7.5 تولة من الذهب ({gold} غرامًا)، كما تعلنه المساجد هناك. ويستعمل ميزان هذين الوزنين للروبية والتاكا.",
     usingOwnPrices: "تُستخدم الأسعار التي أدخلتها.",
     enterOwnPrices: "أدخل الأسعار بنفسك",
     moreKinds: "أنواع أخرى من المال",
@@ -233,10 +235,10 @@ const ar: Messages = {
     refreshPrices: "حدّث الأسعار",
     fetchPrices: "اجلب الأسعار الحية",
     nisabStandard: "معيار النصاب",
-    silverTitle: "الفضة · 595 غرامًا",
+    silverTitle: "الفضة · {grams} غرامًا",
     silverDetailWithValue: "{amount} — الحد الأدنى، فيزكّي عدد أكبر من الناس",
     silverDetail: "الحد الأدنى، فيزكّي عدد أكبر من الناس",
-    goldTitle: "الذهب · 85 غرامًا",
+    goldTitle: "الذهب · {grams} غرامًا",
     goldDetail: "الحد الأعلى",
     ownTitle: "ما تملكه",
     ownLede:
@@ -1021,10 +1023,11 @@ const ar: Messages = {
     indexLede: "أقل قدر من المال تجب فيه الزكاة، بأسعار الذهب والفضة اليوم. يُحدَّث كل ساعة.",
     currencyMetaTitle: "نصاب الزكاة اليوم: {currency} ({code})",
     currencyMetaDescription:
-      "نصاب الزكاة اليوم بعملة {currency}: {silver} بمعيار الفضة (595 غرامًا) و{gold} بمعيار الذهب (85 غرامًا). يُحدَّث كل ساعة.",
+      "نصاب الزكاة اليوم بعملة {currency}: {silver} بمعيار الفضة ({silverGrams} غرامًا) و{gold} بمعيار الذهب ({goldGrams} غرامًا). يُحدَّث كل ساعة.",
     currencyTitle: "النصاب اليوم: {currency}",
-    silverLabel: "نصاب الفضة · 595 غرامًا",
-    goldLabel: "نصاب الذهب · 85 غرامًا",
+    silverLabel: "نصاب الفضة · {grams} غرامًا",
+    goldLabel: "نصاب الذهب · {grams} غرامًا",
+    localTitle: "الممارسة المحلية: {country}",
     asOf: "الأسعار من {source}، {when}. تُحدَّث كل ساعة؛ قارنها بسعر السوق عندك.",
     unavailable: "الأسعار الحية غير متاحة الآن. حاول بعد قليل، أو أدخل أسعار اليوم في الحاسبة.",
     explainer:

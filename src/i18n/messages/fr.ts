@@ -200,6 +200,8 @@ const fr: Messages = {
     currencyHint: "La monnaie dans laquelle vous comptez. Les montants et les prix du jour la suivent.",
     pricesLine: "Or {gold} le gramme · Argent {silver} le gramme",
     tolaLine: "Or {gold} le tola · Argent {silver} le tola",
+    tolaNisab:
+      "Au Pakistan, en Inde et au Bangladesh, le nisab se compte en tola : 52,5 tola d’argent ({silver} g) et 7,5 tola d’or ({gold} g), comme l’annoncent les mosquées. Mizan utilise ces poids pour la roupie et le taka.",
     usingOwnPrices: "Ce sont les prix que vous avez saisis.",
     enterOwnPrices: "Saisir les prix vous-même",
     moreKinds: "Autres types de biens",
@@ -236,10 +238,10 @@ const fr: Messages = {
     refreshPrices: "Actualiser les cours",
     fetchPrices: "Obtenir les cours en direct",
     nisabStandard: "Étalon du nisab",
-    silverTitle: "Argent · 595 g",
+    silverTitle: "Argent · {grams} g",
     silverDetailWithValue: "{amount} — le seuil le plus bas, donc plus de donateurs",
     silverDetail: "Le seuil le plus bas, donc plus de donateurs",
-    goldTitle: "Or · 85 g",
+    goldTitle: "Or · {grams} g",
     goldDetail: "Le seuil le plus élevé",
     ownTitle: "Ce que vous possédez",
     ownLede:
@@ -1025,10 +1027,11 @@ const fr: Messages = {
       "Le montant minimal de biens à partir duquel la zakat est due, aux cours de l’or et de l’argent du jour. Mis à jour toutes les heures.",
     currencyMetaTitle: "Le nisab aujourd’hui : {currency} ({code})",
     currencyMetaDescription:
-      "Le nisab de la zakat aujourd’hui ({currency}) : {silver} selon l’étalon argent (595 g) et {gold} selon l’étalon or (85 g). Mis à jour toutes les heures.",
+      "Le nisab de la zakat aujourd’hui ({currency}) : {silver} selon l’étalon argent ({silverGrams} g) et {gold} selon l’étalon or ({goldGrams} g). Mis à jour toutes les heures.",
     currencyTitle: "Le nisab aujourd’hui : {currency}",
-    silverLabel: "Nisab de l’argent · 595 g",
-    goldLabel: "Nisab de l’or · 85 g",
+    silverLabel: "Nisab de l’argent · {grams} g",
+    goldLabel: "Nisab de l’or · {grams} g",
+    localTitle: "Pratique locale : {country}",
     asOf: "Cours de {source}, {when}. Mis à jour toutes les heures ; comparez-les au marché local.",
     unavailable:
       "Les cours en direct sont indisponibles pour le moment. Réessayez bientôt, ou saisissez les cours du jour dans le calculateur.",

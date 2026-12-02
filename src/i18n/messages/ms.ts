@@ -200,6 +200,8 @@ const ms: Messages = {
     currencyHint: "Mata wang yang anda gunakan. Jumlah dan harga hari ini mengikutinya.",
     pricesLine: "Emas {gold} segram · Perak {silver} segram",
     tolaLine: "Emas {gold} setola · Perak {silver} setola",
+    tolaNisab:
+      "Di Pakistan, India dan Bangladesh, nisab dikira dengan tola: 52.5 tola perak ({silver} g) dan 7.5 tola emas ({gold} g), seperti yang diumumkan oleh masjid di sana. Mizan menggunakan berat ini untuk rupee dan taka.",
     usingOwnPrices: "Menggunakan harga yang anda masukkan.",
     enterOwnPrices: "Masukkan harga sendiri",
     moreKinds: "Jenis harta lain",
@@ -235,10 +237,10 @@ const ms: Messages = {
     refreshPrices: "Kemas kini harga",
     fetchPrices: "Dapatkan harga semasa",
     nisabStandard: "Piawaian nisab",
-    silverTitle: "Perak · 595 g",
+    silverTitle: "Perak · {grams} g",
     silverDetailWithValue: "{amount} — had yang lebih rendah, jadi lebih ramai yang berzakat",
     silverDetail: "Had yang lebih rendah, jadi lebih ramai yang berzakat",
-    goldTitle: "Emas · 85 g",
+    goldTitle: "Emas · {grams} g",
     goldDetail: "Had yang lebih tinggi",
     ownTitle: "Harta anda",
     ownLede:
@@ -669,7 +671,8 @@ const ms: Messages = {
       },
       salary: {
         label: "Gaji anda",
-        answer: "Zakat tidak dibayar atas setiap gaji. Pada hari zakat anda, baki gaji yang masih anda simpan dikira bersama simpanan lain.",
+        answer:
+          "Di Malaysia, zakat pendapatan diwajibkan oleh fatwa negeri (contohnya Selangor, 2001): 2.5%, dibayar setiap bulan melalui potongan gaji atau terus kepada pusat zakat negeri. Zakat yang dibayar kepada pusat zakat negeri boleh dituntut sebagai rebat cukai pendapatan, setakat cukai yang perlu dibayar. Pandangan lain, iaitu pandangan empat mazhab: zakat tidak dibayar atas setiap gaji; pada hari zakat anda, baki yang masih anda simpan dikira bersama simpanan lain.",
       },
       goals: {
         label: "Wang simpanan untuk haji, perkahwinan, atau rumah",
@@ -1027,10 +1030,11 @@ const ms: Messages = {
       "Jumlah harta paling sedikit yang wajib dizakatkan, pada harga emas dan perak hari ini. Dikemas kini setiap jam.",
     currencyMetaTitle: "Nisab hari ini dalam {currency} ({code})",
     currencyMetaDescription:
-      "Nisab zakat hari ini dalam {currency}: {silver} mengikut piawaian perak (595 g) dan {gold} mengikut piawaian emas (85 g). Dikemas kini setiap jam.",
+      "Nisab zakat hari ini dalam {currency}: {silver} mengikut piawaian perak ({silverGrams} g) dan {gold} mengikut piawaian emas ({goldGrams} g). Dikemas kini setiap jam.",
     currencyTitle: "Nisab hari ini dalam {currency}",
-    silverLabel: "Nisab perak · 595 g",
-    goldLabel: "Nisab emas · 85 g",
+    silverLabel: "Nisab perak · {grams} g",
+    goldLabel: "Nisab emas · {grams} g",
+    localTitle: "Amalan tempatan: {country}",
     asOf: "Harga daripada {source}, {when}. Dikemas kini setiap jam; semak dengan harga pasaran tempatan anda.",
     unavailable:
       "Harga semasa tidak tersedia sekarang. Cuba lagi sebentar, atau masukkan harga hari ini dalam kalkulator.",

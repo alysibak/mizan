@@ -50,6 +50,13 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - Hadith grades ("Strong", "Sound", "Maybe", "weak", "graded hasan") are
   hidden until `GRADES_REVIEWED_BY` and `GRADES_REVIEWED_ON` are set; every
   citation and its source still shows.
+- Nisab in rupees and taka is 52.5 tola of silver and 7.5 tola of gold
+  (612.36 g and 87.48 g). Every nisab figure goes through `nisabGrams()` in
+  `src/lib/nisab.ts`; the strings that name the weights take `{grams}`.
+- Local practice: the Malay and Indonesian salary answers lead with zakat on
+  income; the nisab pages for PKR, INR, BDT, MYR, IDR, CAD, USD and GBP carry
+  a note from `src/content/local-rules.ts`, in the reader's language where it
+  is written and English elsewhere; the Give page says where the law has a say.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.

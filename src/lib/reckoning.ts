@@ -95,6 +95,7 @@ export function zakatInputFrom(
     },
     standard: settings.nisabStandard === "gold" ? ("gold" as const) : ("silver" as const),
     basis: settings.calendarBasis === "solar" ? ("solar" as const) : ("lunar" as const),
+    currency: settings.currency,
   };
 }
 

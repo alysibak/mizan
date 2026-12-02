@@ -198,6 +198,8 @@ const ur: Messages = {
     currencyHint: "جس کرنسی میں آپ حساب کرتے ہیں۔ رقمیں اور آج کی قیمتیں اسی میں دکھائی جاتی ہیں۔",
     pricesLine: "سونا {gold} فی گرام · چاندی {silver} فی گرام",
     tolaLine: "سونا {gold} فی تولہ · چاندی {silver} فی تولہ",
+    tolaNisab:
+      "پاکستان، بھارت اور بنگلہ دیش میں نصاب تولے سے لگایا جاتا ہے: ساڑھے باون تولے چاندی ({silver} گرام) اور ساڑھے سات تولے سونا ({gold} گرام)، جیسا وہاں کی مساجد بتاتی ہیں۔ میزان روپے اور ٹکے کے لیے یہی وزن لیتا ہے۔",
     usingOwnPrices: "آپ کی درج کردہ قیمتیں استعمال ہو رہی ہیں۔",
     enterOwnPrices: "قیمتیں خود درج کریں",
     moreKinds: "مال کی مزید اقسام",
@@ -233,10 +235,10 @@ const ur: Messages = {
     refreshPrices: "قیمتیں تازہ کریں",
     fetchPrices: "تازہ قیمتیں لائیں",
     nisabStandard: "نصاب کا معیار",
-    silverTitle: "چاندی · 595 گرام",
+    silverTitle: "چاندی · {grams} گرام",
     silverDetailWithValue: "{amount} — کم حد، اس لیے زیادہ لوگ زکوٰۃ دیتے ہیں",
     silverDetail: "کم حد، اس لیے زیادہ لوگ زکوٰۃ دیتے ہیں",
-    goldTitle: "سونا · 85 گرام",
+    goldTitle: "سونا · {grams} گرام",
     goldDetail: "زیادہ حد",
     ownTitle: "آپ کی ملکیت",
     ownLede:
@@ -1024,10 +1026,11 @@ const ur: Messages = {
     indexLede: "مال کی وہ کم سے کم مقدار جس پر زکوٰۃ واجب ہوتی ہے، آج کی سونے اور چاندی کی قیمتوں پر۔ ہر گھنٹے تازہ کیا جاتا ہے۔",
     currencyMetaTitle: "آج کا زکوٰۃ کا نصاب: {currency} ({code})",
     currencyMetaDescription:
-      "آج کا زکوٰۃ کا نصاب ({currency}): چاندی کے معیار (595 گرام) پر {silver} اور سونے کے معیار (85 گرام) پر {gold}۔ ہر گھنٹے تازہ کیا جاتا ہے۔",
+      "آج کا زکوٰۃ کا نصاب ({currency}): چاندی کے معیار ({silverGrams} گرام) پر {silver} اور سونے کے معیار ({goldGrams} گرام) پر {gold}۔ ہر گھنٹے تازہ کیا جاتا ہے۔",
     currencyTitle: "آج کا نصاب: {currency}",
-    silverLabel: "چاندی کا نصاب · 595 گرام",
-    goldLabel: "سونے کا نصاب · 85 گرام",
+    silverLabel: "چاندی کا نصاب · {grams} گرام",
+    goldLabel: "سونے کا نصاب · {grams} گرام",
+    localTitle: "مقامی طریقہ: {country}",
     asOf: "قیمتیں {source} سے، {when}۔ ہر گھنٹے تازہ ہوتی ہیں؛ اپنے مقامی بازار سے ملا لیں۔",
     unavailable: "تازہ قیمتیں اس وقت دستیاب نہیں۔ کچھ دیر بعد کوشش کریں، یا کیلکولیٹر میں آج کی قیمتیں درج کریں۔",
     explainer:

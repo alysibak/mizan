@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { categoryMeta } from "@/lib/categories";
 import { formatMoney, formatPercent } from "@/lib/money";
+import { nisabWeightLabel } from "@/lib/nisab";
 import EstimateBanner from "@/components/EstimateBanner";
 import CycleActions from "@/components/CycleActions";
 import { duePhaseLabel } from "@/lib/giving-window";
@@ -134,13 +135,13 @@ export default async function ZakatPage() {
             <h2 className="font-serif text-lg text-ink">3. Is it more than the minimum (nisab)?</h2>
             <div className="mt-2 divide-y divide-mist">
               <Row
-                label="Minimum by gold (85 g)"
+                label={`Minimum by gold (${nisabWeightLabel("gold", c)})`}
                 value={formatMoney(r.goldNisab, c)}
                 accent={settings.nisabStandard === "gold" ? "brass" : undefined}
                 sub={settings.nisabStandard === "gold" ? "The one you use" : undefined}
               />
               <Row
-                label="Minimum by silver (595 g)"
+                label={`Minimum by silver (${nisabWeightLabel("silver", c)})`}
                 value={formatMoney(r.silverNisab, c)}
                 accent={settings.nisabStandard === "silver" ? "brass" : undefined}
                 sub={settings.nisabStandard === "silver" ? "The one you use" : undefined}

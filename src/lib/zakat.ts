@@ -51,6 +51,8 @@ export interface ZakatInput {
   prices: MetalPrices;
   standard: NisabStandard;
   basis: CalendarBasis;
+  /** The currency reckoned in: rupees and taka use the tola weights (see nisabGrams). */
+  currency?: string;
 }
 
 export interface AssetLine {
@@ -119,9 +121,9 @@ export function calculateZakat(input: ZakatInput): ZakatResult {
   const deductibleLiabilities = sumDeductibleLiabilities(input.liabilities);
   const netZakatable = Math.max(0, toCents(grossZakatable - deductibleLiabilities));
 
-  const nisab = nisabValue(input.standard, input.prices);
-  const goldNisab = goldNisabValue(input.prices);
-  const silverNisab = silverNisabValue(input.prices);
+  const nisab = nisabValue(input.standard, input.prices, input.currency);
+  const goldNisab = goldNisabValue(input.prices, input.currency);
+  const silverNisab = silverNisabValue(input.prices, input.currency);
 
   const rate = zakatRate(input.basis);
   const isDue = netZakatable >= nisab && nisab > 0;

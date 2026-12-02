@@ -31,7 +31,7 @@ import {
   type WeightUnit,
   weightUnitOf,
 } from "@/lib/calculator";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
@@ -308,8 +308,10 @@ function Calculator({
 
   const goldPerGram = parseAmount(draft.goldPrice, draft.decimal);
   const silverPerGram = parseAmount(draft.silverPrice, draft.decimal);
-  const goldNisab = NISAB_GOLD_GRAMS * goldPerGram;
-  const silverNisab = NISAB_SILVER_GRAMS * silverPerGram;
+  // Rupees and taka are reckoned by the tola weights (nisabGrams).
+  const weights = nisabGrams(c);
+  const goldNisab = weights.gold * goldPerGram;
+  const silverNisab = weights.silver * silverPerGram;
 
   const holding = (field: CalcField) => (
     <HoldingField
@@ -495,7 +497,7 @@ function Calculator({
                 name="standard"
                 checked={draft.standard === "silver"}
                 onChange={() => update({ standard: "silver" })}
-                title={m.silverTitle}
+                title={fmt(m.silverTitle, { grams: gramsText(weights.silver, intl) })}
                 detail={
                   silverNisab > 0
                     ? fmt(m.silverDetailWithValue, { amount: money(silverNisab) })
@@ -506,10 +508,18 @@ function Calculator({
                 name="standard"
                 checked={draft.standard === "gold"}
                 onChange={() => update({ standard: "gold" })}
-                title={m.goldTitle}
+                title={fmt(m.goldTitle, { grams: gramsText(weights.gold, intl) })}
                 detail={goldNisab > 0 ? money(goldNisab) : m.goldDetail}
               />
             </div>
+            {usesTolaNisab(c) ? (
+              <p className="mt-2 text-sm leading-relaxed text-sage">
+                {fmt(m.tolaNisab, {
+                  silver: gramsText(weights.silver, intl),
+                  gold: gramsText(weights.gold, intl),
+                })}
+              </p>
+            ) : null}
           </fieldset>
           <fieldset className="mt-6">
             <legend className="label mb-2">{m.yearBasis}</legend>

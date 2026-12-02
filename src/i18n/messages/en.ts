@@ -209,6 +209,9 @@ const en = {
     pricesLine: "Gold {gold} a gram · Silver {silver} a gram",
     /** For currencies where people weigh gold in tola (11.66 g). */
     tolaLine: "Gold {gold} a tola · Silver {silver} a tola",
+    /** Where nisab is the tola weights (rupees and taka): what they are, and why. */
+    tolaNisab:
+      "In Pakistan, India and Bangladesh nisab is reckoned by the tola: 52.5 tola of silver ({silver} g) and 7.5 tola of gold ({gold} g), as mosques there announce it. Mizan uses these weights for rupees and taka.",
     usingOwnPrices: "Using the prices you entered.",
     enterOwnPrices: "Enter prices yourself",
     moreKinds: "More kinds of wealth",
@@ -249,10 +252,10 @@ const en = {
     refreshPrices: "Refresh prices",
     fetchPrices: "Fetch live prices",
     nisabStandard: "Nisab standard",
-    silverTitle: "Silver · 595 g",
+    silverTitle: "Silver · {grams} g",
     silverDetailWithValue: "{amount} — the lower threshold, so more people give",
     silverDetail: "The lower threshold, so more people give",
-    goldTitle: "Gold · 85 g",
+    goldTitle: "Gold · {grams} g",
     goldDetail: "The higher threshold",
     ownTitle: "What you own",
     ownLede:
@@ -1101,10 +1104,11 @@ const en = {
       "The least wealth on which zakat is due, at today’s gold and silver prices. Updated every hour.",
     currencyMetaTitle: "Nisab today in {currency} ({code})",
     currencyMetaDescription:
-      "Today’s zakat nisab in {currency}: {silver} on the silver standard (595 g) and {gold} on the gold standard (85 g). Updated every hour.",
+      "Today’s zakat nisab in {currency}: {silver} on the silver standard ({silverGrams} g) and {gold} on the gold standard ({goldGrams} g). Updated every hour.",
     currencyTitle: "Nisab today in {currency}",
-    silverLabel: "Silver nisab · 595 g",
-    goldLabel: "Gold nisab · 85 g",
+    silverLabel: "Silver nisab · {grams} g",
+    goldLabel: "Gold nisab · {grams} g",
+    localTitle: "Local practice: {country}",
     asOf: "Prices from {source}, {when}. Updated every hour; check them against your local market.",
     unavailable:
       "Live prices are unavailable right now. Try again shortly, or enter today’s prices in the calculator.",

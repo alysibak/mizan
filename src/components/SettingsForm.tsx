@@ -3,10 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  NISAB_GOLD_GRAMS,
-  NISAB_SILVER_GRAMS,
-} from "@/lib/nisab";
+import { nisabGrams, nisabWeightLabel } from "@/lib/nisab";
 import { formatMoney } from "@/lib/money";
 import {
   MADHHABS,
@@ -37,8 +34,9 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
   const [priceHint, setPriceHint] = useState<string | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
 
-  const goldNisab = NISAB_GOLD_GRAMS * gold;
-  const silverNisab = NISAB_SILVER_GRAMS * silver;
+  // Rupees and taka are reckoned by the tola weights (nisabGrams).
+  const goldNisab = nisabGrams(currency).gold * gold;
+  const silverNisab = nisabGrams(currency).silver * silver;
   const freshness = metalsFreshness({
     gold: settings.goldPricePerGram,
     silver: settings.silverPricePerGram,
@@ -299,8 +297,8 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               className="field"
               defaultValue={settings.nisabStandard}
             >
-              <option value="silver">Silver (595 g): a lower minimum</option>
-              <option value="gold">Gold (85 g): a higher minimum</option>
+              <option value="silver">Silver ({nisabWeightLabel("silver", currency)}): a lower minimum</option>
+              <option value="gold">Gold ({nisabWeightLabel("gold", currency)}): a higher minimum</option>
             </select>
             <p className="mt-1.5 text-xs text-sage">
               Not sure? Leave it on silver: many scholars advise it, as it is

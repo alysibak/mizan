@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AboutFrame from "@/components/AboutFrame";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS, TOLA_NISAB_GRAMS, TOLA_NISAB_TOLAS } from "@/lib/nisab";
 import { ZAKAT_RATE_LUNAR, ZAKAT_RATE_SOLAR } from "@/lib/zakat";
 import { formatPercent } from "@/lib/money";
 
@@ -42,6 +42,12 @@ export default function MethodPage() {
           The minimum is the value of {NISAB_SILVER_GRAMS} g of silver or {NISAB_GOLD_GRAMS} g of gold at today’s
           price. Silver gives the lower minimum, which many scholars advise as it is better for the poor; you can choose
           gold. Today’s prices come from free public sources, and you can always type your own.
+        </p>
+        <p className="text-sm leading-relaxed text-sage">
+          In Pakistani and Indian rupees and Bangladeshi taka, the weights are the ones mosques, banks and Pakistan’s
+          State Bank announce there: {TOLA_NISAB_TOLAS.silver} tola of silver ({TOLA_NISAB_GRAMS.silver} g) and{" "}
+          {TOLA_NISAB_TOLAS.gold} tola of gold ({TOLA_NISAB_GRAMS.gold} g). Both sets of weights convert the same 200
+          dirhams and 20 mithqal; they differ by the weight taken for a dirham.
         </p>
       </section>
 

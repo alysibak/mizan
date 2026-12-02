@@ -16,7 +16,7 @@ import {
   type WeighableKey,
   weightUnitOf,
 } from "@/lib/calculator";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { MY_KEY, comingZakatDay, parseMy, zakatDayOf } from "@/lib/my-zakat";
@@ -384,8 +384,10 @@ function Guide({
     go(at + 1);
   }
 
-  const silverNisab = NISAB_SILVER_GRAMS * silverPerGram;
-  const goldNisab = NISAB_GOLD_GRAMS * goldPerGram;
+  // Rupees and taka are reckoned by the tola weights (nisabGrams).
+  const weights = nisabGrams(c);
+  const silverNisab = weights.silver * silverPerGram;
+  const goldNisab = weights.gold * goldPerGram;
   const counted = outcome.lines.reduce((sum, l) => sum + l.amount * l.zakatablePortion, 0);
   const lineValue = (key: CalcFieldKey) =>
     outcome.lines.find((l) => l.key === key)?.amount ?? 0;
@@ -662,7 +664,7 @@ function Guide({
                 name="guide-standard"
                 checked={draft.standard === "silver"}
                 onChange={() => update({ standard: "silver" })}
-                title={calc.silverTitle}
+                title={fmt(calc.silverTitle, { grams: gramsText(weights.silver, intl) })}
                 detail={
                   silverNisab > 0
                     ? fmt(calc.silverDetailWithValue, { amount: money(silverNisab) })
@@ -673,10 +675,18 @@ function Guide({
                 name="guide-standard"
                 checked={draft.standard === "gold"}
                 onChange={() => update({ standard: "gold" })}
-                title={calc.goldTitle}
+                title={fmt(calc.goldTitle, { grams: gramsText(weights.gold, intl) })}
                 detail={goldNisab > 0 ? money(goldNisab) : calc.goldDetail}
               />
             </div>
+            {usesTolaNisab(c) ? (
+              <p className="mt-2 text-sm leading-relaxed text-sage">
+                {fmt(calc.tolaNisab, {
+                  silver: gramsText(weights.silver, intl),
+                  gold: gramsText(weights.gold, intl),
+                })}
+              </p>
+            ) : null}
           </fieldset>
         </>
       );
@@ -1041,8 +1051,9 @@ function Result({
   const intl = LOCALE_INFO[locale].intl;
   const { result } = outcome;
   const rate = formatPercent(result.rate, draft.basis === "solar" ? 3 : 1, intl);
-  const silverNisab = NISAB_SILVER_GRAMS * parseAmount(draft.silverPrice, draft.decimal);
-  const goldNisab = NISAB_GOLD_GRAMS * parseAmount(draft.goldPrice, draft.decimal);
+  const weights = nisabGrams(draft.currency);
+  const silverNisab = weights.silver * parseAmount(draft.silverPrice, draft.decimal);
+  const goldNisab = weights.gold * parseAmount(draft.goldPrice, draft.decimal);
   // The guide's reminder and My zakat keep one zakat day: the one already
   // chosen, or today, chosen by asking to be reminded.
   const zakatDay = parseMy(myRaw).zakatDay;
@@ -1242,7 +1253,7 @@ function Result({
                 name="guide-result-standard"
                 checked={draft.standard === "silver"}
                 onChange={() => onStandard("silver")}
-                title={calc.silverTitle}
+                title={fmt(calc.silverTitle, { grams: gramsText(weights.silver, intl) })}
                 detail={
                   silverNisab > 0
                     ? fmt(calc.silverDetailWithValue, { amount: money(silverNisab) })
@@ -1253,7 +1264,7 @@ function Result({
                 name="guide-result-standard"
                 checked={draft.standard === "gold"}
                 onChange={() => onStandard("gold")}
-                title={calc.goldTitle}
+                title={fmt(calc.goldTitle, { grams: gramsText(weights.gold, intl) })}
                 detail={goldNisab > 0 ? money(goldNisab) : calc.goldDetail}
               />
             </div>

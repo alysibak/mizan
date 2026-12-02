@@ -199,6 +199,8 @@ const tr: Messages = {
     currencyHint: "Hesap yaptığınız para birimi. Tutarlar ve bugünkü fiyatlar ona göre gösterilir.",
     pricesLine: "Altının gramı {gold} · Gümüşün gramı {silver}",
     tolaLine: "Altının tolası {gold} · Gümüşün tolası {silver}",
+    tolaNisab:
+      "Pakistan, Hindistan ve Bangladeş’te nisab tola ile hesaplanır: 52,5 tola gümüş ({silver} g) ve 7,5 tola altın ({gold} g); oradaki camiler böyle duyurur. Mizan rupi ve taka için bu ağırlıkları kullanır.",
     usingOwnPrices: "Girdiğiniz fiyatlar kullanılıyor.",
     enterOwnPrices: "Fiyatları kendiniz girin",
     moreKinds: "Diğer mal türleri",
@@ -234,10 +236,10 @@ const tr: Messages = {
     refreshPrices: "Fiyatları yenile",
     fetchPrices: "Güncel fiyatları getir",
     nisabStandard: "Nisap ölçüsü",
-    silverTitle: "Gümüş · 595 g",
+    silverTitle: "Gümüş · {grams} g",
     silverDetailWithValue: "{amount} — daha düşük eşik, böylece daha çok kişi zekât verir",
     silverDetail: "Daha düşük eşik, böylece daha çok kişi zekât verir",
-    goldTitle: "Altın · 85 g",
+    goldTitle: "Altın · {grams} g",
     goldDetail: "Daha yüksek eşik",
     ownTitle: "Sahip olduklarınız",
     ownLede:
@@ -1029,10 +1031,11 @@ const tr: Messages = {
       "Bugünkü altın ve gümüş fiyatlarıyla, zekâtın farz olduğu en az servet miktarı. Her saat güncellenir.",
     currencyMetaTitle: "{currency} cinsinden bugünkü nisap ({code})",
     currencyMetaDescription:
-      "{currency} cinsinden bugünkü zekât nisabı: gümüş ölçüsüne (595 g) göre {silver}, altın ölçüsüne (85 g) göre {gold}. Her saat güncellenir.",
+      "{currency} cinsinden bugünkü zekât nisabı: gümüş ölçüsüne ({silverGrams} g) göre {silver}, altın ölçüsüne ({goldGrams} g) göre {gold}. Her saat güncellenir.",
     currencyTitle: "{currency} cinsinden bugünkü nisap",
-    silverLabel: "Gümüş nisabı · 595 g",
-    goldLabel: "Altın nisabı · 85 g",
+    silverLabel: "Gümüş nisabı · {grams} g",
+    goldLabel: "Altın nisabı · {grams} g",
+    localTitle: "Yerel uygulama: {country}",
     asOf: "Fiyatlar {source} kaynağından, {when}. Her saat güncellenir; yerel piyasayla karşılaştırın.",
     unavailable:
       "Güncel fiyatlar şu anda alınamıyor. Biraz sonra tekrar deneyin ya da bugünkü fiyatları hesaplayıcıya girin.",
