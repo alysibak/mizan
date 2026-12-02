@@ -23,6 +23,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   account over and turns off its password, recovery code, sessions, emailed
   links and calendar link (`existingAccountStep` in `src/lib/google.ts`).
   With two-step sign-in on, the code decides and nothing changes.
+- Neighbours is off unless `NEIGHBOURS` is set (the made-up demo used to be
+  the default); off hides the mosque desk at `/partner` too. Keep it off until
+  a pilot with partner mosques has a lawyer and a scholar involved.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.
