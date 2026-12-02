@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { untilInteractive } from "./helpers";
 
 // The free tools work without an account, in the visitor's chosen currency,
 // and point to a free ledger rather than to pages behind sign-in.
 
 test("the currency chosen in one tool carries to the next", async ({ page }) => {
   await page.goto("/missed-years");
+  await untilInteractive(page, "#tool-currency");
   await page.locator("#tool-currency").selectOption("GBP");
   await page.goto("/zakat-al-fitr");
   await expect(page.locator("#tool-currency")).toHaveValue("GBP");
@@ -262,6 +264,14 @@ test("guides answer the common questions and lead to the calculator", async ({ p
 test("pages can be shared, and nisab links preview today’s figures", async ({ page }) => {
   await page.goto("/calculator");
   const share = page.getByRole("group", { name: "Share the calculator" });
+  // Once the page runs, the link carries the full address, or a browser with
+  // its own share sheet shows a single button instead.
+  await expect(
+    page
+      .locator('a[href*="localhost%3A3210%2Fcalculator"]')
+      .or(page.getByRole("button", { name: "Share the calculator" }))
+      .first(),
+  ).toBeVisible();
   if (await share.count()) {
     const href = await share.getByRole("link", { name: "WhatsApp" }).getAttribute("href");
     expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);

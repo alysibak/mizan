@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PASSWORD, asNewVisitor, registerAndSetUp, uniqueEmail } from "./helpers";
+import { PASSWORD, asNewVisitor, registerAndSetUp, uniqueEmail, untilInteractive } from "./helpers";
 
 // My zakat: one person's zakat year, fed by every page and kept on the phone.
 
@@ -170,6 +170,7 @@ test("someone already signed in adds what they worked out on this phone to the l
   await expect(page.getByText("You have figures on this phone")).toHaveCount(0);
 
   await page.goto("/calculator");
+  await untilInteractive(page, "#calc-currency");
   await page.selectOption("#calc-currency", "CAD");
   await page.fill("#calc-cash", "2000");
   await page.fill("#calc-bank", "1000");

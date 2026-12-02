@@ -7,6 +7,7 @@ import {
   expectUniqueIds,
   registerAndSetUp,
   uniqueEmail,
+  untilInteractive,
   watchConsole,
 } from "./helpers";
 
@@ -398,6 +399,7 @@ test("prices per tola where gold is weighed in tola", async ({ page }) => {
     route.fulfill({ json: { ...PRICES, currency: "PKR", goldPricePerGram: 36000, silverPricePerGram: 400 } }),
   );
   await page.goto("/calculator");
+  await untilInteractive(page, "#calc-currency");
   await page.selectOption("#calc-currency", "PKR");
   // 36,000 × 11.6638 = 419,896.80
   await expect(page.getByText(/Gold \S*\s?419,896\.80 a tola/)).toBeVisible();
@@ -552,6 +554,7 @@ test("someone who does not know their gold's weight picks pieces instead", async
 test("a large amount is also said in words, so a slipped zero shows", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/calculator");
+  await untilInteractive(page, "#calc-currency");
   await page.locator("#calc-currency").selectOption("PKR");
   await page.locator("#calc-cash").fill("2500000");
   await expect(page.locator("#calc-cash-words")).toHaveText("= 25 lakh");

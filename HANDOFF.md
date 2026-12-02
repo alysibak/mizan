@@ -40,6 +40,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - Money shows cents as two digits whatever the browser's currency data
   (`formatMoney`). Newer Unicode data, in Chrome and Node since late 2025,
   gives the rupee no decimals, which printed 419,896.80 as "419,896.8".
+- End-to-end tests that choose a currency straight after loading a page wait
+  for React first (`untilInteractive` in `e2e/helpers.ts`): chosen before
+  then, on a slow machine, the choice can be lost.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.

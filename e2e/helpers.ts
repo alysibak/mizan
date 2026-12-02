@@ -121,6 +121,21 @@ export async function setPrices(page: Page, gold: string, silver: string) {
   await page.fill("#silver", silver);
 }
 
+/**
+ * Wait until React has taken over the element. A choice made before then, on
+ * a page still loading, can be lost: the select shows it, but the page never
+ * hears of it.
+ */
+export async function untilInteractive(page: Page, selector: string) {
+  await page.waitForFunction(
+    (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && Object.keys(el).some((key) => key.startsWith("__reactProps$")));
+    },
+    selector,
+  );
+}
+
 export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
