@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LOCALES, LOCALE_INFO, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
+import { donateUrl } from "@/lib/donate";
 
 /**
  * Footer for the public pages. `path` is the page's own path when it exists
@@ -29,6 +30,9 @@ export default function SiteFooter({
     { href: "/method", label: footer.method + inEnglish },
     { href: "/privacy", label: footer.privacy + inEnglish },
     { href: "/terms", label: footer.terms + inEnglish },
+    { href: "/independence", label: footer.independence + inEnglish },
+    // Only once there is somewhere to give (DONATE_URL).
+    ...(donateUrl() ? [{ href: "/donate", label: footer.donate + inEnglish }] : []),
     { href: localePath(locale, "/report"), label: all.common.report.nav },
   ];
   return (

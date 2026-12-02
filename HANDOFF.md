@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 369 unit tests
+npm run lint && npm run typecheck && npm test   # 386 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -61,6 +61,13 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   and SIPPs) have their own calculator lines for CAD, USD and GBP, in English
   for now (`src/lib/accounts.ts`, `src/components/AccountLines.tsx`), kept in
   the draft's `accounts`. The general pension line stays for other pensions.
+- `/independence` (no ads, no data sold, no money from charities); the method
+  page is versioned (Method 1.0, with what changed) and names its reviewers
+  once they exist; `/donate` and its footer link appear only with `DONATE_URL`.
+- `/mosque-kit`: a slide, five minutes of notes for the imam, and a guide for
+  clinic volunteers, beside the poster and the worksheet.
+- The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
+  `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.
@@ -99,30 +106,42 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 
 1. **Native-speaker review of the translations.** They were written
    carefully but not checked by native speakers; fiqh terms especially
-   (e.g. Malay *uruf*, Urdu *sahib-e-nisab*) deserve a second reader.
+   (e.g. Malay *uruf*, Urdu *sahib-e-nisab*) deserve a second reader. So do
+   the newer strings: the tola note, the local-practice notes, the salary
+   answers in Malay and Indonesian, and the footer and account labels.
 2. **Translate the free tools and the signed-in app.** Tool pages and the
-   ledger are English only; footer links say so in each language.
-3. **Email provider.** Only Resend's HTTP API is wired (plus a file outbox
+   ledger are English only; footer links say so in each language, and the
+   Menu lists them on English pages only. So are the account lines, the
+   mosque kit, `/independence` and `/donate`.
+3. **Every year.** The local notes carry yearly figures: Pakistan's bank
+   deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and
+   BAZNAS's income nisab (Rp7,640,144 a month for 2026). Update them in
+   `src/content/local-rules.ts`, the evidence for `salary` and the Malay and
+   Indonesian salary answers when the new figures are announced.
+4. **A scholar's review of this round's rulings**: the tola weights, the
+   income-zakat framing, and each way of counting a registered account. The
+   method page lists them under "What changed in 1.0".
+5. **Email provider.** Only Resend's HTTP API is wired (plus a file outbox
    for development). SMTP would need a dependency such as nodemailer.
-4. **`<html lang>` on translated pages** is set after hydration; the content
+6. **`<html lang>` on translated pages** is set after hydration; the content
    wrapper carries `lang`/`dir` from the server. A second root layout would
    fix the document element too, but needs Next's `global-not-found`, still
    experimental in 16.3.
-5. **Contributor agreement.** The code is AGPL-3.0-only (`LICENSE`). The
+7. **Contributor agreement.** The code is AGPL-3.0-only (`LICENSE`). The
    owner, as the only copyright holder, can still relicense or sell
    commercial licenses; before accepting outside contributions, add a CLA if
    that option should stay open.
-6. Live price sources were exercised only through mocks in tests. The
+8. Live price sources were exercised only through mocks in tests. The
    "Live site" workflow (`monitor.yml`) checks them on production every two
    hours; set the repository variable `PRODUCTION_URL` to the real domain.
-7. Tailwind 4 / ESLint 10 majors are pending; each is its own change.
-8. TOTP secrets are stored as-is (like most apps). Encrypting them with a
+9. Tailwind 4 / ESLint 10 majors are pending; each is its own change.
+10. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
-9. `ADMIN_EMAIL` grants admin by email alone, so an account someone made with
+11. `ADMIN_EMAIL` grants admin by email alone, so an account someone made with
    that address, never confirmed, would count. Requiring a confirmed address
    is the fix; first make sure the owner's own account is confirmed (sign in
    with Google once, or follow an email link), or it locks the owner out.
-10. The confirmation link confirms on GET. A mail scanner that opens links can
+12. The confirmation link confirms on GET. A mail scanner that opens links can
     confirm an address for whoever asked for the link. A page with a button
     (POST) would close that; Google sign-in relies on "confirmed" meaning the
     owner of the address said yes.

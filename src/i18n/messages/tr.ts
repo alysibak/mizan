@@ -28,6 +28,8 @@ const tr: Messages = {
       trust: "Neler doğrulandı",
       privacy: "Gizlilik",
       terms: "Koşullar",
+      independence: "Reklam yok, veri satışı yok",
+      donate: "Mizan ücretsiz kalsın",
       languages: "Dil",
     },
     inEnglish: " (İngilizce)",

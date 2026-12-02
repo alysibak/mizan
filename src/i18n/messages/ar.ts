@@ -28,6 +28,8 @@ const ar: Messages = {
       trust: "ما الذي تم التحقق منه",
       privacy: "الخصوصية",
       terms: "الشروط",
+      independence: "بلا إعلانات ولا بيع للبيانات",
+      donate: "ساعد في إبقاء ميزان مجانيًا",
       languages: "اللغة",
     },
     inEnglish: " (بالإنجليزية)",

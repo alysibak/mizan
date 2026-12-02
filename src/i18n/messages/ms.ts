@@ -28,6 +28,8 @@ const ms: Messages = {
       trust: "Apa yang disahkan",
       privacy: "Privasi",
       terms: "Terma",
+      independence: "Tiada iklan, data tidak dijual",
+      donate: "Bantu Mizan kekal percuma",
       languages: "Bahasa",
     },
     inEnglish: " (dalam bahasa Inggeris)",

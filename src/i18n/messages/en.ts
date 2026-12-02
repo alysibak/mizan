@@ -30,6 +30,8 @@ const en = {
       trust: "What is verified",
       privacy: "Privacy",
       terms: "Terms",
+      independence: "No ads, no data sold",
+      donate: "Help keep Mizan free",
       languages: "Read Mizan in",
     },
     /** Appended to links that lead to pages only in English. */

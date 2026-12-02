@@ -28,6 +28,8 @@ const id: Messages = {
       trust: "Apa yang terverifikasi",
       privacy: "Privasi",
       terms: "Ketentuan",
+      independence: "Tanpa iklan, data tidak dijual",
+      donate: "Bantu Mizan tetap gratis",
       languages: "Bahasa",
     },
     inEnglish: " (dalam bahasa Inggris)",

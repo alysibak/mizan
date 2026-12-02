@@ -28,6 +28,8 @@ const ur: Messages = {
       trust: "کیا تصدیق شدہ ہے",
       privacy: "رازداری",
       terms: "شرائط",
+      independence: "نہ اشتہار، نہ ڈیٹا کی فروخت",
+      donate: "میزان کو مفت رکھنے میں مدد کریں",
       languages: "زبان",
     },
     inEnglish: " (انگریزی میں)",

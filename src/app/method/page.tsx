@@ -4,6 +4,18 @@ import AboutFrame from "@/components/AboutFrame";
 import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS, TOLA_NISAB_GRAMS, TOLA_NISAB_TOLAS } from "@/lib/nisab";
 import { ZAKAT_RATE_LUNAR, ZAKAT_RATE_SOLAR } from "@/lib/zakat";
 import { formatPercent } from "@/lib/money";
+import { gradesReview, scholarReview } from "@/lib/review";
+
+/** The method's version: raised whenever a ruling or a rule of the sums changes. */
+const METHOD_VERSION = "1.0";
+const METHOD_DATE = "December 2026";
+const CHANGES_1_0 = [
+  "Rupees and taka: nisab by the tola weights announced there, 52.5 tola of silver and 7.5 tola of gold.",
+  "Malaysia and Indonesia: zakat on income as the zakat authorities collect it, beside the view of the four schools.",
+  "Pakistan: the banks’ deduction on 1 Ramadan, and how it counts toward what you owe.",
+  "Canada, the United States and the United Kingdom: RRSPs, TFSAs, RESPs, 401(k)s, IRAs, workplace pensions and SIPPs each on their own line, with the views behind each way of counting.",
+  "The strength of each hadith is not shown until a scholar has checked the gradings.",
+];
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -14,6 +26,8 @@ export const metadata: Metadata = {
 
 /** How the sums are done and what they rest on, in one place. */
 export default function MethodPage() {
+  const review = scholarReview();
+  const grades = gradesReview();
   return (
     <AboutFrame>
       <p className="eyebrow mt-4">How it works</p>
@@ -26,6 +40,29 @@ export default function MethodPage() {
           type and the rulings you follow. For anything you are unsure of, ask
           someone of knowledge you trust.
         </p>
+      </section>
+
+      <section className="mt-6 border border-mist px-5 py-4" aria-labelledby="version">
+        <h2 id="version" className="font-serif text-lg text-ink">
+          Method {METHOD_VERSION}, {METHOD_DATE}
+        </h2>
+        <ul className="mt-2 space-y-1 text-sm leading-relaxed text-sage">
+          <li>
+            {review
+              ? `Rulings reviewed by ${review.by} on ${review.on}.`
+              : "Rulings: not yet reviewed by a scholar. When they are, the reviewer’s name and the date appear here."}
+          </li>
+          <li>
+            {grades
+              ? `Strength of the evidence checked by ${grades.by} on ${grades.on}.`
+              : "Strength of the evidence: not shown until a scholar has checked it."}
+          </li>
+          <li>
+            <Link href="/independence" className="text-pine hover:underline">
+              No ads, no data sold, no money from charities
+            </Link>
+          </li>
+        </ul>
       </section>
 
       <section className="mt-10 space-y-3">
@@ -100,6 +137,15 @@ export default function MethodPage() {
             <code className="text-ink">src/lib/nisab.ts</code>, with tests.
           </li>
         </ol>
+      </section>
+
+      <section className="mt-10 space-y-3">
+        <h2 className="font-serif text-2xl text-ink">What changed in {METHOD_VERSION}</h2>
+        <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed text-sage">
+          {CHANGES_1_0.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
       </section>
 
       <p className="mt-12 text-xs leading-relaxed text-sage">

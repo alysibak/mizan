@@ -28,6 +28,8 @@ const bn: Messages = {
       trust: "কী যাচাই করা হয়েছে",
       privacy: "গোপনীয়তা",
       terms: "শর্তাবলি",
+      independence: "বিজ্ঞাপন নেই, তথ্য বিক্রি নেই",
+      donate: "মিযানকে বিনামূল্যে রাখতে সাহায্য করুন",
       languages: "ভাষা",
     },
     inEnglish: " (ইংরেজিতে)",

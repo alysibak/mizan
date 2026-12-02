@@ -572,6 +572,8 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
 | `NEIGHBOURS` | Mizan Neighbours. Off unless set, and off hides all of it, the mosque desk at `/partner` included. `demo` shows a made-up example mosque with made-up needs at `/neighbours` (hidden from the Menu and from search), to show partners how it works; the demo account can open its desk. `on` lists real partners, added on `/admin/partners`, and puts “Help a family near you” in the Menu, the guide's answer, My zakat and Give. Build time, like `APP_URL`. |
 | `REVIEWED_BY`, `REVIEWED_ON` | Once a named scholar has really reviewed the rulings: their name and the date (YYYY-MM-DD), shown on the sources page. Until then it says plainly that no one has. |
 | `GRADES_REVIEWED_BY`, `GRADES_REVIEWED_ON` | Once a named scholar has checked how strong each piece of evidence is: their name and the date. Until then no grade is shown (no Strong, Sound or Maybe, no "weak" or "sahih" on a hadith); each answer shows its sources only. |
+| `DONATE_URL` | Where gifts to keep Mizan going are taken (your own page, LaunchGood, Donorbox), as an `https` link. Turns on `/donate`, which frames them as sadaqah jariyah and says plainly they are not zakat, and its footer link. Leave it unset until there is an entity or a fiscal sponsor to take them. |
+| `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | The Play Store app's package name and its signing key's SHA-256 fingerprint (from the Play Console; comma-separated for more than one). Served at `/.well-known/assetlinks.json`, which lets the app open the site full-screen. Unset, that address is a 404. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Turns on cookieless [Plausible](https://plausible.io) analytics for public pages only, with `Signup`, `Demo`, and `Calculated` events. Build time. |
 | `NEXT_PUBLIC_PLAUSIBLE_SRC` | Script URL for a self-hosted Plausible (defaults to plausible.io, manual mode). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google" on sign-in and sign-up. From an OAuth client of type "Web application" in Google Cloud Console, with `{APP_URL}/api/auth/google/callback` as its authorised redirect URI. Off unless both are set. |
@@ -642,7 +644,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 369 unit tests
+npm run lint && npm run typecheck && npm test   # 386 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 
@@ -699,6 +701,23 @@ Partners use an ordinary Mizan account and a desk at `/partner` (no zakat
 setup needed). Each has a public page with what it has met and passed on
 this year, a printable poster with a QR code, and `/neighbours/for-mosques`
 sets out what a partner agrees to. Turn it on with `NEIGHBOURS`.
+
+### The Android app (Play Store)
+
+The app is the installable site wrapped as a Trusted Web Activity: no second
+codebase, and every change to the site reaches the app at once. It needs the
+site on its final domain first, since the app is tied to it.
+
+1. With `APP_URL` set to the domain, generate the Android project:
+   `npx @bubblewrap/cli init --manifest https://YOUR_DOMAIN/manifest.webmanifest`,
+   then `npx @bubblewrap/cli build` for the `.aab` bundle.
+2. In the Play Console (a one-time US$25 developer account), create the app,
+   turn on Play App Signing, and upload the bundle to a closed testing track.
+3. Copy the app signing key's SHA-256 fingerprint (Setup, App signing) into
+   `ANDROID_CERT_SHA256`, and the package name into `ANDROID_PACKAGE`.
+   Redeploy, then check that `https://YOUR_DOMAIN/.well-known/assetlinks.json`
+   lists them: until it does, the app shows a browser bar.
+4. Promote the release to production when testers are happy.
 
 ### Testing with people
 

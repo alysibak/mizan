@@ -28,6 +28,8 @@ const fr: Messages = {
       trust: "Ce qui est vérifié",
       privacy: "Confidentialité",
       terms: "Conditions",
+      independence: "Ni publicité ni données vendues",
+      donate: "Aider Mizan à rester gratuit",
       languages: "Langue",
     },
     inEnglish: " (en anglais)",
