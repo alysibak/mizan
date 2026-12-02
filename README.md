@@ -401,7 +401,7 @@ the nearest useful page.
 - [Next.js 16](https://nextjs.org) (App Router) and React 19, TypeScript
 - [Drizzle ORM](https://orm.drizzle.team) on SQLite via
   [libSQL](https://docs.turso.tech/libsql) (`file:` locally, or Turso hosted)
-- Tailwind CSS 3, [Zod](https://zod.dev) for validation
+- Tailwind CSS 3, [Zod](https://zod.dev) 4 for validation
 - [Vitest](https://vitest.dev) for unit tests, [Playwright](https://playwright.dev)
   and [axe](https://github.com/dequelabs/axe-core) for end-to-end and
   accessibility tests
@@ -641,7 +641,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 360 unit tests
+npm run lint && npm run typecheck && npm test   # 369 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 

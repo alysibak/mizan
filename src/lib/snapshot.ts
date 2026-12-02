@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-const num = z.number().finite();
+// z.number() refuses NaN and Infinity.
+const num = z.number();
 
 const snapshotAssetSchema = z.object({
   category: z.string().max(40),

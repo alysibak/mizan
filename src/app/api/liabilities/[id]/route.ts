@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { liabilities } from "@/db/schema";
-import { firstIssue, liabilitySchema } from "@/lib/validation";
+import { firstIssue, liabilityPatchSchema } from "@/lib/validation";
 import { errorJson, readJson, writableUser } from "@/lib/api";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -11,7 +11,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const { user, response } = await writableUser();
   if (response) return response;
   const { id } = await params;
-  const parsed = liabilitySchema.partial().safeParse(await readJson(request));
+  const parsed = liabilityPatchSchema.safeParse(await readJson(request));
   if (!parsed.success) return errorJson(firstIssue(parsed.error), 400);
   if (Object.keys(parsed.data).length === 0) return errorJson("Nothing to update", 400);
   const [row] = await db

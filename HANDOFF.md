@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 249 unit tests
+npm run lint && npm run typecheck && npm test   # 369 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -16,9 +16,20 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 
 ## Done
 
-- Next 16; runtime dependencies have 0 advisories (`npm run audit:prod`).
-  Dev tooling has a `braces` advisory with no patched release (Tailwind 3,
-  eslint-config-next); CI fails dev tooling only on critical.
+- Next 16.4.6 and Zod 4: no advisories in any dependency, runtime or dev
+  (`npm audit`, December 2026). CI fails runtime dependencies at moderate and
+  dev tooling only at critical. Next 16.4.3 and older now refuse to build at
+  all because of a published advisory. If `npm update` or `npm audit fix`
+  stops with "Cannot read properties of null (reading 'edgesOut')" (an npm 10
+  bug on this tree, met with vitest), `npx npm@11 install -D <pkg>@<range>`
+  works; then `npm ci` with the usual npm to check the lockfile.
+- Zod 4 fills in a `.default()` even for a field left out of `.partial()`. An
+  edit route therefore uses a schema without defaults (`liabilityPatchSchema`),
+  or a debt would be marked deductible again on every edit. `assetSchema
+  .partial()` is safe only because its one default sits inside a preprocess. A
+  check of 182 inputs against the Zod 3 schemas found no other change, apart
+  from Zod's own wording for malformed requests.
+- The Docker image runs Node 26 (current LTS); CI and `.nvmrc` stay on 22.
 - Google sign-in to an account whose email was never confirmed takes the
   account over and turns off its password, recovery code, sessions, emailed
   links and calendar link (`existingAccountStep` in `src/lib/google.ts`).
@@ -83,7 +94,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 6. Live price sources were exercised only through mocks in tests. The
    "Live site" workflow (`monitor.yml`) checks them on production every two
    hours; set the repository variable `PRODUCTION_URL` to the real domain.
-7. Tailwind 4 / ESLint 10 / Zod 4 majors are pending; each is its own change.
+7. Tailwind 4 / ESLint 10 majors are pending; each is its own change.
 8. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
 9. `ADMIN_EMAIL` grants admin by email alone, so an account someone made with
