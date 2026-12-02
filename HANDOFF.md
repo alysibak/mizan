@@ -30,6 +30,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   check of 182 inputs against the Zod 3 schemas found no other change, apart
   from Zod's own wording for malformed requests.
 - The Docker image runs Node 26 (current LTS); CI and `.nvmrc` stay on 22.
+  Node 26's npm 11 skips packages' install scripts until they are approved
+  (`allowScripts`). In the image only esbuild and unrs-resolver have one, and
+  neither the build nor the server needs it; a new dependency that does (a
+  native module, say) must be approved with `npm install-scripts approve`.
 - Google sign-in to an account whose email was never confirmed takes the
   account over and turns off its password, recovery code, sessions, emailed
   links and calendar link (`existingAccountStep` in `src/lib/google.ts`).
