@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { settings, users, type User } from "@/db/schema";
+import { sessions, settings, users, type User } from "@/db/schema";
 import { createSession, purgeExpiredSessions } from "@/lib/auth";
-import { GOOGLE_COOKIE, exchangeCode, googleConfig, readIdToken, type GoogleIdentity, type GoogleStart } from "@/lib/google";
+import { isDemoUser } from "@/lib/demo";
+import {
+  GOOGLE_COOKIE,
+  exchangeCode,
+  existingAccountStep,
+  googleConfig,
+  readIdToken,
+  type GoogleIdentity,
+  type GoogleStart,
+} from "@/lib/google";
 import { addToJourney } from "@/lib/journey-store";
-import { createToken } from "@/lib/one-time-tokens";
+import { createToken, revokeAllTokens } from "@/lib/one-time-tokens";
 import { LIMITS, overLimit } from "@/lib/rate-limit";
 import { safeNextPath } from "@/lib/redirect";
 import { siteUrl } from "@/lib/site";
@@ -26,27 +35,83 @@ function readStart(raw: string | undefined): GoogleStart | null {
   }
 }
 
+/** Where a claimed account lands: Settings says what was turned off. */
+const CLAIMED = "/settings?google=claimed#account";
+
+interface Found {
+  user: User;
+  isNew: boolean;
+  /** An account whose address was never confirmed, now this person's alone. */
+  claimed?: boolean;
+}
+
 /**
- * The account for this Google sign-in: the one already linked to it, else
- * the one with the same email (Google has confirmed the address, so it is
- * linked now), else a new one with no password. Null if the email belongs
- * to an account linked to a different Google account.
+ * Google has just confirmed an address the account never confirmed, so the
+ * account is this person's (see existingAccountStep). Whoever made it loses
+ * every way back in: the password, the recovery code, every session, any
+ * emailed link or half-finished sign-in, and the calendar link. Only if the
+ * account is still as it was read: if the address was confirmed or two-step
+ * sign-in turned on meanwhile, nothing changes and this sign-in fails, so the
+ * next try takes the right step.
  */
-async function accountFor(who: GoogleIdentity): Promise<{ user: User; isNew: boolean } | null> {
+async function claim(account: User, sub: string): Promise<User> {
+  const [claimed] = await db
+    .update(users)
+    .set({
+      googleSub: sub,
+      emailVerifiedAt: new Date().toISOString(),
+      passwordHash: "",
+      recoveryCodeHash: null,
+      totpPendingSecret: null,
+      totpLastStep: null,
+      failedLoginCount: 0,
+      lockedUntil: null,
+    })
+    .where(
+      and(
+        eq(users.id, account.id),
+        isNull(users.googleSub),
+        isNull(users.emailVerifiedAt),
+        isNull(users.totpSecret),
+      ),
+    )
+    .returning();
+  if (!claimed) throw new Error("The account changed during this sign-in");
+  await db.batch([
+    db.delete(sessions).where(eq(sessions.userId, account.id)),
+    revokeAllTokens(account.id),
+    db.update(settings).set({ calendarTokenHash: null }).where(eq(settings.userId, account.id)),
+  ]);
+  return claimed;
+}
+
+/**
+ * The account for this Google sign-in: the one already linked to it; else the
+ * one with the same email, as existingAccountStep decides; else a new one with
+ * no password. "taken" when the email belongs to an account linked to a
+ * different Google account, or to the demo.
+ */
+async function accountFor(who: GoogleIdentity): Promise<Found | "taken"> {
   const [linked] = await db.select().from(users).where(eq(users.googleSub, who.sub)).limit(1);
   if (linked) return { user: linked, isNew: false };
 
-  const now = new Date().toISOString();
   const [byEmail] = await db.select().from(users).where(eq(users.email, who.email)).limit(1);
   if (byEmail) {
-    if (byEmail.googleSub) return null;
-    await db
-      .update(users)
-      .set({ googleSub: who.sub, emailVerifiedAt: byEmail.emailVerifiedAt ?? now })
-      .where(eq(users.id, byEmail.id));
-    return { user: { ...byEmail, googleSub: who.sub }, isNew: false };
+    switch (existingAccountStep(byEmail, { demo: isDemoUser(byEmail) })) {
+      case "refuse":
+        return "taken";
+      case "code":
+        // Nothing changes: the code from the authenticator app decides.
+        return { user: byEmail, isNew: false };
+      case "link":
+        await db.update(users).set({ googleSub: who.sub }).where(eq(users.id, byEmail.id));
+        return { user: { ...byEmail, googleSub: who.sub }, isNew: false };
+      case "claim":
+        return { user: await claim(byEmail, who.sub), isNew: false, claimed: true };
+    }
   }
 
+  const now = new Date().toISOString();
   const userId = randomUUID();
   // User and settings land together or not at all. A race with another
   // first sign-in fails on the unique email and is sent back to try again.
@@ -63,7 +128,8 @@ async function accountFor(who: GoogleIdentity): Promise<{ user: User; isNew: boo
     db.insert(settings).values({ userId, ...DEFAULT_SETTINGS, setupComplete: false }),
   ]);
   const [created] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
-  return created ? { user: created, isNew: true } : null;
+  if (!created) throw new Error("The new account could not be read back");
+  return { user: created, isNew: true };
 }
 
 /** Google sends the person back here with a code, or with an error. */
@@ -89,13 +155,19 @@ export async function GET(request: Request) {
   const who = idToken ? readIdToken(idToken, { clientId: config.clientId, nonce: start.nonce }) : null;
   if (!who) return back("failed");
 
-  const found = await accountFor(who).catch(() => null);
-  if (!found) return back("taken");
-  const { user, isNew } = found;
+  let found: Found | "taken";
+  try {
+    found = await accountFor(who);
+  } catch {
+    return back("failed");
+  }
+  if (found === "taken") return back("taken");
+  const { user, isNew, claimed = false } = found;
   if (isNew) await addToJourney("signup").catch(() => {});
-  const next = safeNextPath(start.next, isNew ? "/begin" : "/dashboard");
+  const next = claimed ? CLAIMED : safeNextPath(start.next, isNew ? "/begin" : "/dashboard");
 
-  // Google stands in for the password, not for the authenticator app.
+  // Google stands in for the password, not for the authenticator app. (A
+  // claimed account has no two-step sign-in, so it never stops here.)
   if (user.totpSecret) {
     const ticket = await createToken(user.id, "login", CHALLENGE_MINUTES, { replace: false });
     const to = new URL("/login", site);

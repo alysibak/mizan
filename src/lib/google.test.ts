@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeUrl, newGoogleStart, readIdToken } from "./google";
+import { authorizeUrl, existingAccountStep, newGoogleStart, readIdToken } from "./google";
 
 const CLIENT = "client-123.apps.googleusercontent.com";
 const NOW = new Date("2026-10-22T12:00:00Z");
@@ -66,5 +66,32 @@ describe("authorizeUrl", () => {
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("code_challenge")).not.toBe(start.verifier);
     expect(url.searchParams.get("redirect_uri")).toMatch(/\/api\/auth\/google\/callback$/);
+  });
+});
+
+describe("existingAccountStep", () => {
+  const account = { googleSub: null, emailVerifiedAt: null, totpSecret: null };
+  const confirmed = "2026-10-01T00:00:00.000Z";
+
+  it("links an account that confirmed the same address", () => {
+    expect(existingAccountStep({ ...account, emailVerifiedAt: confirmed })).toBe("link");
+    expect(existingAccountStep({ ...account, emailVerifiedAt: confirmed, totpSecret: "S" })).toBe("link");
+  });
+
+  it("claims an account someone made with this email but never confirmed", () => {
+    // Someone signed up first with another person's address. When that
+    // person signs in with Google, the account becomes theirs alone.
+    expect(existingAccountStep(account)).toBe("claim");
+  });
+
+  it("asks for the code, and changes nothing, when that account has two-step sign-in", () => {
+    expect(existingAccountStep({ ...account, totpSecret: "S" })).toBe("code");
+  });
+
+  it("refuses an account joined to another Google account, and the demo", () => {
+    expect(existingAccountStep({ ...account, googleSub: "other" })).toBe("refuse");
+    expect(existingAccountStep({ ...account, emailVerifiedAt: confirmed, googleSub: "other" })).toBe("refuse");
+    expect(existingAccountStep({ ...account, emailVerifiedAt: confirmed }, { demo: true })).toBe("refuse");
+    expect(existingAccountStep(account, { demo: true })).toBe("refuse");
   });
 });

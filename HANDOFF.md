@@ -19,6 +19,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - Next 16; runtime dependencies have 0 advisories (`npm run audit:prod`).
   Dev tooling has a `braces` advisory with no patched release (Tailwind 3,
   eslint-config-next); CI fails dev tooling only on critical.
+- Google sign-in to an account whose email was never confirmed takes the
+  account over and turns off its password, recovery code, sessions, emailed
+  links and calendar link (`existingAccountStep` in `src/lib/google.ts`).
+  With two-step sign-in on, the code decides and nothing changes.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.
@@ -76,6 +80,14 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 7. Tailwind 4 / ESLint 10 / Zod 4 majors are pending; each is its own change.
 8. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
+9. `ADMIN_EMAIL` grants admin by email alone, so an account someone made with
+   that address, never confirmed, would count. Requiring a confirmed address
+   is the fix; first make sure the owner's own account is confirmed (sign in
+   with Google once, or follow an email link), or it locks the owner out.
+10. The confirmation link confirms on GET. A mail scanner that opens links can
+    confirm an address for whoever asked for the link. A page with a button
+    (POST) would close that; Google sign-in relies on "confirmed" meaning the
+    owner of the address said yes.
 
 ## Conventions
 

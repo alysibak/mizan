@@ -604,10 +604,16 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
   state and nonce held in a ten-minute httpOnly cookie. The ID token comes
   straight from Google's token endpoint; its issuer, audience, expiry, nonce
   and confirmed email are checked. An existing account with the same email is
-  linked; one already linked to another Google account is refused. Google
-  stands in for the password, never for two-step sign-in. Accounts made with
-  Google have no password; their sensitive changes need a sign-in from the
-  last ten minutes instead.
+  linked if it confirmed that address. If it never did, whoever made it never
+  showed the address was theirs, so the Google sign-in takes the account over:
+  its password, recovery code, sessions, emailed links and calendar link stop
+  working, and Settings says so. (Otherwise someone who signed up first with
+  another person's email would keep a way in after that person used Google.)
+  Such an account with two-step sign-in asks for its code instead and changes
+  nothing. One already linked to another Google account, or the demo, is
+  refused. Google stands in for the password, never for two-step sign-in.
+  Accounts made with Google have no password; their sensitive changes need a
+  sign-in from the last ten minutes instead.
 - Optional email: links are built from `APP_URL`, never the request's Host
   header. Reset links go only to confirmed addresses, last 30 minutes, work
   once, and are revoked by any password change. A reset request looks the same
