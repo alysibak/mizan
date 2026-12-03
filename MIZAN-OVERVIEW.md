@@ -309,7 +309,7 @@ Every handler follows the same pattern (see `assets/route.ts` and `src/lib/api.t
 ## 13. Testing
 
 ```bash
-npm test          # Vitest, 386 unit tests
+npm test          # Vitest, 390 unit tests
 npm run test:e2e  # Playwright on the production build
 ```
 

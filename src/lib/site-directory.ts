@@ -44,6 +44,7 @@ export function siteDirectory(locale: Locale): DirectoryGroup[] {
         { href: to("/missed-years"), label: choose.missed, icon: "missed" },
         ...only([{ href: "/debts", label: "Money I lent or borrowed", icon: "debts" }]),
         { href: to("/nisab"), label: choose.nisab, icon: "nisab" },
+        { href: to("/phone"), label: all.phone.nav, icon: "phone" },
         ...only([{ href: "/my#move", label: "Move to a new phone", icon: "move" }]),
       ],
     },

@@ -91,6 +91,15 @@ work.
   pays on their own wealth, and its answer can be shared to WhatsApp.
 - **A poster for the mosque** (`/poster`), in every language: one A4 page
   with a QR code that opens the beginner's page in that language.
+- **Put Mizan on your phone** (`/phone`), in every language, for people who
+  have never added a website to their home screen: Chrome's own install
+  button where it offers one, otherwise the three taps for an iPhone or an
+  Android phone, each with a drawing of the screen. On a computer it shows a
+  code that opens the page on the phone; a helper can show the same code to
+  someone else, or send the page on WhatsApp.
+- **A mosque kit** (`/mosque-kit`, English): a zakat clinic in three steps,
+  the imam's notes and the volunteers' guide (each prints on its own), and a
+  slide with a full-screen page of its own (`/mosque-kit/slide`).
 - **Tola.** Where gold is weighed in tola (PKR, INR, BDT), weights are typed
   in tola by default (grams a tap away) and prices show per tola as well as
   per gram, in the calculator, the walk-through, and the nisab pages.
@@ -536,7 +545,7 @@ src/
     page.tsx           landing (static)
     my/                My zakat: the visitor's whole year, on the phone
     calculator/ guide/ who-can-receive/ what-counts/ missed-years/
-    ask/ sources/ poster/ worksheet/ zakat-al-fitr/ nisab/
+    ask/ sources/ poster/ worksheet/ zakat-al-fitr/ nisab/ phone/
                        translated public pages; [locale]/ holds the other
                        seven languages
     shop/ family/ farm/ interest/ give/ ramadan/ sadaqah/ quiz/
@@ -644,7 +653,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 386 unit tests
+npm run lint && npm run typecheck && npm test   # 390 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 

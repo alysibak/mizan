@@ -640,6 +640,47 @@ const en = {
     fitrLink: "Work out Zakat al-Fitr",
   },
 
+  phone: {
+    nav: "Put Mizan on your phone",
+    metaTitle: "Put Mizan on your phone: open it with one tap",
+    metaDescription: "Add Mizan to your phone’s home screen in three taps, with pictures for iPhone and Android. Free, no app store, and it works without the internet.",
+    eyebrow: "On your phone",
+    title: "Put Mizan on your phone",
+    lede: "Then it opens with one tap, like an app, next year and every year.",
+    benefits: [
+      "Free",
+      "No app store",
+      "Works without the internet",
+    ],
+    installButton: "Add Mizan to my phone",
+    installHint: "Your phone will ask you once. Tap “Install”.",
+    installed: "Mizan is on your phone. Open it from your home screen any time.",
+    installedNow: "Done. Look for Mizan on your home screen, with your other apps.",
+    onComputer: "On a computer? Point your phone’s camera at this code, and this page opens on your phone.",
+    whichPhone: "Which phone do you have?",
+    iphone: "iPhone",
+    android: "Android",
+    stepLabel: "Step {n}",
+    iphoneSteps: [
+      "Tap the Share button at the bottom of the screen: a square with an arrow pointing up. If you cannot see it, first tap the three dots (•••).",
+      "Scroll down a little and tap “Add to Home Screen”.",
+      "Tap “Add” at the top right.",
+    ],
+    iphoneNote: "Use Safari, the iPhone’s own browser. If this page opened inside another app, such as WhatsApp, first tap “Open in Safari”.",
+    androidSteps: [
+      "Tap the three dots at the top right of the screen.",
+      "Tap “Add to Home screen” or “Install app”.",
+      "Tap “Install” or “Add”.",
+    ],
+    androidNote: "Use Chrome. If this page opened inside another app, such as WhatsApp, first tap the three dots, then “Open in Chrome”.",
+    done: "That is all. The Mizan icon is now on your home screen.",
+    helpTitle: "Helping someone else?",
+    helpBody: "Ask them to open the camera on their phone and point it at this code. This page opens on their phone.",
+    shareWhatsApp: "Send this page on WhatsApp",
+    shareText: "Put Mizan, the free zakat helper, on your phone:",
+    start: "Work out my zakat",
+  },
+
   poster: {
     metaTitle: "A free zakat poster for your mosque",
     metaDescription:

@@ -26,6 +26,7 @@ export default function SiteFooter({
   ];
   const about = [
     { href: localePath(locale, "/sources"), label: all.sources.nav },
+    { href: localePath(locale, "/phone"), label: all.phone.nav },
     { href: localePath(locale, "/poster"), label: all.poster.nav },
     { href: "/method", label: footer.method + inEnglish },
     { href: "/privacy", label: footer.privacy + inEnglish },

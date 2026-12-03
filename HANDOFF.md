@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 386 unit tests
+npm run lint && npm run typecheck && npm test   # 390 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -64,8 +64,23 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - `/independence` (no ads, no data sold, no money from charities); the method
   page is versioned (Method 1.0, with what changed) and names its reviewers
   once they exist; `/donate` and its footer link appear only with `DONATE_URL`.
-- `/mosque-kit`: a slide, five minutes of notes for the imam, and a guide for
-  clinic volunteers, beside the poster and the worksheet.
+- `/mosque-kit`: the kit at a glance, a clinic in three steps, five minutes of
+  notes for the imam and a guide for volunteers. "Print this" prints one part
+  alone (`PrintPart`; the `data-part` rules in `globals.css`), "Print the whole
+  kit" prints all three, each on its own page. The slide (`KitSlide`) sizes
+  everything as a share of its own width (container units), so the same
+  slide serves the thumbnail, paper and `/mosque-kit/slide`, its full-screen
+  page for a projector.
+- `/phone`, in every language: putting Mizan on the home screen, for people
+  who have never done it. Chrome's own install button where it offers one;
+  otherwise the three taps for the phone in hand (`src/lib/device.ts` tells
+  an iPhone, Android or a computer from the browser, and a link opened inside
+  Facebook or Instagram, which cannot install). Each step has a drawing of
+  the screen with the button ringed (`PhonePictures.tsx`): no words inside,
+  so one set serves every language; mirrored in Arabic only, since Urdu
+  phones are mostly in English. Linked from the home page, the guide's
+  answer, the Menu, the footer and the install hint; hidden once Mizan
+  already opens from the home screen.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -108,7 +123,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    carefully but not checked by native speakers; fiqh terms especially
    (e.g. Malay *uruf*, Urdu *sahib-e-nisab*) deserve a second reader. So do
    the newer strings: the tola note, the local-practice notes, the salary
-   answers in Malay and Indonesian, and the footer and account labels.
+   answers in Malay and Indonesian, the footer and account labels, and the
+   phone page (each step names a button as the phone shows it in that
+   language; Urdu and Bengali keep the English names, as most phones there
+   are set to English).
 2. **Translate the free tools and the signed-in app.** Tool pages and the
    ledger are English only; footer links say so in each language, and the
    Menu lists them on English pages only. So are the account lines, the
@@ -117,7 +135,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and
    BAZNAS's income nisab (Rp7,640,144 a month for 2026). Update them in
    `src/content/local-rules.ts`, the evidence for `salary` and the Malay and
-   Indonesian salary answers when the new figures are announced.
+   Indonesian salary answers when the new figures are announced. After each
+   year's iOS and Android releases, check the phone page's steps on a real
+   iPhone and Android phone: iOS 26's Safari hides Share behind "•••", which
+   the first step mentions, and button names change.
 4. **A scholar's review of this round's rulings**: the tola weights, the
    income-zakat framing, and each way of counting a registered account. The
    method page lists them under "What changed in 1.0".

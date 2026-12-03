@@ -29,6 +29,7 @@ import ReadAloud from "@/components/ReadAloud";
 import EasyCheck from "@/components/EasyCheck";
 import { ResultPicture } from "@/components/public/Visuals";
 import GoldPicker from "@/components/public/GoldPicker";
+import PhoneLink from "@/components/public/PhoneLink";
 import {
   IconBalance,
   IconBank,
@@ -138,6 +139,12 @@ const DEFAULT_PURITY: Record<WeighableKey, string> = {
   silver: "0.999",
 };
 
+/** "Put Mizan on your phone", in the page's language. */
+export interface PhoneLabels {
+  label: string;
+  body: string;
+}
+
 /**
  * Zakat one question at a time, each step saying what to count and why, and
  * the choices scholars differ on explained where they come up. The figures
@@ -149,6 +156,7 @@ export default function GuidedZakat({
   speech,
   share,
   easy,
+  phone,
   neighbours = false,
   locale,
 }: {
@@ -157,6 +165,8 @@ export default function GuidedZakat({
   speech: Speech;
   share: ShareLabels;
   easy: EasyLabels;
+  /** "Put Mizan on your phone", offered with the answer. */
+  phone: PhoneLabels;
   /** Real needs near you are listed (English for now). */
   neighbours?: boolean;
   locale: Locale;
@@ -173,6 +183,7 @@ export default function GuidedZakat({
         speech={speech}
         share={share}
         easy={easy}
+        phone={phone}
         neighbours={neighbours}
         locale={locale}
       />
@@ -188,6 +199,7 @@ export default function GuidedZakat({
       speech={speech}
       share={share}
       easy={easy}
+      phone={phone}
       neighbours={neighbours}
       locale={locale}
     />
@@ -202,6 +214,7 @@ function Guide({
   speech,
   share,
   easy,
+  phone,
   neighbours = false,
   locale,
 }: {
@@ -212,6 +225,8 @@ function Guide({
   speech: Speech;
   share: ShareLabels;
   easy: EasyLabels;
+  /** "Put Mizan on your phone", offered with the answer. */
+  phone: PhoneLabels;
   /** Real needs near you are listed (English for now). */
   neighbours?: boolean;
   locale: Locale;
@@ -715,6 +730,7 @@ function Guide({
           onGiven={(v) => update({ given: v })}
           share={share}
           easy={easy}
+          phone={phone}
           neighbours={neighbours}
           guessed={[...guessed].map((k) =>
             k === "more" ? m.have.more : k === "debts" ? calc.debtsDueNow : calc.fields[k].label,
@@ -1026,6 +1042,7 @@ function Result({
   also,
   share,
   easy,
+  phone,
   neighbours,
   guessed,
 }: {
@@ -1043,6 +1060,8 @@ function Result({
   also: Set<Also> | null;
   share: ShareLabels;
   easy: EasyLabels;
+  /** "Put Mizan on your phone", offered with the answer. */
+  phone: PhoneLabels;
   neighbours: boolean;
   /** What they marked as a guess, by name. */
   guessed: string[];
@@ -1198,6 +1217,7 @@ function Result({
             <p className="mt-2 text-xs text-sage">{calc.keepMineBody}</p>
           </div>
         ) : null}
+        <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
       </div>
 
       <details className="border-t border-mist pt-4">
