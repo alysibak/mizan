@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { createClient } from "@libsql/client";
 import { expect, type Page } from "@playwright/test";
 
 // Email is on in the test server, written to this file instead of sent (see
@@ -108,6 +109,33 @@ export async function registerAndSetUp(
   await page.fill("#aamount", opts.amount);
   await page.click("text=Add and finish");
   await page.waitForURL(/\/dashboard/);
+}
+
+/** Register and finish setup without adding anything, as someone who skips that step. */
+export async function registerWithNothing(page: Page, email: string) {
+  await registerOnly(page, email);
+  await page.click("#change-currency");
+  await page.selectOption("#currency", "CAD");
+  await setPrices(page, "120", "1.5");
+  await page.click("button:has-text('Continue')");
+  await page.click("text=Skip for now");
+  await page.waitForURL(/\/dashboard/);
+}
+
+/**
+ * Make an account's gold and silver prices look saved `days` ago. The test
+ * server's clock cannot be moved, so its database is changed instead.
+ */
+export async function agePrices(email: string, days: number) {
+  const db = createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}` });
+  try {
+    await db.execute({
+      sql: "update settings set metals_updated_at = ? where user_id = (select id from users where email = ?)",
+      args: [new Date(Date.now() - days * 86_400_000).toISOString(), email.toLowerCase()],
+    });
+  } finally {
+    db.close();
+  }
 }
 
 /**

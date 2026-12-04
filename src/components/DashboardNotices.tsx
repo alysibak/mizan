@@ -121,45 +121,40 @@ export default function DashboardNotices({
         </section>
       ) : null}
 
+      {/* One big button does it; typing prices by hand, or leaving it for now, stays small. */}
       {top && metalsStale && !metalsHidden ? (
-        <section className="border border-brass/40 bg-brass/5 px-5 py-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="eyebrow">
-                {metalsReason === "aged"
-                  ? "Gold and silver prices are old"
-                  : "Check gold and silver prices"}
-              </p>
-              <p className="mt-1 text-sm text-sage">
-                {metalsReason === "aged"
-                  ? `They were saved ${metalsAgeDays ?? "30+"} days ago. Prices move, and the minimum (nisab) moves with them.`
-                  : "The minimum (nisab) is a weight of gold or silver, so Mizan needs today’s prices to know it."}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  disabled={updating}
-                  onClick={() => void applyTodaysPrices()}
-                >
-                  {updating ? "Fetching today’s prices…" : "Use today’s prices"}
-                </button>
-                <Link href="/settings#metal-prices" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
-                  Type them in myself
-                </Link>
-              </div>
-              {priceError ? (
-                <p className="mt-2 text-sm text-danger" role="alert">
-                  {priceError}
-                </p>
-              ) : null}
-            </div>
+        <section aria-labelledby="prices-title" className="border border-brass/40 bg-brass/5 px-5 py-5">
+          <h2 id="prices-title" className="font-serif text-xl text-ink">
+            {metalsReason === "aged" ? "Update gold and silver prices" : "Get today’s gold and silver prices"}
+          </h2>
+          <p className="mt-1 text-base text-sage">
+            {metalsReason === "aged"
+              ? `The prices Mizan has are from ${metalsAgeDays ?? "30+"} days ago. Prices move, and so does the minimum (nisab).`
+              : "The minimum (nisab) is a weight of gold or silver, so Mizan needs today’s prices to know it."}
+          </p>
+          <button
+            type="button"
+            className="btn-primary mt-4 w-full py-3 text-base sm:w-auto"
+            disabled={updating}
+            onClick={() => void applyTodaysPrices()}
+          >
+            {updating ? "Getting today’s prices…" : "Use today’s prices"}
+          </button>
+          {priceError ? (
+            <p className="mt-2 text-sm text-danger" role="alert">
+              {priceError}
+            </p>
+          ) : null}
+          <div className="mt-2 flex flex-wrap items-center gap-x-6">
+            <Link href="/settings#metal-prices" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
+              Type them in myself
+            </Link>
             <button
               type="button"
-              className="inline-flex min-h-[44px] shrink-0 items-center px-2 text-sm text-sage hover:text-ink"
+              className="inline-flex min-h-[44px] items-center text-sm text-sage hover:text-ink"
               onClick={() => setMetalsHidden(true)}
             >
-              Dismiss
+              Not now
             </button>
           </div>
         </section>

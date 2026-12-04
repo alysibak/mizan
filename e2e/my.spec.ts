@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { PASSWORD, asNewVisitor, registerAndSetUp, uniqueEmail, untilInteractive } from "./helpers";
+import {
+  PASSWORD,
+  agePrices,
+  asNewVisitor,
+  registerAndSetUp,
+  registerWithNothing,
+  uniqueEmail,
+  untilInteractive,
+} from "./helpers";
 
 // My zakat: one person's zakat year, fed by every page and kept on the phone.
 
@@ -201,6 +209,41 @@ test("someone already signed in adds what they worked out on this phone to the l
   await expect(page.getByText("Food bank").first()).toBeVisible();
   await page.goto("/dashboard");
   await expect(page.getByText("You have figures on this phone")).toHaveCount(0);
+});
+
+test("with nothing added yet, Home offers what this phone worked out, and asks about prices once there is something to weigh", async ({
+  page,
+}) => {
+  const email = uniqueEmail("empty");
+  await registerWithNothing(page, email);
+  await agePrices(email, 55);
+
+  // One step to take, and nothing yet to weigh or price.
+  await page.goto("/dashboard");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Nothing added yet");
+  await expect(main.getByRole("link", { name: "Add what I own", exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: /gold and silver prices/ })).toHaveCount(0);
+
+  // Worked out on the calculator first: Home offers those figures instead, in one tap.
+  await page.goto("/calculator");
+  await untilInteractive(page, "#calc-currency");
+  await page.selectOption("#calc-currency", "CAD");
+  await page.fill("#calc-cash", "2000");
+  await page.fill("#calc-bank", "9000");
+  await page.goto("/dashboard");
+  const card = main.getByRole("region", { name: "You worked these out on this phone" });
+  await expect(card.getByRole("checkbox")).toHaveCount(2);
+  await expect(main.getByRole("link", { name: "Add what I own", exact: true })).toHaveCount(0);
+  await card.getByRole("button", { name: "Add them to my account" }).click();
+  await expect(main.getByRole("heading", { level: 1 })).not.toHaveText("Nothing added yet");
+  await expect(page.getByText("You have figures on this phone")).toHaveCount(0);
+
+  // Now the prices matter: how old they are, and one tap for today's.
+  const prices = main.getByRole("region", { name: "Update gold and silver prices" });
+  await expect(prices).toContainText("from 55 days ago");
+  await prices.getByRole("button", { name: "Use today’s prices" }).click();
+  await expect(prices).toHaveCount(0);
 });
 
 test("what is left can be spread over the months before the zakat day, with a reminder each month", async ({ page }) => {

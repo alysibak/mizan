@@ -81,6 +81,15 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   phones are mostly in English. Linked from the home page, the guide's
   answer, the Menu, the footer and the install hint; hidden once Mizan
   already opens from the home screen.
+- Home with nothing added yet shows one step. If this phone holds figures
+  from the calculator or My zakat, it shows them with one button to add them
+  (`FromThisPhone` with `place="home"`); otherwise it shows "Add what I own".
+  The old-prices notice, the price item in the getting-started list and the
+  scale wait until something is added, since there is nothing to weigh before
+  then. Once something is added, the notice has a plain title and one big
+  "Use today’s prices" button. `agePrices` in `e2e/helpers.ts` backdates an
+  account's saved prices in the test database, because the test server's
+  clock cannot be moved.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
