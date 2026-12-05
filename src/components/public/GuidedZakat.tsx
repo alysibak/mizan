@@ -1226,7 +1226,7 @@ function Result({
               {neighbours ? (
                 <li>
                   <Link href="/neighbours?zakat=1" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
-                    Give to a family near you →
+                    Give it to a family near you →
                   </Link>
                 </li>
               ) : null}
