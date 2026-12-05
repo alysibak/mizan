@@ -109,7 +109,7 @@ const tr: Messages = {
       currency: "Para birimi",
     },
     trustLine:
-      "Ücretsiz · Reklamsız · Banka bağlantısı yok · Verilerinizi istediğiniz zaman dışa aktarın veya silin",
+      "Ücretsiz · Reklamsız · Banka bağlantısı yok",
     sample: {
       aria: "Örnek bir zekât sonucu",
       due: "Ödenecek zekât",
@@ -479,6 +479,7 @@ const tr: Messages = {
     },
     howWorked: "Nasıl hesaplandı",
     difference: "Farkı ne?",
+    help: "Neler sayılır?",
     byWeight: "Ağırlığını biliyorum",
     byValue: "Değerini biliyorum",
     grams: "Gram olarak ağırlık",
@@ -566,7 +567,6 @@ const tr: Messages = {
       above: "Bu nisabın ({nisab}) üzerinde, bu yüzden zekât farz: {net} tutarının {rate} kadarı {zakat} eder.",
       below: "Bu nisabın ({nisab}) altında, bu yüzden şu an zekât gerekmiyor.",
       hawl: "Bu, en az nisap kadar mala bütün bir hicri yıl sahip olduğunuz varsayımıyladır. Değilse zekât henüz farz olmamıştır.",
-      doTitle: "Şimdi neler yapabilirsiniz",
       reminder: "Gelecek yıl bana hatırlat",
       reminderHint: "Takviminize {date} tarihini ekler: bugünden bir hicri yıl sonrası.",
       reminderHintDay: "Takviminize {date} tarihini ekler: zekât gününüz.",

@@ -1,0 +1,30 @@
+"use client";
+
+import { useState, type InputHTMLAttributes } from "react";
+
+/**
+ * A password box with "Show" inside it. On a phone, a password typed unseen
+ * is where many people slip, and they find out only when it no longer opens
+ * their account. The button says what it will do, in words and to a screen
+ * reader alike.
+ */
+export default function PasswordField({
+  className = "field",
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <input {...props} type={shown ? "text" : "password"} className={`${className} pe-20`} />
+      <button
+        type="button"
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-controls={props.id}
+        onClick={() => setShown((s) => !s)}
+        className="absolute inset-y-0 end-0 flex min-w-[4.5rem] items-center justify-center px-3 text-sm font-medium text-pine underline-offset-2 hover:underline"
+      >
+        {shown ? "Hide" : "Show"}
+      </button>
+    </div>
+  );
+}

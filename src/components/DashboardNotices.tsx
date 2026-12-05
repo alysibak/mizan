@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { sendJson } from "@/lib/client-fetch";
 import InstallHint, { useInstallHint } from "@/components/InstallHint";
+import { usePhoneHasFigures } from "@/components/FromThisPhone";
 
 const CHECKLIST_KEY = "mizan-checklist-dismissed";
 
@@ -44,6 +45,9 @@ export default function DashboardNotices({
   const install = useInstallHint().show;
   const [updating, setUpdating] = useState(false);
   const [priceError, setPriceError] = useState<string | null>(null);
+  // One thing to do at a time: figures waiting on this phone come before "add more".
+  const phoneFigures = usePhoneHasFigures();
+  const welcomeShown = welcome && !phoneFigures;
 
   /** Fetch today's gold and silver prices and save them, in one tap. */
   async function applyTodaysPrices() {
@@ -91,13 +95,13 @@ export default function DashboardNotices({
   const bottom = part !== "top";
 
   const shown =
-    (top && (welcome || (metalsStale && !metalsHidden))) ||
+    (top && (welcomeShown || (metalsStale && !metalsHidden))) ||
     (bottom && (checklistShown || installShown));
   if (!shown) return null;
 
   return (
     <div className="space-y-6">
-      {top && welcome ? (
+      {top && welcomeShown ? (
         <section className="border border-pine/40 bg-pine/5 px-5 py-5">
           <p className="eyebrow text-pine">Ready</p>
           <p className="mt-1 font-serif text-xl text-ink">You are set up.</p>

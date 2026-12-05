@@ -866,6 +866,7 @@ export function GivenTracker({
   onChange,
   m,
   intl,
+  className = "mt-5 border-t border-mist pt-2",
 }: {
   id: string;
   due: number;
@@ -877,6 +878,8 @@ export function GivenTracker({
   m: CalcMessages;
   /** The page's number format, to say a large amount in words. */
   intl?: string;
+  /** Where it sits: by default under a rule, after what comes before it. */
+  className?: string;
 }) {
   const given = parseAmount(value, decimal);
   const left = Math.max(0, due - given);
@@ -885,7 +888,7 @@ export function GivenTracker({
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="mt-5 border-t border-mist pt-2"
+      className={className}
       open={opened || given > 0}
       onToggle={(e) => setOpened(e.currentTarget.open)}
     >

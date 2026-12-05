@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Settings } from "@/db/schema";
 import { categoryForMadhhab, parseMadhhab, type Madhhab } from "@/lib/madhhab";
@@ -123,6 +122,8 @@ function Wizard({
   // not add it twice. The calculator's holdings and debts are tracked apart
   // for the same reason: a retry sends only what has not landed yet.
   const [assetSaved, setAssetSaved] = useState(false);
+  // With the calculator's figures on offer, adding something by hand waits to be asked for.
+  const [addOwn, setAddOwn] = useState(false);
   const [carriedAssets, setCarriedAssets] = useState(false);
   const [carriedDebts, setCarriedDebts] = useState(0);
   const [carriedPayments, setCarriedPayments] = useState(0);
@@ -272,11 +273,13 @@ function Wizard({
 
   const showPriceFields = editPrices || lookup === "failed" || (lookup === "idle" && !pricesKnown);
 
+  const offerCarry = Boolean(carry && !assetSaved && !addOwn);
+
   return (
     <div className="space-y-8">
       <header>
         <h1 className="font-serif text-3xl text-ink">{name}, let’s set up your account</h1>
-        <p className="mt-2 text-base text-sage">Two short steps. You can change any of it later.</p>
+        <p className="mt-2 text-base text-sage">You can change it later.</p>
       </header>
 
       <ol className="flex gap-2" aria-label="Steps">
@@ -380,7 +383,7 @@ function Wizard({
             <p className="text-base text-sage">
               {mine.zakatDay
                 ? `From My zakat: your zakat day, ${mine.zakatDay.day} ${HIJRI_MONTHS[mine.zakatDay.month - 1]}.`
-                : "Most people keep 1 Ramadan. It is filled in; change it if yours is different."}
+                : "Most people use 1 Ramadan."}
             </p>
             <div className="max-w-xs">
               <label className="label mb-1.5" htmlFor="hawl">
@@ -398,13 +401,6 @@ function Wizard({
               ) : null}
             </div>
           </div>
-
-          <p className="text-sm text-sage">
-            Mizan adds up what you enter. For your own case, ask someone of knowledge you trust.{" "}
-            <Link href="/method" className="text-pine hover:underline" target="_blank">
-              How it works
-            </Link>
-          </p>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <button
@@ -433,7 +429,7 @@ function Wizard({
       {step === 1 && (
         <section className="space-y-5">
           <h2 className="font-serif text-2xl text-ink">What do you have?</h2>
-          {carry && !assetSaved ? (
+          {offerCarry && carry ? (
             <div className="border border-pine/40 bg-pine/5 px-4 py-4">
               <p className="text-base font-medium text-ink">From your calculator</p>
               <ul className="mt-2 space-y-1 text-sm">
@@ -468,7 +464,7 @@ function Wizard({
               ) : null}
               <button
                 type="button"
-                className="btn-primary mt-4 w-full sm:w-auto"
+                className="btn-primary mt-4 w-full py-3 text-base sm:w-auto"
                 disabled={busy}
                 onClick={() => finish("calculator")}
               >
@@ -476,86 +472,114 @@ function Wizard({
               </button>
             </div>
           ) : null}
-          <p className="text-base text-sage">
-            {carry && !assetSaved ? "Or start with one thing." : "Start with one thing."} You can add the rest on
-            What I own.
-          </p>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="What it is">
-            {FIRST_KINDS.map(({ value, label, Icon }) => {
-              const on = assetCategory === value;
-              return (
-                <li key={value}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setAssetCategory(value)}
-                    className={
-                      "flex h-full min-h-[84px] w-full flex-col items-center justify-center gap-2 border-2 px-2 py-3 text-center transition " +
-                      (on ? "border-pine bg-pine/10" : "border-mist bg-surface hover:border-sage")
-                    }
-                  >
-                    <Icon className={"h-7 w-7 " + (on ? "text-pine" : "text-sage")} />
-                    <span className="text-sm font-medium leading-snug text-ink">{label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="label mb-1.5" htmlFor="aamount">
-                How much ({currency})
-              </label>
-              <input
-                id="aamount"
-                type="number"
-                inputMode="decimal"
-                step="0.01"
-                min="0"
-                className="field nums"
-                value={assetAmount}
-                onChange={(e) => setAssetAmount(e.target.value)}
-                placeholder="0"
-              />
+          {offerCarry ? (
+            // One big button: the figures already worked out. Typing something
+            // else, skipping, or going back stay small underneath.
+            <div className="flex flex-col items-start gap-1">
+              <button
+                type="button"
+                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
+                onClick={() => setAddOwn(true)}
+              >
+                Add something else instead
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
+                disabled={busy}
+                onClick={() => finish(false)}
+              >
+                Skip for now
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-[44px] items-center text-base text-sage underline-offset-2 hover:underline"
+                onClick={() => go(0)}
+              >
+                Back
+              </button>
             </div>
-            <div>
-              <label className="label mb-1.5" htmlFor="alabel">
-                Name it (optional)
-              </label>
-              <input
-                id="alabel"
-                className="field"
-                value={assetLabel}
-                onChange={(e) => setAssetLabel(e.target.value)}
-                placeholder={FIRST_KINDS.find((k) => k.value === assetCategory)?.label}
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <button
-              type="button"
-              className="btn-primary w-full py-3 text-base sm:order-2 sm:w-auto"
-              disabled={busy}
-              onClick={() => finish(true)}
-            >
-              {busy ? "Saving…" : "Add and finish"}
-            </button>
-            <button
-              type="button"
-              className="btn-ghost sm:order-1"
-              disabled={busy}
-              onClick={() => finish(false)}
-            >
-              Skip for now
-            </button>
-            <button
-              type="button"
-              className="min-h-[44px] text-base text-pine underline-offset-2 hover:underline sm:order-3"
-              onClick={() => go(0)}
-            >
-              Back
-            </button>
-          </div>
+          ) : (
+            <>
+              <p className="text-base text-sage">Start with one thing.</p>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="What it is">
+                {FIRST_KINDS.map(({ value, label, Icon }) => {
+                  const on = assetCategory === value;
+                  return (
+                    <li key={value}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setAssetCategory(value)}
+                        className={
+                          "flex h-full min-h-[84px] w-full flex-col items-center justify-center gap-2 border-2 px-2 py-3 text-center transition " +
+                          (on ? "border-pine bg-pine/10" : "border-mist bg-surface hover:border-sage")
+                        }
+                      >
+                        <Icon className={"h-7 w-7 " + (on ? "text-pine" : "text-sage")} />
+                        <span className="text-sm font-medium leading-snug text-ink">{label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label mb-1.5" htmlFor="aamount">
+                    How much ({currency})
+                  </label>
+                  <input
+                    id="aamount"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    className="field nums"
+                    value={assetAmount}
+                    onChange={(e) => setAssetAmount(e.target.value)}
+                    placeholder="0"
+                  />
+                </div>
+                <div>
+                  <label className="label mb-1.5" htmlFor="alabel">
+                    Name it (optional)
+                  </label>
+                  <input
+                    id="alabel"
+                    className="field"
+                    value={assetLabel}
+                    onChange={(e) => setAssetLabel(e.target.value)}
+                    placeholder={FIRST_KINDS.find((k) => k.value === assetCategory)?.label}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <button
+                  type="button"
+                  className="btn-primary w-full py-3 text-base sm:order-2 sm:w-auto"
+                  disabled={busy}
+                  onClick={() => finish(true)}
+                >
+                  {busy ? "Saving…" : "Add and finish"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost sm:order-1"
+                  disabled={busy}
+                  onClick={() => finish(false)}
+                >
+                  Skip for now
+                </button>
+                <button
+                  type="button"
+                  className="min-h-[44px] text-base text-pine underline-offset-2 hover:underline sm:order-3"
+                  onClick={() => (carry && !assetSaved ? setAddOwn(false) : go(0))}
+                >
+                  Back
+                </button>
+              </div>
+            </>
+          )}
         </section>
       )}
     </div>

@@ -30,6 +30,13 @@ function usePhoneFigures() {
   return { ledger, payments, currency: draft?.currency ?? null, any: Boolean(ledger) || payments.length > 0 };
 }
 
+/** Whether this phone holds figures the account could take, once known. */
+export function usePhoneHasFigures(): boolean {
+  const hydrated = useHydrated();
+  const { any } = usePhoneFigures();
+  return hydrated && any;
+}
+
 /**
  * The dashboard's one line: figures worked out on the public pages are
  * waiting on this phone, and the holdings page can bring them in.

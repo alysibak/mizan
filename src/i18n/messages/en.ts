@@ -118,7 +118,7 @@ const en = {
       exact: "Get the exact answer, step by step",
       currency: "Money",
     },
-    trustLine: "Free · No ads · No bank linking · Export or delete your data at any time",
+    trustLine: "Free · No ads · No bank linking",
     sample: {
       aria: "An example zakat result",
       due: "Zakat due",
@@ -513,6 +513,8 @@ const en = {
     },
     howWorked: "How it was worked out",
     difference: "What’s the difference?",
+    /** The fold that holds a question's explanation, for those who want it. */
+    help: "What to count",
     byWeight: "I know the weight",
     byValue: "I know what it’s worth",
     grams: "Weight in grams",
@@ -608,7 +610,6 @@ const en = {
       above: "That is above nisab ({nisab}), so zakat is due: {rate} of {net} is {zakat}.",
       below: "That is below nisab ({nisab}), so no zakat is due now.",
       hawl: "This assumes you have had at least nisab for a whole Islamic year. If not, zakat is not due yet.",
-      doTitle: "What you can do now",
       reminder: "Remind me next year",
       reminderHint: "Adds {date} to your calendar: one Islamic year from today.",
       reminderHintDay: "Adds {date} to your calendar: your zakat day.",

@@ -109,7 +109,7 @@ const ms: Messages = {
       currency: "Mata wang",
     },
     trustLine:
-      "Percuma · Tiada iklan · Tiada sambungan bank · Eksport atau padam data anda bila-bila masa",
+      "Percuma · Tiada iklan · Tiada sambungan bank",
     sample: {
       aria: "Contoh keputusan zakat",
       due: "Zakat wajib",
@@ -477,6 +477,7 @@ const ms: Messages = {
     },
     howWorked: "Cara ia dikira",
     difference: "Apa bezanya?",
+    help: "Apa yang perlu dikira?",
     byWeight: "Saya tahu beratnya",
     byValue: "Saya tahu nilainya",
     grams: "Berat dalam gram",
@@ -564,7 +565,6 @@ const ms: Messages = {
       above: "Itu melebihi nisab ({nisab}), jadi zakat wajib: {rate} daripada {net} ialah {zakat}.",
       below: "Itu di bawah nisab ({nisab}), jadi tiada zakat sekarang.",
       hawl: "Ini dengan andaian anda telah memiliki sekurang-kurangnya senisab selama setahun Hijrah penuh. Jika belum, zakat belum wajib.",
-      doTitle: "Apa yang boleh anda lakukan sekarang",
       reminder: "Ingatkan saya tahun depan",
       reminderHint: "Menambah {date} ke kalendar anda: setahun Hijrah dari hari ini.",
       reminderHintDay: "Menambah {date} ke kalendar anda: hari zakat anda.",

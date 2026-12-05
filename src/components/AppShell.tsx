@@ -32,7 +32,7 @@ export default function AppShell({
   const en = messagesFor("en");
   const menu: MenuProps = {
     labels: { open: en.common.menu.open, close: en.common.menu.close },
-    groups: siteDirectory("en"),
+    groups: siteDirectory("en", { account: true }),
     search: { action: "/ask", label: en.ask.searchLabel, placeholder: en.ask.placeholder, button: en.ask.nav },
     largerText: en.common.largerText,
     report: { href: "/report", label: en.common.report.nav },

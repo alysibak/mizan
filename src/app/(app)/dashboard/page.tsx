@@ -248,9 +248,6 @@ export default async function DashboardPage({
                 style={{ width: `${Math.round(hawl.progress * 100)}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-sage">
-              Your zakat year began {formatHijri(hawl.startDate, calendar)}.
-            </p>
             <div className="mt-3">
               <HawlCalendarLink dueDate={hawl.dueDate.toISOString().slice(0, 10)} />
             </div>
@@ -259,25 +256,6 @@ export default async function DashboardPage({
           <p className="mt-3 text-sm text-sage">Not set yet.</p>
         )}
       </section>
-
-      <EverythingElse currency={c} />
-
-      {/* The demo is read-only: a to-do list there could not be done. */}
-      {isDemoUser(user) ? null : (
-        <DashboardNotices
-          items={checklist}
-          welcome={welcome === "1"}
-          part="bottom"
-        />
-      )}
-
-      {lastLetter ? (
-        <LastLetterCard
-          snapshotId={lastLetter.id}
-          takenAt={lastLetter.takenAt}
-          letter={lastLetter.letter}
-        />
-      ) : null}
 
       {/* Only near the zakat day: until then it is one more thing to read. */}
       {!empty && hawl && !dueNow && (hawl.isComplete || hawl.remainingDays <= 30) && (
@@ -300,6 +278,26 @@ export default async function DashboardPage({
           </div>
         </section>
       )}
+
+      {/* The demo is read-only: a to-do list there could not be done. */}
+      {isDemoUser(user) ? null : (
+        <DashboardNotices
+          items={checklist}
+          welcome={welcome === "1"}
+          part="bottom"
+        />
+      )}
+
+      {lastLetter ? (
+        <LastLetterCard
+          snapshotId={lastLetter.id}
+          takenAt={lastLetter.takenAt}
+          letter={lastLetter.letter}
+        />
+      ) : null}
+
+      {/* The rest of Mizan, after everything to do here. */}
+      <EverythingElse currency={c} />
 
       <EasyCheck page="account" locale="en" m={messagesFor("en").common.easy} />
       <EstimateBanner />

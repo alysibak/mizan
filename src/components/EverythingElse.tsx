@@ -55,7 +55,7 @@ export default function EverythingElse({ currency }: { currency: string }) {
               <Link
                 href={href}
                 className={
-                  "flex h-full min-h-[112px] flex-col gap-2 border px-3 py-3 transition hover:border-pine " +
+                  "flex h-full min-h-[96px] flex-col gap-2 border px-3 py-3 transition hover:border-pine " +
                   (isKept ? "border-pine/40 bg-pine/5" : "border-mist bg-surface")
                 }
               >
@@ -66,7 +66,7 @@ export default function EverythingElse({ currency }: { currency: string }) {
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="block text-base font-medium leading-snug text-ink">{title}</span>
-                <span className="block text-sm text-sage nums">{status}</span>
+                {isKept ? <span className="block text-sm text-sage nums">{status}</span> : null}
               </Link>
             </li>
           );

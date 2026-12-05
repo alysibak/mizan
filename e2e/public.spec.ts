@@ -253,7 +253,9 @@ test("the step-by-step guide explains each step and ends with things to do", asy
   await page.fill("#guide-cash", "2000");
   await page.getByRole("button", { name: "Next" }).click();
   await page.fill("#guide-bank", "18000");
-  await page.getByText("What’s the difference?").click();
+  // What to count is folded under the box, for those who want it.
+  await expect(page.getByText(/Interest is different/)).toBeHidden();
+  await page.getByText("What to count").click();
   await expect(page.getByText(/Interest is different/)).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
 
@@ -300,6 +302,45 @@ test("the step-by-step guide explains each step and ends with things to do", asy
   await expect(page.locator("#calc-given")).toHaveValue("493.75");
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
+});
+
+test("the guide keeps Next in reach, moves on from the keyboard, and ends with two big buttons", async ({ page, isMobile }) => {
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  await page.goto("/guide");
+  const next = page.getByRole("button", { name: "Next" });
+  // However many pictures, Next stays on a phone's screen.
+  if (isMobile) await expect(next).toBeInViewport();
+  await page.getByRole("button", { name: "Cash in hand" }).click();
+  await page.getByRole("button", { name: "Money in the bank" }).click();
+  await next.click();
+  await expect(page.getByRole("heading", { name: "How much cash do you have?" })).toBeFocused();
+  if (isMobile) await expect(next).toBeInViewport();
+
+  // The keyboard's own key does what Next does.
+  await page.fill("#guide-cash", "2000");
+  await page.locator("#guide-cash").press("Enter");
+  await expect(page.getByRole("heading", { name: "How much is in your bank accounts?" })).toBeFocused();
+
+  // "I don’t have this" sits by the box with "I’m not sure", and empties it.
+  await page.fill("#guide-bank", "500");
+  await page.getByRole("button", { name: "I don’t have this" }).click();
+  await expect(page.getByRole("heading", { name: "Do you owe money that is due now?" })).toBeFocused();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator("#guide-bank")).toHaveValue("");
+  await next.click();
+  await page.getByRole("button", { name: "Show my zakat" }).click();
+
+  // The answer, then two big buttons: who to give it to, and a reminder.
+  // The working and giving in parts are folded away below them.
+  await expect(page.getByRole("heading", { name: /Your zakat is \S*50\b/ })).toBeVisible();
+  const who = page.getByRole("link", { name: "Who can receive zakat?" });
+  await expect(who).toHaveCount(1);
+  await expect(who).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remind me next year" })).toBeVisible();
+  await expect(page.getByText(/Everything you counted comes to/)).toBeHidden();
+  await expect(page.locator("#guide-given")).toBeHidden();
+  await expect(page.getByText("Giving it in parts?")).toBeVisible();
+  await expect(page.getByRole("region", { name: "What you can do now" })).toHaveCount(0);
 });
 
 test("who can receive zakat: each person answered, the reason a tap away", async ({ page }) => {

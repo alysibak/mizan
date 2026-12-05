@@ -105,6 +105,10 @@ export async function registerAndSetUp(
   await setPrices(page, opts.gold ?? "120", opts.silver ?? "1.5");
   await page.fill("#hawl", opts.hawlStart);
   await page.click("button:has-text('Continue')");
+  // Figures already on this phone are offered first; these accounts add their own.
+  const instead = page.getByRole("button", { name: "Add something else instead" });
+  await expect(page.locator("#alabel").or(instead).first()).toBeVisible();
+  if (await instead.isVisible()) await instead.click();
   await page.fill("#alabel", "Chequing");
   await page.fill("#aamount", opts.amount);
   await page.click("text=Add and finish");

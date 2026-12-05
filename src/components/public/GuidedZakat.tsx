@@ -38,6 +38,7 @@ import {
   IconChart,
   IconCoins,
   IconGoldBar,
+  IconHeart,
   IconReceipt,
   IconNecklace,
   IconShop,
@@ -748,7 +749,7 @@ function Guide({
       : [title, typeof body === "string" ? body : ""].filter(Boolean).join(". ");
 
   return (
-    <section ref={card} aria-labelledby="guide-step" className="card scroll-mt-20 p-5 sm:p-8">
+    <section ref={card} aria-labelledby="guide-step" className="card p-5 sm:p-8">
       {step !== "result" ? (
         <div>
           <div className="flex flex-wrap items-center justify-between gap-x-4">
@@ -819,86 +820,129 @@ function Guide({
         </h2>
         <ReadAloud className="mt-1" text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} />
       </div>
-      {body ? <p className="mt-3 text-base leading-relaxed text-sage">{body}</p> : null}
-      {difference ? (
-        <details className="mt-4 border-s-2 border-brass/60 ps-3">
-          <summary className="cursor-pointer text-sm font-medium text-pine">{m.difference}</summary>
-          <p className="mt-2 text-base leading-relaxed text-sage">{difference}</p>
+      {/* A question about an amount shows only the question and its box; what
+          to count, and the differences scholars or banks make, are one tap
+          away (and read out by Listen). */}
+      {isUnsure(step) && (body || difference) ? (
+        <details className="mt-2">
+          <summary className="cursor-pointer py-2 text-base font-medium text-pine">{m.help}</summary>
+          <div className="mt-1 space-y-3 border-s-2 border-brass/60 ps-3 text-base leading-relaxed text-sage">
+            {body ? <p>{body}</p> : null}
+            {difference ? <p>{difference}</p> : null}
+          </div>
         </details>
-      ) : null}
+      ) : (
+        <>
+          {body ? <p className="mt-3 text-base leading-relaxed text-sage">{body}</p> : null}
+          {difference ? (
+            <details className="mt-4 border-s-2 border-brass/60 ps-3">
+              <summary className="cursor-pointer text-sm font-medium text-pine">{m.difference}</summary>
+              <p className="mt-2 text-base leading-relaxed text-sage">{difference}</p>
+            </details>
+          ) : null}
+        </>
+      )}
 
-      {fields}
+      {step === "result" ? (
+        fields
+      ) : (
+        // A form, so the keyboard's own Go key does what Next does.
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            go(at + 1);
+          }}
+          onKeyDown={nextBoxOnEnter}
+        >
+          {fields}
 
-      {/* Not knowing an amount is common: a tip for this kind of wealth, and the
-          amount kept as a guess, named again in the answer. */}
-      {isUnsure(step) ? (
-        unsureOpen === step || guessed.has(step) ? (
-          <div className="mt-5 space-y-2 border-s-4 border-brass bg-brass/5 px-4 py-3" role="note">
-            <p className="text-base leading-relaxed text-ink">{m.unsure[step]}</p>
-            <p className="text-base leading-relaxed text-sage">{m.guess.tip}</p>
-            <p className="flex flex-wrap items-center gap-x-3 text-base">
-              <span className="font-medium text-brassDeep">✓ {m.guess.marked}</span>
+          {/* Not knowing an amount is common: a tip for this kind of wealth, and the
+              amount kept as a guess, named again in the answer. */}
+          {isUnsure(step) && (unsureOpen === step || guessed.has(step)) ? (
+            <div className="mt-5 space-y-2 border-s-4 border-brass bg-brass/5 px-4 py-3" role="note">
+              <p className="text-base leading-relaxed text-ink">{m.unsure[step]}</p>
+              <p className="text-base leading-relaxed text-sage">{m.guess.tip}</p>
+              <p className="flex flex-wrap items-center gap-x-3 text-base">
+                <span className="font-medium text-brassDeep">✓ {m.guess.marked}</span>
+                <button
+                  type="button"
+                  className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline"
+                  onClick={() => {
+                    const next = new Set(guessed);
+                    next.delete(step);
+                    setGuessed(next);
+                    setUnsureOpen(null);
+                  }}
+                >
+                  {m.guess.undo}
+                </button>
+              </p>
+            </div>
+          ) : null}
+
+          {/* The two other answers to the question, beside it: not sure, or none. */}
+          {skippable ? (
+            <div className="mt-4 flex flex-wrap items-center gap-x-6">
+              {isUnsure(step) && !(unsureOpen === step || guessed.has(step)) ? (
+                <button
+                  type="button"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-base font-medium text-pine underline-offset-2 hover:underline"
+                  onClick={() => {
+                    setGuessed(new Set(guessed).add(step));
+                    setUnsureOpen(step);
+                  }}
+                >
+                  <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-pine text-sm">
+                    ?
+                  </span>
+                  {m.notSure}
+                </button>
+              ) : null}
               <button
                 type="button"
-                className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline"
-                onClick={() => {
-                  const next = new Set(guessed);
-                  next.delete(step);
-                  setGuessed(next);
-                  setUnsureOpen(null);
-                }}
+                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
+                onClick={skip}
               >
-                {m.guess.undo}
+                {m.skip}
               </button>
-            </p>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-base font-medium text-pine underline-offset-2 hover:underline"
-            onClick={() => {
-              setGuessed(new Set(guessed).add(step));
-              setUnsureOpen(step);
-            }}
-          >
-            <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-pine text-sm">
-              ?
-            </span>
-            {m.notSure}
-          </button>
-        )
-      ) : null}
+            </div>
+          ) : null}
 
-      {/* The answer has its own "Change my answers"; a Back under it as well
-          would be one more button that does nearly the same thing. */}
-      {step === "result" ? null : (
-        <div className="mt-8 flex flex-col gap-2 border-t border-mist pt-5 sm:flex-row sm:items-center sm:gap-3">
-          {/* On a phone, Next is full width and comes first, under the thumb. */}
-          <button
-            type="button"
-            className="btn-primary w-full px-6 py-3 text-base sm:order-2 sm:w-auto"
-            onClick={() => go(at + 1)}
-          >
-            {steps[at + 1] === "result" ? m.seeResult : m.next}
-          </button>
-          {skippable ? (
-            <button
-              type="button"
-              className="min-h-[44px] text-base text-pine underline-offset-2 hover:underline sm:order-3"
-              onClick={skip}
-            >
-              {m.skip}
+          {/* Back and Next stay under the thumb on a phone, however long the
+              question; on a wider screen they sit at the end of the card. */}
+          <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex gap-3 border-t border-mist bg-paper px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:mt-8 sm:items-center sm:px-0 sm:pb-0 sm:pt-5">
+            {at > 0 ? (
+              <button type="button" className="btn-ghost shrink-0 px-5" onClick={() => go(at - 1)}>
+                {m.back}
+              </button>
+            ) : null}
+            <button type="submit" className="btn-primary min-w-0 flex-1 px-6 py-3 text-base sm:flex-none">
+              {steps[at + 1] === "result" ? m.seeResult : m.next}
             </button>
-          ) : null}
-          {at > 0 ? (
-            <button type="button" className="btn-ghost px-5 sm:order-1" onClick={() => go(at - 1)}>
-              {m.back}
-            </button>
-          ) : null}
-        </div>
+          </div>
+        </form>
       )}
     </section>
   );
+}
+
+/**
+ * Enter in a box with another box after it, on the same question, moves to
+ * that box; in the last box it answers the question, as Next does.
+ */
+function nextBoxOnEnter(e: React.KeyboardEvent<HTMLFormElement>) {
+  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+  const from = e.target;
+  if (!(from instanceof HTMLInputElement) || from.type === "checkbox" || from.type === "radio") return;
+  const boxes = Array.from(
+    e.currentTarget.querySelectorAll<HTMLInputElement>("input:not([type=checkbox]):not([type=radio]):not([type=hidden])"),
+  ).filter((box) => !box.disabled && box.offsetParent !== null);
+  const at = boxes.indexOf(from);
+  if (at >= 0 && at < boxes.length - 1) {
+    e.preventDefault();
+    boxes[at + 1].focus();
+  }
 }
 
 /** Whether a draft already holds something for this kind of wealth. */
@@ -1104,6 +1148,23 @@ function Result({
     countStep("reminder");
   }
 
+  // Counting again next year: a button with its date under it.
+  const reminder = (big: boolean) => (
+    <div>
+      <button
+        type="button"
+        className={(big ? "btn-primary" : "btn-ghost") + " w-full gap-3 py-3 text-base"}
+        onClick={remind}
+      >
+        <IconYear className="h-5 w-5" />
+        {m.result.reminder}
+      </button>
+      <p className="mt-1.5 text-sm text-sage">
+        {fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText })}
+      </p>
+    </div>
+  );
+
   const verdict = result.isDue
     ? fmt(m.result.above, {
         nisab: money(result.nisab),
@@ -1121,8 +1182,9 @@ function Result({
 
   return (
     <div className="mt-4 space-y-6">
-      {/* The answer as a picture, then in one sentence; the working is a tap away. */}
+      {/* The answer as a picture; the sums behind it are a tap away. */}
       <ResultPicture
+        bars={false}
         counted={counted}
         debts={outcome.debts}
         net={result.netZakatable}
@@ -1137,53 +1199,63 @@ function Result({
           nisab: draft.standard === "gold" ? calc.nisabGold : calc.nisabSilver,
         }}
       />
-      <p className="text-base leading-relaxed text-ink">{verdict}</p>
       {guessed.length ? (
         <p className="border-s-4 border-brass bg-brass/5 px-4 py-3 text-base leading-relaxed text-ink">
           {fmt(m.result.guessed, { items: guessed.join(", ") })}
         </p>
       ) : null}
 
+      {/* One line of advice, then the things to tap: who it can go to, and a
+          reminder for next year. */}
       {result.isDue ? (
-        <div>
-          <h3 className="font-serif text-xl text-ink">{m.result.doTitle}</h3>
-          {/* The last step, counting again in a year, is the reminder below. */}
-          <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-base leading-relaxed text-sage">
-            {calc.nextSteps.slice(0, 2).map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-          {/* My zakat and the giving guide are in English only so far. */}
+        <div className="space-y-3">
+          <p className="text-base leading-relaxed text-ink">{calc.nextSteps[1]}</p>
+          <Link href={localePath(locale, "/who-can-receive")} className="btn-primary w-full gap-3 py-3 text-base">
+            <IconHeart className="h-5 w-5" />
+            {m.result.who}
+          </Link>
+          {reminder(false)}
+          {/* The giving guide, needs near you and My zakat are in English only so far. */}
           {locale === "en" ? (
-            <div className="mt-3 flex flex-col gap-1.5">
-              <Link href="/my" className="text-base font-medium text-pine hover:underline">
-                Saved in My zakat: note what you give, and get a reminder every year →
-              </Link>
-              {neighbours ? (
-                <Link href="/neighbours?zakat=1" className="text-base font-medium text-pine hover:underline">
-                  Give it to a family near you, checked by a mosque →
+            <ul>
+              <li>
+                <Link href="/give" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
+                  Where to give it →
                 </Link>
+              </li>
+              {neighbours ? (
+                <li>
+                  <Link href="/neighbours?zakat=1" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
+                    Give to a family near you →
+                  </Link>
+                </li>
               ) : null}
-              <Link href="/give" className="text-base font-medium text-pine hover:underline">
-                Where to give it, and how to choose a charity →
-              </Link>
-            </div>
+              {signedIn ? null : (
+                <li>
+                  <Link href="/my" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
+                    Note what you give →
+                  </Link>
+                </li>
+              )}
+            </ul>
           ) : null}
-          <GivenTracker
-            id="guide-given"
-            due={result.zakatDue}
-            value={draft.given}
-            decimal={draft.decimal}
-            currency={draft.currency}
-            money={money}
-            onChange={onGiven}
-            m={calc}
-            intl={intl}
-          />
         </div>
       ) : (
-        <p className="text-base leading-relaxed text-sage">{calc.belowNext}</p>
+        <div className="space-y-3">
+          <p className="text-base leading-relaxed text-sage">{calc.belowNext}</p>
+          {reminder(true)}
+        </div>
       )}
+
+      {/* Signed in, the figures can join the account. */}
+      {signedIn ? (
+        <div className="border border-pine/40 bg-pine/5 p-4">
+          <Link href="/assets#from-phone" className="btn-ghost w-full sm:w-auto">
+            {calc.keepMineCta}
+          </Link>
+          <p className="mt-2 text-sm text-sage">{calc.keepMineBody}</p>
+        </div>
+      ) : null}
 
       {alsoNext.length ? (
         <div>
@@ -1200,110 +1272,107 @@ function Result({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="border border-mist bg-paper/60 p-4">
-          <button type="button" className="btn-primary w-full" onClick={remind}>
-            {m.result.reminder}
-          </button>
-          <p className="mt-2 text-xs text-sage">
-            {fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText })}
-          </p>
-        </div>
-        {signedIn ? (
-          <div className="border border-mist bg-paper/60 p-4">
-            <Link href="/assets#from-phone" className="btn-primary w-full">
-              {calc.keepMineCta}
+      {/* Folded: the sums, and paying in parts. */}
+      <div className="divide-y divide-mist border-y border-mist">
+        <details>
+          <summary className="cursor-pointer py-3 text-base font-medium text-pine">{m.howWorked}</summary>
+          <div className="mb-4 mt-1 space-y-4">
+            <div className="space-y-2 text-base leading-relaxed text-ink">
+              {working.map((s) => (
+                <p key={s}>{s}</p>
+              ))}
+              <p>{verdict}</p>
+              <p className="text-sm text-sage">{m.result.hawl}</p>
+            </div>
+            {/* The calculator: every question on one page, for anyone who wants it. */}
+            <Link
+              href={localePath(locale, "/calculator")}
+              className="inline-flex min-h-[44px] items-center text-base font-medium text-pine hover:underline"
+            >
+              {m.onePage} →
             </Link>
-            <p className="mt-2 text-xs text-sage">{calc.keepMineBody}</p>
+            {outcome.lines.length > 0 ? (
+              <dl className="space-y-1.5 border-y border-mist py-4 text-sm">
+                {outcome.lines.map((line) => (
+                  <div key={line.account ?? line.key} className="flex justify-between gap-3">
+                    <dt className="text-sage">
+                      {line.account ? accountKind(line.account).label : calc.fields[line.key].label}
+                      {line.zakatablePortion === 0 && line.key === "jewellery" ? (
+                        <span className="block text-xs">{calc.jewelleryNo}</span>
+                      ) : line.zakatablePortion < 1 ? (
+                        <span className="block text-xs">
+                          {fmt(calc.shareOf, {
+                            share: formatPercent(line.zakatablePortion, 0, intl),
+                            amount: money(line.amount),
+                          })}
+                        </span>
+                      ) : null}
+                    </dt>
+                    <dd className="text-ink nums">
+                      {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
+                    </dd>
+                  </div>
+                ))}
+                {outcome.debts > 0 ? (
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-sage">{calc.debtsDueNow}</dt>
+                    <dd className="text-danger nums">−{money(outcome.debts)}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
+            <fieldset>
+              <legend className="text-sm font-medium text-ink">{m.steps.nisab.title}</legend>
+              <p className="mt-1 text-sm text-sage">{m.steps.nisab.body}</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <Choice
+                  name="guide-result-standard"
+                  checked={draft.standard === "silver"}
+                  onChange={() => onStandard("silver")}
+                  title={fmt(calc.silverTitle, { grams: gramsText(weights.silver, intl) })}
+                  detail={
+                    silverNisab > 0
+                      ? fmt(calc.silverDetailWithValue, { amount: money(silverNisab) })
+                      : calc.silverDetail
+                  }
+                />
+                <Choice
+                  name="guide-result-standard"
+                  checked={draft.standard === "gold"}
+                  onChange={() => onStandard("gold")}
+                  title={fmt(calc.goldTitle, { grams: gramsText(weights.gold, intl) })}
+                  detail={goldNisab > 0 ? money(goldNisab) : calc.goldDetail}
+                />
+              </div>
+            </fieldset>
           </div>
+        </details>
+        {result.isDue ? (
+          <GivenTracker
+            id="guide-given"
+            due={result.zakatDue}
+            value={draft.given}
+            decimal={draft.decimal}
+            currency={draft.currency}
+            money={money}
+            onChange={onGiven}
+            m={calc}
+            intl={intl}
+            className="py-3"
+          />
         ) : null}
-        <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
       </div>
 
-      <details className="border-t border-mist pt-4">
-        <summary className="cursor-pointer text-base font-medium text-pine">{m.howWorked}</summary>
-        <div className="mt-3 space-y-4">
-          <div className="space-y-2 text-base leading-relaxed text-ink">
-            {working.map((s) => (
-              <p key={s}>{s}</p>
-            ))}
-            <p className="text-sm text-sage">{m.result.hawl}</p>
-          </div>
-          {/* The calculator: every question on one page, for anyone who wants it. */}
-          <Link
-            href={localePath(locale, "/calculator")}
-            className="inline-flex min-h-[44px] items-center text-base font-medium text-pine hover:underline"
-          >
-            {m.onePage} →
-          </Link>
-          {outcome.lines.length > 0 ? (
-            <dl className="space-y-1.5 border-y border-mist py-4 text-sm">
-              {outcome.lines.map((line) => (
-                <div key={line.account ?? line.key} className="flex justify-between gap-3">
-                  <dt className="text-sage">
-                    {line.account ? accountKind(line.account).label : calc.fields[line.key].label}
-                    {line.zakatablePortion === 0 && line.key === "jewellery" ? (
-                      <span className="block text-xs">{calc.jewelleryNo}</span>
-                    ) : line.zakatablePortion < 1 ? (
-                      <span className="block text-xs">
-                        {fmt(calc.shareOf, {
-                          share: formatPercent(line.zakatablePortion, 0, intl),
-                          amount: money(line.amount),
-                        })}
-                      </span>
-                    ) : null}
-                  </dt>
-                  <dd className="text-ink nums">
-                    {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
-                  </dd>
-                </div>
-              ))}
-              {outcome.debts > 0 ? (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-sage">{calc.debtsDueNow}</dt>
-                  <dd className="text-danger nums">−{money(outcome.debts)}</dd>
-                </div>
-              ) : null}
-            </dl>
-          ) : null}
-          <fieldset>
-            <legend className="text-sm font-medium text-ink">{m.steps.nisab.title}</legend>
-            <p className="mt-1 text-sm text-sage">{m.steps.nisab.body}</p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <Choice
-                name="guide-result-standard"
-                checked={draft.standard === "silver"}
-                onChange={() => onStandard("silver")}
-                title={fmt(calc.silverTitle, { grams: gramsText(weights.silver, intl) })}
-                detail={
-                  silverNisab > 0
-                    ? fmt(calc.silverDetailWithValue, { amount: money(silverNisab) })
-                    : calc.silverDetail
-                }
-              />
-              <Choice
-                name="guide-result-standard"
-                checked={draft.standard === "gold"}
-                onChange={() => onStandard("gold")}
-                title={fmt(calc.goldTitle, { grams: gramsText(weights.gold, intl) })}
-                detail={goldNisab > 0 ? money(goldNisab) : calc.goldDetail}
-              />
-            </div>
-          </fieldset>
-        </div>
-      </details>
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <Link href={localePath(locale, "/who-can-receive")} className="text-pine hover:underline">
-          {m.result.who}
-        </Link>
-        <button type="button" className="text-pine hover:underline" onClick={onChange}>
+      <div className="flex flex-wrap items-center gap-x-6 text-base">
+        <button type="button" className="inline-flex min-h-[44px] items-center text-pine hover:underline" onClick={onChange}>
           {m.result.change}
         </button>
-        <button type="button" className="text-pine hover:underline" onClick={() => window.print()}>
+        <button type="button" className="inline-flex min-h-[44px] items-center text-pine hover:underline" onClick={() => window.print()}>
           {m.result.print}
         </button>
       </div>
+
+      <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
 
       <div className="border-t border-mist pt-4">
         <ShareButton

@@ -4,7 +4,9 @@ import {
   agePrices,
   asNewVisitor,
   registerAndSetUp,
+  registerOnly,
   registerWithNothing,
+  setPrices,
   uniqueEmail,
   untilInteractive,
 } from "./helpers";
@@ -381,4 +383,44 @@ test("this year's figures can be sent to family or the imam to check", async ({ 
   expect(text).toContain("Zakat: US$500");
   expect(text).toContain("What I counted:");
   expect(text).toMatch(/\/my$/);
+});
+
+test("setup offers this phone's figures with one button, and Home asks for one thing at a time", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({ json: { currency: "CAD", goldPricePerGram: 120, silverPricePerGram: 1.5, source: "test" } }),
+  );
+  await asNewVisitor(page);
+  await page.goto("/calculator");
+  await untilInteractive(page, "#calc-currency");
+  await page.selectOption("#calc-currency", "CAD");
+  await page.fill("#calc-cash", "2000");
+  await registerOnly(page, uniqueEmail("one-button"));
+  await page.click("#change-currency");
+  await page.selectOption("#currency", "CAD");
+  await setPrices(page, "120", "1.5");
+  await page.click("button:has-text('Continue')");
+
+  // The figures already worked out are the one big button; typing waits to be asked for.
+  await expect(page.getByRole("button", { name: "Bring these in and finish" })).toBeVisible();
+  await expect(page.locator("#aamount")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add something else instead" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("button", { name: "Bring these in and finish" })).toBeVisible();
+  await page.getByRole("button", { name: "Add something else instead" }).click();
+  await page.fill("#aamount", "18000");
+  await page.click("text=Add and finish");
+  await page.waitForURL(/\/dashboard\?welcome=1/);
+
+  // The figures still on this phone are the one thing asked; "You are set up" waits.
+  await expect(page.getByText("You have figures on this phone")).toBeVisible();
+  await expect(page.getByText("You are set up.")).toHaveCount(0);
+  // What is left to do comes before the rest of Mizan.
+  await expect(page.getByText("Getting started")).toBeVisible();
+  const order = await page.evaluate(() => {
+    const at = (text: string) =>
+      [...document.querySelectorAll("main h2, main p")].findIndex((el) => el.textContent?.trim().startsWith(text));
+    return { list: at("Getting started"), rest: at("Everything else") };
+  });
+  expect(order.list).toBeGreaterThan(-1);
+  expect(order.list).toBeLessThan(order.rest);
 });

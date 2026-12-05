@@ -109,7 +109,7 @@ const fr: Messages = {
       currency: "Monnaie",
     },
     trustLine:
-      "Gratuit · Sans publicité · Sans lien bancaire · Exportez ou supprimez vos données à tout moment",
+      "Gratuit · Sans publicité · Sans lien bancaire",
     sample: {
       aria: "Exemple de résultat de zakat",
       due: "Zakat due",
@@ -475,6 +475,7 @@ const fr: Messages = {
     },
     howWorked: "Comment c’est calculé",
     difference: "Quelle différence ?",
+    help: "Que faut-il compter ?",
     byWeight: "Je connais le poids",
     byValue: "Je connais la valeur",
     grams: "Poids en grammes",
@@ -562,7 +563,6 @@ const fr: Messages = {
       above: "C’est au-dessus du nisab ({nisab}), donc la zakat est due : {rate} de {net} font {zakat}.",
       below: "C’est en dessous du nisab ({nisab}), donc aucune zakat n’est due pour l’instant.",
       hawl: "Ceci suppose que vous avez possédé au moins le nisab pendant une année hégirienne entière. Sinon, la zakat n’est pas encore due.",
-      doTitle: "Ce que vous pouvez faire maintenant",
       reminder: "Me le rappeler l’an prochain",
       reminderHint: "Ajoute le {date} à votre agenda : une année hégirienne après aujourd’hui.",
       reminderHintDay: "Ajoute le {date} à votre agenda : votre jour de zakat.",

@@ -90,6 +90,21 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   "Use today’s prices" button. `agePrices` in `e2e/helpers.ts` backdates an
   account's saved prices in the test database, because the test server's
   clock cannot be moved.
+- Less to read, for people new to phones (December 2026). The guide's Back
+  and Next sit in a bar held at the bottom of a phone's screen, and the
+  keyboard's Go key moves on, since each question is a form (a box with
+  another box after it moves to that box first). "I don’t have this" sits
+  beside "I’m not sure", empties the box and moves on. On the money
+  questions, what to count is folded under "What to count". The answer is
+  the scale, one line and two big buttons ("Who can receive zakat?" and
+  "Remind me next year"); the sums, the nisab choice and giving in parts are
+  folded under it. At setup, figures already on the phone come in with one
+  button, and adding something else is a smaller link. Home asks for one
+  thing at a time: the welcome waits while this phone's figures are offered,
+  and the getting-started list comes before the other tools. The Menu starts
+  with the guide; signed in, it leaves out My zakat and "Move to a new
+  phone", which keep a record on one phone only (`siteDirectory(locale,
+  { account: true })`). Passwords have Show.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -135,7 +150,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    answers in Malay and Indonesian, the footer and account labels, and the
    phone page (each step names a button as the phone shows it in that
    language; Urdu and Bengali keep the English names, as most phones there
-   are set to English).
+   are set to English), and the guide's "What to count".
 2. **Translate the free tools and the signed-in app.** Tool pages and the
    ledger are English only; footer links say so in each language, and the
    Menu lists them on English pages only. So are the account lines, the

@@ -184,6 +184,7 @@ export function ResultPicture({
   money,
   labels,
   summary,
+  bars = true,
 }: {
   counted: number;
   debts: number;
@@ -194,13 +195,15 @@ export function ResultPicture({
   labels: { own: string; debts: string; net: string; nisab: string };
   /** The same answer in words, for screen readers. */
   summary: string;
+  /** The bars that show debts taken off; without them, the scale alone. */
+  bars?: boolean;
 }) {
   const scale = Math.max(counted, nisab, 1) * 1.08;
   const pct = (n: number) => `${Math.max(0, Math.min(100, (n / scale) * 100)).toFixed(2)}%`;
   // The heading above already says the answer. The scale shows it; the bars
   // only when debts change what counts, so the subtraction can be seen.
   const rows: { label: string; value: number; bar: string; shown: string }[] =
-    debts > 0
+    bars && debts > 0
       ? [
           { label: labels.own, value: counted, bar: "bg-sage/50", shown: money(counted) },
           { label: labels.debts, value: debts, bar: "bg-danger/60", shown: `− ${money(debts)}` },
