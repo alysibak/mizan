@@ -53,6 +53,14 @@ const en = {
       stop: "Stop",
       stopped: "Reminders on this phone are off.",
     },
+    /** A microphone in an amount box: say the amount instead of typing it. */
+    voice: {
+      speak: "Say the amount",
+      listening: "Listening… say the amount",
+      heard: "Heard “{text}”",
+      notHeard: "No amount heard. Try again, or type it.",
+      blocked: "The microphone is off for Mizan. You can allow it in your phone’s settings.",
+    },
     /** Read the text aloud with the device's own voice. */
     listen: "Listen",
     stopListening: "Stop",

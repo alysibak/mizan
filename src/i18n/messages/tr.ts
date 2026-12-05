@@ -47,6 +47,13 @@ const tr: Messages = {
       stop: "Durdur",
       stopped: "Bu telefondaki hatırlatıcılar kapalı.",
     },
+    voice: {
+      speak: "Tutarı söyleyin",
+      listening: "Dinliyorum… tutarı söyleyin",
+      heard: "Duyulan: “{text}”",
+      notHeard: "Bir tutar duyulmadı. Tekrar deneyin ya da yazın.",
+      blocked: "Mikrofon Mizan için kapalı. Telefonunuzun ayarlarından izin verebilirsiniz.",
+    },
     listen: "Dinle",
     stopListening: "Durdur",
     largerText: "Daha büyük yazı",

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from "next/font/google";
 import HtmlLang from "@/components/HtmlLang";
+import { VoiceLanguage } from "@/components/SpeakAmount";
 import { LOCALE_INFO, PREFIXED_LOCALES, isLocale } from "@/i18n/config";
+import { messagesFor } from "@/i18n/messages";
 
 // Arabic and Urdu need a face with Arabic script; Latin text and digits fall
 // back to the site's own faces.
@@ -60,7 +62,9 @@ export default async function LocaleLayout({
       }
     >
       <HtmlLang lang={locale} dir={dir} />
-      {children}
+      <VoiceLanguage locale={locale} labels={messagesFor(locale).common.voice}>
+        {children}
+      </VoiceLanguage>
     </div>
   );
 }

@@ -143,6 +143,13 @@ work.
   rather than reading Urdu in an English voice). "AA" in the header makes
   every page a size larger, remembered on the device and applied before the
   first paint. Each step of the walk-through has a picture.
+- **Say the amount instead of typing it.** Where the browser can listen
+  (Chrome, Edge, Safari), every amount box has a microphone. Mizan reads the
+  number in what was heard, in the page's language or in English, digits in
+  any script and the words people use: "2 lakh 50 thousand", "ڈیڑھ لاکھ",
+  "dua puluh lima ribu", "deux millions et demi", "iki buçuk milyon"
+  (`src/lib/spoken-amount.ts`). What was heard is shown under the box, with the
+  amount in words, so a mishearing shows. Mizan receives no sound or words.
 - **Pictures before words.** The beginner's page shows zakat as one coin in
   forty (200,000 ÷ 40 = 5,000), what counts and what does not as picture
   tiles with a tick or a cross, and the Islamic year as a ring of twelve

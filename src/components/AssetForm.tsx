@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
 import { CATEGORY_LIST, type CategoryMeta } from "@/lib/categories";
 import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
 import {
@@ -73,6 +74,8 @@ export default function AssetForm({
   const [allKinds, setAllKinds] = useState(() => !COMMON_KINDS.some((k) => k.key === startCategory));
   const [label, setLabel] = useState(asset?.label ?? initialLabel ?? "");
   const [amount, setAmount] = useState(asset ? String(asset.amount) : "");
+  // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
+  const voice = useSpokenAmount(".", setAmount);
   const [portion, setPortion] = useState(
     String(asset?.zakatablePortion ?? categoryForMadhhab(startCategory, madhhab).defaultZakatablePortion),
   );
@@ -447,21 +450,26 @@ export default function AssetForm({
       <div className="grid gap-4 sm:grid-cols-2">
         {!weighed && !foreign && (
           <div>
-            <label className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
+            <label id={`${idPrefix}-amount-label`} className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
               Amount ({currency})
             </label>
-            <input
-              id={`${idPrefix}-amount`}
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
-              className="field nums"
-              placeholder="0.00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <input
+                id={`${idPrefix}-amount`}
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0"
+                className={"field nums" + (voice.supported ? " pe-12" : "")}
+                placeholder="0.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                aria-describedby={voice.message ? `${idPrefix}-amount-heard` : undefined}
+                required
+              />
+              <SpeakButton voice={voice} labelId={`${idPrefix}-amount-label`} />
+            </div>
+            <SpeakStatus voice={voice} id={`${idPrefix}-amount-heard`} />
           </div>
         )}
         {meta.portionEditable && (

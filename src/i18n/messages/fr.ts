@@ -47,6 +47,13 @@ const fr: Messages = {
       stop: "Arrêter",
       stopped: "Les rappels sur ce téléphone sont désactivés.",
     },
+    voice: {
+      speak: "Dites le montant",
+      listening: "J’écoute… dites le montant",
+      heard: "Entendu : « {text} »",
+      notHeard: "Aucun montant entendu. Réessayez, ou tapez-le.",
+      blocked: "Le micro est coupé pour Mizan. Vous pouvez l’autoriser dans les réglages de votre téléphone.",
+    },
     listen: "Écouter",
     stopListening: "Arrêter",
     largerText: "Texte plus grand",

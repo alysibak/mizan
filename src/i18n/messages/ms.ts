@@ -47,6 +47,13 @@ const ms: Messages = {
       stop: "Hentikan",
       stopped: "Peringatan pada telefon ini dimatikan.",
     },
+    voice: {
+      speak: "Sebut jumlahnya",
+      listening: "Sedang mendengar… sebut jumlahnya",
+      heard: "Didengar: “{text}”",
+      notHeard: "Tiada jumlah didengar. Cuba lagi, atau taipkan.",
+      blocked: "Mikrofon dimatikan untuk Mizan. Anda boleh membenarkannya dalam tetapan telefon.",
+    },
     listen: "Dengar",
     stopListening: "Berhenti",
     largerText: "Teks lebih besar",

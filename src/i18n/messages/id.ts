@@ -47,6 +47,13 @@ const id: Messages = {
       stop: "Hentikan",
       stopped: "Pengingat di ponsel ini dimatikan.",
     },
+    voice: {
+      speak: "Ucapkan jumlahnya",
+      listening: "Mendengarkan… ucapkan jumlahnya",
+      heard: "Terdengar: “{text}”",
+      notHeard: "Tidak ada jumlah yang terdengar. Coba lagi, atau ketik saja.",
+      blocked: "Mikrofon dimatikan untuk Mizan. Anda bisa mengizinkannya di pengaturan ponsel.",
+    },
     listen: "Dengarkan",
     stopListening: "Berhenti",
     largerText: "Teks lebih besar",

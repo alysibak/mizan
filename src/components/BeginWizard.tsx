@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
 import type { Settings } from "@/db/schema";
 import { categoryForMadhhab, parseMadhhab, type Madhhab } from "@/lib/madhhab";
 import { formatMoney } from "@/lib/money";
@@ -117,6 +118,8 @@ function Wizard({
 
   const [assetLabel, setAssetLabel] = useState("");
   const [assetAmount, setAssetAmount] = useState("");
+  // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
+  const voice = useSpokenAmount(".", setAssetAmount);
   const [assetCategory, setAssetCategory] = useState("bank");
   // Set once the first holding is saved, so retrying a failed finish does
   // not add it twice. The calculator's holdings and debts are tracked apart
@@ -525,20 +528,25 @@ function Wizard({
               </ul>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="label mb-1.5" htmlFor="aamount">
+                  <label id="aamount-label" className="label mb-1.5" htmlFor="aamount">
                     How much ({currency})
                   </label>
-                  <input
-                    id="aamount"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.01"
-                    min="0"
-                    className="field nums"
-                    value={assetAmount}
-                    onChange={(e) => setAssetAmount(e.target.value)}
-                    placeholder="0"
-                  />
+                  <div className="relative">
+                    <input
+                      id="aamount"
+                      type="number"
+                      inputMode="decimal"
+                      step="0.01"
+                      min="0"
+                      className={"field nums" + (voice.supported ? " pe-12" : "")}
+                      value={assetAmount}
+                      onChange={(e) => setAssetAmount(e.target.value)}
+                      placeholder="0"
+                      aria-describedby={voice.message ? "aamount-heard" : undefined}
+                    />
+                    <SpeakButton voice={voice} labelId="aamount-label" />
+                  </div>
+                  <SpeakStatus voice={voice} id="aamount-heard" />
                 </div>
                 <div>
                   <label className="label mb-1.5" htmlFor="alabel">

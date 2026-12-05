@@ -160,6 +160,16 @@ export default function PrivacyPage() {
         </LegalSection>
       ) : null}
 
+      <LegalSection title="Saying an amount">
+        <p>
+          Only if you tap the microphone in an amount box: your browser
+          listens, and its speech service (Google’s in Chrome, Apple’s on an
+          iPhone) turns what you say into words. Mizan reads the number in
+          those words on your phone and puts it in the box. Mizan receives no
+          sound and no words, and keeps nothing.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Report a problem">
         <p>
           If you report a problem, Mizan keeps what kind it is, the page you came from, your words, the page’s

@@ -1,5 +1,6 @@
 "use client";
 
+import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
 import { decimalMarkFor, parseAmount, type CalcDraft } from "@/lib/calculator";
 import { amountInWords } from "@/lib/number-words";
 
@@ -25,10 +26,14 @@ export function MoneyInput({
   /** Makes the currency in the box a button that changes it. */
   currencyButton?: { label: string; open: boolean; onClick: () => void };
 }) {
-  const words = intl ? amountInWords(parseAmount(value, decimal ?? decimalMarkFor(intl)), intl, currency) : null;
+  const mark = decimal ?? decimalMarkFor(intl);
+  const words = intl ? amountInWords(parseAmount(value, mark), intl, currency) : null;
+  // Where the browser can listen, a microphone: say the amount instead.
+  const voice = useSpokenAmount(mark, onChange);
+  const describedBy = [words ? `${id}-words` : null, voice.message ? `${id}-heard` : null].filter(Boolean).join(" ");
   return (
     <div>
-      <label className="label mb-1.5" htmlFor={id}>
+      <label id={`${id}-label`} className="label mb-1.5" htmlFor={id}>
         {label}
       </label>
       <div className="relative">
@@ -54,13 +59,15 @@ export function MoneyInput({
           inputMode="decimal"
           autoComplete="off"
           placeholder="0"
-          className={"field nums " + (currencyButton ? "ps-[5.25rem]" : "ps-12")}
+          className={"field nums " + (currencyButton ? "ps-[5.25rem]" : "ps-12") + (voice.supported ? " pe-12" : "")}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          aria-describedby={words ? `${id}-words` : undefined}
+          aria-describedby={describedBy || undefined}
         />
+        <SpeakButton voice={voice} labelId={`${id}-label`} />
       </div>
       <AmountWords id={`${id}-words`} words={words} />
+      <SpeakStatus voice={voice} id={`${id}-heard`} />
     </div>
   );
 }

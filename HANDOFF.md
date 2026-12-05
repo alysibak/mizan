@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 418 unit tests
+npm run lint && npm run typecheck && npm test   # 503 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -151,6 +151,14 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   language. Turning it on never sends at once (`sentAtStart`). **To switch it
   on:** `node scripts/vapid-keys.cjs`, and set both keys (and `CRON_SECRET`)
   in Vercel. Changing the keys later means each phone turns it on again.
+- A microphone in every amount box where the browser can listen
+  (`SpeakAmount.tsx`, in `MoneyInput`, the setup's first amount and the asset
+  form). `src/lib/spoken-amount.ts` reads the number in the words heard, in
+  the page's language plus English: digits in any script, sizes (lakh, crore,
+  ribu, juta, bin, mille, ألف), and halves and quarters (ڈیڑھ, ساڑھے, buçuk,
+  setengah, demi). The browser's speech service hears the sound; Mizan gets
+  only the words, in the browser. A new spoken form that fails: add it to the
+  language's table and a line to `spoken-amount.test.ts`.
 - `npm start` serves the standalone build (`scripts/start.cjs`).
 - Docker image no longer installs OS packages; APP_URL is a build argument.
 
@@ -163,8 +171,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    answers in Malay and Indonesian, the footer and account labels, and the
    phone page (each step names a button as the phone shows it in that
    language; Urdu and Bengali keep the English names, as most phones there
-   are set to English), the guide's "What to count", and the phone-reminder
-   lines (`common.reminders`).
+   are set to English), the guide's "What to count", the phone-reminder
+   lines (`common.reminders`) and the microphone's (`common.voice`), and the
+   number words in `src/lib/spoken-amount.ts` (a native speaker saying
+   amounts into a phone is the real test).
 2. **Translate the free tools and the signed-in app.** Tool pages and the
    ledger are English only; footer links say so in each language, and the
    Menu lists them on English pages only. So are the account lines, the
