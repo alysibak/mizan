@@ -43,6 +43,16 @@ const en = {
     /** Offered, in this language, to visitors whose browser prefers it. */
     readHere: "Read this page in English",
     notNow: "Not now",
+    /** Reminders that pop up on the phone, with a calendar file where they cannot. */
+    reminders: {
+      on: "Reminder is on",
+      phoneDay: "Your phone will remind you on {date}.",
+      phoneRamadan: "Your phone will remind you a week before Ramadan.",
+      blocked: "Your phone blocks reminders from Mizan. You can allow them in its settings.",
+      installFirst: "For a reminder that pops up, put Mizan on your phone.",
+      stop: "Stop",
+      stopped: "Reminders on this phone are off.",
+    },
     /** Read the text aloud with the device's own voice. */
     listen: "Listen",
     stopListening: "Stop",

@@ -44,3 +44,4 @@ NUL
 
 # End-to-end test outbox
 e2e-outbox.jsonl
+e2e-push.jsonl

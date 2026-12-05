@@ -157,6 +157,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
             />
             <RamadanCountdown
               m={all.ramadan}
+              reminders={all.common.reminders}
               locale={locale}
               inEnglish={all.common.inEnglish}
               planLink={false}

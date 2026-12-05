@@ -37,6 +37,8 @@ export const LIMITS = {
   needReport: { scope: "need-report", limit: 10, windowSeconds: 60 * 60 },
   // "Report a problem" from any page.
   problem: { scope: "problem", limit: 10, windowSeconds: 60 * 60 },
+  // Reminders on a phone: turned on, changed or off a few times a visit.
+  push: { scope: "push", limit: 30, windowSeconds: 60 * 60 },
 } satisfies Record<string, LimitRule>;
 
 /**

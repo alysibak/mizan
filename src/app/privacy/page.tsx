@@ -5,6 +5,7 @@ import { LEGAL_UPDATED, contactEmail, operatorName } from "@/lib/legal";
 import { analyticsConfig } from "@/lib/analytics";
 import { CONTACT_KEEP_DAYS } from "@/lib/neighbours";
 import { emailEnabled } from "@/lib/email";
+import { pushEnabled } from "@/lib/web-push";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -21,6 +22,7 @@ export default function PrivacyPage() {
   const email = contactEmail();
   const analytics = analyticsConfig();
   const mail = emailEnabled();
+  const push = pushEnabled();
   return (
     <LegalPage eyebrow="Privacy" title="Privacy policy" updated={LEGAL_UPDATED}>
       <p className="text-base text-ink">
@@ -117,8 +119,8 @@ export default function PrivacyPage() {
           account on your device only: the calculator draft; My zakat (your
           zakat day, the payments you note, and past years); the missed-years
           tally; your family, farm, bank-interest and Zakat al-Fitr figures;
-          the days you ticked a good deed; the language, currency, and text
-          size you picked; which setup step you reached; and notices you
+          the days you ticked a good deed; which phone reminders you turned
+          on; the language, currency, and text size you picked; which setup step you reached; and notices you
           dismissed. The browser also keeps copies of the public pages you
           have opened (the beginner’s pages, the calculator, My zakat, nisab
           today and the other tools), so they open without a signal; pages
@@ -139,6 +141,24 @@ export default function PrivacyPage() {
           one-way hash.
         </p>
       </LegalSection>
+
+      {push ? (
+        <LegalSection title="Reminders on your phone">
+          <p>
+            Only if you tap “Remind me” and your phone allows it: Mizan keeps
+            the push address your browser makes for this site alone, the
+            language you use, your time zone, and the day in the Islamic year
+            to remind you on, or that you want a reminder before Ramadan. No
+            name, account or amount. Your browser’s push service (Google,
+            Apple, Mozilla or Microsoft, depending on your phone) delivers each
+            reminder, sealed so that it cannot read it. Tap “Stop” and all of
+            it is deleted at once; if you turn notifications for Mizan off in
+            your phone’s settings instead, it is deleted the next time a
+            reminder is due. Requests are limited per network address, stored
+            as a one-way hash.
+          </p>
+        </LegalSection>
+      ) : null}
 
       <LegalSection title="Report a problem">
         <p>

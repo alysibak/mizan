@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
+import { cronAuthorized } from "@/lib/cron";
 import { settings, users } from "@/db/schema";
 import { emailEnabled, emailLink, sendEmail } from "@/lib/email";
 import { reminderDue, reminderEmailMessage, reminderKey } from "@/lib/email-content";
@@ -18,21 +18,13 @@ export const maxDuration = 300;
 /** Messages in flight at once. */
 const SEND_BATCH = 10;
 
-function authorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) return false;
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 /**
  * Daily: email everyone who opted in, a week before their hawl day and on
  * the day. Vercel Cron calls it with CRON_SECRET; elsewhere, any scheduler
  * can (see .env.example). Each reminder is sent once.
  */
 export async function GET(request: Request) {
-  if (!authorized(request)) return new Response("Not found", { status: 404 });
+  if (!cronAuthorized(request)) return new Response("Not found", { status: 404 });
   // Neighbours keeps little, and only for as long as it is needed.
   await tidyNeighbours();
   if (!emailEnabled()) return NextResponse.json({ checked: 0, sent: 0, email: "off" });

@@ -27,6 +27,7 @@ import { CurrencyOptions } from "@/components/public/VisitorCurrency";
 import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import ReadAloud from "@/components/ReadAloud";
 import EasyCheck from "@/components/EasyCheck";
+import ReminderButton from "@/components/ReminderButton";
 import { ResultPicture } from "@/components/public/Visuals";
 import GoldPicker from "@/components/public/GoldPicker";
 import PhoneLink from "@/components/public/PhoneLink";
@@ -144,6 +145,8 @@ const DEFAULT_PURITY: Record<WeighableKey, string> = {
 export interface PhoneLabels {
   label: string;
   body: string;
+  /** Reminders that pop up on the phone. */
+  reminders: Messages["common"]["reminders"];
 }
 
 /**
@@ -1125,10 +1128,16 @@ function Result({
   const nextYearText = nextYear.toLocaleDateString(intl, { dateStyle: "long", timeZone: "UTC" });
   const alsoNext = also ? ALSO.filter((a) => also.has(a.key)) : [];
 
-  function remind() {
+  // Asking to be reminded makes today the zakat day, unless one is chosen.
+  function remember(via: "phone" | "calendar") {
     if (!zakatDay) {
       setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(readStoredValue(MY_KEY)), zakatDay: zakatDayOf(new Date()) }));
     }
+    track("Reminder", { via });
+    countStep("reminder");
+  }
+
+  function calendarFile() {
     const ics = hawlCalendar({
       dueDay: nextYear.toISOString().slice(0, 10),
       calendarLabel: "lunar",
@@ -1144,25 +1153,28 @@ function Result({
     a.remove();
     // Revoking at once can cancel the download in Safari and Firefox.
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    track("Reminder", { via: "calendar" });
-    countStep("reminder");
   }
 
-  // Counting again next year: a button with its date under it.
+  // Counting again next year: on the phone where it can, else in the
+  // calendar, with the date under the button.
+  const onPhone = fmt(phone.reminders.phoneDay, { date: nextYearText });
   const reminder = (big: boolean) => (
-    <div>
-      <button
-        type="button"
-        className={(big ? "btn-primary" : "btn-ghost") + " w-full gap-3 py-3 text-base"}
-        onClick={remind}
-      >
-        <IconYear className="h-5 w-5" />
-        {m.result.reminder}
-      </button>
-      <p className="mt-1.5 text-sm text-sage">
-        {fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText })}
-      </p>
-    </div>
+    <ReminderButton
+      want={{ zakatDay: zakatDay ?? zakatDayOf(new Date()) }}
+      locale={locale}
+      labels={phone.reminders}
+      calendar={calendarFile}
+      onText={onPhone}
+      hint={{
+        phone: onPhone,
+        calendar: fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText }),
+      }}
+      onRemind={remember}
+      className={(big ? "btn-primary" : "btn-ghost") + " w-full gap-3 py-3 text-base"}
+    >
+      <IconYear className="h-5 w-5" />
+      {m.result.reminder}
+    </ReminderButton>
   );
 
   const verdict = result.isDue

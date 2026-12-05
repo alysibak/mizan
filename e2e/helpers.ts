@@ -7,6 +7,8 @@ import { expect, type Page } from "@playwright/test";
 // src/lib/email.ts); reminders run when called with this secret.
 export const OUTBOX = path.join(__dirname, "..", "e2e-outbox.jsonl");
 export const CRON_SECRET = "e2e-cron-secret";
+/** Phone reminders are on in the test server too, written to this file instead of sent. */
+export const PUSH_OUTBOX = path.join(__dirname, "..", "e2e-push.jsonl");
 /** The accounts that see the admin pages. */
 export const ADMIN = "admin@mizan.test";
 export const ADMIN_TWO = "admin2@mizan.test";

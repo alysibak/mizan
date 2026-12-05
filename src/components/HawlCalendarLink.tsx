@@ -1,12 +1,30 @@
 "use client";
 
+import ReminderButton from "@/components/ReminderButton";
+import { fmt, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages/en";
 import { hawlCalendar } from "@/lib/ics";
+import type { ZakatDay } from "@/lib/my-zakat";
 
+/**
+ * A reminder on the zakat day: one that pops up on this phone where it can,
+ * and the calendar file where it cannot.
+ */
 export default function HawlCalendarLink({
   dueDate,
+  zakatDay,
+  next,
+  locale = "en",
+  labels,
 }: {
   /** The hawl due day (YYYY-MM-DD), computed on the server in the user's calendar. */
   dueDate: string;
+  /** The same day in the Islamic year, which the phone is reminded on each year. */
+  zakatDay: ZakatDay;
+  /** When the phone's next reminder comes, as a readable date. */
+  next: string;
+  locale?: Locale;
+  labels: Messages["common"]["reminders"];
 }) {
   function download() {
     const ics = hawlCalendar({ dueDay: dueDate, calendarLabel: "lunar" });
@@ -23,8 +41,15 @@ export default function HawlCalendarLink({
   }
 
   return (
-    <button type="button" className="btn-ghost text-sm" onClick={download}>
-      Add my zakat day to my calendar
-    </button>
+    <ReminderButton
+      want={{ zakatDay }}
+      locale={locale}
+      labels={labels}
+      calendar={download}
+      onText={fmt(labels.phoneDay, { date: next })}
+      className="btn-ghost text-sm"
+    >
+      Remind me on my zakat day
+    </ReminderButton>
   );
 }

@@ -8,6 +8,7 @@ import Scale from "@/components/Scale";
 import EstimateBanner from "@/components/EstimateBanner";
 import DashboardNotices from "@/components/DashboardNotices";
 import HawlCalendarLink from "@/components/HawlCalendarLink";
+import { phoneReminder } from "@/lib/phone-reminder";
 import CycleActions from "@/components/CycleActions";
 import LastLetterCard from "@/components/LastLetterCard";
 import { emailEnabled } from "@/lib/email";
@@ -38,6 +39,7 @@ export default async function DashboardPage({
     frozenThisCycle,
     calendar,
     metals,
+    today,
   } = await loadReckoning(user.id);
 
   const lastLetter = latestFreeze?.payload?.letterToNextYear
@@ -249,7 +251,10 @@ export default async function DashboardPage({
               />
             </div>
             <div className="mt-3">
-              <HawlCalendarLink dueDate={hawl.dueDate.toISOString().slice(0, 10)} />
+              <HawlCalendarLink
+                dueDate={hawl.dueDate.toISOString().slice(0, 10)}
+                {...phoneReminder(hawl.dueDate, today)}
+              />
             </div>
           </div>
         ) : (

@@ -12,6 +12,7 @@ import SnapshotCompare from "@/components/SnapshotCompare";
 import { MADHHAB_LABELS, parseMadhhab } from "@/lib/madhhab";
 import EstimateBanner from "@/components/EstimateBanner";
 import HawlCalendarLink from "@/components/HawlCalendarLink";
+import { phoneReminder } from "@/lib/phone-reminder";
 import HawlRestart from "@/components/HawlRestart";
 import CycleActions from "@/components/CycleActions";
 import CloseYearPath from "@/components/CloseYearPath";
@@ -208,7 +209,10 @@ export default async function YearPage({
               move it by a day.
             </p>
             <div className="mt-3">
-              <HawlCalendarLink dueDate={hawl.dueDate.toISOString().slice(0, 10)} />
+              <HawlCalendarLink
+                dueDate={hawl.dueDate.toISOString().slice(0, 10)}
+                {...phoneReminder(hawl.dueDate, today)}
+              />
             </div>
             {!hawl.isComplete && (
               <HawlRestart

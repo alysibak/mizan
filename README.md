@@ -590,6 +590,10 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
 | `RESEND_API_KEY` | Sends through [Resend](https://resend.com)'s HTTP API. |
 | `EMAIL_OUTBOX_FILE` | Development: append each message to this file as JSON instead of sending it. |
 | `CRON_SECRET` | Protects the daily reminder run, `GET /api/cron/reminders`. Vercel Cron sends it (see `vercel.json`); elsewhere, call it once a day with `Authorization: Bearer <secret>`. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Turn on reminders that pop up on a phone: a week before Ramadan and on the zakat day, in the phone's language. Make a pair with `node scripts/vapid-keys.cjs`. Off unless both are set; without them, every "Remind me" button gives a calendar file as before. No account is needed: a phone's push address, language, time zone and Hijri day are kept, never a name or an amount. |
+| `VAPID_SUBJECT` | Who push services can contact about these messages, a `mailto:` or `https:` address (default: the site). |
+| `PUSH_OUTBOX_FILE` | Development: append each phone reminder to this file as JSON instead of sending it. |
+| `CRON_SECRET` (again) | Also protects `GET /api/cron/push`, which sends phone reminders. Vercel Cron calls it at 06:17 and 18:17 UTC; a phone only gets one between 8 am and 9 pm on its own clock, so the two runs cover every time zone. |
 | `PORT` | Host port for Docker Compose (default 3080). |
 
 ## Security

@@ -245,6 +245,31 @@ export const feedback = sqliteTable(
   (t) => [index("feedback_created_idx").on(t.createdAt)],
 );
 
+/**
+ * Reminders that pop up on a phone (Web Push). Nothing ties a row to a
+ * person: the phone's push address and keys, the language to write in, its
+ * time zone so a reminder comes in the daytime, and which reminders it asked
+ * for. Never an amount.
+ */
+export const pushSubscriptions = sqliteTable("push_subscriptions", {
+  id: id(),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  locale: text("locale").notNull(),
+  timezone: text("timezone"),
+  /** A reminder a week before Ramadan. */
+  ramadan: integer("ramadan", { mode: "boolean" }).notNull().default(false),
+  /** The zakat day as a Hijri month and day, when a reminder for it was asked for. */
+  zakatMonth: integer("zakat_month"),
+  zakatDay: integer("zakat_day"),
+  /** The Hijri year whose Ramadan reminder has gone out. */
+  ramadanSentFor: integer("ramadan_sent_for"),
+  /** The zakat day (YYYY-MM-DD) whose reminder has gone out. */
+  zakatSentFor: text("zakat_sent_for"),
+  createdAt: now(),
+});
+
 /** How many reached each step of the main journey each day, and nothing else. */
 export const journeyCounts = sqliteTable(
   "journey_counts",

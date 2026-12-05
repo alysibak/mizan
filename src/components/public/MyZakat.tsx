@@ -21,6 +21,7 @@ import {
   addPayment,
   backupFile,
   closeYear,
+  comingZakatDay,
   daysUntil,
   draftAmount,
   hijriYearOf,
@@ -37,6 +38,11 @@ import {
   type ZakatDay,
 } from "@/lib/my-zakat";
 import { PHONE_KEYS, phoneDues, phoneLines } from "@/lib/phone-features";
+import ReminderButton from "@/components/ReminderButton";
+import { fmt } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages/en";
+
+type ReminderLabels = Messages["common"]["reminders"];
 
 const INTL = "en-CA";
 const longDate = (d: Date) =>
@@ -93,7 +99,15 @@ function SendSummary({ text }: { text: string }) {
 }
 
 /** Choosing the zakat day, or showing when it next comes round. */
-function ZakatDayCard({ my, save }: { my: MyZakat; save: (next: MyZakat) => void }) {
+function ZakatDayCard({
+  my,
+  save,
+  reminders,
+}: {
+  my: MyZakat;
+  save: (next: MyZakat) => void;
+  reminders: ReminderLabels;
+}) {
   const [editing, setEditing] = useState(false);
   const [month, setMonth] = useState(my.zakatDay?.month ?? 9);
   const [day, setDay] = useState(my.zakatDay?.day ?? 1);
@@ -131,10 +145,17 @@ function ZakatDayCard({ my, save }: { my: MyZakat; save: (next: MyZakat) => void
         </div>
         <p className="mt-1 text-xs text-sage">How far through the year you are, counted in the Islamic calendar.</p>
         <div className="mt-4 flex flex-wrap gap-3 print:hidden">
-          <button type="button" className="btn-primary px-5 py-3 text-base" onClick={remind}>
+          <ReminderButton
+            want={{ zakatDay: zd }}
+            locale="en"
+            labels={reminders}
+            calendar={remind}
+            onText={fmt(reminders.phoneDay, { date: longDate(comingZakatDay(zd, today)) })}
+            className="btn-primary px-5 py-3 text-base"
+          >
             Remind me every year
-          </button>
-          <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={() => setEditing(true)}>
+          </ReminderButton>
+          <button type="button" className="btn-ghost self-start px-5 py-3 text-base" onClick={() => setEditing(true)}>
             Change the day
           </button>
         </div>
@@ -200,7 +221,13 @@ function ZakatDayCard({ my, save }: { my: MyZakat; save: (next: MyZakat) => void
  * My zakat: one person's zakat year, from every page that knows something
  * about it, with what to do next. Kept in this browser only.
  */
-export default function MyZakatHub({ neighbours = false }: { neighbours?: boolean }) {
+export default function MyZakatHub({
+  neighbours = false,
+  reminders,
+}: {
+  neighbours?: boolean;
+  reminders: ReminderLabels;
+}) {
   const hydrated = useHydrated();
   const [visitorCurrency] = useVisitorCurrency();
   const mine = useMyDraft(visitorCurrency);
@@ -596,7 +623,7 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
       ) : null}
 
       {/* After the zakat itself, as the to-do list puts it: work it out first. */}
-      {firstVisit && !askDay ? null : <ZakatDayCard my={my} save={save} />}
+      {firstVisit && !askDay ? null : <ZakatDayCard my={my} save={save} reminders={reminders} />}
 
       <section aria-labelledby="also-title">
         <h2 id="also-title" className="font-serif text-2xl text-ink">

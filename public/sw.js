@@ -118,3 +118,44 @@ self.addEventListener("fetch", (event) => {
   // Everything else (API calls, RSC payloads, images) goes straight to the
   // network and is never stored.
 });
+
+/**
+ * A reminder from Mizan (a week before Ramadan, or the zakat day): a title,
+ * a line and a page to open, in the phone's language. Never an amount.
+ */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    /* not JSON: show the name alone */
+  }
+  const text = (value) => (typeof value === "string" ? value.slice(0, 300) : "");
+  event.waitUntil(
+    self.registration.showNotification(text(data.title) || "Mizan", {
+      body: text(data.body),
+      icon: "/icons/icon-192.png",
+      tag: text(data.tag) || "mizan",
+      data: { url: text(data.url) || "/" },
+    }),
+  );
+});
+
+/** A tap opens the page, in a Mizan window already open if there is one. Only Mizan's own pages. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((client) => new URL(client.url).origin === target.origin);
+      if (open) {
+        await open.focus();
+        if ("navigate" in open) await open.navigate(target.href).catch(() => {});
+        return;
+      }
+      await self.clients.openWindow(target.href);
+    })(),
+  );
+});

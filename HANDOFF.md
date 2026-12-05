@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 390 unit tests
+npm run lint && npm run typecheck && npm test   # 418 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -138,6 +138,19 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   reminders via `/api/cron/reminders`. Off unless configured.
 - Two-step sign-in (`src/lib/totp.ts`, `api/auth/login/two-factor`,
   `api/account/two-factor`).
+- Reminders that pop up on a phone (Web Push, no library:
+  `src/lib/web-push-crypto.ts` follows RFC 8291 and 8292 and reproduces the
+  RFC's worked example in its test). Every "Remind me" button (the guide's
+  answer, the Ramadan countdown, My zakat, the dashboard and Year pages) asks
+  the phone first and falls back to the calendar file as before when it says
+  no, cannot, or reminders are not set up (`ReminderButton`). No account:
+  a push address, language, time zone and Hijri day (`push_subscriptions`).
+  `/api/cron/push` runs at 06:17 and 18:17 UTC and sends only between 8 am and
+  9 pm on the phone's clock: on the zakat day (up to two days late if runs
+  are missed) and 4 to 7 days before Ramadan, once each, in the phone's
+  language. Turning it on never sends at once (`sentAtStart`). **To switch it
+  on:** `node scripts/vapid-keys.cjs`, and set both keys (and `CRON_SECRET`)
+  in Vercel. Changing the keys later means each phone turns it on again.
 - `npm start` serves the standalone build (`scripts/start.cjs`).
 - Docker image no longer installs OS packages; APP_URL is a build argument.
 
@@ -150,7 +163,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    answers in Malay and Indonesian, the footer and account labels, and the
    phone page (each step names a button as the phone shows it in that
    language; Urdu and Bengali keep the English names, as most phones there
-   are set to English), and the guide's "What to count".
+   are set to English), the guide's "What to count", and the phone-reminder
+   lines (`common.reminders`).
 2. **Translate the free tools and the signed-in app.** Tool pages and the
    ledger are English only; footer links say so in each language, and the
    Menu lists them on English pages only. So are the account lines, the

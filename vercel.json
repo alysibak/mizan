@@ -4,6 +4,14 @@
     {
       "path": "/api/cron/reminders",
       "schedule": "17 6 * * *"
+    },
+    {
+      "path": "/api/cron/push",
+      "schedule": "17 6 * * *"
+    },
+    {
+      "path": "/api/cron/push",
+      "schedule": "17 18 * * *"
     }
   ]
 }

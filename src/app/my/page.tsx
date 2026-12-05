@@ -1,5 +1,6 @@
 import MyZakatHub from "@/components/public/MyZakat";
 import ToolPage, { toolMetadata, type ToolPageCopy } from "@/components/public/ToolPage";
+import { messagesFor } from "@/i18n/messages";
 import { readNeighboursMode } from "@/lib/neighbours";
 
 const copy: ToolPageCopy = {
@@ -33,7 +34,10 @@ export const metadata = toolMetadata(copy);
 export default function MyZakatPage() {
   return (
     <ToolPage copy={copy}>
-      <MyZakatHub neighbours={readNeighboursMode(process.env.NEIGHBOURS) === "on"} />
+      <MyZakatHub
+        neighbours={readNeighboursMode(process.env.NEIGHBOURS) === "on"}
+        reminders={messagesFor("en").common.reminders}
+      />
     </ToolPage>
   );
 }

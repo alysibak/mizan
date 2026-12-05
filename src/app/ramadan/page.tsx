@@ -99,7 +99,7 @@ export default function RamadanPage() {
   return (
     <ToolPage copy={copy}>
       <div className="space-y-8">
-        <RamadanCountdown m={en.ramadan} locale="en" planLink={false} />
+        <RamadanCountdown m={en.ramadan} reminders={en.common.reminders} locale="en" planLink={false} />
         <ol className="grid gap-3 sm:grid-cols-3">
           {STEPS.map(({ href, label, Icon }, i) => (
             <li key={href}>

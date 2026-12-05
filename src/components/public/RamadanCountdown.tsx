@@ -5,6 +5,7 @@ import { useHydrated } from "@/lib/client-store";
 import { ramadanStatus } from "@/lib/hijri";
 import { hawlCalendar } from "@/lib/ics";
 import { track } from "@/lib/analytics";
+import ReminderButton from "@/components/ReminderButton";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 
@@ -38,6 +39,7 @@ function hijriToday(today: Date, locale: Locale): string | null {
  */
 export default function RamadanCountdown({
   m,
+  reminders,
   locale,
   className = "",
   planLink = true,
@@ -45,6 +47,8 @@ export default function RamadanCountdown({
   compact = false,
 }: {
   m: Messages["ramadan"];
+  /** Reminders that pop up on the phone. */
+  reminders: Messages["common"]["reminders"];
   locale: Locale;
   className?: string;
   /** Link to the Ramadan giving page (not on that page itself). */
@@ -66,7 +70,7 @@ export default function RamadanCountdown({
   const hijri = hijriToday(today, locale);
   const reminderDay = new Date(status.start.getTime() - 7 * DAY);
 
-  function remind() {
+  function calendarFile() {
     const ics = hawlCalendar({
       dueDay: reminderDay.toISOString().slice(0, 10),
       calendarLabel: "lunar",
@@ -81,8 +85,22 @@ export default function RamadanCountdown({
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    track("Reminder", { via: "ramadan" });
   }
+
+  // A week before Ramadan: on the phone where it can, else in the calendar.
+  const remind = (className: string) => (
+    <ReminderButton
+      want={{ ramadan: true }}
+      locale={locale}
+      labels={reminders}
+      calendar={calendarFile}
+      onText={reminders.phoneRamadan}
+      onRemind={(via) => track("Reminder", { via: via === "phone" ? "phone-ramadan" : "ramadan" })}
+      className={className}
+    >
+      {m.remind}
+    </ReminderButton>
+  );
 
   if (compact) {
     return (
@@ -97,9 +115,7 @@ export default function RamadanCountdown({
             {m.fitrLink}
           </Link>
         ) : status.daysUntil > 7 ? (
-          <button type="button" className="btn-ghost" onClick={remind}>
-            {m.remind}
-          </button>
+          remind("btn-ghost")
         ) : null}
       </div>
     );
@@ -120,9 +136,7 @@ export default function RamadanCountdown({
             {m.fitrLink}
           </Link>
         ) : status.daysUntil > 7 ? (
-          <button type="button" className="inline-flex min-h-[44px] items-center font-medium text-pine underline-offset-2 hover:underline" onClick={remind}>
-            {m.remind}
-          </button>
+          remind("inline-flex min-h-[44px] items-center font-medium text-pine underline-offset-2 hover:underline")
         ) : null}
         {planLink ? (
           <Link href="/ramadan" className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
