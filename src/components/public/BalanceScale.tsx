@@ -22,6 +22,7 @@ export function BalanceScale({
   money,
   labels,
   className = "",
+  width = "max-w-xs",
   bare = false,
 }: {
   net: number;
@@ -29,6 +30,8 @@ export function BalanceScale({
   money: (n: number) => string;
   labels: { you: string; nisab: string };
   className?: string;
+  /** How wide it may grow, as a max-width class. */
+  width?: string;
   /** Only the drawing, for a small scale beside its own words. */
   bare?: boolean;
 }) {
@@ -49,7 +52,7 @@ export function BalanceScale({
     </>
   );
   return (
-    <figure className={"mx-auto w-full max-w-xs " + className} aria-hidden dir="ltr">
+    <figure className={`mx-auto w-full ${width} ${className}`} aria-hidden dir="ltr">
       <svg viewBox="0 0 240 150" className="h-auto w-full overflow-visible" focusable="false">
         {/* Stand */}
         <path d="M120 30 V128" className="stroke-ink/70" strokeWidth="3" strokeLinecap="round" />

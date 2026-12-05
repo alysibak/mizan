@@ -1184,17 +1184,13 @@ function Result({
     <div className="mt-4 space-y-6">
       {/* The answer as a picture; the sums behind it are a tap away. */}
       <ResultPicture
-        bars={false}
-        counted={counted}
         debts={outcome.debts}
         net={result.netZakatable}
         nisab={result.nisab}
-        due={result.isDue}
         money={money}
         summary={[...working, verdict].join(" ")}
         labels={{
           own: calc.ownTitle,
-          debts: calc.debtsDueNow,
           net: calc.netWealth,
           nisab: draft.standard === "gold" ? calc.nisabGold : calc.nisabSilver,
         }}
