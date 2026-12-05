@@ -48,10 +48,16 @@ const config: Config = {
           "0%": { transform: "scaleX(0)" },
           "100%": { transform: "scaleX(1)" },
         },
+        // A finger's touch in the home page's how-to: a dot that spreads and fades.
+        tap: {
+          "0%": { opacity: "0.75", transform: "scale(0.5)" },
+          "100%": { opacity: "0", transform: "scale(1.6)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.7s ease-out both",
         "rule-draw": "rule-draw 0.9s ease-out both",
+        tap: "tap 0.7s ease-out both",
       },
     },
   },

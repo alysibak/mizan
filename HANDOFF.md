@@ -159,6 +159,14 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   setengah, demi). The browser's speech service hears the sound; Mizan gets
   only the words, in the browser. A new spoken form that fails: add it to the
   language's table and a line to `spoken-amount.test.ts`.
+- "Watch how it works" on the home page (`WatchHow.tsx`): the guide's own
+  screens, drawn with the guide's words, played by a clock in about thirty
+  seconds (four parts, timings at the top of the file). The picture is
+  hidden from screen readers; the line under it (`landing.watch.captions`)
+  is a live region and says the same. Sound reads each line where the device
+  has a voice for the language. Less motion: four still pictures. The
+  example is in US dollars in every language, like the home page's sample,
+  so it is above the nisab everywhere.
 - `npm start` serves the standalone build (`scripts/start.cjs`).
 - Docker image no longer installs OS packages; APP_URL is a build argument.
 
@@ -172,9 +180,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    phone page (each step names a button as the phone shows it in that
    language; Urdu and Bengali keep the English names, as most phones there
    are set to English), the guide's "What to count", the phone-reminder
-   lines (`common.reminders`) and the microphone's (`common.voice`), and the
-   number words in `src/lib/spoken-amount.ts` (a native speaker saying
-   amounts into a phone is the real test).
+   lines (`common.reminders`), the microphone's (`common.voice`), the home
+   page's "Watch how it works" lines (`landing.watch`), and the number words
+   in `src/lib/spoken-amount.ts` (a native speaker saying amounts into a
+   phone is the real test).
 2. **Translate the free tools and the signed-in app.** Tool pages and the
    ledger are English only; footer links say so in each language, and the
    Menu lists them on English pages only. So are the account lines, the

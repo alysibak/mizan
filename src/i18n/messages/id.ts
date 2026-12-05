@@ -125,6 +125,22 @@ const id: Messages = {
       currency: "Mata uang",
     },
     trustLine: "Gratis · Tanpa iklan · Tanpa koneksi bank",
+    watch: {
+      open: "Lihat cara kerjanya",
+      length: "30 detik",
+      title: "Cara kerjanya",
+      captions: [
+        "Ketuk yang Anda miliki: uang tunai, uang di bank, emas.",
+        "Ketik jumlah masing-masing. Perkiraan kasar pun tidak apa-apa.",
+        "Tekan “{next}” setelah masing-masing, lalu “{see}”.",
+        "Jawaban Anda: 2,5% dari yang Anda miliki, jika lebih dari nisab.",
+      ],
+      pause: "Jeda",
+      play: "Putar",
+      replay: "Tonton lagi",
+      close: "Tutup",
+      start: "Mulai sekarang",
+    },
     sample: {
       aria: "Contoh hasil zakat",
       due: "Zakat wajib",

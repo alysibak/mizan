@@ -10,6 +10,7 @@ import PhoneLink from "@/components/public/PhoneLink";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import ResumeCard from "@/components/public/ResumeCard";
 import QuickAnswer from "@/components/public/QuickAnswer";
+import WatchHow from "@/components/public/WatchHow";
 import { BalanceScale } from "@/components/public/Visuals";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
@@ -117,6 +118,29 @@ export default function LandingView({ locale }: { locale: Locale }) {
               <QuickAnswer m={m.quick} locale={locale} guideHref={guide} />
             </div>
             <p className="mt-3 text-sm text-sage">{m.trustLine}</p>
+            {/* Thirty seconds of the guide playing itself, for someone who would rather watch than read. */}
+            <WatchHow
+              className="mt-5"
+              locale={locale}
+              intl={intl}
+              guideHref={guide}
+              labels={{
+                ...m.watch,
+                captions: m.watch.captions.map((line) => fmt(line, { next: all.guide.next, see: all.guide.seeResult })),
+                listen: all.common.listen,
+                stop: all.common.stopListening,
+                stage: {
+                  have: all.guide.have.title,
+                  kinds: [all.calc.fields.cash.label, all.calc.fields.bank.label, all.calc.fields.gold.label],
+                  cash: all.guide.steps.cash.title,
+                  bank: all.guide.steps.bank.title,
+                  next: all.guide.next,
+                  see: all.guide.seeResult,
+                  due: all.guide.result.due,
+                  dueHint: m.quick.dueHint,
+                },
+              }}
+            />
             {/* Three more answers, as pictures to tap. */}
             <nav aria-label={m.chooseTitle} className="animate-fade-up mt-8 max-w-xl" style={{ animationDelay: "140ms" }}>
               <ul className={"grid gap-2 " + (neighbours ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>

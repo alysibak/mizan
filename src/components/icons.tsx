@@ -717,3 +717,23 @@ export const IconMic = ({ className = "h-6 w-6" }: P) => (
     <path d="M12 17.5V21" />
   </Glyph>
 );
+
+/** Play, pause and "again", for the home page's short how-to. Not mirrored: media controls point the same way in every language. */
+export const IconPlay = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+  </Glyph>
+);
+
+export const IconPause = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <path d="M8.5 5.5v13M15.5 5.5v13" strokeWidth={2.6} />
+  </Glyph>
+);
+
+export const IconReplay = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+    <path d="M4.5 4v4.5H9" />
+  </Glyph>
+);

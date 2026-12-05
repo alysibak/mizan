@@ -126,6 +126,22 @@ const tr: Messages = {
     },
     trustLine:
       "Ücretsiz · Reklamsız · Banka bağlantısı yok",
+    watch: {
+      open: "Nasıl çalıştığını izleyin",
+      length: "30 saniye",
+      title: "Nasıl çalışır",
+      captions: [
+        "Sahip olduklarınıza dokunun: nakit, bankadaki para, altın.",
+        "Her birinden ne kadar olduğunu yazın. Yaklaşık bir tahmin yeterli.",
+        "Her birinden sonra “{next}” düğmesine, en sonda “{see}” düğmesine basın.",
+        "Cevabınız: nisabın üzerindeyse sahip olduklarınızın %2,5’i.",
+      ],
+      pause: "Duraklat",
+      play: "Oynat",
+      replay: "Tekrar izle",
+      close: "Kapat",
+      start: "Hemen başla",
+    },
     sample: {
       aria: "Örnek bir zekât sonucu",
       due: "Ödenecek zekât",

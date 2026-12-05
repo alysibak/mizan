@@ -137,6 +137,23 @@ const en = {
       currency: "Money",
     },
     trustLine: "Free · No ads · No bank linking",
+    /** "Watch how": the guide playing itself, about thirty seconds, with a caption for each part. */
+    watch: {
+      open: "Watch how it works",
+      length: "30 seconds",
+      title: "How it works",
+      captions: [
+        "Tap what you have: cash, money in the bank, gold.",
+        "Type how much of each. A round guess is fine.",
+        "Tap “{next}” after each one, then “{see}”.",
+        "Your answer: 2.5% of what you have, if it is more than the nisab.",
+      ],
+      pause: "Pause",
+      play: "Play",
+      replay: "Watch again",
+      close: "Close",
+      start: "Start now",
+    },
     sample: {
       aria: "An example zakat result",
       due: "Zakat due",

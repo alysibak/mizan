@@ -126,6 +126,22 @@ const fr: Messages = {
     },
     trustLine:
       "Gratuit · Sans publicité · Sans lien bancaire",
+    watch: {
+      open: "Voir comment ça marche",
+      length: "30 secondes",
+      title: "Comment ça marche",
+      captions: [
+        "Touchez ce que vous avez : espèces, argent à la banque, or.",
+        "Tapez combien vous avez de chacun. Une estimation suffit.",
+        "Appuyez sur « {next} » après chacun, puis sur « {see} ».",
+        "Votre réponse : 2,5 % de ce que vous avez, si c’est plus que le nisab.",
+      ],
+      pause: "Pause",
+      play: "Lecture",
+      replay: "Revoir",
+      close: "Fermer",
+      start: "Commencer",
+    },
     sample: {
       aria: "Exemple de résultat de zakat",
       due: "Zakat due",

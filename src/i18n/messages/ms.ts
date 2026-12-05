@@ -126,6 +126,22 @@ const ms: Messages = {
     },
     trustLine:
       "Percuma · Tiada iklan · Tiada sambungan bank",
+    watch: {
+      open: "Lihat cara ia berfungsi",
+      length: "30 saat",
+      title: "Cara ia berfungsi",
+      captions: [
+        "Ketik apa yang anda miliki: wang tunai, wang di bank, emas.",
+        "Taipkan berapa banyak setiap satu. Anggaran kasar pun tidak mengapa.",
+        "Tekan “{next}” selepas setiap satu, kemudian “{see}”.",
+        "Jawapan anda: 2.5% daripada apa yang anda miliki, jika melebihi nisab.",
+      ],
+      pause: "Jeda",
+      play: "Main",
+      replay: "Tonton lagi",
+      close: "Tutup",
+      start: "Mula sekarang",
+    },
     sample: {
       aria: "Contoh keputusan zakat",
       due: "Zakat wajib",

@@ -150,6 +150,11 @@ work.
   "dua puluh lima ribu", "deux millions et demi", "iki buçuk milyon"
   (`src/lib/spoken-amount.ts`). What was heard is shown under the box, with the
   amount in words, so a mishearing shows. Mizan receives no sound or words.
+- **Watch it once.** "Watch how it works" on the home page plays the guide by
+  itself in thirty seconds: the tiles tapped, the amounts typed, the answer
+  on the balance, with one line under each part in the page's language (read
+  aloud with the sound on). It can be paused and watched again. With less
+  motion asked for, the four parts are still pictures instead.
 - **Pictures before words.** The beginner's page shows zakat as one coin in
   forty (200,000 ÷ 40 = 5,000), what counts and what does not as picture
   tiles with a tick or a cross, and the Islamic year as a ring of twelve
