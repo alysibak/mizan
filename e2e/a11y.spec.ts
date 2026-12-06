@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { daysAgo, registerAndSetUp, uniqueEmail } from "./helpers";
+import { agePrices, daysAgo, registerAndSetUp, registerWithNothing, uniqueEmail, untilInteractive } from "./helpers";
 
 // WCAG 2.1 A and AA rules, light and dark, on the pages people land on and
 // the pages they use most.
@@ -51,6 +51,10 @@ for (const scheme of ["light", "dark"] as const) {
         "/ar/worksheet",
         "/ar/sources",
         "/poster",
+        "/phone",
+        "/ar/phone",
+        "/mosque-kit",
+        "/mosque-kit/slide",
         "/nisab",
         "/nisab/usd",
         "/ar",
@@ -164,6 +168,31 @@ for (const scheme of ["light", "dark"] as const) {
         await page.waitForTimeout(250); // let hydration settle
         found.push(...(await violations(page, path)));
       }
+      expect(found).toEqual([]);
+    });
+
+    test("Home with nothing added, then with old prices, meets WCAG AA", async ({ page }) => {
+      await page.route("**/api/metals?*", (route) =>
+        route.fulfill({ json: { currency: "CAD", goldPricePerGram: 100, silverPricePerGram: 1.2, source: "test" } }),
+      );
+      const email = uniqueEmail(`a11y-empty-${scheme}`);
+      await registerWithNothing(page, email);
+      await agePrices(email, 55);
+      await page.goto("/calculator");
+      await untilInteractive(page, "#calc-currency");
+      await page.selectOption("#calc-currency", "CAD");
+      await page.fill("#calc-cash", "2000");
+
+      await page.goto("/dashboard");
+      const card = page.getByRole("region", { name: "You worked these out on this phone" });
+      await expect(card).toBeVisible();
+      const found = await violations(page, "/dashboard with nothing added");
+      await card.getByRole("button", { name: "Add them to my account" }).click();
+      await expect(page.getByRole("region", { name: "Update gold and silver prices" })).toBeVisible();
+      // Adding refreshes the page in place; its title is swapped in a moment after the rest.
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveTitle(/Mizan/);
+      found.push(...(await violations(page, "/dashboard with old prices")));
       expect(found).toEqual([]);
     });
   });

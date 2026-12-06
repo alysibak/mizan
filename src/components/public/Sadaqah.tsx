@@ -83,7 +83,8 @@ export function TodaysDeed({ share }: { share: ShareLabels }) {
 }
 
 /** Every deed as a picture card that opens to its source. */
-export function DeedCards({ deeds = DEEDS }: { deeds?: Deed[] }) {
+/** `graded`: a scholar has checked the gradings, so each deed shows its strength. */
+export function DeedCards({ deeds = DEEDS, graded = false }: { deeds?: Deed[]; graded?: boolean }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {deeds.map((d) => {
@@ -96,11 +97,14 @@ export function DeedCards({ deeds = DEEDS }: { deeds?: Deed[] }) {
                   {Icon ? <Icon className="h-8 w-8" /> : null}
                 </span>
                 <span className="text-sm font-medium leading-snug text-ink">{d.title}</span>
-                <TierTag tier={STRENGTH[d.strength].tier} />
+                {graded ? <TierTag tier={STRENGTH[d.strength].tier} /> : null}
               </summary>
               <div className="mt-3 border-t border-mist pt-3 text-start">
                 <p className="text-sm leading-relaxed text-ink">{d.text}</p>
-                <p className="mt-1 text-xs leading-relaxed text-sage">{d.ref}</p>
+                <p className="mt-1 text-xs leading-relaxed text-sage">
+                  {/* "; graded hasan" is a grade too, shown only once checked. */}
+                  {graded ? d.ref : d.ref.replace(/;\s*graded [^;]+$/, "")}
+                </p>
               </div>
             </details>
           </li>

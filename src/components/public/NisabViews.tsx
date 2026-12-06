@@ -13,11 +13,12 @@ import {
 import { messagesFor } from "@/i18n/messages";
 import { currencyName } from "@/lib/currencies";
 import { CALC_CURRENCIES } from "@/lib/calculator";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney } from "@/lib/money";
 import { getMetalPrices, type MetalPrices } from "@/lib/price-fetch";
 import ShareButton from "@/components/public/ShareButton";
+import { localRule } from "@/content/local-rules";
 
 /** Currencies shown first on the index, the page language's own on top. */
 const POPULAR = [
@@ -62,10 +63,12 @@ export function isNisabCurrency(code: string): boolean {
 }
 
 
-function nisabOf(prices: MetalPrices) {
+/** Nisab in money, by the weights this currency is reckoned by. */
+function nisabOf(prices: MetalPrices, code: string) {
+  const grams = nisabGrams(code);
   return {
-    silver: NISAB_SILVER_GRAMS * prices.silverPricePerGram,
-    gold: NISAB_GOLD_GRAMS * prices.goldPricePerGram,
+    silver: grams.silver * prices.silverPricePerGram,
+    gold: grams.gold * prices.goldPricePerGram,
   };
 }
 
@@ -93,7 +96,8 @@ export async function nisabCurrencyMetadata(
   const url = localePath(locale, path);
   const prices = await getMetalPrices(code);
   const intl = LOCALE_INFO[locale].intl;
-  const values = prices ? nisabOf(prices) : null;
+  const values = prices ? nisabOf(prices, code) : null;
+  const grams = nisabGrams(code);
   const title = fmt(m.currencyMetaTitle, {
     currency: currencyName(code, locale),
     code,
@@ -103,6 +107,8 @@ export async function nisabCurrencyMetadata(
         currency: currencyName(code, locale),
         silver: formatMoney(values.silver, code, intl),
         gold: formatMoney(values.gold, code, intl),
+        silverGrams: gramsText(grams.silver, intl),
+        goldGrams: gramsText(grams.gold, intl),
       })
     : m.indexMetaDescription;
   return {
@@ -177,7 +183,7 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
             </thead>
             <tbody>
               {rows.map(([code, prices]) => {
-                const values = prices ? nisabOf(prices) : null;
+                const values = prices ? nisabOf(prices, code) : null;
                 return (
                   <tr
                     key={code}
@@ -272,9 +278,13 @@ export async function NisabCurrencyView({
   const m = all.nisabPage;
   const intl = LOCALE_INFO[locale].intl;
   const prices = await getMetalPrices(code);
-  const values = prices ? nisabOf(prices) : null;
+  const values = prices ? nisabOf(prices, code) : null;
+  const grams = nisabGrams(code);
   const name = currencyName(code, locale);
   const money = (n: number) => formatMoney(n, code, intl);
+  // What people there are told beside the nisab, in this language or English.
+  const local = localRule(code, locale);
+  const country = local ? (new Intl.DisplayNames([intl], { type: "region" }).of(local.region) ?? local.region) : "";
 
   return (
     <div className="min-h-screen">
@@ -298,7 +308,7 @@ export async function NisabCurrencyView({
           <>
             <dl className="mt-10 grid gap-4 sm:grid-cols-2">
               <div className="card p-6">
-                <dt className="eyebrow">{m.silverLabel}</dt>
+                <dt className="eyebrow">{fmt(m.silverLabel, { grams: gramsText(grams.silver, intl) })}</dt>
                 <dd className="mt-2 font-serif text-4xl text-ink nums">
                   {money(values.silver)}
                 </dd>
@@ -310,7 +320,7 @@ export async function NisabCurrencyView({
                 </dd>
               </div>
               <div className="card p-6">
-                <dt className="eyebrow">{m.goldLabel}</dt>
+                <dt className="eyebrow">{fmt(m.goldLabel, { grams: gramsText(grams.gold, intl) })}</dt>
                 <dd className="mt-2 font-serif text-4xl text-ink nums">
                   {money(values.gold)}
                 </dd>
@@ -325,6 +335,14 @@ export async function NisabCurrencyView({
                 {fmt(all.calc.tolaLine, {
                   gold: money(prices.goldPricePerGram * TOLA_GRAMS),
                   silver: money(prices.silverPricePerGram * TOLA_GRAMS),
+                })}
+              </p>
+            ) : null}
+            {usesTolaNisab(code) ? (
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-sage">
+                {fmt(all.calc.tolaNisab, {
+                  silver: gramsText(grams.silver, intl),
+                  gold: gramsText(grams.gold, intl),
                 })}
               </p>
             ) : null}
@@ -353,6 +371,17 @@ export async function NisabCurrencyView({
         <p className="mt-8 max-w-2xl leading-relaxed text-sage">
           {m.explainer}
         </p>
+        {local ? (
+          <section className="mt-8 max-w-2xl border-s-2 border-brass/60 ps-4" aria-labelledby="local-practice">
+            <h2 id="local-practice" className="font-serif text-xl text-ink">
+              {fmt(m.localTitle, { country })}
+              {local.english ? all.common.inEnglish : ""}
+            </h2>
+            <p className="mt-2 text-base leading-relaxed text-ink" lang={local.english ? "en" : undefined}>
+              {local.text}
+            </p>
+          </section>
+        ) : null}
         <Link
           href={`${localePath(locale, "/calculator")}?currency=${code}`}
           className="btn-primary mt-6"

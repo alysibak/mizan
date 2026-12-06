@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import {
+  IconAddPhone,
   IconBalance,
   IconBank,
   IconBook,
@@ -32,6 +33,7 @@ import {
 export const PAGE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   my: IconLedger,
   move: IconPhone,
+  phone: IconAddPhone,
   start: IconCheckCircle,
   guide: IconCoins,
   calculator: IconStatement,

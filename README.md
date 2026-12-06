@@ -91,6 +91,15 @@ work.
   pays on their own wealth, and its answer can be shared to WhatsApp.
 - **A poster for the mosque** (`/poster`), in every language: one A4 page
   with a QR code that opens the beginner's page in that language.
+- **Put Mizan on your phone** (`/phone`), in every language, for people who
+  have never added a website to their home screen: Chrome's own install
+  button where it offers one, otherwise the three taps for an iPhone or an
+  Android phone, each with a drawing of the screen. On a computer it shows a
+  code that opens the page on the phone; a helper can show the same code to
+  someone else, or send the page on WhatsApp.
+- **A mosque kit** (`/mosque-kit`, English): a zakat clinic in three steps,
+  the imam's notes and the volunteers' guide (each prints on its own), and a
+  slide with a full-screen page of its own (`/mosque-kit/slide`).
 - **Tola.** Where gold is weighed in tola (PKR, INR, BDT), weights are typed
   in tola by default (grams a tap away) and prices show per tola as well as
   per gram, in the calculator, the walk-through, and the nisab pages.
@@ -401,7 +410,7 @@ the nearest useful page.
 - [Next.js 16](https://nextjs.org) (App Router) and React 19, TypeScript
 - [Drizzle ORM](https://orm.drizzle.team) on SQLite via
   [libSQL](https://docs.turso.tech/libsql) (`file:` locally, or Turso hosted)
-- Tailwind CSS 3, [Zod](https://zod.dev) for validation
+- Tailwind CSS 3, [Zod](https://zod.dev) 4 for validation
 - [Vitest](https://vitest.dev) for unit tests, [Playwright](https://playwright.dev)
   and [axe](https://github.com/dequelabs/axe-core) for end-to-end and
   accessibility tests
@@ -536,7 +545,7 @@ src/
     page.tsx           landing (static)
     my/                My zakat: the visitor's whole year, on the phone
     calculator/ guide/ who-can-receive/ what-counts/ missed-years/
-    ask/ sources/ poster/ worksheet/ zakat-al-fitr/ nisab/
+    ask/ sources/ poster/ worksheet/ zakat-al-fitr/ nisab/ phone/
                        translated public pages; [locale]/ holds the other
                        seven languages
     shop/ family/ farm/ interest/ give/ ramadan/ sadaqah/ quiz/
@@ -569,8 +578,11 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
 | `OPERATOR_NAME`, `CONTACT_EMAIL` | Who runs this copy, shown in the privacy policy and terms. Set both before going public. |
 | `ADMIN_EMAIL` | Comma-separated emails that can open `/admin/users` (sign-up counts; never ledger contents) and `/admin/feedback` (answers to “Was this easy?” and how many reached each step). |
 | `DEMO_EMAIL` | Makes that account the read-only, one-click demo. |
-| `NEIGHBOURS` | Mizan Neighbours, off unless set. `demo` shows a made-up example mosque with made-up needs at `/neighbours`, hidden from the Menu and from search, to show partners how it works; the demo account can open its desk. Unset or `off` hides it all. `on` lists real partners, added on `/admin/partners`, and puts “Help a family near you” in the Menu, the guide's answer, My zakat and Give. Build time, like `APP_URL`. |
+| `NEIGHBOURS` | Mizan Neighbours. Off unless set, and off hides all of it, the mosque desk at `/partner` included. `demo` shows a made-up example mosque with made-up needs at `/neighbours` (hidden from the Menu and from search), to show partners how it works; the demo account can open its desk. `on` lists real partners, added on `/admin/partners`, and puts “Help a family near you” in the Menu, the guide's answer, My zakat and Give. Build time, like `APP_URL`. |
 | `REVIEWED_BY`, `REVIEWED_ON` | Once a named scholar has really reviewed the rulings: their name and the date (YYYY-MM-DD), shown on the sources page. Until then it says plainly that no one has. |
+| `GRADES_REVIEWED_BY`, `GRADES_REVIEWED_ON` | Once a named scholar has checked how strong each piece of evidence is: their name and the date. Until then no grade is shown (no Strong, Sound or Maybe, no "weak" or "sahih" on a hadith); each answer shows its sources only. |
+| `DONATE_URL` | Where gifts to keep Mizan going are taken (your own page, LaunchGood, Donorbox), as an `https` link. Turns on `/donate`, which frames them as sadaqah jariyah and says plainly they are not zakat, and its footer link. Leave it unset until there is an entity or a fiscal sponsor to take them. |
+| `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | The Play Store app's package name and its signing key's SHA-256 fingerprint (from the Play Console; comma-separated for more than one). Served at `/.well-known/assetlinks.json`, which lets the app open the site full-screen. Unset, that address is a 404. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Turns on cookieless [Plausible](https://plausible.io) analytics for public pages only, with `Signup`, `Demo`, and `Calculated` events. Build time. |
 | `NEXT_PUBLIC_PLAUSIBLE_SRC` | Script URL for a self-hosted Plausible (defaults to plausible.io, manual mode). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google" on sign-in and sign-up. From an OAuth client of type "Web application" in Google Cloud Console, with `{APP_URL}/api/auth/google/callback` as its authorised redirect URI. Off unless both are set. |
@@ -604,10 +616,16 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
   state and nonce held in a ten-minute httpOnly cookie. The ID token comes
   straight from Google's token endpoint; its issuer, audience, expiry, nonce
   and confirmed email are checked. An existing account with the same email is
-  linked; one already linked to another Google account is refused. Google
-  stands in for the password, never for two-step sign-in. Accounts made with
-  Google have no password; their sensitive changes need a sign-in from the
-  last ten minutes instead.
+  linked if it confirmed that address. If it never did, whoever made it never
+  showed the address was theirs, so the Google sign-in takes the account over:
+  its password, recovery code, sessions, emailed links and calendar link stop
+  working, and Settings says so. (Otherwise someone who signed up first with
+  another person's email would keep a way in after that person used Google.)
+  Such an account with two-step sign-in asks for its code instead and changes
+  nothing. One already linked to another Google account, or the demo, is
+  refused. Google stands in for the password, never for two-step sign-in.
+  Accounts made with Google have no password; their sensitive changes need a
+  sign-in from the last ten minutes instead.
 - Optional email: links are built from `APP_URL`, never the request's Host
   header. Reset links go only to confirmed addresses, last 30 minutes, work
   once, and are revoked by any password change. A reset request looks the same
@@ -635,7 +653,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 360 unit tests
+npm run lint && npm run typecheck && npm test   # 390 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 
@@ -691,9 +709,24 @@ downloads everything received as CSV for the mosque's own accounts.
 Partners use an ordinary Mizan account and a desk at `/partner` (no zakat
 setup needed). Each has a public page with what it has met and passed on
 this year, a printable poster with a QR code, and `/neighbours/for-mosques`
-sets out what a partner agrees to. It is off unless `NEIGHBOURS` is set:
-`demo` shows only the made-up example, at `/neighbours`; `on` lists real
-partners.
+sets out what a partner agrees to. Turn it on with `NEIGHBOURS`.
+
+### The Android app (Play Store)
+
+The app is the installable site wrapped as a Trusted Web Activity: no second
+codebase, and every change to the site reaches the app at once. It needs the
+site on its final domain first, since the app is tied to it.
+
+1. With `APP_URL` set to the domain, generate the Android project:
+   `npx @bubblewrap/cli init --manifest https://YOUR_DOMAIN/manifest.webmanifest`,
+   then `npx @bubblewrap/cli build` for the `.aab` bundle.
+2. In the Play Console (a one-time US$25 developer account), create the app,
+   turn on Play App Signing, and upload the bundle to a closed testing track.
+3. Copy the app signing key's SHA-256 fingerprint (Setup, App signing) into
+   `ANDROID_CERT_SHA256`, and the package name into `ANDROID_PACKAGE`.
+   Redeploy, then check that `https://YOUR_DOMAIN/.well-known/assetlinks.json`
+   lists them: until it does, the app shows a browser bar.
+4. Promote the release to production when testers are happy.
 
 ### Testing with people
 

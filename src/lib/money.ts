@@ -11,11 +11,16 @@ export function formatMoney(
 ): string {
   const value = whole ? Math.round(amount || 0) : amount || 0;
   const noCents = Math.abs(value - Math.round(value)) < 0.005;
+  // Cents always show as two digits. Not the currency's own default: that
+  // comes from the browser's data and has changed (newer data gives the
+  // rupee none, which printed 419,896.80 as "419,896.8").
+  const digits = noCents ? 0 : 2;
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
-      ...(noCents ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : { maximumFractionDigits: 2 }),
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(noCents ? Math.round(value) : value);
   } catch {
     return `${noCents ? Math.round(value) : value.toFixed(2)} ${currency}`;

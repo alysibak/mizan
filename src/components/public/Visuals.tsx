@@ -170,76 +170,36 @@ export function LunarYear({ label }: { label: string }) {
 }
 
 /**
- * The walk-through's answer as a picture: what you have, what you owe now,
- * what is left, each as a bar against a dashed nisab line, and the zakat as
- * one coin. Bars grow from the start edge, so they follow the reading
- * direction.
+ * The guide's answer as a picture: the scale, tipped by what counts against
+ * nisab. The heading above says the answer in words, and the sums behind it
+ * are folded under the picture. Small on a phone, so what to do next is on
+ * the same screen.
  */
 export function ResultPicture({
-  counted,
   debts,
   net,
   nisab,
-  due,
   money,
   labels,
   summary,
 }: {
-  counted: number;
   debts: number;
   net: number;
   nisab: number;
-  due: boolean;
   money: (n: number) => string;
-  labels: { own: string; debts: string; net: string; nisab: string };
+  labels: { own: string; net: string; nisab: string };
   /** The same answer in words, for screen readers. */
   summary: string;
 }) {
-  const scale = Math.max(counted, nisab, 1) * 1.08;
-  const pct = (n: number) => `${Math.max(0, Math.min(100, (n / scale) * 100)).toFixed(2)}%`;
-  // The heading above already says the answer. The scale shows it; the bars
-  // only when debts change what counts, so the subtraction can be seen.
-  const rows: { label: string; value: number; bar: string; shown: string }[] =
-    debts > 0
-      ? [
-          { label: labels.own, value: counted, bar: "bg-sage/50", shown: money(counted) },
-          { label: labels.debts, value: debts, bar: "bg-danger/60", shown: `− ${money(debts)}` },
-          { label: labels.net, value: net, bar: due ? "bg-pine" : "bg-sage", shown: money(net) },
-        ]
-      : [];
-
   return (
-    <figure role="img" aria-label={summary} className="card p-4 sm:p-5">
+    <figure role="img" aria-label={summary}>
       <BalanceScale
         net={net}
         nisab={nisab}
         money={money}
         labels={{ you: debts > 0 ? labels.net : labels.own, nisab: labels.nisab }}
+        width="max-w-[13rem] sm:max-w-xs"
       />
-      {rows.length ? (
-        <div className="mt-4 space-y-4" aria-hidden>
-          {/* The nisab is marked inside each bar, never across the words. */}
-          <p className="flex items-center gap-2 text-sm font-medium text-brassDeep nums">
-            <span className="inline-block h-4 border-s-2 border-dashed border-brass" />
-            {labels.nisab} · {money(nisab)}
-          </p>
-          {rows.map((row) => (
-            <div key={row.label}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-sage">{row.label}</span>
-                <span className="font-medium text-ink nums">{row.shown}</span>
-              </div>
-              <div className="relative mt-1 h-4 bg-mist/50">
-                <div className={"h-full " + row.bar} style={{ width: pct(row.value) }} />
-                <div
-                  className="absolute -bottom-1 -top-1 border-s-2 border-dashed border-brass"
-                  style={{ insetInlineStart: pct(nisab) }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
     </figure>
   );
 }

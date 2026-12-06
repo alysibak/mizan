@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useHydrated } from "@/lib/client-store";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { nisabGrams } from "@/lib/nisab";
 
 type Fetched = { currency: string; gold: number; silver: number } | { currency: string; error: true };
 
@@ -40,11 +40,12 @@ export function useMetalPrices(currency: string): MetalPrices {
   }, [currency, hydrated]);
 
   const known = fetched && fetched.currency === currency && !("error" in fetched) ? fetched : null;
+  const grams = nisabGrams(currency);
   return {
     gold: known?.gold ?? null,
     silver: known?.silver ?? null,
     nisab: known
-      ? { silver: NISAB_SILVER_GRAMS * known.silver, gold: NISAB_GOLD_GRAMS * known.gold }
+      ? { silver: grams.silver * known.silver, gold: grams.gold * known.gold }
       : { silver: 0, gold: 0 },
     failed: Boolean(fetched && fetched.currency === currency && "error" in fetched),
   };

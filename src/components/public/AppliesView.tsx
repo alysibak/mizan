@@ -34,6 +34,16 @@ const CASES: { key: CaseKey; verdict: Verdict }[] = [
   { key: "bonds", verdict: "partly" },
 ];
 
+/**
+ * Where the answer people hear locally differs: in Malaysia and Indonesia
+ * the zakat authorities collect zakat on income each month (state fatwas;
+ * MUI fatwa 3/2003), so on those pages the salary answer gives both views.
+ */
+const LOCAL_VERDICT: Partial<Record<Locale, Partial<Record<CaseKey, Verdict>>>> = {
+  ms: { salary: "differ" },
+  id: { salary: "differ" },
+};
+
 const TONE: Record<Verdict, Tone> = {
   yes: "yes",
   no: "no",
@@ -44,8 +54,10 @@ const TONE: Record<Verdict, Tone> = {
 };
 
 /** "Do I pay zakat on…?", thing by thing, in one language. */
-export function appliesItems(m: Applies): AnswerItem[] {
-  return CASES.map(({ key, verdict }) => ({
+export function appliesItems(m: Applies, locale: Locale = "en"): AnswerItem[] {
+  return CASES.map(({ key, verdict: usual }) => {
+    const verdict = LOCAL_VERDICT[locale]?.[key] ?? usual;
+    return {
     key,
     label: m.cases[key].label,
     verdict: m.verdicts[verdict],
@@ -53,7 +65,8 @@ export function appliesItems(m: Applies): AnswerItem[] {
     answer: m.cases[key].answer,
     icon: key,
     evidence: key,
-  }));
+    };
+  });
 }
 
 export function appliesMetadata(locale: Locale): Metadata {
@@ -90,7 +103,7 @@ export default function AppliesView({ locale }: { locale: Locale }) {
         </div>
         <div className="mt-6">
           <AnswerList
-            items={appliesItems(m)}
+            items={appliesItems(m, locale)}
             lang={locale}
             listen={all.common.listen}
             stop={all.common.stopListening}

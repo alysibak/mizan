@@ -28,6 +28,8 @@ const ms: Messages = {
       trust: "Apa yang disahkan",
       privacy: "Privasi",
       terms: "Terma",
+      independence: "Tiada iklan, data tidak dijual",
+      donate: "Bantu Mizan kekal percuma",
       languages: "Bahasa",
     },
     inEnglish: " (dalam bahasa Inggeris)",
@@ -107,7 +109,7 @@ const ms: Messages = {
       currency: "Mata wang",
     },
     trustLine:
-      "Percuma · Tiada iklan · Tiada sambungan bank · Eksport atau padam data anda bila-bila masa",
+      "Percuma · Tiada iklan · Tiada sambungan bank",
     sample: {
       aria: "Contoh keputusan zakat",
       due: "Zakat wajib",
@@ -200,10 +202,15 @@ const ms: Messages = {
     currencyHint: "Mata wang yang anda gunakan. Jumlah dan harga hari ini mengikutinya.",
     pricesLine: "Emas {gold} segram · Perak {silver} segram",
     tolaLine: "Emas {gold} setola · Perak {silver} setola",
+    tolaNisab:
+      "Di Pakistan, India dan Bangladesh, nisab dikira dengan tola: 52.5 tola perak ({silver} g) dan 7.5 tola emas ({gold} g), seperti yang diumumkan oleh masjid di sana. Mizan menggunakan berat ini untuk rupee dan taka.",
     usingOwnPrices: "Menggunakan harga yang anda masukkan.",
     enterOwnPrices: "Masukkan harga sendiri",
     moreKinds: "Jenis harta lain",
     moreKindsHint: "Saham, kripto, stok perniagaan, hutang orang kepada anda, pencen, dan lain-lain.",
+    accountsTitle: "Akaun persaraan dan berdaftar",
+    accountsNote:
+      "Setiap akaun dikira mengikut cara yang anda pilih, berserta pandangan di sebalik setiap cara (dalam bahasa Inggeris buat masa ini). Jika anda memasukkan akaun di sini, jangan masukkannya lagi dalam baris pencen di atas.",
     optionsTitle: "Cara zakat dikira",
     optionsHint: "Sudah ditetapkan kepada pilihan yang paling biasa. Tukar hanya jika anda mengikut pandangan lain.",
     nextTitle: "Apa yang perlu dilakukan sekarang",
@@ -235,10 +242,10 @@ const ms: Messages = {
     refreshPrices: "Kemas kini harga",
     fetchPrices: "Dapatkan harga semasa",
     nisabStandard: "Piawaian nisab",
-    silverTitle: "Perak · 595 g",
+    silverTitle: "Perak · {grams} g",
     silverDetailWithValue: "{amount} — had yang lebih rendah, jadi lebih ramai yang berzakat",
     silverDetail: "Had yang lebih rendah, jadi lebih ramai yang berzakat",
-    goldTitle: "Emas · 85 g",
+    goldTitle: "Emas · {grams} g",
     goldDetail: "Had yang lebih tinggi",
     ownTitle: "Harta anda",
     ownLede:
@@ -340,6 +347,10 @@ const ms: Messages = {
       other: {
         label: "Harta lain yang wajib dizakatkan",
         hint: "Pendapatan sewa yang disimpan, deposit yang akan dikembalikan, dan seumpamanya.",
+      },
+      account: {
+        label: "Akaun persaraan atau berdaftar",
+        hint: "Seperti RRSP, 401(k) atau pencen, pada barisnya sendiri di bawah.",
       },
     },
   },
@@ -466,6 +477,7 @@ const ms: Messages = {
     },
     howWorked: "Cara ia dikira",
     difference: "Apa bezanya?",
+    help: "Apa yang perlu dikira?",
     byWeight: "Saya tahu beratnya",
     byValue: "Saya tahu nilainya",
     grams: "Berat dalam gram",
@@ -553,7 +565,6 @@ const ms: Messages = {
       above: "Itu melebihi nisab ({nisab}), jadi zakat wajib: {rate} daripada {net} ialah {zakat}.",
       below: "Itu di bawah nisab ({nisab}), jadi tiada zakat sekarang.",
       hawl: "Ini dengan andaian anda telah memiliki sekurang-kurangnya senisab selama setahun Hijrah penuh. Jika belum, zakat belum wajib.",
-      doTitle: "Apa yang boleh anda lakukan sekarang",
       reminder: "Ingatkan saya tahun depan",
       reminderHint: "Menambah {date} ke kalendar anda: setahun Hijrah dari hari ini.",
       reminderHintDay: "Menambah {date} ke kalendar anda: hari zakat anda.",
@@ -581,6 +592,47 @@ const ms: Messages = {
     reminderSummary: "Ramadan hampir tiba: masa untuk mengira zakat",
     reminderBody: "Ramadan bermula kira-kira seminggu lagi. Kira zakat anda dan rancang pemberian anda.",
     fitrLink: "Kira zakat fitrah",
+  },
+
+  phone: {
+    nav: "Letak Mizan di telefon anda",
+    metaTitle: "Letak Mizan di telefon anda: buka dengan satu sentuhan",
+    metaDescription: "Tambah Mizan ke skrin utama telefon anda dengan tiga sentuhan, dengan gambar untuk iPhone dan Android. Percuma, tanpa gedung aplikasi, dan boleh digunakan tanpa internet.",
+    eyebrow: "Di telefon anda",
+    title: "Letak Mizan di telefon anda",
+    lede: "Selepas itu ia dibuka dengan satu sentuhan, seperti aplikasi, tahun depan dan setiap tahun.",
+    benefits: [
+      "Percuma",
+      "Tanpa gedung aplikasi",
+      "Boleh tanpa internet",
+    ],
+    installButton: "Tambah Mizan ke telefon saya",
+    installHint: "Telefon anda akan bertanya sekali. Sentuh “Pasang”.",
+    installed: "Mizan sudah ada di telefon anda. Bukalah dari skrin utama bila-bila masa.",
+    installedNow: "Siap. Cari Mizan di skrin utama, bersama aplikasi lain.",
+    onComputer: "Di komputer? Halakan kamera telefon anda ke kod ini, dan halaman ini akan terbuka di telefon anda.",
+    whichPhone: "Telefon apa yang anda guna?",
+    iphone: "iPhone",
+    android: "Android",
+    stepLabel: "Langkah {n}",
+    iphoneSteps: [
+      "Sentuh butang Kongsi di bahagian bawah skrin: segi empat dengan anak panah ke atas. Jika tidak kelihatan, sentuh dahulu tiga titik (•••).",
+      "Tatal ke bawah sedikit dan sentuh “Tambah ke Skrin Utama”.",
+      "Sentuh “Tambah” di bahagian atas kanan.",
+    ],
+    iphoneNote: "Gunakan Safari, pelayar iPhone sendiri. Jika halaman ini terbuka di dalam aplikasi lain, seperti WhatsApp, sentuh dahulu “Buka dalam Safari”.",
+    androidSteps: [
+      "Sentuh tiga titik di bahagian atas kanan skrin.",
+      "Sentuh “Tambah pada skrin Utama” atau “Pasang apl”.",
+      "Sentuh “Pasang” atau “Tambah”.",
+    ],
+    androidNote: "Gunakan Chrome. Jika halaman ini terbuka di dalam aplikasi lain, seperti WhatsApp, sentuh dahulu tiga titik, kemudian “Buka dalam Chrome”.",
+    done: "Itu sahaja. Ikon Mizan kini ada di skrin utama anda.",
+    helpTitle: "Membantu orang lain?",
+    helpBody: "Minta mereka membuka kamera telefon dan halakannya ke kod ini. Halaman ini akan terbuka di telefon mereka.",
+    shareWhatsApp: "Hantar halaman ini melalui WhatsApp",
+    shareText: "Letak Mizan, pembantu zakat percuma, di telefon anda:",
+    start: "Kira zakat saya",
   },
 
   poster: {
@@ -669,7 +721,8 @@ const ms: Messages = {
       },
       salary: {
         label: "Gaji anda",
-        answer: "Zakat tidak dibayar atas setiap gaji. Pada hari zakat anda, baki gaji yang masih anda simpan dikira bersama simpanan lain.",
+        answer:
+          "Di Malaysia, zakat pendapatan diwajibkan oleh fatwa negeri (contohnya Selangor, 2001): 2.5%, dibayar setiap bulan melalui potongan gaji atau terus kepada pusat zakat negeri. Zakat yang dibayar kepada pusat zakat negeri boleh dituntut sebagai rebat cukai pendapatan, setakat cukai yang perlu dibayar. Pandangan lain, iaitu pandangan empat mazhab: zakat tidak dibayar atas setiap gaji; pada hari zakat anda, baki yang masih anda simpan dikira bersama simpanan lain.",
       },
       goals: {
         label: "Wang simpanan untuk haji, perkahwinan, atau rumah",
@@ -1027,10 +1080,11 @@ const ms: Messages = {
       "Jumlah harta paling sedikit yang wajib dizakatkan, pada harga emas dan perak hari ini. Dikemas kini setiap jam.",
     currencyMetaTitle: "Nisab hari ini dalam {currency} ({code})",
     currencyMetaDescription:
-      "Nisab zakat hari ini dalam {currency}: {silver} mengikut piawaian perak (595 g) dan {gold} mengikut piawaian emas (85 g). Dikemas kini setiap jam.",
+      "Nisab zakat hari ini dalam {currency}: {silver} mengikut piawaian perak ({silverGrams} g) dan {gold} mengikut piawaian emas ({goldGrams} g). Dikemas kini setiap jam.",
     currencyTitle: "Nisab hari ini dalam {currency}",
-    silverLabel: "Nisab perak · 595 g",
-    goldLabel: "Nisab emas · 85 g",
+    silverLabel: "Nisab perak · {grams} g",
+    goldLabel: "Nisab emas · {grams} g",
+    localTitle: "Amalan tempatan: {country}",
     asOf: "Harga daripada {source}, {when}. Dikemas kini setiap jam; semak dengan harga pasaran tempatan anda.",
     unavailable:
       "Harga semasa tidak tersedia sekarang. Cuba lagi sebentar, atau masukkan harga hari ini dalam kalkulator.",

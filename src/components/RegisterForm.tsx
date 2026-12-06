@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import { countStep, track } from "@/lib/analytics";
+import PasswordField from "@/components/PasswordField";
 
 /**
  * `afterGoogle`: the form sits under "Continue with Google", folded, so the
@@ -76,10 +77,9 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
           <label className="label mb-1.5" htmlFor="password">
             Password
           </label>
-          <input
+          <PasswordField
             id="password"
             name="password"
-            type="password"
             autoComplete="new-password"
             required
             minLength={8}

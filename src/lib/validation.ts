@@ -13,7 +13,8 @@ const categoryKeys = Object.keys(CATEGORIES) as [string, ...string[]];
 export const MAX_AMOUNT = 1e12;
 
 // Form posts send numbers as strings, and an empty field as "". Treat "" as
-// missing rather than letting z.coerce turn it into 0.
+// missing rather than letting z.coerce turn it into 0. z.number() itself
+// refuses NaN and Infinity, so "abc" and "1e999" fail too.
 function numeric(schema: z.ZodNumber) {
   return z.preprocess((v) => {
     if (typeof v === "string") {
@@ -29,7 +30,6 @@ const amount = (message: string) =>
   numeric(
     z
       .number({ error: message })
-      .finite(message)
       .min(0, "Amount cannot be negative")
       .max(MAX_AMOUNT, "That amount is too large"),
   ).transform(toCents);
@@ -38,7 +38,6 @@ const positive = (message: string, max = MAX_AMOUNT) =>
   numeric(
     z
       .number({ error: message })
-      .finite(message)
       .positive(message)
       .max(max, "That figure is too large"),
   );
@@ -77,7 +76,7 @@ const optionalText = (max: number) =>
 // Unlike the day/text helpers, an omitted timestamp stays undefined so a
 // partial settings save does not clear it.
 const optionalTimestamp = z
-  .union([z.string().datetime({ offset: true }), z.literal("")])
+  .union([z.iso.datetime({ offset: true }), z.literal("")])
   .nullish()
   .transform((v) => (v === "" ? null : v));
 
@@ -175,7 +174,6 @@ export const assetSchema = z.object({
     numeric(
       z
         .number({ error: "Use a portion from 0 to 1" })
-        .finite()
         .min(0, "Use a portion from 0 to 1")
         .max(1, "Use a portion from 0 to 1"),
     ).default(1),
@@ -183,9 +181,9 @@ export const assetSchema = z.object({
   hawlStartDate: optionalDay,
   note: optionalText(400),
   /** Weight in grams, for gold, silver, and jewellery valued from settings prices. */
-  grams: numeric(z.number().finite().positive().max(1e7)).nullish(),
+  grams: numeric(z.number().positive().max(1e7)).nullish(),
   /** Fineness 0..1 (e.g. 0.916 for 22k). Used with grams. */
-  purity: numeric(z.number().finite().positive().max(1)).nullish(),
+  purity: numeric(z.number().positive().max(1)).nullish(),
   /** Which price a weighed jewellery holding follows. */
   metal: z.enum(["gold", "silver"]).nullish(),
   /** A holding kept in another currency, converted at the user's own rate. */
@@ -196,14 +194,24 @@ export const assetSchema = z.object({
   foreignAmount: z
     .preprocess((v) => (v === "" ? null : v), amount("Enter the amount").nullish()),
   /** Units of the base currency for one unit of the foreign currency. */
-  fxRate: numeric(z.number().finite().positive("Enter the exchange rate").max(1e7)).nullish(),
+  fxRate: numeric(z.number().positive("Enter the exchange rate").max(1e7)).nullish(),
 });
 
-export const liabilitySchema = z.object({
+const liabilityFields = {
   label: z.string().trim().min(1, "Name this liability").max(120),
   amount: amount("Enter the amount"),
-  deductible: boolish.default(true),
-});
+  deductible: boolish,
+};
+
+export const liabilitySchema = z.object({ ...liabilityFields, deductible: boolish.default(true) });
+
+/**
+ * A change to some of a liability's fields: what is left out stays as it is.
+ * Not liabilitySchema.partial(): Zod 4 fills in a default even for a field
+ * left out of a partial, which would mark a debt deductible again on every
+ * edit that did not mention it.
+ */
+export const liabilityPatchSchema = z.object(liabilityFields).partial();
 
 export const givingSchema = z.object({
   amount: positiveCents("Enter an amount greater than zero"),

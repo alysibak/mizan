@@ -13,10 +13,13 @@ import { hasPassword } from "@/lib/api";
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ recovered?: string; email?: string }>;
+  searchParams: Promise<{ recovered?: string; email?: string; google?: string }>;
 }) {
   const user = (await getCurrentUser())!;
-  const { recovered, email } = await searchParams;
+  const { recovered, email, google } = await searchParams;
+  // Back from a Google sign-in that took over an account whose email was
+  // never confirmed: say what stopped working.
+  const claimed = google === "claimed";
   const settings = await getUserSettings(user.id);
 
   return (
@@ -39,14 +42,16 @@ export default async function SettingsPage({
           id="account"
           title="Account"
           now={user.email}
-          // Back from a recovery code or an email link: what happened is in here.
-          open={Boolean(recovered || email)}
+          // Back from a recovery code, an email link or a Google claim: what
+          // happened is in here.
+          open={Boolean(recovered || email || claimed)}
         >
           <AccountPanel
             email={user.email}
             hasPassword={hasPassword(user)}
             hasRecoveryCode={Boolean(user.recoveryCodeHash)}
             recovered={recovered === "1" || recovered === "2fa"}
+            claimed={claimed}
             twoFactorTurnedOff={recovered === "2fa"}
             twoFactor={Boolean(user.totpSecret)}
             mail={

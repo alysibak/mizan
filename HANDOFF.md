@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 249 unit tests
+npm run lint && npm run typecheck && npm test   # 390 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -16,9 +16,97 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 
 ## Done
 
-- Next 16; runtime dependencies have 0 advisories (`npm run audit:prod`).
-  Dev tooling has a `braces` advisory with no patched release (Tailwind 3,
-  eslint-config-next); CI fails dev tooling only on critical.
+- Next 16.4.6 and Zod 4: no advisories in any dependency, runtime or dev
+  (`npm audit`, December 2026). CI fails runtime dependencies at moderate and
+  dev tooling only at critical. Next 16.4.3 and older now refuse to build at
+  all because of a published advisory. If `npm update` or `npm audit fix`
+  stops with "Cannot read properties of null (reading 'edgesOut')" (an npm 10
+  bug on this tree, met with vitest), `npx npm@11 install -D <pkg>@<range>`
+  works; then `npm ci` with the usual npm to check the lockfile.
+- Zod 4 fills in a `.default()` even for a field left out of `.partial()`. An
+  edit route therefore uses a schema without defaults (`liabilityPatchSchema`),
+  or a debt would be marked deductible again on every edit. `assetSchema
+  .partial()` is safe only because its one default sits inside a preprocess. A
+  check of 182 inputs against the Zod 3 schemas found no other change, apart
+  from Zod's own wording for malformed requests.
+- The Docker image runs Node 26 (current LTS); CI and `.nvmrc` stay on 22.
+  Node 26's npm 11 skips packages' install scripts until they are approved
+  (`allowScripts`). In the image only esbuild and unrs-resolver have one, and
+  neither the build nor the server needs it; a new dependency that does (a
+  native module, say) must be approved with `npm install-scripts approve`.
+- Google sign-in to an account whose email was never confirmed takes the
+  account over and turns off its password, recovery code, sessions, emailed
+  links and calendar link (`existingAccountStep` in `src/lib/google.ts`).
+  With two-step sign-in on, the code decides and nothing changes.
+- Neighbours is off unless `NEIGHBOURS` is set (the made-up demo used to be
+  the default); off hides the mosque desk at `/partner` too. Keep it off until
+  a pilot with partner mosques has a lawyer and a scholar involved.
+- Money shows cents as two digits whatever the browser's currency data
+  (`formatMoney`). Newer Unicode data, in Chrome and Node since late 2025,
+  gives the rupee no decimals, which printed 419,896.80 as "419,896.8".
+- End-to-end tests that choose a currency straight after loading a page wait
+  for React first (`untilInteractive` in `e2e/helpers.ts`): chosen before
+  then, on a slow machine, the choice can be lost.
+- Hadith grades ("Strong", "Sound", "Maybe", "weak", "graded hasan") are
+  hidden until `GRADES_REVIEWED_BY` and `GRADES_REVIEWED_ON` are set; every
+  citation and its source still shows.
+- Nisab in rupees and taka is 52.5 tola of silver and 7.5 tola of gold
+  (612.36 g and 87.48 g). Every nisab figure goes through `nisabGrams()` in
+  `src/lib/nisab.ts`; the strings that name the weights take `{grams}`.
+- Local practice: the Malay and Indonesian salary answers lead with zakat on
+  income; the nisab pages for PKR, INR, BDT, MYR, IDR, CAD, USD and GBP carry
+  a note from `src/content/local-rules.ts`, in the reader's language where it
+  is written and English elsewhere; the Give page says where the law has a say.
+- Registered accounts (RRSP, TFSA, RESP; 401(k), IRA, Roth; workplace pensions
+  and SIPPs) have their own calculator lines for CAD, USD and GBP, in English
+  for now (`src/lib/accounts.ts`, `src/components/AccountLines.tsx`), kept in
+  the draft's `accounts`. The general pension line stays for other pensions.
+- `/independence` (no ads, no data sold, no money from charities); the method
+  page is versioned (Method 1.0, with what changed) and names its reviewers
+  once they exist; `/donate` and its footer link appear only with `DONATE_URL`.
+- `/mosque-kit`: the kit at a glance, a clinic in three steps, five minutes of
+  notes for the imam and a guide for volunteers. "Print this" prints one part
+  alone (`PrintPart`; the `data-part` rules in `globals.css`), "Print the whole
+  kit" prints all three, each on its own page. The slide (`KitSlide`) sizes
+  everything as a share of its own width (container units), so the same
+  slide serves the thumbnail, paper and `/mosque-kit/slide`, its full-screen
+  page for a projector.
+- `/phone`, in every language: putting Mizan on the home screen, for people
+  who have never done it. Chrome's own install button where it offers one;
+  otherwise the three taps for the phone in hand (`src/lib/device.ts` tells
+  an iPhone, Android or a computer from the browser, and a link opened inside
+  Facebook or Instagram, which cannot install). Each step has a drawing of
+  the screen with the button ringed (`PhonePictures.tsx`): no words inside,
+  so one set serves every language; mirrored in Arabic only, since Urdu
+  phones are mostly in English. Linked from the home page, the guide's
+  answer, the Menu, the footer and the install hint; hidden once Mizan
+  already opens from the home screen.
+- Home with nothing added yet shows one step. If this phone holds figures
+  from the calculator or My zakat, it shows them with one button to add them
+  (`FromThisPhone` with `place="home"`); otherwise it shows "Add what I own".
+  The old-prices notice, the price item in the getting-started list and the
+  scale wait until something is added, since there is nothing to weigh before
+  then. Once something is added, the notice has a plain title and one big
+  "Use today’s prices" button. `agePrices` in `e2e/helpers.ts` backdates an
+  account's saved prices in the test database, because the test server's
+  clock cannot be moved.
+- Less to read, for people new to phones (December 2026). The guide's Back
+  and Next sit in a bar held at the bottom of a phone's screen, and the
+  keyboard's Go key moves on, since each question is a form (a box with
+  another box after it moves to that box first). "I don’t have this" sits
+  beside "I’m not sure", empties the box and moves on. On the money
+  questions, what to count is folded under "What to count". The answer is
+  the scale, one line and two big buttons ("Who can receive zakat?" and
+  "Remind me next year"); the sums, the nisab choice and giving in parts are
+  folded under it. At setup, figures already on the phone come in with one
+  button, and adding something else is a smaller link. Home asks for one
+  thing at a time: the welcome waits while this phone's figures are offered,
+  and the getting-started list comes before the other tools. The Menu starts
+  with the guide; signed in, it leaves out My zakat and "Move to a new
+  phone", which keep a record on one phone only (`siteDirectory(locale,
+  { account: true })`). Passwords have Show.
+- The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
+  `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
   `esbuild` is a direct dev dependency so Dependabot's lockfile updates pass
   `npm ci`.
@@ -57,29 +145,51 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 
 1. **Native-speaker review of the translations.** They were written
    carefully but not checked by native speakers; fiqh terms especially
-   (e.g. Malay *uruf*, Urdu *sahib-e-nisab*) deserve a second reader.
+   (e.g. Malay *uruf*, Urdu *sahib-e-nisab*) deserve a second reader. So do
+   the newer strings: the tola note, the local-practice notes, the salary
+   answers in Malay and Indonesian, the footer and account labels, and the
+   phone page (each step names a button as the phone shows it in that
+   language; Urdu and Bengali keep the English names, as most phones there
+   are set to English), and the guide's "What to count".
 2. **Translate the free tools and the signed-in app.** Tool pages and the
-   ledger are English only; footer links say so in each language.
-3. **Email provider.** Only Resend's HTTP API is wired (plus a file outbox
+   ledger are English only; footer links say so in each language, and the
+   Menu lists them on English pages only. So are the account lines, the
+   mosque kit, `/independence` and `/donate`.
+3. **Every year.** The local notes carry yearly figures: Pakistan's bank
+   deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and
+   BAZNAS's income nisab (Rp7,640,144 a month for 2026). Update them in
+   `src/content/local-rules.ts`, the evidence for `salary` and the Malay and
+   Indonesian salary answers when the new figures are announced. After each
+   year's iOS and Android releases, check the phone page's steps on a real
+   iPhone and Android phone: iOS 26's Safari hides Share behind "•••", which
+   the first step mentions, and button names change.
+4. **A scholar's review of this round's rulings**: the tola weights, the
+   income-zakat framing, and each way of counting a registered account. The
+   method page lists them under "What changed in 1.0".
+5. **Email provider.** Only Resend's HTTP API is wired (plus a file outbox
    for development). SMTP would need a dependency such as nodemailer.
-4. **`<html lang>` on translated pages** is set after hydration; the content
+6. **`<html lang>` on translated pages** is set after hydration; the content
    wrapper carries `lang`/`dir` from the server. A second root layout would
    fix the document element too, but needs Next's `global-not-found`, still
    experimental in 16.3.
-5. **Contributor agreement.** The code is AGPL-3.0-only (`LICENSE`). The
+7. **Contributor agreement.** The code is AGPL-3.0-only (`LICENSE`). The
    owner, as the only copyright holder, can still relicense or sell
    commercial licenses; before accepting outside contributions, add a CLA if
    that option should stay open.
-6. Live price sources were exercised only through mocks in tests. The
+8. Live price sources were exercised only through mocks in tests. The
    "Live site" workflow (`monitor.yml`) checks them on production every two
    hours; set the repository variable `PRODUCTION_URL` to the real domain.
-7. Tailwind 4 / ESLint 10 majors are pending; each is its own change. Zod 4
-   is done (`{ error }` replaces `required_error`/`invalid_type_error`).
-   `ws` (via @libsql/client) and `cross-spawn` (via ESLint) are pinned to
-   patched releases in `overrides`; drop each pin once its parent ships the
-   fix.
-8. TOTP secrets are stored as-is (like most apps). Encrypting them with a
+9. Tailwind 4 / ESLint 10 majors are pending; each is its own change.
+10. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
+11. `ADMIN_EMAIL` grants admin by email alone, so an account someone made with
+   that address, never confirmed, would count. Requiring a confirmed address
+   is the fix; first make sure the owner's own account is confirmed (sign in
+   with Google once, or follow an email link), or it locks the owner out.
+12. The confirmation link confirms on GET. A mail scanner that opens links can
+    confirm an address for whoever asked for the link. A page with a button
+    (POST) would close that; Google sign-in relies on "confirmed" meaning the
+    owner of the address said yes.
 
 ## Conventions
 

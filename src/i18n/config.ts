@@ -65,6 +65,7 @@ export function isLocalizedPath(path: string): boolean {
     path === "/ask" ||
     path === "/worksheet" ||
     path === "/poster" ||
+    path === "/phone" ||
     path === "/calculator" ||
     path === "/nisab" ||
     /^\/nisab\/[a-z]{3}$/.test(path)

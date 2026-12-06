@@ -13,6 +13,7 @@ import { familyOf, personFromNet, personZakat } from "@/lib/family";
 import { useMyDraft } from "@/components/public/useMyDraft";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney } from "@/lib/money";
+import { nisabWeightLabel } from "@/lib/nisab";
 
 const INTL = "en-CA";
 const MAX_PEOPLE = 12;
@@ -199,7 +200,7 @@ export default function FamilyPlanner() {
                 />
                 <span>
                   <span className="block text-sm font-medium text-ink">
-                    {s === "silver" ? "Silver (595 g)" : "Gold (85 g)"}
+                    {s === "silver" ? "Silver" : "Gold"} ({nisabWeightLabel(s, currency)})
                   </span>
                   <span className="block text-xs text-sage nums">
                     {known

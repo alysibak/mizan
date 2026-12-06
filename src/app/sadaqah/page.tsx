@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DeedCards, TodaysDeed } from "@/components/public/Sadaqah";
 import { EvidenceKey } from "@/components/public/Evidence";
+import { gradesReview } from "@/lib/review";
 import ToolPage, { toolMetadata, type ToolPageCopy } from "@/components/public/ToolPage";
 import { messagesFor } from "@/i18n/messages";
 
@@ -36,7 +37,7 @@ const copy: ToolPageCopy = {
   faq: [
     {
       q: "Is a smile really charity?",
-      a: "Yes. The Prophet ﷺ said, “Your smile in the face of your brother is sadaqah”, reported by al-Tirmidhi and graded hasan. He also said a good word is sadaqah, in Bukhari and Muslim.",
+      a: "Yes. The Prophet ﷺ said, “Your smile in the face of your brother is sadaqah”, reported by al-Tirmidhi. He also said a good word is sadaqah, in Bukhari and Muslim.",
     },
     {
       q: "Does this replace zakat?",
@@ -66,7 +67,7 @@ export default function SadaqahPage() {
             <EvidenceKey />
           </div>
           <div className="mt-4">
-            <DeedCards />
+            <DeedCards graded={gradesReview() !== null} />
           </div>
         </div>
       </div>

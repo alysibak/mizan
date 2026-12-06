@@ -19,6 +19,7 @@ import { BalanceScale } from "@/components/public/Visuals";
 import { useMyDraft } from "@/components/public/useMyDraft";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { formatMoney } from "@/lib/money";
+import { nisabWeightLabel } from "@/lib/nisab";
 
 const INTL = "en-CA";
 
@@ -205,7 +206,7 @@ export default function ShopPlanner() {
                   className="mt-1 accent-[rgb(var(--c-pine))]"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-ink">{s === "silver" ? "Silver (595 g)" : "Gold (85 g)"}</span>
+                  <span className="block text-sm font-medium text-ink">{s === "silver" ? "Silver" : "Gold"} ({nisabWeightLabel(s, currency)})</span>
                   <span className="block text-xs text-sage nums">
                     {prices.gold !== null
                       ? money(prices.nisab[s])

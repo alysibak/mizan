@@ -30,6 +30,8 @@ const en = {
       trust: "What is verified",
       privacy: "Privacy",
       terms: "Terms",
+      independence: "No ads, no data sold",
+      donate: "Help keep Mizan free",
       languages: "Read Mizan in",
     },
     /** Appended to links that lead to pages only in English. */
@@ -116,7 +118,7 @@ const en = {
       exact: "Get the exact answer, step by step",
       currency: "Money",
     },
-    trustLine: "Free · No ads · No bank linking · Export or delete your data at any time",
+    trustLine: "Free · No ads · No bank linking",
     sample: {
       aria: "An example zakat result",
       due: "Zakat due",
@@ -209,10 +211,16 @@ const en = {
     pricesLine: "Gold {gold} a gram · Silver {silver} a gram",
     /** For currencies where people weigh gold in tola (11.66 g). */
     tolaLine: "Gold {gold} a tola · Silver {silver} a tola",
+    /** Where nisab is the tola weights (rupees and taka): what they are, and why. */
+    tolaNisab:
+      "In Pakistan, India and Bangladesh nisab is reckoned by the tola: 52.5 tola of silver ({silver} g) and 7.5 tola of gold ({gold} g), as mosques there announce it. Mizan uses these weights for rupees and taka.",
     usingOwnPrices: "Using the prices you entered.",
     enterOwnPrices: "Enter prices yourself",
     moreKinds: "More kinds of wealth",
     moreKindsHint: "Shares, crypto, business stock, money owed to you, pensions, and more.",
+    accountsTitle: "Retirement and registered accounts",
+    accountsNote:
+      "Each is counted the way you choose, with the views behind each choice. If you put an account here, leave it out of the pension line above.",
     optionsTitle: "How zakat is counted",
     optionsHint:
       "Already set to the most common choices. Change them only if you follow a different view.",
@@ -249,10 +257,10 @@ const en = {
     refreshPrices: "Refresh prices",
     fetchPrices: "Fetch live prices",
     nisabStandard: "Nisab standard",
-    silverTitle: "Silver · 595 g",
+    silverTitle: "Silver · {grams} g",
     silverDetailWithValue: "{amount} — the lower threshold, so more people give",
     silverDetail: "The lower threshold, so more people give",
-    goldTitle: "Gold · 85 g",
+    goldTitle: "Gold · {grams} g",
     goldDetail: "The higher threshold",
     ownTitle: "What you own",
     ownLede:
@@ -357,6 +365,10 @@ const en = {
       other: {
         label: "Anything else zakatable",
         hint: "Rental income saved, a deposit you will get back, and the like.",
+      },
+      account: {
+        label: "Retirement or registered account",
+        hint: "An RRSP, 401(k), pension or the like, on its own line below.",
       },
     },
   },
@@ -501,6 +513,8 @@ const en = {
     },
     howWorked: "How it was worked out",
     difference: "What’s the difference?",
+    /** The fold that holds a question's explanation, for those who want it. */
+    help: "What to count",
     byWeight: "I know the weight",
     byValue: "I know what it’s worth",
     grams: "Weight in grams",
@@ -596,7 +610,6 @@ const en = {
       above: "That is above nisab ({nisab}), so zakat is due: {rate} of {net} is {zakat}.",
       below: "That is below nisab ({nisab}), so no zakat is due now.",
       hawl: "This assumes you have had at least nisab for a whole Islamic year. If not, zakat is not due yet.",
-      doTitle: "What you can do now",
       reminder: "Remind me next year",
       reminderHint: "Adds {date} to your calendar: one Islamic year from today.",
       reminderHintDay: "Adds {date} to your calendar: your zakat day.",
@@ -626,6 +639,47 @@ const en = {
     reminderSummary: "Ramadan is coming: time to work out your zakat",
     reminderBody: "Ramadan begins in about a week. Work out your zakat and plan your giving.",
     fitrLink: "Work out Zakat al-Fitr",
+  },
+
+  phone: {
+    nav: "Put Mizan on your phone",
+    metaTitle: "Put Mizan on your phone: open it with one tap",
+    metaDescription: "Add Mizan to your phone’s home screen in three taps, with pictures for iPhone and Android. Free, no app store, and it works without the internet.",
+    eyebrow: "On your phone",
+    title: "Put Mizan on your phone",
+    lede: "Then it opens with one tap, like an app, next year and every year.",
+    benefits: [
+      "Free",
+      "No app store",
+      "Works without the internet",
+    ],
+    installButton: "Add Mizan to my phone",
+    installHint: "Your phone will ask you once. Tap “Install”.",
+    installed: "Mizan is on your phone. Open it from your home screen any time.",
+    installedNow: "Done. Look for Mizan on your home screen, with your other apps.",
+    onComputer: "On a computer? Point your phone’s camera at this code, and this page opens on your phone.",
+    whichPhone: "Which phone do you have?",
+    iphone: "iPhone",
+    android: "Android",
+    stepLabel: "Step {n}",
+    iphoneSteps: [
+      "Tap the Share button at the bottom of the screen: a square with an arrow pointing up. If you cannot see it, first tap the three dots (•••).",
+      "Scroll down a little and tap “Add to Home Screen”.",
+      "Tap “Add” at the top right.",
+    ],
+    iphoneNote: "Use Safari, the iPhone’s own browser. If this page opened inside another app, such as WhatsApp, first tap “Open in Safari”.",
+    androidSteps: [
+      "Tap the three dots at the top right of the screen.",
+      "Tap “Add to Home screen” or “Install app”.",
+      "Tap “Install” or “Add”.",
+    ],
+    androidNote: "Use Chrome. If this page opened inside another app, such as WhatsApp, first tap the three dots, then “Open in Chrome”.",
+    done: "That is all. The Mizan icon is now on your home screen.",
+    helpTitle: "Helping someone else?",
+    helpBody: "Ask them to open the camera on their phone and point it at this code. This page opens on their phone.",
+    shareWhatsApp: "Send this page on WhatsApp",
+    shareText: "Put Mizan, the free zakat helper, on your phone:",
+    start: "Work out my zakat",
   },
 
   poster: {
@@ -1101,10 +1155,11 @@ const en = {
       "The least wealth on which zakat is due, at today’s gold and silver prices. Updated every hour.",
     currencyMetaTitle: "Nisab today in {currency} ({code})",
     currencyMetaDescription:
-      "Today’s zakat nisab in {currency}: {silver} on the silver standard (595 g) and {gold} on the gold standard (85 g). Updated every hour.",
+      "Today’s zakat nisab in {currency}: {silver} on the silver standard ({silverGrams} g) and {gold} on the gold standard ({goldGrams} g). Updated every hour.",
     currencyTitle: "Nisab today in {currency}",
-    silverLabel: "Silver nisab · 595 g",
-    goldLabel: "Gold nisab · 85 g",
+    silverLabel: "Silver nisab · {grams} g",
+    goldLabel: "Gold nisab · {grams} g",
+    localTitle: "Local practice: {country}",
     asOf: "Prices from {source}, {when}. Updated every hour; check them against your local market.",
     unavailable:
       "Live prices are unavailable right now. Try again shortly, or enter today’s prices in the calculator.",

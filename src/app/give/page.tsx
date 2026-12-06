@@ -26,6 +26,31 @@ const copy: ToolPageCopy = {
         </p>
       ),
     },
+    {
+      heading: "Where the law has a say",
+      body: (
+        <ul className="list-disc space-y-2 ps-5">
+          <li>
+            <strong className="text-ink">Malaysia.</strong> Zakat paid to your state’s zakat body (Lembaga Zakat
+            Selangor, PPZ-MAIWP and the others) is rebated against your income tax, up to the tax you owe. Given
+            anywhere else, you lose the rebate.
+          </li>
+          <li>
+            <strong className="text-ink">Indonesia.</strong> BAZNAS and the licensed zakat bodies (LAZ) collect zakat
+            on income at 2.5% a month. Giving through them is how it is reported.
+          </li>
+          <li>
+            <strong className="text-ink">Pakistan.</strong> What your bank deducts on 1 Ramadan is zakat already
+            given on that money: take it off what you owe, and give the rest yourself.
+          </li>
+          <li>
+            <strong className="text-ink">Canada.</strong> Only registered charities can give you a tax receipt, and a
+            gift directed to a named family generally cannot be receipted. Giving to a person directly is still
+            zakat, without a receipt.
+          </li>
+        </ul>
+      ),
+    },
   ],
   next: [
     { href: "/who-can-receive", label: "Check a person before giving", icon: "who" },

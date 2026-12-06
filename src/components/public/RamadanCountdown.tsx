@@ -87,7 +87,7 @@ export default function RamadanCountdown({
   if (compact) {
     return (
       <div className={"flex flex-wrap items-center gap-x-4 gap-y-2 border border-brass/50 bg-paper/80 px-4 py-3 " + className}>
-        <p className="min-w-0 flex-[1_1_16rem] text-base text-ink">
+        <p className="min-w-[13rem] flex-1 text-base text-ink">
           {status.inRamadan
             ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
             : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}

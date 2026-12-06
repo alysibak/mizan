@@ -48,6 +48,11 @@ export const GUIDES: Guide[] = [
               </Link>
               .
             </p>
+            <p>
+              In Pakistan, India and Bangladesh, nisab is announced by the tola: 7.5 tola of gold
+              (87.48 grams) and 52.5 tola of silver (612.36 grams). Mizan uses those weights for
+              rupees and taka, so its figure matches the one your mosque gives.
+            </p>
           </>
         ),
       },

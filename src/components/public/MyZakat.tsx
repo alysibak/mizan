@@ -416,7 +416,7 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
                 </p>
                 <ul className="mt-3 space-y-1 text-sm">
                   {outcome.lines.map((l) => (
-                    <li key={l.key} className="flex justify-between gap-3 border-b border-mist/70 pb-1">
+                    <li key={l.account ?? l.key} className="flex justify-between gap-3 border-b border-mist/70 pb-1">
                       <span className="text-sage">{l.label}</span>
                       <span className="text-ink nums">{money(l.amount * l.zakatablePortion)}</span>
                     </li>

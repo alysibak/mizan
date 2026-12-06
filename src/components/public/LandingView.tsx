@@ -6,6 +6,7 @@ import { IconQuestion } from "@/components/icons";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
+import PhoneLink from "@/components/public/PhoneLink";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import ResumeCard from "@/components/public/ResumeCard";
 import QuickAnswer from "@/components/public/QuickAnswer";
@@ -149,6 +150,13 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 })}
               </ul>
             </nav>
+            {/* Next year starts from the home screen, not a search. */}
+            <PhoneLink
+              href={localePath(locale, "/phone")}
+              label={all.phone.nav}
+              body={all.phone.benefits.join(" · ")}
+              className="mt-3 max-w-xl"
+            />
             <RamadanCountdown
               m={all.ramadan}
               locale={locale}
