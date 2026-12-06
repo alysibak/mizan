@@ -12,13 +12,14 @@ import { CODE_LENGTH, makeCode, readCode, showCode } from "./move";
 export type NeighboursMode = "off" | "demo" | "on";
 
 /**
- * Unless the deployment says otherwise, the example: made-up needs from an
- * example mosque at /neighbours, out of the Menu and search, to show
- * partners how it works. "on" lists real partners; "off" hides it all.
+ * Off unless the deployment asks for it: Neighbours handles real needs and
+ * real money, so it never appears by accident. "demo" shows made-up needs
+ * from an example mosque at /neighbours, out of the Menu and search, to show
+ * partners how it works; "on" lists real partners.
  */
 export function readNeighboursMode(raw: string | undefined): NeighboursMode {
   const v = raw?.trim().toLowerCase();
-  return v === "on" || v === "off" ? v : "demo";
+  return v === "on" || v === "demo" ? v : "off";
 }
 
 export const NEED_KINDS = [

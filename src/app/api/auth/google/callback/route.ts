@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { settings, users, type User } from "@/db/schema";
+import { oneTimeTokens, sessions, settings, users, type User } from "@/db/schema";
 import { createSession, purgeExpiredSessions } from "@/lib/auth";
 import { GOOGLE_COOKIE, exchangeCode, googleConfig, readIdToken, type GoogleIdentity, type GoogleStart } from "@/lib/google";
 import { addToJourney } from "@/lib/journey-store";
@@ -40,11 +40,32 @@ async function accountFor(who: GoogleIdentity): Promise<{ user: User; isNew: boo
   const [byEmail] = await db.select().from(users).where(eq(users.email, who.email)).limit(1);
   if (byEmail) {
     if (byEmail.googleSub) return null;
-    await db
-      .update(users)
-      .set({ googleSub: who.sub, emailVerifiedAt: byEmail.emailVerifiedAt ?? now })
-      .where(eq(users.id, byEmail.id));
-    return { user: { ...byEmail, googleSub: who.sub }, isNew: false };
+    if (byEmail.emailVerifiedAt) {
+      await db.update(users).set({ googleSub: who.sub }).where(eq(users.id, byEmail.id));
+      return { user: { ...byEmail, googleSub: who.sub }, isNew: false };
+    }
+    // Nobody ever proved they own this address, so whoever made the account
+    // may not be the person Google just confirmed. Take away every way back
+    // in that the maker could hold (password, two-step secret, recovery code,
+    // sessions, pending links, the calendar-feed secret) before linking.
+    const cleared = {
+      googleSub: who.sub,
+      emailVerifiedAt: now,
+      passwordHash: "",
+      totpSecret: null,
+      totpPendingSecret: null,
+      totpLastStep: null,
+      recoveryCodeHash: null,
+      failedLoginCount: 0,
+      lockedUntil: null,
+    };
+    await db.batch([
+      db.update(users).set(cleared).where(eq(users.id, byEmail.id)),
+      db.delete(sessions).where(eq(sessions.userId, byEmail.id)),
+      db.delete(oneTimeTokens).where(eq(oneTimeTokens.userId, byEmail.id)),
+      db.update(settings).set({ calendarTokenHash: null }).where(eq(settings.userId, byEmail.id)),
+    ]);
+    return { user: { ...byEmail, ...cleared }, isNew: false };
   }
 
   const userId = randomUUID();

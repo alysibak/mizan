@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Settings } from "@/db/schema";
@@ -75,6 +75,14 @@ function Wizard({
   const [step, setStep] = useState(resumeStep);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The message sits above the step, so on a short phone it can be out of
+  // view of the button that caused it: bring it into view each time.
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    errorRef.current?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+  }, [error]);
 
   // Starter placeholders are not real prices, so the fields start empty, or
   // with what the visitor already used in the public calculator.
@@ -236,6 +244,7 @@ function Wizard({
         const amount = parseFloat(assetAmount);
         if (!(amount >= 0)) {
           setError("Enter how much, or tap “Skip for now”.");
+          document.getElementById("aamount")?.focus({ preventScroll: true });
           setBusy(false);
           return;
         }
@@ -294,7 +303,7 @@ function Wizard({
       </ol>
 
       {error && (
-        <p className="text-base text-danger" role="alert">
+        <p ref={errorRef} className="text-base text-danger" role="alert">
           {error}
         </p>
       )}

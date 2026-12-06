@@ -802,7 +802,7 @@ export function WeightUnitSwitch({
   className?: string;
 }) {
   return (
-    <div className={"flex items-center gap-1.5 text-xs " + className} role="group" aria-label={m.weighIn}>
+    <div className={"flex items-center gap-1.5 text-sm " + className} role="group" aria-label={m.weighIn}>
       <span className="text-sage">{m.weighIn}</span>
       {(
         [
@@ -816,7 +816,7 @@ export function WeightUnitSwitch({
           aria-pressed={unit === value}
           onClick={() => onUnit(value)}
           className={
-            "min-h-[32px] border px-2.5 transition " +
+            "min-h-[44px] min-w-[44px] border px-3 transition " +
             (unit === value ? "border-pine bg-pine/10 font-medium text-pine" : "border-mist text-ink hover:border-sage")
           }
         >
