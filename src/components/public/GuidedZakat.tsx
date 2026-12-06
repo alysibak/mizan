@@ -38,6 +38,7 @@ import {
   IconGoldBar,
   IconReceipt,
   IconNecklace,
+  IconOpenHand,
   IconShop,
   IconUsers,
   IconWheat,
@@ -114,8 +115,8 @@ const ALSO: {
 }[] = [
   { key: "shop", label: "A shop", Icon: IconShop, href: "/shop", next: "Your shop: stock, the till, and money owed to you" },
   { key: "farm", label: "Crops or farm animals", Icon: IconWheat, href: "/farm", next: "Your harvest and animals, counted on their own" },
-  { key: "family", label: "My family’s money too", Icon: IconUsers, href: "/family", next: "Each person’s zakat, one at a time" },
-  { key: "interest", label: "Interest from a bank", Icon: IconBank, href: "/interest", next: "Bank interest: set it aside and give it away" },
+  { key: "family", label: "Zakat for others in my family", Icon: IconUsers, href: "/family", next: "Each person’s zakat, one at a time" },
+  { key: "interest", label: "Interest from a bank", Icon: IconOpenHand, href: "/interest", next: "Bank interest: set it aside and give it away" },
   { key: "missed", label: "Years I did not pay", Icon: IconYear, href: "/missed-years", next: "Catch up on the years you did not pay" },
 ];
 
@@ -1261,14 +1262,14 @@ function Result({
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <Link href={localePath(locale, "/who-can-receive")} className="text-pine hover:underline">
-          {m.result.who}
-        </Link>
-        <button type="button" className="text-pine hover:underline" onClick={onChange}>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-base">
+        <button type="button" className="btn-ghost px-5" onClick={onChange}>
           {m.result.change}
         </button>
-        <button type="button" className="text-pine hover:underline" onClick={() => window.print()}>
+        <Link href={localePath(locale, "/who-can-receive")} className="inline-flex min-h-[44px] items-center text-pine hover:underline">
+          {m.result.who}
+        </Link>
+        <button type="button" className="inline-flex min-h-[44px] items-center text-pine hover:underline" onClick={() => window.print()}>
           {m.result.print}
         </button>
       </div>

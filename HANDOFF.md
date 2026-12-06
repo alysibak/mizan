@@ -73,7 +73,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 6. Live price sources were exercised only through mocks in tests. The
    "Live site" workflow (`monitor.yml`) checks them on production every two
    hours; set the repository variable `PRODUCTION_URL` to the real domain.
-7. Tailwind 4 / ESLint 10 / Zod 4 majors are pending; each is its own change.
+7. Tailwind 4 / ESLint 10 majors are pending; each is its own change. Zod 4
+   is done (`{ error }` replaces `required_error`/`invalid_type_error`).
+   `ws` (via @libsql/client) and `cross-spawn` (via ESLint) are pinned to
+   patched releases in `overrides`; drop each pin once its parent ships the
+   fix.
 8. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
 

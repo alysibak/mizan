@@ -28,7 +28,7 @@ function numeric(schema: z.ZodNumber) {
 const amount = (message: string) =>
   numeric(
     z
-      .number({ required_error: message, invalid_type_error: message })
+      .number({ error: message })
       .finite(message)
       .min(0, "Amount cannot be negative")
       .max(MAX_AMOUNT, "That amount is too large"),
@@ -37,7 +37,7 @@ const amount = (message: string) =>
 const positive = (message: string, max = MAX_AMOUNT) =>
   numeric(
     z
-      .number({ required_error: message, invalid_type_error: message })
+      .number({ error: message })
       .finite(message)
       .positive(message)
       .max(max, "That figure is too large"),
@@ -174,7 +174,7 @@ export const assetSchema = z.object({
     (v) => (v === "" || v === null ? undefined : v),
     numeric(
       z
-        .number({ invalid_type_error: "Use a portion from 0 to 1" })
+        .number({ error: "Use a portion from 0 to 1" })
         .finite()
         .min(0, "Use a portion from 0 to 1")
         .max(1, "Use a portion from 0 to 1"),

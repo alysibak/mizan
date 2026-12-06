@@ -12,7 +12,6 @@ import QuickAnswer from "@/components/public/QuickAnswer";
 import { BalanceScale } from "@/components/public/Visuals";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
-import { formatMoney } from "@/lib/money";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 
 export function landingMetadata(locale: Locale): Metadata {
@@ -38,7 +37,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
   const all = messagesFor(locale);
   const m = all.landing;
   const intl = LOCALE_INFO[locale].intl;
-  const money = (n: number) => formatMoney(n, "USD", intl);
+  // The example beside the question is plain numbers: this page is the same
+  // for everyone, so it cannot know the visitor's currency, and a fixed one
+  // (with a fixed nisab) read as a wrong answer next to their own.
+  const plain = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 2 }).format(n);
   // Needs near you, once real partners are listed (English for now).
   const neighbours = locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on";
   // The main button opens the one-question-at-a-time guide: someone new is
@@ -47,10 +49,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
   const guide = localePath(locale, "/guide");
 
   const rows: [string, string, boolean][] = [
-    [m.sample.cash, money(18400), false],
-    [m.sample.gold, money(4890), false],
-    [fmt(m.sample.funds, { amount: money(12000) }), money(3000), false],
-    [m.sample.debts, `−${money(1800)}`, true],
+    [m.sample.cash, plain(18400), false],
+    [m.sample.gold, plain(6450), false],
+    [fmt(m.sample.funds, { amount: plain(12000) }), plain(3000), false],
+    [m.sample.debts, `−${plain(1800)}`, true],
   ];
 
   // A worked example, on a wide screen beside the question.
@@ -66,14 +68,14 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 </p>
                 {/* The balance that gives Mizan its name, on the example's figures. */}
                 <BalanceScale
-                  net={24490}
-                  nisab={714}
-                  money={money}
+                  net={26050}
+                  nisab={1725}
+                  money={plain}
                   labels={{ you: all.calc.netWealth, nisab: all.calc.nisabSilver }}
                 />
                 <p className="eyebrow mt-2 text-pine">{m.sample.due}</p>
-                <p className="mt-1 font-serif text-4xl text-pine nums">{money(612.25)}</p>
-                <p className="mt-1 text-xs text-sage">{fmt(m.sample.summary, { net: money(24490) })}</p>
+                <p className="mt-1 font-serif text-4xl text-pine nums">{plain(651.25)}</p>
+                <p className="mt-1 text-xs text-sage">{fmt(m.sample.summary, { net: plain(26050) })}</p>
                 <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
                   {rows.map(([label, value, debt]) => (
                     <div key={label} className="flex justify-between gap-3">

@@ -217,24 +217,24 @@ export function ResultPicture({
         labels={{ you: debts > 0 ? labels.net : labels.own, nisab: labels.nisab }}
       />
       {rows.length ? (
-        <div className="relative mt-4 space-y-4 pt-8" aria-hidden>
-          {/* The nisab line runs down through every bar. */}
-          <div
-            className="absolute bottom-0 top-0 border-s-2 border-dashed border-brass"
-            style={{ insetInlineStart: pct(nisab) }}
-          >
-            <span className="absolute -top-0.5 start-1.5 whitespace-nowrap text-xs font-medium text-brassDeep nums">
-              {labels.nisab} · {money(nisab)}
-            </span>
-          </div>
+        <div className="mt-4 space-y-4" aria-hidden>
+          {/* The nisab is marked inside each bar, never across the words. */}
+          <p className="flex items-center gap-2 text-sm font-medium text-brassDeep nums">
+            <span className="inline-block h-4 border-s-2 border-dashed border-brass" />
+            {labels.nisab} · {money(nisab)}
+          </p>
           {rows.map((row) => (
             <div key={row.label}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-sage">{row.label}</span>
                 <span className="font-medium text-ink nums">{row.shown}</span>
               </div>
-              <div className="mt-1 h-4 bg-mist/50">
+              <div className="relative mt-1 h-4 bg-mist/50">
                 <div className={"h-full " + row.bar} style={{ width: pct(row.value) }} />
+                <div
+                  className="absolute -bottom-1 -top-1 border-s-2 border-dashed border-brass"
+                  style={{ insetInlineStart: pct(nisab) }}
+                />
               </div>
             </div>
           ))}
