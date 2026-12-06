@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNextPath } from "@/lib/redirect";
 import GoogleButton, { OrEmail } from "@/components/GoogleButton";
+import PasswordField from "@/components/PasswordField";
 
 /** Why a sign-in with Google came back here instead of signing in. */
 const GOOGLE_TROUBLE: Record<string, string> = {
@@ -179,10 +180,9 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
           <label className="label mb-1.5" htmlFor="password">
             Password
           </label>
-          <input
+          <PasswordField
             id="password"
             name="password"
-            type="password"
             autoComplete="current-password"
             required
             className="field"

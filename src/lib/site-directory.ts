@@ -20,13 +20,16 @@ export interface DirectoryGroup {
  * to do, in the visitor's language. Pages in English only so far are listed
  * on English pages only.
  */
-export function siteDirectory(locale: Locale): DirectoryGroup[] {
+export function siteDirectory(locale: Locale, { account = false }: { account?: boolean } = {}): DirectoryGroup[] {
   const all = messagesFor(locale);
   const { choose } = all.landing;
   const { menu } = all.common;
   const to = (path: string) => localePath(locale, path);
   const en = locale === "en";
   const only = (items: DirectoryItem[]) => (en ? items : []);
+  // With an account, the record kept on this phone alone (My zakat, and moving
+  // it to a new phone) is not theirs to keep: the account keeps it.
+  const phoneOnly = (items: DirectoryItem[]) => (account ? [] : only(items));
   // Needs near you, once real partners are shown (English for now).
   const neighbours = readNeighboursMode(process.env.NEIGHBOURS) === "on";
   return [
@@ -34,8 +37,8 @@ export function siteDirectory(locale: Locale): DirectoryGroup[] {
       key: "work",
       title: menu.work,
       items: [
-        ...only([{ href: "/my", label: "My zakat", icon: "my" }]),
         { href: to("/guide"), label: choose.start, icon: "start" },
+        ...phoneOnly([{ href: "/my", label: "My zakat", icon: "my" }]),
         ...only([
           { href: "/family", label: "Zakat for my family", icon: "family" },
           { href: "/shop", label: "Zakat on my shop", icon: "shop" },
@@ -44,7 +47,8 @@ export function siteDirectory(locale: Locale): DirectoryGroup[] {
         { href: to("/missed-years"), label: choose.missed, icon: "missed" },
         ...only([{ href: "/debts", label: "Money I lent or borrowed", icon: "debts" }]),
         { href: to("/nisab"), label: choose.nisab, icon: "nisab" },
-        ...only([{ href: "/my#move", label: "Move to a new phone", icon: "move" }]),
+        { href: to("/phone"), label: all.phone.nav, icon: "phone" },
+        ...phoneOnly([{ href: "/my#move", label: "Move to a new phone", icon: "move" }]),
       ],
     },
     {

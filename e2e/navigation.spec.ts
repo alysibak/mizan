@@ -143,3 +143,18 @@ test("signed in, the Mizan logo leads home to all of Mizan, and back to the acco
   await account.click();
   await page.waitForURL("**/dashboard");
 });
+
+test("the menu starts with working out zakat; signed in, it leaves out the record kept on a phone alone", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(menu.getByRole("link").first()).toHaveText("Find out if I have to pay");
+  await expect(menu.getByRole("link", { name: "My zakat" })).toBeVisible();
+
+  await registerAndSetUp(page, { email: uniqueEmail("menu"), hawlStart: daysAgo(30), amount: "5000" });
+  await page.locator("button[aria-haspopup=dialog]:visible").first().click();
+  const signedIn = page.getByRole("dialog", { name: "Menu" });
+  await expect(signedIn.getByRole("link", { name: "Find out if I have to pay" })).toBeVisible();
+  await expect(signedIn.getByRole("link", { name: "My zakat" })).toHaveCount(0);
+  await expect(signedIn.getByRole("link", { name: "Move to a new phone" })).toHaveCount(0);
+});

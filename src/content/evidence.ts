@@ -201,13 +201,18 @@ export const EVIDENCE: Record<string, CaseEvidence> = {
         evidence: [YEAR],
       },
       {
-        who: "A few Companions and some contemporary scholars (for example Yusuf al-Qaradawi, Fiqh al-Zakah)",
-        says: "Earned income can be paid on when it is received, without waiting a year.",
+        who: "A few Companions and some contemporary scholars (for example Yusuf al-Qaradawi, Fiqh al-Zakah); the zakat authorities of Malaysia and Indonesia",
+        says: "Earned income can be paid on when it is received, without waiting a year. In Malaysia and Indonesia this is the law of the land: 2.5% of income each month, collected by the zakat authorities.",
         evidence: [
           {
             strength: "reasoning",
             text: "Reported from Ibn ‘Abbas and Ibn Mas‘ud for money gained, and compared to crops, which are paid on at harvest. Most scholars did not follow it.",
             ref: "Discussed in Abu ‘Ubayd, al-Amwal, and al-Qaradawi, Fiqh al-Zakah",
+          },
+          {
+            strength: "reasoning",
+            text: "Zakat on income made obligatory by state fatwa in Malaysia, and paid to the state zakat body, which the income tax rebates up to the tax owed. In Indonesia, zakat penghasilan of 2.5% of monthly income above a gold-based nisab (Rp7,640,144 a month for 2026, set by BAZNAS).",
+            ref: "Selangor state fatwa on zakat on income (2001); Majelis Ulama Indonesia, Fatwa No. 3 of 2003; BAZNAS decree on the 2026 nisab",
           },
         ],
       },

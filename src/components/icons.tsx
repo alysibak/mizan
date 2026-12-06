@@ -658,3 +658,54 @@ export const IconPuzzled = ({ className = "h-6 w-6" }: P) => (
     <path d="M9 9.5h.01M15 9.5h.01" strokeWidth={2.4} />
   </Glyph>
 );
+
+/** A printer, for "print this". */
+export const IconPrinter = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <path d="M7 9V3.5h10V9" />
+    <rect x="3.5" y="9" width="17" height="8" rx="1.5" />
+    <path d="M7 14h10v6.5H7z" />
+    <path d="M17 11.5h.01" strokeWidth={2.4} />
+  </Glyph>
+);
+
+/** A screen on a stand, for a slide shown to a room. */
+export const IconScreen = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <rect x="3" y="4" width="18" height="12" rx="1.5" />
+    <path d="M12 16v4M8.5 20.5h7" />
+    <path d="M7.5 8.5h6M7.5 11.5h9" />
+  </Glyph>
+);
+
+/** A notice pinned to a board, for the poster. */
+export const IconNotice = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <rect x="4.5" y="5" width="15" height="16" rx="1" />
+    <circle cx="12" cy="5" r="1.4" />
+    <path d="M8 10.5h8M8 13.5h8M8 16.5h5" />
+  </Glyph>
+);
+
+/** A small arrow, for "go on". Mirrors itself in right-to-left text. */
+export const IconArrow = ({ className = "h-5 w-5" }: P) => (
+  <Glyph className={className + " rtl:-scale-x-100"}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Glyph>
+);
+
+/** A phone with a plus, for "put Mizan on your phone". */
+export const IconAddPhone = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <rect x="6" y="2.5" width="12" height="19" rx="2.2" />
+    <path d="M10.5 18.5h3" />
+    <path d="M12 8v6M9 11h6" />
+  </Glyph>
+);
+
+/** A plain tick, for a short list of what is true. */
+export const IconTick = ({ className = "h-4 w-4" }: P) => (
+  <Glyph className={className}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" strokeWidth={2.2} />
+  </Glyph>
+);

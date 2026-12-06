@@ -1,21 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
+import { isStandalone, thisDevice } from "@/lib/device";
 import { getInstallPrompt, promptInstall, subscribeInstallPrompt } from "@/lib/install-prompt";
-
-function isStandalone(): boolean {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
-  );
-}
-
-function isIos(): boolean {
-  const ua = navigator.userAgent;
-  // iPadOS reports itself as a Mac with touch.
-  return /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-}
 
 const INSTALL_KEY = "mizan-install-dismissed";
 
@@ -28,7 +17,7 @@ export function useInstallHint() {
   // Browser-only facts: read after hydration so server and client agree.
   return {
     show: hydrated && !dismissed && !installedNow && !isStandalone(),
-    ios: hydrated && isIos(),
+    ios: hydrated && thisDevice().platform === "iphone",
     event,
     async install() {
       if (await promptInstall()) setInstalledNow(true);
@@ -68,6 +57,11 @@ export default function InstallHint({ pitch, className = "" }: { pitch: string; 
               In your browser menu, choose <span className="text-ink">Install</span> or{" "}
               <span className="text-ink">Add to Home Screen</span>.
             </p>
+          )}
+          {hint.event ? null : (
+            <Link href="/phone" className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-pine hover:underline">
+              Show me how, with pictures →
+            </Link>
           )}
         </div>
         <button type="button" className="shrink-0 text-xs text-sage hover:text-ink" onClick={hint.dismiss}>

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   assetSchema,
   givingSchema,
+  liabilityPatchSchema,
   liabilitySchema,
   registerSchema,
   settingsSchema,
@@ -50,6 +51,14 @@ describe("liabilitySchema", () => {
     );
     expect(liabilitySchema.parse({ label: "Card", amount: 1, deductible: "on" }).deductible).toBe(true);
     expect(liabilitySchema.parse({ label: "Card", amount: 1 }).deductible).toBe(true);
+  });
+
+  it("leaves omitted fields out of a partial update, deductible included", () => {
+    // A debt marked not deductible must stay so when only its amount changes.
+    expect(liabilityPatchSchema.parse({ amount: "3" })).toEqual({ amount: 3 });
+    expect(liabilityPatchSchema.parse({})).toEqual({});
+    expect(liabilityPatchSchema.parse({ deductible: "false" })).toEqual({ deductible: false });
+    expect(liabilityPatchSchema.safeParse({ label: " " }).success).toBe(false);
   });
 });
 

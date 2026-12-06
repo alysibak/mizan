@@ -12,10 +12,8 @@ import { CODE_LENGTH, makeCode, readCode, showCode } from "./move";
 export type NeighboursMode = "off" | "demo" | "on";
 
 /**
- * Off unless the deployment asks for it: Neighbours handles real needs and
- * real money, so it never appears by accident. "demo" shows made-up needs
- * from an example mosque at /neighbours, out of the Menu and search, to show
- * partners how it works; "on" lists real partners.
+ * Off unless the deployment turns it on. "demo" shows made-up needs from an
+ * example mosque, to show partners how it works; "on" shows real partners.
  */
 export function readNeighboursMode(raw: string | undefined): NeighboursMode {
   const v = raw?.trim().toLowerCase();

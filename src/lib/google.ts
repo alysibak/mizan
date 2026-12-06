@@ -103,6 +103,35 @@ export function readIdToken(
   return { sub: claims.sub, email, name: name.slice(0, 80) };
 }
 
+/**
+ * What a first sign-in with Google does to an account that already has the
+ * same email:
+ * - link: the account confirmed the address, so it is the same person.
+ * - claim: the address was never confirmed, so whoever made the account never
+ *   showed it is theirs. Google just showed it is this person's. The account
+ *   is theirs now, and every way in its maker set up stops working (password,
+ *   recovery code, sessions, emailed links, calendar link). Without this,
+ *   someone who signed up first with another person's email would keep a way
+ *   into that person's account.
+ * - code: the same, but the account has two-step sign-in. Its code shows the
+ *   person is the one who made the account, so nothing is linked or removed:
+ *   Google and the code sign in, as the password and the code would. (A claim
+ *   here would let anyone holding the Google account erase the owner's
+ *   password and code without ever knowing the code.)
+ * - refuse: the account is linked to a different Google account, or is the
+ *   shared demo.
+ */
+export type ExistingAccountStep = "link" | "claim" | "code" | "refuse";
+
+export function existingAccountStep(
+  account: { googleSub: string | null; emailVerifiedAt: string | null; totpSecret: string | null },
+  { demo = false }: { demo?: boolean } = {},
+): ExistingAccountStep {
+  if (account.googleSub || demo) return "refuse";
+  if (account.emailVerifiedAt) return "link";
+  return account.totpSecret ? "code" : "claim";
+}
+
 /** Trade the code Google sent back for the ID token. */
 export async function exchangeCode(code: string, start: GoogleStart): Promise<string | null> {
   const config = googleConfig();

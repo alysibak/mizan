@@ -12,7 +12,7 @@ import CycleActions from "@/components/CycleActions";
 import LastLetterCard from "@/components/LastLetterCard";
 import { emailEnabled } from "@/lib/email";
 import { hasPassword } from "@/lib/api";
-import { FromThisPhoneNotice } from "@/components/FromThisPhone";
+import FromThisPhone, { FromThisPhoneNotice } from "@/components/FromThisPhone";
 import { membershipsOf, neighboursMode } from "@/lib/neighbours-store";
 import EverythingElse from "@/components/EverythingElse";
 import EasyCheck from "@/components/EasyCheck";
@@ -50,6 +50,8 @@ export default async function DashboardPage({
 
   const dueNow = phase === "payable" && zakatOutstanding > 0;
   const metalsStale = metals.stale;
+  // Nothing added yet: one thing to do, and nothing to weigh or price.
+  const empty = assetRows.length === 0;
   const latestSnapshotId = latestFreeze?.id ?? null;
 
   const checklist = [
@@ -59,18 +61,23 @@ export default async function DashboardPage({
       href: "/settings#zakat-day",
     },
     {
-      done: assetRows.length > 0,
+      done: !empty,
       label: "Add what you own",
       href: "/assets",
     },
-    {
-      done: !metalsStale,
-      label:
-        metals.reason === "aged"
-          ? "Check gold and silver prices again"
-          : "Check today’s gold and silver prices",
-      href: "/settings#metal-prices",
-    },
+    // Prices only matter once there is something to weigh against the minimum.
+    ...(empty
+      ? []
+      : [
+          {
+            done: !metalsStale,
+            label:
+              metals.reason === "aged"
+                ? "Check gold and silver prices again"
+                : "Check today’s gold and silver prices",
+            href: "/settings#metal-prices",
+          },
+        ]),
     {
       // Either is a way back in after a forgotten password; with Google,
       // Google is the way back in.
@@ -89,7 +96,7 @@ export default async function DashboardPage({
   const dueDay = hawl ? formatHijri(hawl.dueDate, calendar) : null;
   // One plain sentence first: do I owe zakat, how much, and when.
   const answer =
-    phase === "unverified" || assetRows.length === 0
+    phase === "unverified" || empty
       ? null
       : phase === "below_nisab"
         ? {
@@ -109,30 +116,34 @@ export default async function DashboardPage({
 
   const allGiven = phase === "payable" && zakatOutstanding === 0 && result.isDue;
   // The page's heading is the answer itself: what is owed, or what to do first.
-  const heading =
-    assetRows.length === 0
-      ? "Nothing added yet"
-      : dueNow
-        ? `Zakat to give now: ${formatMoney(zakatOutstanding, c)}`
-        : allGiven
-          ? "You have given all of this year’s zakat."
-          : (answer?.title ?? "Your zakat");
+  const heading = empty
+    ? "Nothing added yet"
+    : dueNow
+      ? `Zakat to give now: ${formatMoney(zakatOutstanding, c)}`
+      : allGiven
+        ? "You have given all of this year’s zakat."
+        : (answer?.title ?? "Your zakat");
+
+  const addWhatIOwn = (
+    <div>
+      <p className="text-base text-sage">Add your savings, cash and gold, and Mizan works out your zakat.</p>
+      <Link href="/assets" className="btn-primary mt-4 w-full py-3 text-base sm:w-auto">
+        Add what I own
+      </Link>
+    </div>
+  );
 
   return (
     <div className="space-y-10">
       <h1 className="font-serif text-3xl leading-tight text-ink nums sm:text-4xl">{heading}</h1>
 
-      {/* Just set up, the welcome card below says the same. */}
-      {assetRows.length === 0 && welcome !== "1" && (
+      {/* The first step: what this phone already worked out, in one tap, or
+          else adding by hand. The shared demo cannot be added to. */}
+      {empty ? (
         <div className="-mt-6">
-          <p className="text-base text-sage">
-            Add your savings, cash and gold, and Mizan works out your zakat.
-          </p>
-          <Link href="/assets" className="btn-primary mt-4 w-full py-3 text-base sm:w-auto">
-            Add what I own
-          </Link>
+          {isDemoUser(user) ? addWhatIOwn : <FromThisPhone currency={c} place="home" fallback={addWhatIOwn} />}
         </div>
-      )}
+      ) : null}
 
       {answer ? (
         <section className="-mt-6">
@@ -175,8 +186,8 @@ export default async function DashboardPage({
         </section>
       )}
 
-      {/* The shared demo cannot be added to. */}
-      {isDemoUser(user) ? null : <FromThisPhoneNotice />}
+      {/* The shared demo cannot be added to; with nothing added, the step above offers them. */}
+      {isDemoUser(user) || empty ? null : <FromThisPhoneNotice />}
 
       {/* People who run a mosque's needs desk find it from Home. */}
       {desks.length ? (
@@ -191,24 +202,28 @@ export default async function DashboardPage({
         </Link>
       ) : null}
 
+      {/* With nothing added, the first step above is the welcome, and prices can wait. */}
       <DashboardNotices
         items={checklist}
-        metalsStale={metalsStale}
+        metalsStale={metalsStale && !empty}
         metalsReason={metals.reason}
         metalsAgeDays={metals.ageDays}
-        welcome={welcome === "1"}
-        hasAssets={assetRows.length > 0}
+        welcome={welcome === "1" && !empty}
+        hasAssets={!empty}
         part="top"
         currency={settings.currency}
       />
 
-      <Scale
-        net={result.netZakatable}
-        nisab={result.nisab}
-        currency={c}
-        standardLabel={settings.nisabStandard}
-        variant="panel"
-      />
+      {/* An empty scale would only say nothing is due, before anything is known. */}
+      {empty ? null : (
+        <Scale
+          net={result.netZakatable}
+          nisab={result.nisab}
+          currency={c}
+          standardLabel={settings.nisabStandard}
+          variant="panel"
+        />
+      )}
 
       <section className="panel">
         <div className="flex items-center justify-between">
@@ -233,9 +248,6 @@ export default async function DashboardPage({
                 style={{ width: `${Math.round(hawl.progress * 100)}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-sage">
-              Your zakat year began {formatHijri(hawl.startDate, calendar)}.
-            </p>
             <div className="mt-3">
               <HawlCalendarLink dueDate={hawl.dueDate.toISOString().slice(0, 10)} />
             </div>
@@ -245,27 +257,8 @@ export default async function DashboardPage({
         )}
       </section>
 
-      <EverythingElse currency={c} />
-
-      {/* The demo is read-only: a to-do list there could not be done. */}
-      {isDemoUser(user) ? null : (
-        <DashboardNotices
-          items={checklist}
-          welcome={welcome === "1"}
-          part="bottom"
-        />
-      )}
-
-      {lastLetter ? (
-        <LastLetterCard
-          snapshotId={lastLetter.id}
-          takenAt={lastLetter.takenAt}
-          letter={lastLetter.letter}
-        />
-      ) : null}
-
       {/* Only near the zakat day: until then it is one more thing to read. */}
-      {assetRows.length > 0 && hawl && !dueNow && (hawl.isComplete || hawl.remainingDays <= 30) && (
+      {!empty && hawl && !dueNow && (hawl.isComplete || hawl.remainingDays <= 30) && (
         <section className="border border-mist px-5 py-5">
           <p className="eyebrow">When your zakat day comes</p>
           <p className="mt-1 font-serif text-xl text-ink">Close the year, step by step</p>
@@ -285,6 +278,26 @@ export default async function DashboardPage({
           </div>
         </section>
       )}
+
+      {/* The demo is read-only: a to-do list there could not be done. */}
+      {isDemoUser(user) ? null : (
+        <DashboardNotices
+          items={checklist}
+          welcome={welcome === "1"}
+          part="bottom"
+        />
+      )}
+
+      {lastLetter ? (
+        <LastLetterCard
+          snapshotId={lastLetter.id}
+          takenAt={lastLetter.takenAt}
+          letter={lastLetter.letter}
+        />
+      ) : null}
+
+      {/* The rest of Mizan, after everything to do here. */}
+      <EverythingElse currency={c} />
 
       <EasyCheck page="account" locale="en" m={messagesFor("en").common.easy} />
       <EstimateBanner />

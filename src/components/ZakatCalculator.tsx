@@ -31,7 +31,9 @@ import {
   type WeightUnit,
   weightUnitOf,
 } from "@/lib/calculator";
-import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@/lib/nisab";
+import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
+import { accountKind, type AccountDraft, type AccountKey } from "@/lib/accounts";
+import AccountLines from "@/components/AccountLines";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
@@ -172,13 +174,14 @@ function Calculator({
     autoFetch ? { status: "loading" } : { status: "idle" },
   );
   const [ownPricesOpen, setOwnPricesOpen] = useState(live && typedPrices);
-  const [moreOpen, setMoreOpen] = useState(() =>
-    CALC_FIELDS.some(
-      (f) =>
-        !COMMON_FIELDS.has(f.key) &&
-        (parseAmount(initial.amounts[f.key], initial.decimal) > 0 ||
-          Boolean(f.portion && initial.portions[f.portion])),
-    ),
+  const [moreOpen, setMoreOpen] = useState(
+    () =>
+      CALC_FIELDS.some(
+        (f) =>
+          !COMMON_FIELDS.has(f.key) &&
+          (parseAmount(initial.amounts[f.key], initial.decimal) > 0 ||
+            Boolean(f.portion && initial.portions[f.portion])),
+      ) || Object.values(initial.accounts ?? {}).some((a) => Boolean(a?.balance)),
   );
   const requested = useRef<string | null>(null);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
@@ -199,6 +202,11 @@ function Calculator({
           ? { ...d.purity, [key]: String(purityOptionsFor(key)[0].purity) }
           : d.purity,
     }));
+  }
+
+  /** One registered account's figures, merged into what is there. */
+  function updateAccount(key: AccountKey, patch: AccountDraft) {
+    setDraft((d) => ({ ...d, accounts: { ...d.accounts, [key]: { ...d.accounts?.[key], ...patch } } }));
   }
 
   function updateIn<K extends "amounts" | "byWeight" | "grams" | "purity" | "portions">(
@@ -308,8 +316,10 @@ function Calculator({
 
   const goldPerGram = parseAmount(draft.goldPrice, draft.decimal);
   const silverPerGram = parseAmount(draft.silverPrice, draft.decimal);
-  const goldNisab = NISAB_GOLD_GRAMS * goldPerGram;
-  const silverNisab = NISAB_SILVER_GRAMS * silverPerGram;
+  // Rupees and taka are reckoned by the tola weights (nisabGrams).
+  const weights = nisabGrams(c);
+  const goldNisab = weights.gold * goldPerGram;
+  const silverNisab = weights.silver * silverPerGram;
 
   const holding = (field: CalcField) => (
     <HoldingField
@@ -455,6 +465,13 @@ function Calculator({
             <div className="mt-2 divide-y divide-mist">
               {CALC_FIELDS.filter((f) => !COMMON_FIELDS.has(f.key)).map(holding)}
             </div>
+            <AccountLines
+              draft={draft}
+              onChange={updateAccount}
+              title={m.accountsTitle}
+              note={m.accountsNote}
+              intl={intl}
+            />
           </details>
         </section>
 
@@ -495,7 +512,7 @@ function Calculator({
                 name="standard"
                 checked={draft.standard === "silver"}
                 onChange={() => update({ standard: "silver" })}
-                title={m.silverTitle}
+                title={fmt(m.silverTitle, { grams: gramsText(weights.silver, intl) })}
                 detail={
                   silverNisab > 0
                     ? fmt(m.silverDetailWithValue, { amount: money(silverNisab) })
@@ -506,10 +523,18 @@ function Calculator({
                 name="standard"
                 checked={draft.standard === "gold"}
                 onChange={() => update({ standard: "gold" })}
-                title={m.goldTitle}
+                title={fmt(m.goldTitle, { grams: gramsText(weights.gold, intl) })}
                 detail={goldNisab > 0 ? money(goldNisab) : m.goldDetail}
               />
             </div>
+            {usesTolaNisab(c) ? (
+              <p className="mt-2 text-sm leading-relaxed text-sage">
+                {fmt(m.tolaNisab, {
+                  silver: gramsText(weights.silver, intl),
+                  gold: gramsText(weights.gold, intl),
+                })}
+              </p>
+            ) : null}
           </fieldset>
           <fieldset className="mt-6">
             <legend className="label mb-2">{m.yearBasis}</legend>
@@ -592,9 +617,9 @@ function Calculator({
           {!empty ? (
             <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
               {outcome.lines.map((line) => (
-                <div key={line.key} className="flex justify-between gap-3">
+                <div key={line.account ?? line.key} className="flex justify-between gap-3">
                   <dt className="text-sage">
-                    {m.fields[line.key].label}
+                    {line.account ? accountKind(line.account).label : m.fields[line.key].label}
                     {line.zakatablePortion === 0 && line.key === "jewellery" ? (
                       <span className="block text-xs">{m.jewelleryNo}</span>
                     ) : line.zakatablePortion < 1 ? (
@@ -841,6 +866,7 @@ export function GivenTracker({
   onChange,
   m,
   intl,
+  className = "mt-5 border-t border-mist pt-2",
 }: {
   id: string;
   due: number;
@@ -852,6 +878,8 @@ export function GivenTracker({
   m: CalcMessages;
   /** The page's number format, to say a large amount in words. */
   intl?: string;
+  /** Where it sits: by default under a rule, after what comes before it. */
+  className?: string;
 }) {
   const given = parseAmount(value, decimal);
   const left = Math.max(0, due - given);
@@ -860,7 +888,7 @@ export function GivenTracker({
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="mt-5 border-t border-mist pt-2"
+      className={className}
       open={opened || given > 0}
       onToggle={(e) => setOpened(e.currentTarget.open)}
     >

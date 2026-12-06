@@ -74,6 +74,11 @@ export async function consumeToken(token: string, purpose: TokenPurpose): Promis
   return row.userId;
 }
 
+/** Every live token of the user's, whatever it is for. */
+export function revokeAllTokens(userId: string) {
+  return db.delete(oneTimeTokens).where(eq(oneTimeTokens.userId, userId));
+}
+
 /**
  * When the password changes or two-step sign-in is turned off: pending
  * reset links and half-finished sign-ins made under the old state stop

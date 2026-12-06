@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { createClient } from "@libsql/client";
 import { expect, type Page } from "@playwright/test";
 
 // Email is on in the test server, written to this file instead of sent (see
@@ -104,10 +105,41 @@ export async function registerAndSetUp(
   await setPrices(page, opts.gold ?? "120", opts.silver ?? "1.5");
   await page.fill("#hawl", opts.hawlStart);
   await page.click("button:has-text('Continue')");
+  // Figures already on this phone are offered first; these accounts add their own.
+  const instead = page.getByRole("button", { name: "Add something else instead" });
+  await expect(page.locator("#alabel").or(instead).first()).toBeVisible();
+  if (await instead.isVisible()) await instead.click();
   await page.fill("#alabel", "Chequing");
   await page.fill("#aamount", opts.amount);
   await page.click("text=Add and finish");
   await page.waitForURL(/\/dashboard/);
+}
+
+/** Register and finish setup without adding anything, as someone who skips that step. */
+export async function registerWithNothing(page: Page, email: string) {
+  await registerOnly(page, email);
+  await page.click("#change-currency");
+  await page.selectOption("#currency", "CAD");
+  await setPrices(page, "120", "1.5");
+  await page.click("button:has-text('Continue')");
+  await page.click("text=Skip for now");
+  await page.waitForURL(/\/dashboard/);
+}
+
+/**
+ * Make an account's gold and silver prices look saved `days` ago. The test
+ * server's clock cannot be moved, so its database is changed instead.
+ */
+export async function agePrices(email: string, days: number) {
+  const db = createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}` });
+  try {
+    await db.execute({
+      sql: "update settings set metals_updated_at = ? where user_id = (select id from users where email = ?)",
+      args: [new Date(Date.now() - days * 86_400_000).toISOString(), email.toLowerCase()],
+    });
+  } finally {
+    db.close();
+  }
 }
 
 /**
@@ -119,6 +151,21 @@ export async function setPrices(page: Page, gold: string, silver: string) {
   if (!(await page.locator("#gold").isVisible())) await page.click("#change-prices");
   await page.fill("#gold", gold);
   await page.fill("#silver", silver);
+}
+
+/**
+ * Wait until React has taken over the element. A choice made before then, on
+ * a page still loading, can be lost: the select shows it, but the page never
+ * hears of it.
+ */
+export async function untilInteractive(page: Page, selector: string) {
+  await page.waitForFunction(
+    (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && Object.keys(el).some((key) => key.startsWith("__reactProps$")));
+    },
+    selector,
+  );
 }
 
 export async function expectNoHorizontalScroll(page: Page) {

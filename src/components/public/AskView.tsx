@@ -47,7 +47,7 @@ function answerGroups(locale: Locale): AnswerGroup[] {
     {
       key: "counts",
       title: all.applies.nav,
-      items: appliesItems(all.applies).map((item) => ({
+      items: appliesItems(all.applies, locale).map((item) => ({
         ...item,
         key: `counts-${item.key}`,
         page: { ...counts, href: `${counts.href}#${item.key}` },

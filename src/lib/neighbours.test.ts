@@ -20,14 +20,13 @@ import {
 const now = new Date("2026-10-23T12:00:00Z");
 const ago = (days: number) => sqlTime(new Date(now.getTime() - days * 86_400_000));
 
-describe("neighbours stays off unless told otherwise", () => {
+describe("neighbours is off unless turned on", () => {
   it("reads the setting", () => {
     expect(readNeighboursMode(undefined)).toBe("off");
     expect(readNeighboursMode("")).toBe("off");
     expect(readNeighboursMode("yes")).toBe("off");
-    expect(readNeighboursMode(" Demo ")).toBe("demo");
     expect(readNeighboursMode(" ON ")).toBe("on");
-    expect(readNeighboursMode("off")).toBe("off");
+    expect(readNeighboursMode("demo")).toBe("demo");
   });
 });
 

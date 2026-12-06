@@ -39,6 +39,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
             speech={{ listen: all.common.listen, stop: all.common.stopListening }}
             share={all.common.share}
             easy={all.common.easy}
+            phone={{ label: all.phone.nav, body: all.phone.benefits.join(" · ") }}
             neighbours={locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on"}
             locale={locale}
           />

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { isDemoUser } from "@/lib/demo";
-import { ensureExample, forgetOldContacts, membersOf, membershipsOf, partnerDesk } from "@/lib/neighbours-store";
+import { ensureExample, forgetOldContacts, membersOf, membershipsOf, neighboursMode, partnerDesk } from "@/lib/neighbours-store";
 import PartnerDesk from "@/components/neighbours/PartnerDesk";
 import { ExampleBanner } from "@/components/neighbours/NeedBits";
 
@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 
 /** Everything a mosque does on Neighbours, on one page. */
 export default async function PartnerPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  // Off hides the desk too: its actions are refused, and its pledges carry
+  // givers' names and contacts.
+  if (neighboursMode() === "off") notFound();
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/partner");
   await ensureExample();

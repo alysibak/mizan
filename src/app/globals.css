@@ -297,3 +297,15 @@
     margin: 12mm;
   }
 }
+
+/* "Print this" on one part of a page (PrintPart): only that part goes to paper. */
+@media print {
+  html[data-print-part] [data-part] {
+    display: none !important;
+  }
+  html[data-print-part="slide"] [data-part="slide"],
+  html[data-print-part="imam"] [data-part="imam"],
+  html[data-print-part="volunteers"] [data-part="volunteers"] {
+    display: block !important;
+  }
+}

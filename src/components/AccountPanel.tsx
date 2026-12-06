@@ -343,6 +343,7 @@ export default function AccountPanel({
   email,
   hasRecoveryCode,
   recovered = false,
+  claimed = false,
   twoFactor = false,
   twoFactorTurnedOff = false,
   mail = null,
@@ -352,6 +353,11 @@ export default function AccountPanel({
   hasRecoveryCode: boolean;
   /** Just signed in with a recovery code, which is now used up. */
   recovered?: boolean;
+  /**
+   * Just signed in with Google to an account whose email had never been
+   * confirmed: its old ways in were turned off.
+   */
+  claimed?: boolean;
   twoFactor?: boolean;
   /** The recovery code also turned two-step sign-in off. */
   twoFactorTurnedOff?: boolean;
@@ -372,6 +378,13 @@ export default function AccountPanel({
           {twoFactorTurnedOff
             ? " Two-step sign-in is off; set it up again with your new phone."
             : ""}
+        </p>
+      )}
+      {claimed && (
+        <p className="border border-brass/40 bg-brass/5 px-4 py-3 text-sm text-ink" role="status">
+          Google confirmed this is your email. It had never been confirmed here, so the
+          account&apos;s old password, recovery code and calendar link no longer work, and
+          every other device was signed out. Set a new password below if you want one.
         </p>
       )}
       {mail ? <EmailPanel email={email} state={mail} /> : null}
