@@ -245,7 +245,7 @@ test("bank interest: separated from your money, given away, and left out of zaka
 test("guides answer the common questions and lead to the calculator", async ({ page }) => {
   await page.goto("/guides");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zakat on what you own");
-  await expect(page.locator("main ul").first().getByRole("link")).toHaveCount(6);
+  await expect(page.locator("main ul").first().getByRole("link")).toHaveCount(11);
   await page.getByRole("link", { name: /Zakat on gold and silver/ }).click();
   await page.waitForURL("**/guides/zakat-on-gold");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zakat on gold and silver");
