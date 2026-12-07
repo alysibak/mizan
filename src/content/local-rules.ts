@@ -21,9 +21,9 @@ interface LocalRule {
 export const LOCAL_RULES: Record<LocalCurrency, LocalRule> = {
   PKR: {
     region: "PK",
-    en: "Banks deduct zakat at 2.5% from savings accounts on 1 Ramadan when the balance is above the government’s nisab, Rs503,529 for 2026, unless the account holder has filed a CZ-50 declaration. What the bank deducts is zakat paid on that money: take it off what you owe, and give the rest yourself.",
+    en: "Banks deduct zakat at 2.5% from savings accounts on 1 Ramadan when the balance is above the government’s nisab (Rs503,529 for 2026; a new figure is announced each year before Ramadan), unless the account holder has filed a CZ-50 declaration. Many scholars count what the bank deducts as zakat paid on that money: if you follow them, take it off what you owe and give the rest yourself.",
     in: {
-      ur: "بینک یکم رمضان کو بچت کھاتوں سے 2.5 فیصد زکوٰۃ کاٹ لیتے ہیں جب بیلنس حکومت کے نصاب سے زیادہ ہو، جو 2026 کے لیے 503,529 روپے ہے، سوائے اس کے کہ کھاتے دار نے CZ-50 حلف نامہ جمع کرایا ہو۔ بینک جو کاٹتا ہے وہ اسی رقم کی ادا شدہ زکوٰۃ ہے: اسے اپنی واجب زکوٰۃ میں سے منہا کریں اور باقی خود ادا کریں۔",
+      ur: "بینک یکم رمضان کو بچت کھاتوں سے 2.5 فیصد زکوٰۃ کاٹ لیتے ہیں جب بیلنس حکومت کے نصاب سے زیادہ ہو (2026 کے لیے 503,529 روپے؛ ہر سال رمضان سے پہلے نیا نصاب اعلان ہوتا ہے)، سوائے اس کے کہ کھاتے دار نے CZ-50 حلف نامہ جمع کرایا ہو۔ بہت سے علما کے نزدیک بینک جو کاٹتا ہے وہ اسی رقم کی ادا شدہ زکوٰۃ ہے: اگر آپ ان کی رائے پر عمل کرتے ہیں تو اسے اپنی واجب زکوٰۃ میں سے منہا کریں اور باقی خود ادا کریں۔",
     },
   },
   INR: {
@@ -43,14 +43,14 @@ export const LOCAL_RULES: Record<LocalCurrency, LocalRule> = {
   },
   MYR: {
     region: "MY",
-    en: "Zakat on income (zakat pendapatan) is obligatory by state fatwa, for example in Selangor since 2001, and is usually paid each month by salary deduction to your state’s zakat body. Zakat paid to it is rebated against your income tax, up to the tax you owe, so give through it to keep the rebate.",
+    en: "Zakat on income (zakat pendapatan) is obligatory by fatwa in several states, for example in Selangor since 2001, and is usually paid each month by salary deduction to your state’s zakat body. Zakat paid to it is rebated against your income tax, up to the tax you owe, so give through it to keep the rebate.",
     in: {
-      ms: "Zakat pendapatan diwajibkan oleh fatwa negeri, contohnya di Selangor sejak 2001, dan biasanya dibayar setiap bulan melalui potongan gaji kepada pusat zakat negeri anda. Zakat yang dibayar kepadanya mendapat rebat cukai pendapatan, setakat cukai yang perlu dibayar, jadi bayarlah melaluinya untuk mendapat rebat itu.",
+      ms: "Zakat pendapatan diwajibkan oleh fatwa di beberapa negeri, contohnya di Selangor sejak 2001, dan biasanya dibayar setiap bulan melalui potongan gaji kepada pusat zakat negeri anda. Zakat yang dibayar kepadanya mendapat rebat cukai pendapatan, setakat cukai yang perlu dibayar, jadi bayarlah melaluinya untuk mendapat rebat itu.",
     },
   },
   IDR: {
     region: "ID",
-    en: "Zakat on income (zakat penghasilan) is 2.5% of monthly income above a nisab, by MUI fatwa No. 3 of 2003. For 2026 BAZNAS set that nisab at Rp7,640,144 a month, from the price of gold, so for income it follows the gold nisab above.",
+    en: "Zakat on income (zakat penghasilan) is 2.5% of monthly income once it reaches a nisab, by MUI fatwa No. 3 of 2003. For 2026 BAZNAS set that nisab at Rp7,640,144 a month, from the price of gold, so for income it follows the gold nisab above.",
     in: {
       id: "Zakat penghasilan adalah 2,5% dari penghasilan bulanan yang mencapai nisab, menurut Fatwa MUI No. 3 Tahun 2003. Untuk 2026 BAZNAS menetapkan nisabnya Rp7.640.144 per bulan, berdasarkan harga emas, jadi untuk penghasilan berlaku nisab emas di atas.",
     },

@@ -1,0 +1,56 @@
+# Is Mizan ready?
+
+Status on 7 December 2026. Update it as each item changes.
+
+Mizan is ready when all five of these hold. Until then, any launch is a quiet
+one to a few mosques, for feedback.
+
+| | Test | Status |
+|---|---|---|
+| 1 | **Correct.** The worked examples (`docs/WORKED-EXAMPLES.md`) are signed off by a qualified scholar. | Written and checked against the code (41 examples). **Waiting for a scholar.** |
+| 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** |
+| 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Not yet.** See "Flow" below. |
+| 4 | **Trusted.** A scholar's name on the method (`REVIEWED_BY`), and native speakers have checked each language that is promoted. | **Not started.** |
+| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (433 unit, 180 end-to-end). Real-phone errors are not tracked yet. |
+
+## What has been checked
+
+- The engine: nisab (595 g / 85 g, and 52.5 / 7.5 tola for rupees and taka),
+  the lunar and solar rates, debts, jewellery by school, shares, pensions,
+  registered accounts, crops and the livestock tables, family, missed years,
+  Zakat al-Fitr and the zakat day. All in the worked examples.
+- The tola weights are used everywhere a nisab is worked out (guide,
+  calculator, ledger, nisab pages, settings, family and shop).
+- Every journey on a phone and on desktop, in English, Urdu and Malay: no
+  console errors and no sideways scrolling on 56 screens.
+
+## Corrected on 7 December
+
+- Pakistan: the government's figure is now marked as changing each year, and
+  counting the bank's deduction as zakat paid is given as the view of many
+  scholars, not as fact.
+- Malaysia: income zakat is obligatory by fatwa in several states (such as
+  Selangor), not by "state fatwa" everywhere.
+- Indonesia and the evidence: 2.5% of income *once it reaches* the nisab (not
+  of the part above it), and no longer "the law of the land".
+
+## For the scholar to look at closely
+
+- UK workplace pensions count nothing until they can be drawn, by default;
+  the National Zakat Foundation counts the fund's zakatable share instead.
+- Long-term shares and pensions default to 25%.
+- Pakistan's bank deduction counted as zakat paid.
+- Zakat is rounded to the nearest cent; rounding up would always favour the
+  recipient (example 24 is 291.595, shown as 291.59).
+- Sources for Canadian and US accounts include commercial blogs
+  (lifemoney.ca, HalalWallet); scholarly sources would be stronger.
+- The hadith strength grades stay hidden until `GRADES_REVIEWED_BY` is set.
+
+## Flow, still to do
+
+1. One "What do you have?": the guide, account setup and "What I own" ask it
+   with different tiles (11, 6 and 7).
+2. One answer page: the guide's answer and My zakat repeat each other
+   (My zakat is 4.8 screens on a phone).
+3. One zakat day: asked three ways (setup, "Remind me next year", My zakat).
+4. The calculator is 6.6 screens on a phone and asks for the currency again.

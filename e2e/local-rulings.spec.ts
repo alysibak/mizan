@@ -57,7 +57,7 @@ test("in Malay, the salary answer gives zakat on income as Malaysia collects it,
   const salary = page.locator("details", { hasText: "Gaji anda" }).first();
   await expect(salary.locator(":scope > summary")).toContainText("Ulama berbeza pendapat");
   await salary.locator(":scope > summary").click();
-  await expect(salary.getByText(/zakat pendapatan diwajibkan oleh fatwa negeri/)).toBeVisible();
+  await expect(salary.getByText(/zakat pendapatan diwajibkan oleh fatwa di beberapa negeri/)).toBeVisible();
 });
 
 test("the independence page and the mosque kit are there, and no app is claimed until one is set", async ({ page }) => {
