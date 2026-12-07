@@ -70,6 +70,8 @@ export interface MetalPrices {
   currency: string;
   goldPricePerGram: number;
   silverPricePerGram: number;
+  /** One US dollar in this currency: sizes the rough amounts the guide offers. */
+  perDollar: number;
   asOf: string;
   source: string;
 }
@@ -103,6 +105,7 @@ export async function getMetalPrices(currency: string): Promise<MetalPrices | nu
     currency,
     goldPricePerGram: Number(perGramFromPerOunce(ounces.gold, fx).toFixed(2)),
     silverPricePerGram: Number(perGramFromPerOunce(ounces.silver, fx).toFixed(4)),
+    perDollar: Number(fx.toPrecision(6)),
     asOf: new Date().toISOString(),
     source: [...sources].join(" + "),
   };

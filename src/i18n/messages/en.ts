@@ -521,6 +521,8 @@ const en = {
     skip: "I don’t have this",
     /** For someone who does not know an amount: a tip, and the amount marked as a guess. */
     notSure: "I’m not sure",
+    /** Above round amounts to tap, for someone who does not know the figure. */
+    rough: "Not sure? Tap the closest:",
     guess: { tip: "A round guess is fine. Put your best guess above: it is marked as a guess, and you can change it later.", marked: "Marked as a guess", undo: "Undo" },
     unsure: {
       cash: "Count the notes in your wallet and at home. If you can’t count it all now, think of what you usually keep, and round it.",
@@ -637,6 +639,16 @@ const en = {
       guessed: "Some amounts are guesses: {items}. The answer is close, not exact. Check them before you give.",
       due: "Your zakat is {amount}",
       none: "No zakat is due",
+      /** Above the zakat itself, in large type; then the share, and of what. */
+      yours: "Your zakat this year",
+      of: "{rate} of {net}",
+      /** The answer's three things to do: give it, remember next year, keep it. */
+      giveTitle: "Give it",
+      dayTitle: "Remember next year",
+      dayBody: "Zakat comes round once every Islamic year. Pick the day you will work it out each year:",
+      dayToday: "Today",
+      keepTitle: "Keep it on this phone",
+      keepBody: "Your answers stay on this phone and nowhere else. Come back any time to see or change them.",
       total: "Everything you counted comes to {total}.",
       debts: "Taking off debts due now ({debts}) leaves {net}.",
       above: "That is above nisab ({nisab}), so zakat is due: {rate} of {net} is {zakat}.",

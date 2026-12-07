@@ -80,7 +80,11 @@ down, and the bar to pass (8 of 10 finish without help).
 
 1. One "What do you have?": the guide, account setup and "What I own" ask it
    with different tiles (11, 6 and 7).
-2. One answer page: the guide's answer and My zakat repeat each other
-   (My zakat is 4.8 screens on a phone).
-3. One zakat day: asked three ways (setup, "Remind me next year", My zakat).
+2. One answer page: the guide's answer now does My zakat's jobs itself
+   (noting what is given, the zakat day, the reminder), keeping them in the
+   same place, so someone new need not visit My zakat. My zakat itself is
+   still 4.8 screens on a phone.
+3. One zakat day: the guide's answer and My zakat offer the same choice
+   (today or 1 Ramadan) and keep one day; account setup still asks it its
+   own way.
 4. The calculator is 6.6 screens on a phone and asks for the currency again.

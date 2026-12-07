@@ -88,7 +88,7 @@ test("the guide asks what they have, and points to the pages for the rest", asyn
   await page.fill("#guide-bank", "10000");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Show my zakat" }).click();
-  await expect(page.getByRole("heading", { name: /Your zakat is/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
   await page.getByRole("link", { name: /Catch up on the years you did not pay/ }).click();
   await page.waitForURL("**/missed-years");
 });

@@ -37,11 +37,12 @@ work.
 
 **For everyone, no account**
 
-- **An answer in thirty seconds.** The home page has one box: savings, cash
-  and gold together. As it is typed, the answer appears against today's
-  silver nisab (your zakat, or "no zakat to pay"), in the reader's language
-  and currency. One button leads to the exact answer, step by step. A
-  returning visitor sees what they worked out last time.
+- **One way in.** The home page has one big Start button (about three
+  minutes, one question at a time; free, no sign-up, stays on the phone) and
+  "Show me how it works": five pictures, one after another. Start first
+  shows what to have near (the bank app, cash, gold, money owed, bills due),
+  then the guide, full screen with nothing else on it. A returning visitor
+  sees what they worked out last time.
 - **Money lent and borrowed** (`/debts`, English). Written down as the
   Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
   part payments, a reminder on the pay-back day, "forgive it" (2:280), and a
@@ -55,14 +56,23 @@ work.
   missed years), then asks only about what was tapped, one question a
   screen, each saying what to count and why. With today's prices known,
   silver sets the minimum and the gold-or-silver choice waits, folded, in
-  the answer. The answer is a picture and one sentence; how it was worked
-  out is a tap away. It ends with what to do, a calendar reminder, and the
-  pages for anything else they have. The old `/start` page redirects here,
+  the answer. Each question is a screen of its own: its picture, large, the
+  question, and one big box. The answer is a screen of its own too: the
+  scale tips, the zakat appears in large type, then three things to do,
+  numbered: give it (who can receive it, and what has been given so far),
+  remember next year (today or 1 Ramadan as the zakat day, the same day My
+  zakat keeps, and a calendar reminder), and keep it on this phone. How it
+  was worked out is a tap away, then the pages for anything else they have. The old `/start` page redirects here,
   in every language.
-- **"I'm not sure."** Every amount the guide asks for has it: a tip for that
-  kind of wealth (the bank app or an ATM slip, pieces of gold by picture, only
-  the debts due now), and the amount is kept as a guess, named again in the
-  answer so no one gives on a guess without checking. In every language.
+- **Not sure of an amount?** The money questions (cash, the bank, debts)
+  offer four round amounts to tap, sized to the visitor's currency from the
+  dollar rate that comes with today's prices ($100 · $500 · $2,000 · $10,000;
+  Rs 20,000 · 100,000 · 500,000 · 2,000,000), so no one has to type. A tap
+  fills the box. The other amounts have "I'm not sure": a tip for that kind
+  of wealth (pieces of gold by picture, a jeweller to weigh them). Either
+  way the amount is kept as a guess, with where to find the real figure, and
+  named again in the answer so no one gives on a guess without checking. In
+  every language.
 - **Report a problem** (`/report`), from the Menu and footer of every page,
   in every language: what kind, what happened, and the page it came from;
   read on `/admin/feedback`. When a page breaks in someone's browser, it
@@ -226,8 +236,9 @@ work.
   closed is never spread: My zakat asks for it now.
   This year's figures can be sent, by the visitor's choice, to family or
   an imam to check (the phone's share sheet, or WhatsApp and copy). The
-  guide's "Remind me next year" uses the same zakat day, and makes today
-  the zakat day if none is chosen.
+  guide's answer offers the same zakat day (today or 1 Ramadan, or the one
+  already chosen), and its "Remind me next year" makes today the zakat day
+  if none is chosen.
   Once a zakat day is chosen, My zakat offers a place on the home screen
   (the browser's install button, or the steps for Safari), the same hint
   the dashboard shows; dismissing one dismisses both.
