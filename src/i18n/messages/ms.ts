@@ -722,7 +722,7 @@ const ms: Messages = {
       salary: {
         label: "Gaji anda",
         answer:
-          "Di Malaysia, zakat pendapatan diwajibkan oleh fatwa negeri (contohnya Selangor, 2001): 2.5%, dibayar setiap bulan melalui potongan gaji atau terus kepada pusat zakat negeri. Zakat yang dibayar kepada pusat zakat negeri boleh dituntut sebagai rebat cukai pendapatan, setakat cukai yang perlu dibayar. Pandangan lain, iaitu pandangan empat mazhab: zakat tidak dibayar atas setiap gaji; pada hari zakat anda, baki yang masih anda simpan dikira bersama simpanan lain.",
+          "Di Malaysia, zakat pendapatan diwajibkan oleh fatwa di beberapa negeri (contohnya Selangor, 2001): 2.5%, dibayar setiap bulan melalui potongan gaji atau terus kepada pusat zakat negeri. Zakat yang dibayar kepada pusat zakat negeri boleh dituntut sebagai rebat cukai pendapatan, setakat cukai yang perlu dibayar. Pandangan lain, iaitu pandangan empat mazhab: zakat tidak dibayar atas setiap gaji; pada hari zakat anda, baki yang masih anda simpan dikira bersama simpanan lain.",
       },
       goals: {
         label: "Wang simpanan untuk haji, perkahwinan, atau rumah",
