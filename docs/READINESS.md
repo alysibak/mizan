@@ -8,10 +8,10 @@ one to a few mosques, for feedback.
 | | Test | Status |
 |---|---|---|
 | 1 | **Correct.** The worked examples (`docs/WORKED-EXAMPLES.md`) are signed off by a qualified scholar. | Written and checked against the code (41 examples). **Waiting for a scholar.** |
-| 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** |
+| 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** Script ready: `docs/USABILITY-TESTS.md`. |
 | 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Not yet.** See "Flow" below. |
 | 4 | **Trusted.** A scholar's name on the method (`REVIEWED_BY`), and native speakers have checked each language that is promoted. | **Not started.** |
-| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (433 unit, 180 end-to-end). Real-phone errors are not tracked yet. |
+| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (434 unit, 180 end-to-end); Ramadan dry run done. Real-phone errors are not tracked yet. |
 
 ## What has been checked
 
@@ -45,6 +45,21 @@ one to a few mosques, for feedback.
 - Sources for Canadian and US accounts include commercial blogs
   (lifemoney.ca, HalalWallet); scholarly sources would be stronger.
 - The hadith strength grades stay hidden until `GRADES_REVIEWED_BY` is set.
+
+## Ramadan dry run (7 December)
+
+The site was walked with its clock set to dates from two weeks before
+Ramadan 1448 to after Eid. Countdowns, the day of Ramadan and the Zakat
+al-Fitr prompts read correctly in English and Urdu. One fix: on Eid morning
+the pages had already moved to next Ramadan's countdown, just when Zakat
+al-Fitr has to be given before the prayer. Now, on 1–2 Shawwal, every page
+says "Eid Mubarak", asks for Zakat al-Fitr now if not yet given, and links
+to it, in all eight languages.
+
+## Usability sessions
+
+`docs/USABILITY-TESTS.md` has who to ask, the seven tasks, what to write
+down, and the bar to pass (8 of 10 finish without help).
 
 ## Flow, still to do
 

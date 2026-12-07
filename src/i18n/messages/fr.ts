@@ -585,6 +585,7 @@ const fr: Messages = {
     during: "C’est le Ramadan, jour {day}. L’Aïd al-Fitr est vers le {date}.",
     hint: "Beaucoup calculent et versent leur zakat pendant le Ramadan. Le jour exact dépend de l’observation du croissant chez vous.",
     duringHint: "Donnez la zakat al-Fitr avant la prière de l’Aïd.",
+    eid: "Aïd moubarak. La zakat al-Fitr se donne avant la prière de l’Aïd : si vous ne l’avez pas encore donnée, donnez-la maintenant.",
     today: "Nous sommes le {date}.",
     remind: "Me le rappeler une semaine avant le Ramadan",
     reminderSummary: "Le Ramadan approche : calculez votre zakat",

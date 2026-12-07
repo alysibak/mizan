@@ -88,11 +88,13 @@ export default function RamadanCountdown({
     return (
       <div className={"flex flex-wrap items-center gap-x-4 gap-y-2 border border-brass/50 bg-paper/80 px-4 py-3 " + className}>
         <p className="min-w-[13rem] flex-1 text-base text-ink">
-          {status.inRamadan
-            ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
-            : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}
+          {status.eidDay
+            ? m.eid
+            : status.inRamadan
+              ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
+              : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}
         </p>
-        {status.inRamadan ? (
+        {status.inRamadan || status.eidDay ? (
           <Link href={localePath(locale, "/zakat-al-fitr")} className="btn-ghost">
             {m.fitrLink}
           </Link>
@@ -109,13 +111,15 @@ export default function RamadanCountdown({
     <div className={"border border-brass/50 bg-paper/80 px-4 py-3 text-sm " + className}>
       <p className="text-ink">
         {hijri ? `${fmt(m.today, { date: hijri })} ` : null}
-        {status.inRamadan
-          ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
-          : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}
+        {status.eidDay
+          ? m.eid
+          : status.inRamadan
+            ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
+            : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}
       </p>
-      <p className="mt-1 text-sage">{status.inRamadan ? m.duringHint : m.hint}</p>
+      {status.eidDay ? null : <p className="mt-1 text-sage">{status.inRamadan ? m.duringHint : m.hint}</p>}
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-        {status.inRamadan ? (
+        {status.inRamadan || status.eidDay ? (
           <Link href={localePath(locale, "/zakat-al-fitr")} className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
             {m.fitrLink}
           </Link>

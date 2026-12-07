@@ -634,6 +634,8 @@ const en = {
     during: "It is Ramadan, day {day}. Eid al-Fitr is around {date}.",
     hint: "Many people work out and give their zakat in Ramadan. The exact day depends on the moon sighting where you live.",
     duringHint: "Give Zakat al-Fitr before the Eid prayer.",
+    /** 1–2 Shawwal: Eid where you live, or a day away. */
+    eid: "Eid Mubarak. Zakat al-Fitr is given before the Eid prayer: if you have not given it yet, give it now.",
     today: "Today is {date}.",
     remind: "Remind me a week before Ramadan",
     reminderSummary: "Ramadan is coming: time to work out your zakat",
