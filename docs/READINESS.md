@@ -11,7 +11,7 @@ one to a few mosques, for feedback.
 | 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** Script ready: `docs/USABILITY-TESTS.md`. |
 | 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Not yet.** See "Flow" below. |
 | 4 | **Trusted.** A scholar's name on the method (`REVIEWED_BY`), and native speakers have checked each language that is promoted. | **Not started.** |
-| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (434 unit, 180 end-to-end); Ramadan dry run done. Real-phone errors are not tracked yet. |
+| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (440 unit, 197 end-to-end, including every page in all eight languages and the whole Ramadan season). Real-phone errors are not tracked yet. |
 
 ## What has been checked
 
@@ -55,6 +55,21 @@ the pages had already moved to next Ramadan's countdown, just when Zakat
 al-Fitr has to be given before the prayer. Now, on 1–2 Shawwal, every page
 says "Eid Mubarak", asks for Zakat al-Fitr now if not yet given, and links
 to it, in all eight languages.
+
+## Added on 7 December (awaiting a scholar's review)
+
+- Guides: mahr and wedding gold, a first zakat as a new Muslim, irregular
+  income, students, and family abroad.
+- Money kept in another currency, counted like cash.
+- Listed on /method/changes as Method 1.1. Anyone can report a mistake from
+  /method and is credited if a scholar confirms it.
+
+## Reaching people
+
+`docs/OUTREACH.md` has ready-to-send messages and plans for classes (with
+`docs/ZAKAT-EXERCISES.md`), workplace sessions, the Friday before Ramadan,
+and translation sprints with students (the way to pass test 4 for each
+language).
 
 ## Usability sessions
 

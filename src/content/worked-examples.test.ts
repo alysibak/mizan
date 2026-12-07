@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { WORKED_EXAMPLES } from "./worked-examples";
-import { WORKED_EXAMPLES_DOC, renderWorkedExamples } from "./worked-examples-doc";
+import { EXERCISES_DOC, WORKED_EXAMPLES_DOC, renderExercises, renderWorkedExamples } from "./worked-examples-doc";
 
 // Each worked example's answer was worked out by hand. If one fails, a rule
 // has changed: fix the code, or, if the change is meant, update the example
@@ -25,5 +25,6 @@ describe("worked examples", () => {
 
   it("the review document matches them (npm run examples:doc)", () => {
     expect(readFileSync(WORKED_EXAMPLES_DOC, "utf8")).toBe(renderWorkedExamples());
+    expect(readFileSync(EXERCISES_DOC, "utf8")).toBe(renderExercises());
   });
 });
