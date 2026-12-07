@@ -26,6 +26,7 @@ export const PUBLIC_PATHS = [
   ...ENGLISH_TOOL_PATHS,
   "/guides",
   "/method",
+  "/method/changes",
   "/independence",
   "/donate",
   "/mosque-kit",

@@ -44,6 +44,7 @@ const ENGLISH: { path: string; priority: number; changeFrequency: Freq }[] = [
   { path: "/guides", priority: 0.7, changeFrequency: "monthly" },
   ...GUIDES.map((g) => ({ path: g.path, priority: 0.7, changeFrequency: "monthly" as const })),
   { path: "/method", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/method/changes", priority: 0.4, changeFrequency: "monthly" },
   { path: "/independence", priority: 0.5, changeFrequency: "yearly" },
   { path: "/mosque-kit", priority: 0.6, changeFrequency: "monthly" },
   { path: "/register", priority: 0.5, changeFrequency: "yearly" },

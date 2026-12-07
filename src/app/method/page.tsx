@@ -5,17 +5,11 @@ import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS, TOLA_NISAB_GRAMS, TOLA_NISAB_TOLA
 import { ZAKAT_RATE_LUNAR, ZAKAT_RATE_SOLAR } from "@/lib/zakat";
 import { formatPercent } from "@/lib/money";
 import { gradesReview, scholarReview } from "@/lib/review";
+import { METHOD_CHANGES, THANKS } from "@/content/method-changes";
 
 /** The method's version: raised whenever a ruling or a rule of the sums changes. */
-const METHOD_VERSION = "1.0";
+const METHOD_VERSION = METHOD_CHANGES[0].version;
 const METHOD_DATE = "December 2026";
-const CHANGES_1_0 = [
-  "Rupees and taka: nisab by the tola weights announced there, 52.5 tola of silver and 7.5 tola of gold.",
-  "Malaysia and Indonesia: zakat on income as the zakat authorities collect it, beside the view of the four schools.",
-  "Pakistan: the banks’ deduction on 1 Ramadan, and how it counts toward what you owe.",
-  "Canada, the United States and the United Kingdom: RRSPs, TFSAs, RESPs, 401(k)s, IRAs, workplace pensions and SIPPs each on their own line, with the views behind each way of counting.",
-  "The strength of each hadith is not shown until a scholar has checked the gradings.",
-];
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -142,10 +136,28 @@ export default function MethodPage() {
       <section className="mt-10 space-y-3">
         <h2 className="font-serif text-2xl text-ink">What changed in {METHOD_VERSION}</h2>
         <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed text-sage">
-          {CHANGES_1_0.map((c) => (
-            <li key={c}>{c}</li>
+          {METHOD_CHANGES.filter((c) => c.version === METHOD_VERSION).map((c) => (
+            <li key={c.what}>{c.what}</li>
           ))}
         </ul>
+        <Link href="/method/changes" className="inline-flex min-h-[44px] items-center text-pine hover:underline">
+          Every change, and why
+        </Link>
+      </section>
+
+      <section className="mt-10 space-y-3" aria-labelledby="mistake">
+        <h2 id="mistake" className="font-serif text-2xl text-ink">
+          Found a mistake?
+        </h2>
+        <p className="text-sm leading-relaxed text-sage">
+          If an answer looks wrong to you, tell us which page and why. A scholar
+          checks each report; if it was a mistake, it is corrected, the change is
+          listed with the others, and you are thanked by name (or as you prefer).
+          {THANKS.length ? ` ${THANKS.length} ${THANKS.length === 1 ? "person has" : "people have"} been thanked so far.` : ""}
+        </p>
+        <Link href="/report?kind=wrong&from=/method" className="btn-ghost inline-flex">
+          Report an answer that looks wrong
+        </Link>
       </section>
 
       <p className="mt-12 text-xs leading-relaxed text-sage">
