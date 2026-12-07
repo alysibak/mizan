@@ -321,6 +321,17 @@ const en = {
     purity: "{label}, purity",
     countedShare: "Counted share",
     karat: "{k}k ({fineness})",
+    foreign: {
+      title: "Money in another currency",
+      body: "Savings or cash you keep in another country or currency. It counts like your other money, at today's exchange rate.",
+      add: "Add money in another currency",
+      currency: "Currency",
+      amount: "Amount",
+      rate: "Rate: 1 {from} = ? {to}",
+      rateHint: "Filled in with today's rate where it can be. Change it if your bank gives a different one.",
+      remove: "Remove",
+      failed: "Today's rate could not be loaded. Type the rate yourself.",
+    },
     fineSilver: "Fine (999)",
     sterling: "Sterling (925)",
     fields: {
@@ -369,6 +380,10 @@ const en = {
       account: {
         label: "Retirement or registered account",
         hint: "An RRSP, 401(k), pension or the like, on its own line below.",
+      },
+      foreign: {
+        label: "Money in another currency",
+        hint: "Savings back home or in a second account, converted at your rate.",
       },
     },
   },
@@ -521,6 +536,7 @@ const en = {
     tolaWeight: "Weight in tola",
     tolaHint: "1 tola is about 11.66 grams.",
     karat: "Purity (karat)",
+    karatHint: "Look for a stamp on the clasp or inside a ring: 916 is 22 karat, 875 is 21, 750 is 18.",
     value: "What it’s worth today",
     amount: "Amount",
     worth: "Worth about {amount} at today’s price.",

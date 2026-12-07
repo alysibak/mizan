@@ -307,6 +307,17 @@ const fr: Messages = {
     purity: "{label}, titre",
     countedShare: "Part comptée",
     karat: "{k} carats ({fineness})",
+    foreign: {
+      title: "Argent dans une autre monnaie",
+      body: "L’épargne ou l’argent liquide que vous gardez dans un autre pays ou une autre monnaie. Il compte comme le reste de votre argent, au taux du jour.",
+      add: "Ajouter de l’argent dans une autre monnaie",
+      currency: "Monnaie",
+      amount: "Montant",
+      rate: "Taux : 1 {from} = ? {to}",
+      rateHint: "Rempli avec le taux du jour quand c’est possible. Modifiez-le si votre banque en donne un autre.",
+      remove: "Retirer",
+      failed: "Le taux du jour n’a pas pu être chargé. Saisissez-le vous-même.",
+    },
     fineSilver: "Fin (999)",
     sterling: "Sterling (925)",
     fields: {
@@ -349,6 +360,10 @@ const fr: Messages = {
       account: {
         label: "Compte de retraite ou enregistré",
         hint: "Un REER, un 401(k), une pension ou autre, sur sa propre ligne plus bas.",
+      },
+      foreign: {
+        label: "Argent dans une autre monnaie",
+        hint: "Épargne au pays ou sur un autre compte, à votre taux.",
       },
     },
   },
@@ -482,6 +497,7 @@ const fr: Messages = {
     tolaWeight: "Poids en tolas",
     tolaHint: "1 tola fait environ 11,66 grammes.",
     karat: "Titre (carats)",
+    karatHint: "Cherchez le poinçon sur le fermoir ou à l’intérieur de la bague : 916 veut dire 22 carats, 875 21 carats, 750 18 carats.",
     value: "Sa valeur aujourd’hui",
     amount: "Montant",
     worth: "Environ {amount} au prix du jour.",

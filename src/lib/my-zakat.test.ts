@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_MY,
   addPayment,
+  comparedToLastYear,
+  islamicYearEvents,
   backupFile,
   closeYear,
   daysUntil,
@@ -288,5 +290,35 @@ describe("summaryText", () => {
       "",
       "Worked out with Mizan: https://mizan.app/my",
     ]);
+  });
+});
+
+describe("last year beside this year", () => {
+  const history = [
+    { hijriYear: 1446, currency: "CAD", due: 400, given: 400, closed: "2025-03-01" },
+    { hijriYear: 1447, currency: "USD", due: 300, given: 300, closed: "2026-02-20" },
+  ];
+  it("compares with the last year in the same currency", () => {
+    expect(comparedToLastYear(history, 450.5, "CAD")).toEqual({ hijriYear: 1446, lastDue: 400, change: 50.5 });
+  });
+  it("is null with nothing to compare", () => {
+    expect(comparedToLastYear(history, 450, "GBP")).toBeNull();
+    expect(comparedToLastYear(history, 0, "CAD")).toBeNull();
+  });
+});
+
+describe("the Islamic year for a family calendar", () => {
+  const events = islamicYearEvents({ month: 9, day: 1 }, new Date("2026-12-07T12:00:00Z"), 1);
+  const on = (summary: string) => events.filter((e) => e.summary === summary).map((e) => e.day);
+  it("has Ramadan, the nights and both Eids, by Umm al-Qura", () => {
+    expect(on("Ramadan begins")).toContain("2027-02-08");
+    expect(on("The last ten nights")).toContain("2027-02-27");
+    expect(on("Eid al-Fitr")).toContain("2027-03-09");
+    expect(on("Eid al-Adha")).toContain("2027-05-16");
+  });
+  it("includes the zakat day, starts from today, and is in order", () => {
+    expect(on("Zakat day")).toContain("2027-02-08");
+    expect(events[0].day >= "2026-12-07").toBe(true);
+    expect([...events].sort((a, b) => a.day.localeCompare(b.day))).toEqual(events);
   });
 });

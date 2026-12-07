@@ -21,6 +21,20 @@ export interface MethodChange {
 export const METHOD_CHANGES: MethodChange[] = [
   {
     date: "2026-12-07",
+    version: "1.1",
+    what: "New guidance: mahr, wedding gold and jewellery; your first zakat as a new Muslim; income that goes up and down; students; and giving to family abroad.",
+    why: "These are among the questions people ask most, and each now states the common view and where the schools differ.",
+    reviewedBy: null,
+  },
+  {
+    date: "2026-12-07",
+    version: "1.1",
+    what: "Money kept in another currency is counted like cash, at today's rate or the rate you type.",
+    why: "Many people keep savings in the country they come from; it is part of their wealth.",
+    reviewedBy: null,
+  },
+  {
+    date: "2026-12-07",
     version: "1.0.1",
     what: "On the first two days of Shawwal, every page asks for Zakat al-Fitr before the Eid prayer, instead of counting down to next Ramadan.",
     why: "Zakat al-Fitr is due before the Eid prayer that morning, and where the moon is seen a day later, Eid is a day later.",

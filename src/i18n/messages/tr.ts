@@ -305,6 +305,17 @@ const tr: Messages = {
     purity: "{label}, ayar",
     countedShare: "Sayılan oran",
     karat: "{k} ayar ({fineness})",
+    foreign: {
+      title: "Başka para biriminde para",
+      body: "Başka bir ülkede ya da başka bir para biriminde tuttuğunuz birikim veya nakit. Bugünkü kurla diğer paranız gibi sayılır.",
+      add: "Başka para biriminde para ekle",
+      currency: "Para birimi",
+      amount: "Tutar",
+      rate: "Kur: 1 {from} = ? {to}",
+      rateHint: "Mümkünse bugünkü kurla doldurulur. Bankanız farklı bir kur veriyorsa değiştirin.",
+      remove: "Kaldır",
+      failed: "Bugünkü kur yüklenemedi. Kuru kendiniz yazın.",
+    },
     fineSilver: "Saf (999)",
     sterling: "Sterlin (925)",
     fields: {
@@ -353,6 +364,10 @@ const tr: Messages = {
       account: {
         label: "Emeklilik veya kayıtlı hesap",
         hint: "RRSP, 401(k) veya emeklilik fonu gibi, aşağıda kendi satırında.",
+      },
+      foreign: {
+        label: "Başka para biriminde para",
+        hint: "Memleketteki ya da başka hesaptaki birikim, sizin kurunuzla.",
       },
     },
   },
@@ -486,6 +501,7 @@ const tr: Messages = {
     tolaWeight: "Tola olarak ağırlık",
     tolaHint: "1 tola yaklaşık 11,66 gramdır.",
     karat: "Saflık (ayar)",
+    karatHint: "Kilidin üzerinde ya da yüzüğün içinde damgaya bakın: 916, 22 ayar; 875, 21 ayar; 750, 18 ayar demektir.",
     value: "Bugünkü değeri",
     amount: "Tutar",
     worth: "Bugünkü fiyatla yaklaşık {amount} eder.",

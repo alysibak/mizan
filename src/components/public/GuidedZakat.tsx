@@ -487,6 +487,7 @@ function Guide({
                   </option>
                 ))}
               </select>
+              {key !== "silver" ? <p className="mt-1 text-sm text-sage">{m.karatHint}</p> : null}
             </div>
             {key !== "silver" ? (
               <div className="sm:col-span-2">
