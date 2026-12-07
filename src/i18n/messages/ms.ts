@@ -99,6 +99,15 @@ const ms: Messages = {
     ctaLedger: "Buka lejar percuma",
     /** The home page's heading: the question people arrive with. */
     question: "Berapa zakat yang perlu saya bayar?",
+    start: {
+      button: "Mula: kira zakat saya",
+      time: "Lebih kurang 3 minit. Satu soalan pada satu masa.",
+      promises: ["Percuma", "Tanpa daftar", "Kekal di telefon anda"],
+      show: "Tunjukkan cara ia berfungsi",
+      hide: "Sembunyikan",
+      frames: ["Sediakan aplikasi bank dan emas anda", "Ketik apa yang anda ada", "Taip jumlah, atau anggarkan", "Lihat zakat anda", "Peringatan tahun depan"],
+      other: "Soalan lain",
+    },
     quick: {
       label: "Simpanan, wang tunai dan emas anda, semuanya",
       nisab: "Zakat bermula pada {nisab}, nisab hari ini.",
@@ -465,6 +474,13 @@ const ms: Messages = {
     title: "Mari kira zakat anda bersama",
     lede: "Satu soalan pada satu masa. Setiap langkah menerangkan apa yang dikira dan mengapa. Jika anda tiada sesuatu, langkau sahaja.",
     stepOf: "Langkah {n} daripada {total}",
+    leave: "Keluar dan kembali ke permulaan",
+    ready: {
+      title: "Sebelum mula, sediakan ini berdekatan",
+      items: ["Aplikasi bank atau penyata terakhir", "Wang tunai dalam dompet dan di rumah", "Emas dan perak anda, atau kira sahaja bilangan barangnya", "Wang yang orang pinjam daripada anda", "Bil yang perlu dibayar bulan ini"],
+      guess: "Tidak tahu sesuatu? Anggarkan. Boleh ubah kemudian.",
+      go: "Saya sedia",
+    },
     next: "Seterusnya",
     back: "Kembali",
     skip: "Saya tiada ini",

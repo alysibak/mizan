@@ -20,7 +20,7 @@ const PRICES = {
   source: "test prices",
 };
 
-test("the home page answers from one number, then leads to the guide", async ({ page }) => {
+test("the home page has one way in: Start, what to have ready, then the guide", async ({ page }) => {
   const errors = watchConsole(page);
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/");
@@ -28,24 +28,20 @@ test("the home page answers from one number, then leads to the guide", async ({ 
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
   await expectNoHorizontalScroll(page);
   await expectUniqueIds(page);
-  // Nothing below the question but the footer: no feature lists, no second sign-up pitch.
-  await expect(page.getByRole("main").getByRole("heading")).toHaveCount(1);
+  // The question and the "Other questions" below it: no feature lists, no second sign-up pitch.
+  await expect(page.getByRole("main").getByRole("heading")).toHaveCount(2);
   await expect(page.getByRole("main").getByRole("link", { name: "Make a free account" })).toHaveCount(0);
-  // Thirty seconds: one number, and the answer appears as it is typed.
-  await page.getByRole("button", { name: /^Money:/ }).click();
-  await page.locator("#quick-currency").selectOption("USD");
-  await expect(page.getByText(/Zakat starts at \S*714,/)).toBeVisible();
-  await page.fill("#quick-amount", "500");
-  await expect(page.getByText(/No zakat to pay/)).toBeVisible();
-  await page.fill("#quick-amount", "20000");
-  await expect(page.getByText("Your zakat: about US$500")).toBeVisible();
-  await page.getByRole("link", { name: "Get the exact answer, step by step" }).click();
-  await page.waitForURL("**/guide");
-  // The guide starts from that number: it is already under cash.
-  await expect(page.getByText("Your US$20,000 from the first page is filled in under cash.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cash in hand" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator("#guide-cash")).toHaveValue("20000");
+  // One door: Start, with what to have ready, then one question at a time.
+  await page.getByRole("button", { name: "Show me how it works" }).click();
+  await expect(page.getByText("Get your bank app and gold ready")).toBeVisible();
+  await expect(page.getByText("Get a reminder next year")).toBeVisible();
+  await page.getByRole("link", { name: /Start: work out my zakat/ }).click();
+  await page.waitForURL("**/guide?start");
+  await expect(page.getByRole("heading", { name: "Before you start, have these near you" })).toBeVisible();
+  await page.getByLabel("Your bank app or last statement").check();
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await expect(page.getByRole("heading", { name: "What do you have?" })).toBeVisible();
+  await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -321,13 +317,19 @@ test("the guide keeps Next in reach, moves on from the keyboard, and ends with t
   await page.locator("#guide-cash").press("Enter");
   await expect(page.getByRole("heading", { name: "How much is in your bank accounts?" })).toBeFocused();
 
-  // "I don’t have this" sits by the box with "I’m not sure", and empties it.
+  // Something they said they have is not offered "I don’t have this"…
+  await expect(page.getByRole("button", { name: "I don’t have this" })).toHaveCount(0);
   await page.fill("#guide-bank", "500");
-  await page.getByRole("button", { name: "I don’t have this" }).click();
-  await expect(page.getByRole("heading", { name: "Do you owe money that is due now?" })).toBeFocused();
-  await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.locator("#guide-bank")).toHaveValue("");
   await next.click();
+  // …but debts are, beside "I’m not sure", and it empties the box.
+  await expect(page.getByRole("heading", { name: "Do you owe money that is due now?" })).toBeFocused();
+  await page.fill("#guide-debts", "300");
+  await page.getByRole("button", { name: "I don’t have this" }).click();
+  await page.getByRole("button", { name: "Change my answers" }).click();
+  await expect(page.getByRole("heading", { name: "How much cash do you have?" })).toBeFocused();
+  await next.click();
+  await next.click();
+  await expect(page.locator("#guide-debts")).toHaveValue("");
   await page.getByRole("button", { name: "Show my zakat" }).click();
 
   // The answer, then two big buttons: who to give it to, and a reminder.
@@ -379,9 +381,8 @@ test("larger text applies everywhere and survives a reload", async ({ page }) =>
   await page.goto("/guide");
   const html = page.locator("html");
   await expect(html).not.toHaveClass(/text-large/);
-  // It lives at the end of the Menu.
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Larger text" }).click();
+  // In the guide it sits in the top bar; elsewhere at the end of the Menu.
+  await page.getByRole("button", { name: "Larger text" }).click();
   await expect(html).toHaveClass(/text-large/);
   await page.goto("/calculator");
   await expect(html).toHaveClass(/text-large/);

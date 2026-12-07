@@ -109,6 +109,15 @@ const en = {
     ctaLedger: "Make a free account",
     /** The home page's heading: the question people arrive with. */
     question: "How much zakat do I owe?",
+    start: {
+      button: "Start: work out my zakat",
+      time: "About 3 minutes. One question at a time.",
+      promises: ["Free", "No sign-up", "Stays on your phone"],
+      show: "Show me how it works",
+      hide: "Hide",
+      frames: ["Get your bank app and gold ready", "Tap what you have", "Type amounts, or guess", "See your zakat", "Get a reminder next year"],
+      other: "Other questions",
+    },
     quick: {
       label: "Your savings, cash and gold, all together",
       nisab: "Zakat starts at {nisab}, today’s minimum (nisab).",
@@ -500,6 +509,13 @@ const en = {
     title: "Let’s work out your zakat together",
     lede: "One question at a time. Each step says what to count and why. If you don’t have something, skip it.",
     stepOf: "Step {n} of {total}",
+    leave: "Leave and go back to the start",
+    ready: {
+      title: "Before you start, have these near you",
+      items: ["Your bank app or last statement", "The cash in your wallet and at home", "Your gold and silver, or just count the pieces", "Money someone owes you", "Bills you must pay this month"],
+      guess: "Don’t have something? Guess. You can change it later.",
+      go: "I’m ready",
+    },
     next: "Next",
     back: "Back",
     skip: "I don’t have this",

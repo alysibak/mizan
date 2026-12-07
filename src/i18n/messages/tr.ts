@@ -99,6 +99,15 @@ const tr: Messages = {
     ctaLedger: "Ücretsiz defter açın",
     /** The home page's heading: the question people arrive with. */
     question: "Ne kadar zekât vermeliyim?",
+    start: {
+      button: "Başla: zekâtımı hesapla",
+      time: "Yaklaşık 3 dakika. Her seferinde tek soru.",
+      promises: ["Ücretsiz", "Üyelik yok", "Telefonunuzda kalır"],
+      show: "Nasıl çalıştığını göster",
+      hide: "Gizle",
+      frames: ["Banka uygulamanızı ve altınınızı hazırlayın", "Sahip olduklarınıza dokunun", "Tutarları yazın ya da tahmin edin", "Zekâtınızı görün", "Gelecek yıl için hatırlatma"],
+      other: "Diğer sorular",
+    },
     quick: {
       label: "Birikiminiz, nakdiniz ve altınınız, hepsi birlikte",
       nisab: "Zekât {nisab} tutarından başlar: bugünkü nisap.",
@@ -467,6 +476,13 @@ const tr: Messages = {
     title: "Zekâtınızı birlikte hesaplayalım",
     lede: "Her seferinde tek soru. Her adım neyi neden saydığınızı söyler. Bir şeye sahip değilseniz geçin.",
     stepOf: "Adım {n} / {total}",
+    leave: "Çık ve başa dön",
+    ready: {
+      title: "Başlamadan önce bunları yanınızda bulundurun",
+      items: ["Banka uygulamanız ya da son hesap özetiniz", "Cüzdanınızdaki ve evdeki nakit", "Altın ve gümüşünüz, ya da sadece parça sayısı", "Birinin size olan borcu", "Bu ay ödemeniz gereken faturalar"],
+      guess: "Bir şeyi bilmiyor musunuz? Tahmin edin. Sonra değiştirebilirsiniz.",
+      go: "Hazırım",
+    },
     next: "İleri",
     back: "Geri",
     skip: "Bende bu yok",

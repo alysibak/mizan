@@ -3,11 +3,11 @@ import { asNewVisitor, asSecondAdmin } from "./helpers";
 
 test("anyone can report a problem from the Menu, in their language, and the admin reads it", async ({ page }) => {
   await asNewVisitor(page);
-  await page.goto("/ur/guide");
+  await page.goto("/ur/what-counts");
   await page.getByRole("button", { name: "مینو" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "مسئلہ بتائیں" }).click();
-  await expect(page).toHaveURL(/\/ur\/report\?from=%2Fur%2Fguide$/);
-  await expect(page.getByText("/ur/guide")).toBeVisible();
+  await expect(page).toHaveURL(/\/ur\/report\?from=%2Fur%2Fwhat-counts$/);
+  await expect(page.getByText("/ur/what-counts")).toBeVisible();
   await page.getByLabel("سمجھنا مشکل ہے").check();
   await page.fill("#problem-note", "سونے والا قدم سمجھ نہیں آیا");
   await page.getByRole("button", { name: "بھیجیں" }).click();
@@ -19,7 +19,7 @@ test("anyone can report a problem from the Menu, in their language, and the admi
   await admin.goto("/admin/feedback");
   const item = admin.getByRole("listitem").filter({ hasText: "سونے والا قدم سمجھ نہیں آیا" });
   await expect(item).toContainText("Hard to understand");
-  await expect(item).toContainText("/ur/guide");
+  await expect(item).toContainText("/ur/what-counts");
   await expect(item).toContainText("اردو");
   await item.getByRole("button", { name: "Done" }).click();
   await expect(admin.getByRole("listitem").filter({ hasText: "سونے والا قدم" })).toContainText("done");

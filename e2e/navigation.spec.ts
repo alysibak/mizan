@@ -114,7 +114,7 @@ test("the menu's search box leads straight to the answers", async ({ page }) => 
 
 test("a near zakat day is announced on every page until dismissed", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2027-02-01T10:00:00"));
-  await page.goto("/guide");
+  await page.goto("/what-counts");
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
   await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
   await page.reload();
@@ -122,7 +122,7 @@ test("a near zakat day is announced on every page until dismissed", async ({ pag
   await page.getByRole("link", { name: "Open My zakat" }).click();
   await page.waitForURL("**/my");
   await expect(page.getByText("Your zakat day is in 7 days.")).toHaveCount(0);
-  await page.goto("/guide");
+  await page.goto("/what-counts");
   await page.getByRole("button", { name: "Hide until next year" }).click();
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
   await page.reload();

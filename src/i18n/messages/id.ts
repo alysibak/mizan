@@ -99,6 +99,15 @@ const id: Messages = {
     ctaLedger: "Buka pembukuan gratis",
     /** The home page's heading: the question people arrive with. */
     question: "Berapa zakat yang harus saya bayar?",
+    start: {
+      button: "Mulai: hitung zakat saya",
+      time: "Sekitar 3 menit. Satu pertanyaan setiap kali.",
+      promises: ["Gratis", "Tanpa daftar", "Tersimpan di ponsel Anda"],
+      show: "Tunjukkan cara kerjanya",
+      hide: "Sembunyikan",
+      frames: ["Siapkan aplikasi bank dan emas Anda", "Ketuk apa yang Anda miliki", "Ketik jumlahnya, atau perkirakan", "Lihat zakat Anda", "Pengingat tahun depan"],
+      other: "Pertanyaan lain",
+    },
     quick: {
       label: "Tabungan, uang tunai, dan emas Anda, semuanya",
       nisab: "Zakat mulai dari {nisab}, nisab hari ini.",
@@ -465,6 +474,13 @@ const id: Messages = {
     title: "Mari hitung zakat Anda bersama",
     lede: "Satu pertanyaan setiap kali. Setiap langkah menjelaskan apa yang dihitung dan mengapa. Jika Anda tidak punya sesuatu, lewati saja.",
     stepOf: "Langkah {n} dari {total}",
+    leave: "Keluar dan kembali ke awal",
+    ready: {
+      title: "Sebelum mulai, siapkan ini di dekat Anda",
+      items: ["Aplikasi bank atau rekening koran terakhir", "Uang tunai di dompet dan di rumah", "Emas dan perak Anda, atau hitung saja jumlah perhiasannya", "Uang yang dipinjam orang dari Anda", "Tagihan yang harus dibayar bulan ini"],
+      guess: "Tidak tahu sesuatu? Perkirakan saja. Bisa diubah nanti.",
+      go: "Saya siap",
+    },
     next: "Lanjut",
     back: "Kembali",
     skip: "Saya tidak punya ini",

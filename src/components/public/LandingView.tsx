@@ -9,7 +9,7 @@ import JsonLd from "@/components/JsonLd";
 import PhoneLink from "@/components/public/PhoneLink";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import ResumeCard from "@/components/public/ResumeCard";
-import QuickAnswer from "@/components/public/QuickAnswer";
+import StartCard from "@/components/public/StartCard";
 import { BalanceScale } from "@/components/public/Visuals";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
@@ -114,13 +114,25 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 }}
               />
             </div>
-            {/* The first thirty seconds: type one number, see the answer. */}
+            {/* The balance that gives Mizan its name, on a phone too: what you
+                own on one side, the nisab on the other. A picture, no numbers. */}
+            <BalanceScale
+              net={26050}
+              nisab={1725}
+              money={plain}
+              labels={{ you: "", nisab: "" }}
+              bare
+              width="max-w-[13rem]"
+              className="animate-fade-up mt-4 lg:hidden"
+            />
+            {/* One door for someone new: Start, which opens with what to have
+                ready and then one question at a time. Everything else waits. */}
             <div className="animate-fade-up mt-6 max-w-xl" style={{ animationDelay: "80ms" }}>
-              <QuickAnswer m={m.quick} locale={locale} guideHref={guide} />
+              <StartCard m={m.start} href={`${guide}?start`} />
             </div>
-            <p className="mt-3 text-sm text-sage">{m.trustLine}</p>
-            {/* Three more answers, as pictures to tap. */}
-            <nav aria-label={m.chooseTitle} className="animate-fade-up mt-8 max-w-xl" style={{ animationDelay: "140ms" }}>
+            {/* Other answers, as pictures to tap, below the one way in. */}
+            <h2 className="mt-10 text-sm font-semibold uppercase tracking-wide text-sage">{m.start.other}</h2>
+            <nav aria-label={m.chooseTitle} className="animate-fade-up mt-3 max-w-xl" style={{ animationDelay: "140ms" }}>
               <ul className={"grid gap-2 " + (neighbours ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
                 {(
                   [

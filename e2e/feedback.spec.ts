@@ -22,11 +22,14 @@ test("testers say whether it was easy, and the admin page shows what they said a
   await asNewVisitor(page);
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
 
-  // The main journey: a number on the home page, then the guide to its answer.
+  // The main journey: Start on the home page, then the guide to its answer.
   await page.goto("/");
-  await page.fill("#quick-amount", "20000");
-  await page.getByRole("link", { name: "Get the exact answer, step by step" }).click();
-  await page.waitForURL("**/guide");
+  await page.getByRole("link", { name: /Start: work out my zakat/ }).click();
+  await page.waitForURL("**/guide?start");
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await page.getByRole("button", { name: "Cash in hand" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#guide-cash").fill("20000");
   const show = page.getByRole("button", { name: "Show my zakat" });
   while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
   await show.click();
