@@ -33,7 +33,7 @@ test("testers say whether it was easy, and the admin page shows what they said a
   const show = page.getByRole("button", { name: "Show my zakat" });
   while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
   await show.click();
-  await expect(page.getByRole("heading", { name: /Your zakat is/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
 
   // Two faces to tap, then a line if they want.
   const ask = page.getByRole("region", { name: "Was this easy?" });
@@ -46,7 +46,7 @@ test("testers say whether it was easy, and the admin page shows what they said a
   await page.reload();
   while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
   await show.click();
-  await expect(page.getByRole("heading", { name: /Your zakat is/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Was this easy?" })).toHaveCount(0);
 
   // Home in an account asks too, separately.

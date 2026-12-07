@@ -24,6 +24,7 @@ export function BalanceScale({
   className = "",
   width = "max-w-xs",
   bare = false,
+  level = false,
 }: {
   net: number;
   nisab: number;
@@ -34,8 +35,10 @@ export function BalanceScale({
   width?: string;
   /** Only the drawing, for a small scale beside its own words. */
   bare?: boolean;
+  /** The beam held level, before it tips: the answer seen being weighed. */
+  level?: boolean;
 }) {
-  const angle = scaleAngle(net, nisab);
+  const angle = level ? 0 : scaleAngle(net, nisab);
   const rad = (angle * Math.PI) / 180;
   const arm = 84;
   const pivot = { x: 120, y: 30 };
