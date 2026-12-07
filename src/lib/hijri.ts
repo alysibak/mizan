@@ -242,6 +242,12 @@ export interface RamadanStatus {
   daysUntil: number;
   /** Today's day of Ramadan, while it is Ramadan. */
   day: number | null;
+  /**
+   * 1 or 2 on the first two days of Shawwal: Eid, or (where the moon was
+   * seen a day later) the last day of Ramadan. Zakat al-Fitr is still to be
+   * given before the Eid prayer, so the countdown to next Ramadan waits.
+   */
+  eidDay: number | null;
 }
 
 /**
@@ -261,5 +267,6 @@ export function ramadanStatus(today: Date, calendar: HijriCalendar = "umalqura")
     eid,
     daysUntil: inRamadan ? 0 : daysBetween(today, start),
     day: inRamadan ? h.day : null,
+    eidDay: h.month === 10 && h.day <= 2 ? h.day : null,
   };
 }

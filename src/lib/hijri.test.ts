@@ -70,3 +70,13 @@ describe("ramadanStatus", () => {
     expect(s.inRamadan).toBe(false);
   });
 });
+
+describe("Eid keeps Zakat al-Fitr in view", () => {
+  // Umm al-Qura: 1 Shawwal 1448 is 9 March 2027.
+  it("on the first two days of Shawwal, and not after", () => {
+    expect(ramadanStatus(new Date("2027-03-08T00:00:00Z")).eidDay).toBeNull();
+    expect(ramadanStatus(new Date("2027-03-09T00:00:00Z")).eidDay).toBe(1);
+    expect(ramadanStatus(new Date("2027-03-10T00:00:00Z")).eidDay).toBe(2);
+    expect(ramadanStatus(new Date("2027-03-11T00:00:00Z")).eidDay).toBeNull();
+  });
+});

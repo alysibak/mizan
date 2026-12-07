@@ -587,6 +587,7 @@ const id: Messages = {
     during: "Hari ini Ramadan hari ke-{day}. Idulfitri sekitar {date}.",
     hint: "Banyak orang menghitung dan membayar zakat di bulan Ramadan. Tanggal pastinya mengikuti rukyat hilal di tempat Anda.",
     duringHint: "Bayarlah zakat fitrah sebelum salat Id.",
+    eid: "Selamat Idulfitri. Zakat fitrah dibayar sebelum salat Id: jika belum, bayarlah sekarang.",
     today: "Hari ini {date}.",
     remind: "Ingatkan saya seminggu sebelum Ramadan",
     reminderSummary: "Ramadan segera tiba: saatnya menghitung zakat",

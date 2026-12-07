@@ -589,6 +589,7 @@ const tr: Messages = {
     during: "Ramazan’ın {day}. günü. Ramazan Bayramı yaklaşık {date}.",
     hint: "Pek çok kişi zekâtını Ramazan’da hesaplayıp verir. Kesin gün, bulunduğunuz yerdeki hilal gözlemine bağlıdır.",
     duringHint: "Fitreyi bayram namazından önce verin.",
+    eid: "Bayramınız mübarek olsun. Fitre bayram namazından önce verilir: henüz vermediyseniz şimdi verin.",
     today: "Bugün {date}.",
     remind: "Ramazan’dan bir hafta önce hatırlat",
     reminderSummary: "Ramazan geliyor: zekâtınızı hesaplama zamanı",
