@@ -318,3 +318,28 @@ describe("weights in tola", () => {
     expect(parseDraft(JSON.stringify({ ...emptyDraft("PKR"), weightUnit: "tola" }))?.weightUnit).toBe("tola");
   });
 });
+
+describe("savings kept in another currency", () => {
+  it("counts each like cash, at the rate typed", () => {
+    const d = emptyDraft("CAD", ".");
+    d.silverPrice = "1";
+    d.goldPrice = "100";
+    d.amounts.cash = "1000";
+    d.foreign = [
+      { currency: "PKR", amount: "100000", rate: "0.005" },
+      { currency: "USD", amount: "200", rate: "1.4" },
+      { currency: "EUR", amount: "50", rate: "" },
+    ];
+    const { result, lines } = computeDraft(d);
+    expect(lines.filter((l) => l.key === "foreign").map((l) => l.amount)).toEqual([500, 280]);
+    expect(result.netZakatable).toBe(1780);
+  });
+
+  it("survives a round trip through storage, keeping at most six", () => {
+    const d = emptyDraft("GBP", ".");
+    d.foreign = Array.from({ length: 8 }, () => ({ currency: "BDT", amount: "10", rate: "0.0068" }));
+    const back = parseDraft(JSON.stringify(d));
+    expect(back?.foreign).toHaveLength(6);
+    expect(back?.foreign?.[0]).toEqual({ currency: "BDT", amount: "10", rate: "0.0068" });
+  });
+});

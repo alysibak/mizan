@@ -306,6 +306,17 @@ const ms: Messages = {
     purity: "{label}, ketulenan",
     countedShare: "Bahagian yang dikira",
     karat: "{k} karat ({fineness})",
+    foreign: {
+      title: "Wang dalam mata wang lain",
+      body: "Simpanan atau wang tunai yang anda simpan di negara lain atau dalam mata wang lain. Ia dikira seperti wang anda yang lain, pada kadar tukaran hari ini.",
+      add: "Tambah wang dalam mata wang lain",
+      currency: "Mata wang",
+      amount: "Jumlah",
+      rate: "Kadar: 1 {from} = ? {to}",
+      rateHint: "Diisi dengan kadar hari ini jika boleh. Tukar jika bank anda memberi kadar lain.",
+      remove: "Buang",
+      failed: "Kadar hari ini tidak dapat dimuatkan. Taip kadar sendiri.",
+    },
     fineSilver: "Tulen (999)",
     sterling: "Sterling (925)",
     fields: {
@@ -351,6 +362,10 @@ const ms: Messages = {
       account: {
         label: "Akaun persaraan atau berdaftar",
         hint: "Seperti RRSP, 401(k) atau pencen, pada barisnya sendiri di bawah.",
+      },
+      foreign: {
+        label: "Wang dalam mata wang lain",
+        hint: "Simpanan di kampung halaman atau akaun lain, pada kadar anda.",
       },
     },
   },
@@ -484,6 +499,7 @@ const ms: Messages = {
     tolaWeight: "Berat dalam tola",
     tolaHint: "1 tola kira-kira 11.66 gram.",
     karat: "Ketulenan (karat)",
+    karatHint: "Cari cop pada cangkuk atau di dalam cincin: 916 bermaksud 22 karat, 875 bermaksud 21, 750 bermaksud 18.",
     value: "Nilainya hari ini",
     amount: "Jumlah",
     worth: "Bernilai kira-kira {amount} pada harga hari ini.",

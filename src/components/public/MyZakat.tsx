@@ -35,6 +35,8 @@ import {
   zakatDays,
   type MyZakat,
   type ZakatDay,
+  comparedToLastYear,
+  islamicYearEvents,
 } from "@/lib/my-zakat";
 import { PHONE_KEYS, phoneDues, phoneLines } from "@/lib/phone-features";
 
@@ -138,6 +140,19 @@ function ZakatDayCard({ my, save }: { my: MyZakat; save: (next: MyZakat) => void
             Change the day
           </button>
         </div>
+        <button
+          type="button"
+          className="mt-3 inline-flex min-h-[44px] items-center text-base text-pine hover:underline print:hidden"
+          onClick={() =>
+            download(
+              "islamic-year.ics",
+              daysCalendar({ events: islamicYearEvents(zd, today, 2), uid: "islamic-year", weekBefore: false }),
+              "text/calendar;charset=utf-8",
+            )
+          }
+        >
+          Add the Islamic year to my calendar: Ramadan, the Eids, Arafah and more
+        </button>
       </Card>
     );
   }
@@ -239,6 +254,7 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
   const given = parseAmount(draft.given, draft.decimal);
   const due = started && !needsPrices ? result.zakatDue : 0;
   const left = Math.max(0, due - given);
+  const lastYear = comparedToLastYear(my.history, due, currency);
 
   const decimal = decimalMarkFor(INTL);
   const phoneCtx = { today, money: visitorMoney, decimal, intl: INTL };
@@ -414,6 +430,14 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
                     ? `2.5% of ${money(result.netZakatable)}, above the nisab of ${money(result.nisab)}.`
                     : `${money(result.netZakatable)} is below the nisab of ${money(result.nisab)}.`}
                 </p>
+                {lastYear ? (
+                  <p className="mt-1 text-sm text-sage nums">
+                    {`Last year (${lastYear.hijriYear} AH): ${money(lastYear.lastDue)}. `}
+                    {Math.abs(lastYear.change) < 0.5
+                      ? "About the same this year."
+                      : `${money(Math.abs(lastYear.change))} ${lastYear.change > 0 ? "more" : "less"} this year: check anything that changed a lot.`}
+                  </p>
+                ) : null}
                 <ul className="mt-3 space-y-1 text-sm">
                   {outcome.lines.map((l) => (
                     <li key={l.account ?? l.key} className="flex justify-between gap-3 border-b border-mist/70 pb-1">

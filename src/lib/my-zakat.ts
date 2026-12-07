@@ -398,3 +398,58 @@ export function summaryText(s: {
   out.push("", `Worked out with Mizan: ${s.link}`);
   return out.join("\n");
 }
+
+/** This year's zakat beside the last year closed in the same currency, or null if there is none. */
+export function comparedToLastYear(
+  history: YearRecord[],
+  due: number,
+  currency: string,
+): { hijriYear: number; lastDue: number; change: number } | null {
+  const last = [...history].reverse().find((h) => h.currency === currency && h.due > 0);
+  if (!last || !(due > 0)) return null;
+  return { hijriYear: last.hijriYear, lastDue: last.due, change: toCents(due - last.due) };
+}
+
+export interface YearEvent {
+  /** YYYY-MM-DD. */
+  day: string;
+  summary: string;
+  description: string;
+}
+
+/**
+ * The year's days for a family calendar, by Umm al-Qura, from today for
+ * `years` Islamic years: the zakat day (if chosen), Ramadan and its last ten
+ * nights, both Eids, the first ten days of Dhul Hijjah and Arafah, the new
+ * year and Ashura. Each is an estimate: local moon sighting may move it.
+ */
+export function islamicYearEvents(zakatDay: ZakatDay | null, today: Date, years = 2): YearEvent[] {
+  const check = "Expected by the Umm al-Qura calendar; your local moon sighting may move it by a day.";
+  const days: { month: number; day: number; summary: string; description: string; evening?: boolean }[] = [
+    { month: 1, day: 1, summary: "Islamic new year", description: "1 Muharram." },
+    { month: 1, day: 10, summary: "Ashura", description: "10 Muharram. Many fast this day, with a day before or after." },
+    { month: 9, day: 1, summary: "Ramadan begins", description: "1 Ramadan. A good time to work out your zakat in Mizan." },
+    { month: 9, day: 21, summary: "The last ten nights", description: "The 21st night of Ramadan is tonight, the evening before 21 Ramadan.", evening: true },
+    { month: 9, day: 27, summary: "The 27th night", description: "The 27th night of Ramadan is tonight, the evening before 27 Ramadan.", evening: true },
+    { month: 10, day: 1, summary: "Eid al-Fitr", description: "1 Shawwal. Give Zakat al-Fitr before the Eid prayer." },
+    { month: 12, day: 1, summary: "The first ten days of Dhul Hijjah", description: "1 Dhul Hijjah: the best days of the year for good deeds." },
+    { month: 12, day: 9, summary: "Day of Arafah", description: "9 Dhul Hijjah. Fasting it is greatly rewarded for those not on Hajj." },
+    { month: 12, day: 10, summary: "Eid al-Adha", description: "10 Dhul Hijjah." },
+  ];
+  if (zakatDay) {
+    days.push({ ...zakatDay, summary: "Zakat day", description: "Your zakat day from Mizan: update your figures, work out your zakat, and give it." });
+  }
+  const start = utcDay(today);
+  const h = gregorianToHijri(start, CALENDAR);
+  const events: YearEvent[] = [];
+  for (let y = h.year; y <= h.year + years; y++) {
+    for (const d of days) {
+      let date = hijriToGregorian({ year: y, month: d.month, day: d.day }, CALENDAR);
+      if (d.evening) date = new Date(date.getTime() - 86_400_000);
+      if (date < start) continue;
+      events.push({ day: date.toISOString().slice(0, 10), summary: d.summary, description: `${d.description} ${check}` });
+    }
+  }
+  const end = hijriToGregorian({ year: h.year + years, month: h.month, day: Math.min(h.day, 29) }, CALENDAR);
+  return events.filter((e) => new Date(`${e.day}T00:00:00Z`) <= end).sort((a, b) => a.day.localeCompare(b.day));
+}

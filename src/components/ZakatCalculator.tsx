@@ -34,6 +34,7 @@ import {
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { accountKind, type AccountDraft, type AccountKey } from "@/lib/accounts";
 import AccountLines from "@/components/AccountLines";
+import ForeignHoldings from "@/components/ForeignHoldings";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
@@ -471,6 +472,15 @@ function Calculator({
               title={m.accountsTitle}
               note={m.accountsNote}
               intl={intl}
+            />
+            <ForeignHoldings
+              rows={draft.foreign ?? []}
+              onChange={(change) => setDraft((d) => ({ ...d, foreign: change(d.foreign ?? []) }))}
+              currency={c}
+              decimal={draft.decimal}
+              locale={locale}
+              intl={intl}
+              m={m.foreign}
             />
           </details>
         </section>
