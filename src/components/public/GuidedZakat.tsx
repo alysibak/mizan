@@ -409,7 +409,10 @@ function Guide({
   const counted = outcome.lines.reduce((sum, l) => sum + l.amount * l.zakatablePortion, 0);
   const lineValue = (key: CalcFieldKey) =>
     outcome.lines.find((l) => l.key === key)?.amount ?? 0;
+  // "I don't have this" only where they have not just said they do: a kind
+  // of wealth they tapped on "What do you have?" is not offered a way out.
   const skippable = ["cash", "bank", "gold", "jewellery", "silver", "more", "debts"].includes(step);
+  const offerSkip = skippable && !(isAssetStep(step) && have.has(step));
   const total = steps.length - 1;
 
   function weighable(key: WeighableKey) {
@@ -755,13 +758,13 @@ function Guide({
       {step !== "result" ? (
         <div>
           <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <p className="sr-only">{fmt(m.stepOf, { n: at + 1, total })}</p>
-            {/* Dots, not "1 of 9": where they are, without counting what is left. */}
-            <ol className="flex gap-1.5" aria-hidden>
-              {Array.from({ length: total }, (_, i) => (
-                <li key={i} className={"h-2 w-2 rounded-full " + (i <= at ? "bg-pine" : "bg-mist")} />
-              ))}
-            </ol>
+            {/* Where they are, said plainly, and a bar that fills as they go. */}
+            <div className="min-w-[8rem]">
+              <p className="text-base font-medium text-pine">{fmt(m.stepOf, { n: at + 1, total })}</p>
+              <div className="mt-1 h-2 w-32 overflow-hidden rounded-full bg-mist" aria-hidden>
+                <div className="h-full bg-pine transition-all" style={{ width: `${Math.round(((at + 1) / total) * 100)}%` }} />
+              </div>
+            </div>
             <p className="text-sm text-sage">
               {fmt(m.amountsIn, { currency: c })} ·{" "}
               <button
@@ -901,13 +904,15 @@ function Guide({
                   {m.notSure}
                 </button>
               ) : null}
-              <button
-                type="button"
-                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
-                onClick={skip}
-              >
-                {m.skip}
-              </button>
+              {offerSkip ? (
+                <button
+                  type="button"
+                  className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
+                  onClick={skip}
+                >
+                  {m.skip}
+                </button>
+              ) : null}
             </div>
           ) : null}
 

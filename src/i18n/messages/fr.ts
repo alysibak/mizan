@@ -99,6 +99,15 @@ const fr: Messages = {
     ctaLedger: "Ouvrir un registre gratuit",
     /** The home page's heading: the question people arrive with. */
     question: "Combien de zakat dois-je donner ?",
+    start: {
+      button: "Commencer : calculer ma zakat",
+      time: "Environ 3 minutes. Une question à la fois.",
+      promises: ["Gratuit", "Sans inscription", "Reste sur votre téléphone"],
+      show: "Montrez-moi comment ça marche",
+      hide: "Masquer",
+      frames: ["Préparez votre appli bancaire et votre or", "Touchez ce que vous avez", "Tapez les montants, ou estimez", "Voyez votre zakat", "Un rappel l’an prochain"],
+      other: "Autres questions",
+    },
     quick: {
       label: "Votre épargne, vos espèces et votre or, en tout",
       nisab: "La zakat commence à {nisab}, le nisab du jour.",
@@ -463,6 +472,13 @@ const fr: Messages = {
     title: "Calculons votre zakat ensemble",
     lede: "Une question à la fois. Chaque étape dit quoi compter et pourquoi. Si vous n’avez pas quelque chose, passez.",
     stepOf: "Étape {n} sur {total}",
+    leave: "Quitter et revenir au début",
+    ready: {
+      title: "Avant de commencer, gardez ceci près de vous",
+      items: ["Votre appli bancaire ou dernier relevé", "L’argent liquide dans votre portefeuille et à la maison", "Votre or et votre argent, ou comptez juste les bijoux", "L’argent qu’on vous doit", "Les factures à payer ce mois-ci"],
+      guess: "Vous ne savez pas ? Estimez. Vous pourrez changer plus tard.",
+      go: "Je suis prêt",
+    },
     next: "Suivant",
     back: "Retour",
     skip: "Je n’en ai pas",
