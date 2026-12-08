@@ -22,6 +22,7 @@ import {
   type CalcDraft,
   type LedgerCarryOver,
 } from "@/lib/calculator";
+import { GUIDE_KEY } from "@/lib/guide-state";
 import { MY_KEY, lastZakatDay, parseMy, paymentsTotal } from "@/lib/my-zakat";
 import { HIJRI_MONTHS } from "@/lib/hijri";
 import { IconBank, IconCash, IconCoins, IconGoldBar, IconOwed, IconQuestion } from "@/components/icons";
@@ -241,6 +242,7 @@ function Wizard({
         }
         setAssetSaved(true);
         setStoredValue(CALC_STORAGE_KEY, null);
+        setStoredValue(GUIDE_KEY, null);
       } else if (withAsset === true && !assetSaved) {
         const amount = parseFloat(assetAmount);
         if (!(amount >= 0)) {
