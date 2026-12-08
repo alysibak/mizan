@@ -41,8 +41,18 @@ work.
   minutes, one question at a time; free, no sign-up, stays on the phone) and
   "Show me how it works": five pictures, one after another. Start first
   shows what to have near (the bank app, cash, gold, money owed, bills due),
-  then the guide, full screen with nothing else on it. A returning visitor
-  sees what they worked out last time.
+  then the guide, full screen with nothing else on it.
+- **It remembers you.** Someone coming back (by the logo, a reload, or days
+  later) is greeted with "Welcome back" instead of the Start button: their
+  zakat in large type, what is still to give, their zakat day, and "See my
+  answer" (one tap to the answer) or "Change my answers". Someone who
+  stopped part way sees which question ("You stopped at step 3 of 4", with
+  its picture) and "Carry on", which opens that same question. The guide
+  keeps its place, what was tapped and which amounts were guesses in the
+  browser (`mizan-guide-v1`, saved and moved with everything else); a
+  script in the root layout decides before the first paint, so the Start
+  button never flashes up for someone coming back. Clearing the figures
+  clears the place too.
 - **Money lent and borrowed** (`/debts`, English). Written down as the
   Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
   part payments, a reminder on the pay-back day, "forgive it" (2:280), and a
@@ -279,9 +289,8 @@ work.
     header and sidebar, and Home lists everything else (what the phone's
     tools are keeping, then the tools not used yet), so signing in never
     hides the rest of Mizan. The footer keeps a few doors only.
-  - **Pick up where you left off**: a returning visitor sees, at the top of
-    the home page, the zakat they worked out and what is still to give,
-    their catch-up plan, their missed fasts, and their family's cards,
+  - **Pick up where you left off**: under the welcome, a returning visitor
+    sees their catch-up plan, their missed fasts, and their family's cards,
     each with one Continue button. Read from the browser only.
   - **Questions** (`/ask`) open as a few folded topics (common questions,
     what counts, who can receive, Zakat al-Fitr, missed years, words);
@@ -540,6 +549,7 @@ src/
     my-zakat.ts        zakat day, payments, record, to-dos, monthly plan,
                        backup (pure)
     phone-features.ts  the registry of tools that remember something (pure)
+    guide-state.ts     where someone is in the guide, and "coming back?" (pure)
     move.ts            codes and sealing for moving to a new phone
     client-store.ts    browser storage as React state, kept in step
     nisab.ts · hijri.ts · giving-window.ts · madhhab.ts
