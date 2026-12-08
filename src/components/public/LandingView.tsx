@@ -10,6 +10,7 @@ import PhoneLink from "@/components/public/PhoneLink";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import ResumeCard from "@/components/public/ResumeCard";
 import StartCard from "@/components/public/StartCard";
+import WelcomeBack from "@/components/public/WelcomeBack";
 import { BalanceScale } from "@/components/public/Visuals";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
@@ -101,13 +102,37 @@ export default function LandingView({ locale }: { locale: Locale }) {
             <h1 className="animate-fade-up font-serif text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-6xl">
               {m.question}
             </h1>
+            {/* Someone coming back: their answer, or the question they
+                stopped at, instead of the door for someone new. */}
+            <div className="returning-only animate-fade-up mt-6 max-w-xl">
+              <WelcomeBack
+                locale={locale}
+                labels={{
+                  ...m.back,
+                  change: all.guide.result.change,
+                  yours: all.guide.result.yours,
+                  none: all.guide.result.none,
+                  stillToGive: all.calc.stillToGive,
+                  allGiven: all.calc.allGiven,
+                  questions: {
+                    cash: all.guide.steps.cash.title,
+                    bank: all.guide.steps.bank.title,
+                    gold: all.guide.steps.gold.title,
+                    jewellery: all.guide.steps.jewellery.title,
+                    silver: all.guide.steps.silver.title,
+                    more: all.guide.steps.more.title,
+                    debts: all.guide.steps.debts.title,
+                    nisab: all.guide.steps.nisab.title,
+                  },
+                }}
+              />
+            </div>
             <div className="mt-6 max-w-xl empty:hidden">
               <ResumeCard
                 locale={locale}
                 labels={{
                   title: all.common.resume.title,
                   continue: all.common.resume.continue,
-                  zakatIs: all.guide.result.due,
                   stillToGive: all.calc.stillToGive,
                   allGiven: all.calc.allGiven,
                   missed: m.choose.missed,
@@ -123,11 +148,11 @@ export default function LandingView({ locale }: { locale: Locale }) {
               labels={{ you: "", nisab: "" }}
               bare
               width="max-w-[13rem]"
-              className="animate-fade-up mt-4 lg:hidden"
+              className="first-visit animate-fade-up mt-4 lg:hidden"
             />
             {/* One door for someone new: Start, which opens with what to have
                 ready and then one question at a time. Everything else waits. */}
-            <div className="animate-fade-up mt-6 max-w-xl" style={{ animationDelay: "80ms" }}>
+            <div className="first-visit animate-fade-up mt-6 max-w-xl" style={{ animationDelay: "80ms" }}>
               <StartCard m={m.start} href={`${guide}?start`} />
             </div>
             {/* Other answers, as pictures to tap, below the one way in. */}

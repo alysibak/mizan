@@ -8,6 +8,15 @@
     font-size: 118.75%;
   }
 
+  /* Someone coming back (see the root layout's script): their own answer
+     leads, and the door for someone new steps aside. */
+  html.returning .first-visit {
+    display: none !important;
+  }
+  html:not(.returning) .returning-only {
+    display: none !important;
+  }
+
   /* Theme tokens as "R G B" so Tailwind opacity modifiers (bg-pine/5) work. */
   :root {
     color-scheme: light;

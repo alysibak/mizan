@@ -108,6 +108,14 @@ const fr: Messages = {
       frames: ["Préparez votre appli bancaire et votre or", "Touchez ce que vous avez", "Tapez les montants, ou estimez", "Voyez votre zakat", "Un rappel l’an prochain"],
       other: "Autres questions",
     },
+    back: {
+      welcome: "Bon retour",
+      stopped: "Vous en étiez à l’étape {n} sur {total}.",
+      carryOn: "Continuer",
+      see: "Voir ma réponse",
+      saved: "Vos chiffres sont enregistrés.",
+      day: "Votre jour de zakat : {day}. Prochain : {date}.",
+    },
     quick: {
       label: "Votre épargne, vos espèces et votre or, en tout",
       nisab: "La zakat commence à {nisab}, le nisab du jour.",
@@ -472,7 +480,7 @@ const fr: Messages = {
     title: "Calculons votre zakat ensemble",
     lede: "Une question à la fois. Chaque étape dit quoi compter et pourquoi. Si vous n’avez pas quelque chose, passez.",
     stepOf: "Étape {n} sur {total}",
-    leave: "Quitter et revenir au début",
+    leave: "Partir pour l’instant : vos réponses sont gardées",
     ready: {
       title: "Avant de commencer, gardez ceci près de vous",
       items: ["Votre appli bancaire ou dernier relevé", "L’argent liquide dans votre portefeuille et à la maison", "Votre or et votre argent, ou comptez juste les bijoux", "L’argent qu’on vous doit", "Les factures à payer ce mois-ci"],
