@@ -108,6 +108,14 @@ const ms: Messages = {
       frames: ["Sediakan aplikasi bank dan emas anda", "Ketik apa yang anda ada", "Taip jumlah, atau anggarkan", "Lihat zakat anda", "Peringatan tahun depan"],
       other: "Soalan lain",
     },
+    back: {
+      welcome: "Selamat kembali",
+      stopped: "Anda berhenti di langkah {n} daripada {total}.",
+      carryOn: "Teruskan",
+      see: "Lihat jawapan saya",
+      saved: "Angka anda disimpan.",
+      day: "Hari zakat anda: {day}. Seterusnya: {date}.",
+    },
     quick: {
       label: "Simpanan, wang tunai dan emas anda, semuanya",
       nisab: "Zakat bermula pada {nisab}, nisab hari ini.",
@@ -474,7 +482,7 @@ const ms: Messages = {
     title: "Mari kira zakat anda bersama",
     lede: "Satu soalan pada satu masa. Setiap langkah menerangkan apa yang dikira dan mengapa. Jika anda tiada sesuatu, langkau sahaja.",
     stepOf: "Langkah {n} daripada {total}",
-    leave: "Keluar dan kembali ke permulaan",
+    leave: "Keluar dahulu: jawapan anda tetap disimpan",
     ready: {
       title: "Sebelum mula, sediakan ini berdekatan",
       items: ["Aplikasi bank atau penyata terakhir", "Wang tunai dalam dompet dan di rumah", "Emas dan perak anda, atau kira sahaja bilangan barangnya", "Wang yang orang pinjam daripada anda", "Bil yang perlu dibayar bulan ini"],

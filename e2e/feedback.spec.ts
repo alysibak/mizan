@@ -42,10 +42,8 @@ test("testers say whether it was easy, and the admin page shows what they said a
   await ask.getByRole("button", { name: "Send" }).click();
   await expect(ask.getByText("Thank you. It helps make Mizan easier for everyone.")).toBeVisible();
 
-  // Asked once: the answer again does not ask again.
+  // Asked once: the answer again (straight back to it on a reload) does not ask again.
   await page.reload();
-  while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
-  await show.click();
   await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Was this easy?" })).toHaveCount(0);
 

@@ -7,15 +7,23 @@
 import { gregorianToHijri, hijriToGregorian, type HijriCalendar } from "./hijri";
 import { toCents } from "./money";
 import { PHONE_KEYS } from "./phone-features";
+import { GUIDE_KEY } from "./guide-state";
 
 export const MY_KEY = "mizan-my-v1";
 const CALENDAR: HijriCalendar = "umalqura";
 
 /**
  * Every key Mizan keeps in a visitor's browser, for backing up, restoring and
- * moving to a new phone: the figures, My zakat, and each tool in the registry.
+ * moving to a new phone: the figures, My zakat, where they are in the guide,
+ * and each tool in the registry.
  */
-export const BACKUP_KEYS: readonly string[] = ["mizan-calculator-v1", "mizan-visitor-currency", MY_KEY, ...PHONE_KEYS];
+export const BACKUP_KEYS: readonly string[] = [
+  "mizan-calculator-v1",
+  "mizan-visitor-currency",
+  MY_KEY,
+  GUIDE_KEY,
+  ...PHONE_KEYS,
+];
 
 export interface ZakatDay {
   /** Hijri month, 1 (Muharram) to 12 (Dhul-Hijjah). */

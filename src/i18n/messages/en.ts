@@ -118,6 +118,15 @@ const en = {
       frames: ["Get your bank app and gold ready", "Tap what you have", "Type amounts, or guess", "See your zakat", "Get a reminder next year"],
       other: "Other questions",
     },
+    /** The home page for someone coming back (WelcomeBack). */
+    back: {
+      welcome: "Welcome back",
+      stopped: "You stopped at step {n} of {total}.",
+      carryOn: "Carry on",
+      see: "See my answer",
+      saved: "Your figures are saved.",
+      day: "Your zakat day: {day}. Next: {date}.",
+    },
     quick: {
       label: "Your savings, cash and gold, all together",
       nisab: "Zakat starts at {nisab}, today’s minimum (nisab).",
@@ -509,7 +518,7 @@ const en = {
     title: "Let’s work out your zakat together",
     lede: "One question at a time. Each step says what to count and why. If you don’t have something, skip it.",
     stepOf: "Step {n} of {total}",
-    leave: "Leave and go back to the start",
+    leave: "Leave for now: your answers are kept",
     ready: {
       title: "Before you start, have these near you",
       items: ["Your bank app or last statement", "The cash in your wallet and at home", "Your gold and silver, or just count the pieces", "Money someone owes you", "Bills you must pay this month"],

@@ -9,6 +9,7 @@ import {
   DEFAULT_PORTION_PERCENT,
   VISITOR_CURRENCY_KEY,
   computeDraft,
+  draftIsEmpty,
   emptyDraft,
   parseAmount,
   type CalcDraft,
@@ -22,6 +23,16 @@ import { formatMoney, formatPercent } from "@/lib/money";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { MY_KEY, comingZakatDay, nextZakatDay, parseMy, zakatDayOf, type ZakatDay } from "@/lib/my-zakat";
 import { isRoughStep, perDollarFrom, roughAmounts } from "@/lib/quick-amounts";
+import {
+  GUIDE_ASSETS,
+  GUIDE_KEY,
+  GUIDE_STEPS,
+  parseGuideState,
+  type GuideAlso,
+  type GuideAsset,
+  type GuideStep,
+  type GuideUnsure,
+} from "@/lib/guide-state";
 import { hawlCalendar } from "@/lib/ics";
 import { countStep, track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
@@ -66,19 +77,8 @@ type EasyLabels = Messages["common"]["easy"];
 
 // The currency is not a question: it is guessed from the phone and shown
 // above every step, with "Change" beside it.
-const STEPS = [
-  "have",
-  "cash",
-  "bank",
-  "gold",
-  "jewellery",
-  "silver",
-  "more",
-  "debts",
-  "nisab",
-  "result",
-] as const;
-type Step = (typeof STEPS)[number];
+const STEPS = GUIDE_STEPS;
+type Step = GuideStep;
 
 /** A picture for each question, so it is recognised before it is read. */
 const STEP_ICON: Record<Step, (p: { className?: string }) => React.ReactNode> = {
@@ -98,10 +98,10 @@ const STEP_ICON: Record<Step, (p: { className?: string }) => React.ReactNode> = 
 type Speech = { listen: string; stop: string };
 
 /** The kinds of wealth asked about one step each, picked first as pictures. */
-const ASSET_STEPS = ["cash", "bank", "gold", "jewellery", "silver", "more"] as const;
-type AssetStep = (typeof ASSET_STEPS)[number];
+const ASSET_STEPS = GUIDE_ASSETS;
+type AssetStep = GuideAsset;
 /** The steps that ask for an amount someone may not know. */
-type Unsure = AssetStep | "debts";
+type Unsure = GuideUnsure;
 const isUnsure = (step: string): step is Unsure => step === "debts" || (ASSET_STEPS as readonly string[]).includes(step);
 const isAssetStep = (s: Step): s is AssetStep => (ASSET_STEPS as readonly string[]).includes(s);
 
@@ -109,7 +109,7 @@ const isAssetStep = (s: Step): s is AssetStep => (ASSET_STEPS as readonly string
  * The rest of what someone may have, which other pages answer better (in
  * English so far): picked here too, so the answer can point to them.
  */
-type Also = "shop" | "farm" | "family" | "interest" | "missed";
+type Also = GuideAlso;
 const ALSO: {
   key: Also;
   label: string;
@@ -236,7 +236,22 @@ function Guide({
 }) {
   const intl = LOCALE_INFO[locale].intl;
   const [draft, setDraft] = useState<CalcDraft>(initial);
-  const [index, setIndex] = useState(0);
+  // Where they were last time, and what they tapped: kept in this browser,
+  // so coming back opens the same question, or the answer itself.
+  const [kept] = useState(() => (live ? parseGuideState(readStoredValue(GUIDE_KEY)) : null));
+  // The step they are on, by name, so a step appearing or going (the nisab
+  // question once prices arrive) never moves them.
+  const [current, setCurrent] = useState<Step>(() => {
+    if (!live) return "have";
+    const hasFigures = !draftIsEmpty(initial);
+    const asked = new URLSearchParams(window.location.search);
+    // From the home page: "See my answer", or "Change my answers".
+    if (asked.has("answer") && hasFigures) return "result";
+    if (asked.has("change")) return "cash";
+    if (!kept) return "have";
+    // An answer with no figures left behind it is no answer: start again.
+    return kept.at === "result" && !hasFigures ? "have" : kept.at;
+  });
   const typedPrices = Boolean(initial.goldPrice || initial.silverPrice) && !initial.pricesAsOf;
   const autoFetch = live && !typedPrices;
   const [prices, setPrices] = useState<"idle" | "loading" | "ok" | "error">(
@@ -248,11 +263,13 @@ function Guide({
   const moved = useRef(false);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
   // What they said they have; nothing picked asks about everything.
-  const [have, setHave] = useState<Set<AssetStep>>(() => new Set(ASSET_STEPS.filter((k) => holds(initial, k))));
-  const [also, setAlso] = useState<Set<Also>>(() => new Set());
+  const [have, setHave] = useState<Set<AssetStep>>(
+    () => new Set(kept ? kept.have : ASSET_STEPS.filter((k) => holds(initial, k))),
+  );
+  const [also, setAlso] = useState<Set<Also>>(() => new Set(kept?.also));
   const [pickCurrency, setPickCurrency] = useState(false);
   // Amounts they said they were not sure of: kept as guesses, and named in the answer.
-  const [guessed, setGuessed] = useState<Set<Unsure>>(() => new Set());
+  const [guessed, setGuessed] = useState<Set<Unsure>>(() => new Set(kept?.guessed));
   const [unsureOpen, setUnsureOpen] = useState<Unsure | null>(null);
   // One US dollar in their money, from today's prices: sizes the rough amounts.
   const [perDollar, setPerDollar] = useState<number | null>(null);
@@ -284,10 +301,12 @@ function Guide({
   const steps = STEPS.filter((s) =>
     isAssetStep(s) ? have.size === 0 || have.has(s) : s === "nisab" ? !pricesKnown : true,
   );
-  // The list can shrink under the visitor (prices arrive, a picture is
-  // untapped), so the place in it is kept in range.
-  const at = Math.min(index, steps.length - 1);
-  const step: Step = steps[at];
+  // The list can change under the visitor (prices arrive, a picture is
+  // untapped): a step no longer in it gives way to the next one that is.
+  const step: Step = steps.includes(current)
+    ? current
+    : (STEPS.slice(STEPS.indexOf(current)).find((s) => steps.includes(s)) ?? "result");
+  const at = steps.indexOf(step);
   const c = draft.currency;
   const money = (n: number) => formatMoney(n, c, intl);
 
@@ -348,6 +367,40 @@ function Guide({
     }
   }, [draft, live]);
 
+  // Where they are and what they tapped, so the guide (and the home page)
+  // can pick up here next time.
+  const shownTotal = steps.length - 1;
+  useEffect(() => {
+    if (!live) return;
+    try {
+      localStorage.setItem(
+        GUIDE_KEY,
+        JSON.stringify({
+          at: step,
+          n: at + 1,
+          total: shownTotal,
+          have: [...have],
+          also: [...also],
+          guessed: [...guessed],
+        }),
+      );
+    } catch {
+      /* private mode or storage full: the guide still works */
+    }
+  }, [live, step, at, shownTotal, have, also, guessed]);
+
+  // Arrived with "?answer" or "?change" from the home page: done with it, so
+  // a reload later opens wherever they have got to.
+  useEffect(() => {
+    if (!live || !window.location.search) return;
+    const asked = new URLSearchParams(window.location.search);
+    if (!asked.has("answer") && !asked.has("change")) return;
+    asked.delete("answer");
+    asked.delete("change");
+    const rest = asked.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }, [live]);
+
   // Each new step is announced by moving focus to its question, and brought
   // to the top of the screen so the question and its buttons are in view
   // rather than the page's introduction.
@@ -355,11 +408,12 @@ function Guide({
     if (!moved.current) return;
     heading.current?.focus({ preventScroll: true });
     card.current?.scrollIntoView({ block: "start" });
-  }, [index]);
+  }, [current]);
 
+  // Counted when reached by answering, not when coming back to see it.
   const reached = useRef(false);
   useEffect(() => {
-    if (step !== "result" || reached.current) return;
+    if (step !== "result" || reached.current || !moved.current) return;
     reached.current = true;
     track("Guided");
     countStep("answer");
@@ -367,7 +421,7 @@ function Guide({
 
   function go(to: number) {
     moved.current = true;
-    setIndex(Math.max(0, Math.min(steps.length - 1, to)));
+    setCurrent(steps[Math.max(0, Math.min(steps.length - 1, to))]);
   }
 
   function toggle<T>(set: Set<T>, key: T): Set<T> {

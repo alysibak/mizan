@@ -2,17 +2,10 @@
 
 import type { ComponentType } from "react";
 import Link from "next/link";
-import { IconCoins, IconQuestion, IconYear } from "@/components/icons";
+import { IconQuestion, IconYear } from "@/components/icons";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { useVisitorCurrency } from "@/components/public/VisitorCurrency";
-import {
-  CALC_STORAGE_KEY,
-  computeDraft,
-  decimalMarkFor,
-  draftIsEmpty,
-  parseAmount,
-  parseDraft,
-} from "@/lib/calculator";
+import { decimalMarkFor, parseAmount } from "@/lib/calculator";
 import { useHydrated, useStoredValue, useStoredValues } from "@/lib/client-store";
 import { MISSED_KEY, missedZakat, parseTally, tallyAmounts } from "@/lib/missed";
 import { formatMoney } from "@/lib/money";
@@ -22,8 +15,6 @@ import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 export interface ResumeLabels {
   title: string;
   continue: string;
-  /** "Your zakat is {amount}". */
-  zakatIs: string;
   /** "Still to give: {amount}". */
   stillToGive: string;
   allGiven: string;
@@ -39,14 +30,15 @@ interface Row {
 }
 
 /**
- * For someone coming back: what they worked out last time and what is left
- * to do, each a tap from where they stopped. Read from this browser only;
- * shows nothing to a first-time visitor.
+ * For someone coming back: the other tools that remember something (years
+ * being caught up on, and in English the rest of the registry), each a tap
+ * from where they stopped. Their zakat itself is in the welcome card above
+ * (WelcomeBack). Read from this browser only; shows nothing to a first-time
+ * visitor.
  */
 export default function ResumeCard({ locale, labels }: { locale: Locale; labels: ResumeLabels }) {
   const hydrated = useHydrated();
   const [currency] = useVisitorCurrency();
-  const draftRaw = useStoredValue(CALC_STORAGE_KEY);
   const missedRaw = useStoredValue(MISSED_KEY);
   const phone = useStoredValues(PHONE_KEYS);
   if (!hydrated) return null;
@@ -55,23 +47,6 @@ export default function ResumeCard({ locale, labels }: { locale: Locale; labels:
   const rows: Row[] = [];
   const left = (due: number, given: number, money: (n: number) => string) =>
     due - given > 0.005 ? fmt(labels.stillToGive, { amount: money(due - given) }) : labels.allGiven;
-
-  // The zakat worked out in the calculator or the step-by-step guide.
-  const draft = parseDraft(draftRaw);
-  if (draft && !draftIsEmpty(draft)) {
-    const { result, needsPrices } = computeDraft(draft);
-    if (!needsPrices && result.isDue) {
-      const money = (n: number) => formatMoney(n, draft.currency, intl);
-      rows.push({
-        key: "zakat",
-        Icon: IconCoins,
-        title: fmt(labels.zakatIs, { amount: money(result.zakatDue) }),
-        status: left(result.zakatDue, parseAmount(draft.given, draft.decimal), money),
-        // In English, My zakat holds the whole year; elsewhere, the calculator.
-        href: locale === "en" ? "/my" : localePath(locale, "/calculator"),
-      });
-    }
-  }
 
   // Years being caught up on.
   const tally = parseTally(missedRaw);
