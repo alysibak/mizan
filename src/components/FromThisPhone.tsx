@@ -12,6 +12,7 @@ import {
   draftToLedger,
   parseDraft,
 } from "@/lib/calculator";
+import { GUIDE_KEY } from "@/lib/guide-state";
 import { MY_KEY, parseMy } from "@/lib/my-zakat";
 import { formatMoney } from "@/lib/money";
 
@@ -158,6 +159,7 @@ export default function FromThisPhone({
       }
       // The ledger keeps them now; the zakat day and past years stay on the phone.
       setStoredValue(CALC_STORAGE_KEY, null);
+      setStoredValue(GUIDE_KEY, null);
       if (payments.length) {
         setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(localStorage.getItem(MY_KEY)), payments: [] }));
       }
@@ -172,6 +174,7 @@ export default function FromThisPhone({
   function forget() {
     if (!window.confirm("Remove these figures from this phone? Your account is not changed.")) return;
     setStoredValue(CALC_STORAGE_KEY, null);
+    setStoredValue(GUIDE_KEY, null);
     if (payments.length) {
       setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(localStorage.getItem(MY_KEY)), payments: [] }));
     }

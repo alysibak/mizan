@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ComponentType } from "react";
+import { useLayoutEffect, type ComponentType } from "react";
 import Link from "next/link";
 import {
   IconBalance,
@@ -87,7 +87,9 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   const guide = hydrated ? parseGuideState(guideRaw) : null;
   const returning = hydrated && isReturning(guide, hasFigures);
 
-  useEffect(() => {
+  // Before the paint, so arriving here from another page (where the guess
+  // was not made) never shows the Start button first.
+  useLayoutEffect(() => {
     if (hydrated) document.documentElement.classList.toggle("returning", returning);
   }, [hydrated, returning]);
 
@@ -161,9 +163,9 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
         </Link>
         {hasFigures ? (
           <p className="mt-2">
-            <Link href={`${guidePath}?answer`} className={secondary}>
+            <a href={`${guidePath}?answer`} className={secondary}>
               {labels.see}
-            </Link>
+            </a>
           </p>
         ) : null}
         {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
@@ -205,14 +207,16 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
       ) : (
         <p className="mt-3 font-serif text-2xl text-pine">{figure.label}</p>
       )}
-      <Link href={`${guidePath}?answer`} className={primary}>
+      {/* Whole-page links: the guide reads "?answer" or "?change" as it
+          opens, which an in-app move would show it too late. */}
+      <a href={`${guidePath}?answer`} className={primary}>
         {labels.see}
         <Arrow />
-      </Link>
+      </a>
       <p className="mt-2">
-        <Link href={`${guidePath}?change`} className={secondary}>
+        <a href={`${guidePath}?change`} className={secondary}>
           {labels.change}
-        </Link>
+        </a>
       </p>
       {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
     </section>

@@ -45,14 +45,16 @@ describe("isReturning", () => {
     expect(isReturning(at("have"), true)).toBe(true);
   });
 
-  it("is true once the guide is past its first screen", () => {
+  it("is true part way through the questions", () => {
     expect(isReturning(at("cash"), false)).toBe(true);
-    expect(isReturning(at("result"), false)).toBe(true);
+    expect(isReturning(at("nisab"), false)).toBe(true);
   });
 
-  it("is false for someone new, or who only looked at the first screen", () => {
+  it("is false for someone new, who only looked at the first screen, or whose figures are gone", () => {
     expect(isReturning(null, false)).toBe(false);
     expect(isReturning(at("have"), false)).toBe(false);
+    // An answer with nothing behind it: cleared, or moved into an account.
+    expect(isReturning(at("result"), false)).toBe(false);
   });
 });
 
@@ -86,7 +88,9 @@ describe("RETURNING_SCRIPT", () => {
     expect(run({ "mizan-calculator-v1": draft({ grams: { gold: "10" } }) })).toBe(true);
     expect(run({ "mizan-calculator-v1": draft({ debts: "300" }) })).toBe(true);
     expect(run({ [GUIDE_KEY]: kept({ at: "bank" }) })).toBe(true);
-    expect(run({ [GUIDE_KEY]: kept({ at: "result" }) })).toBe(true);
+    expect(run({ [GUIDE_KEY]: kept({ at: "result" }), "mizan-calculator-v1": draft({ amounts: { bank: "900" } }) })).toBe(
+      true,
+    );
   });
 
   it("leaves someone new alone", () => {
@@ -94,6 +98,7 @@ describe("RETURNING_SCRIPT", () => {
     expect(run({ "mizan-calculator-v1": draft({ amounts: { cash: "" } }) })).toBe(false);
     expect(run({ "mizan-calculator-v1": draft({ amounts: { cash: "0" } }) })).toBe(false);
     expect(run({ [GUIDE_KEY]: kept({ at: "have" }) })).toBe(false);
+    expect(run({ [GUIDE_KEY]: kept({ at: "result" }) })).toBe(false);
   });
 
   it("never throws, whatever is kept", () => {

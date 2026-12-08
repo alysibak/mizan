@@ -263,9 +263,14 @@ function Guide({
   const moved = useRef(false);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
   // What they said they have; nothing picked asks about everything.
-  const [have, setHave] = useState<Set<AssetStep>>(
-    () => new Set(kept ? kept.have : ASSET_STEPS.filter((k) => holds(initial, k))),
-  );
+  // Kept from last time, with anything their figures hold since (added in
+  // the calculator, say), so no figure is skipped over. Nothing picked still
+  // means "ask about everything".
+  const [have, setHave] = useState<Set<AssetStep>>(() => {
+    const held = ASSET_STEPS.filter((k) => holds(initial, k));
+    if (!kept) return new Set(held);
+    return new Set(kept.have.length ? [...kept.have, ...held] : []);
+  });
   const [also, setAlso] = useState<Set<Also>>(() => new Set(kept?.also));
   const [pickCurrency, setPickCurrency] = useState(false);
   // Amounts they said they were not sure of: kept as guesses, and named in the answer.

@@ -81,18 +81,20 @@ export function parseGuideState(raw: string | null): GuideState | null {
   };
 }
 
-/**
- * Whether someone has been here before with something to come back to:
- * figures entered, or the guide left past its first screen. The home page
- * then greets them with their answer instead of the door for someone new.
- */
-export function isReturning(guide: GuideState | null, hasFigures: boolean): boolean {
-  return hasFigures || (guide !== null && guide.at !== "have");
-}
-
 /** Stopped part way through the questions (not on the first screen, not at the answer). */
 export function stoppedPartWay(guide: GuideState | null): guide is GuideState {
   return guide !== null && guide.at !== "have" && guide.at !== "result";
+}
+
+/**
+ * Whether someone has been here before with something to come back to:
+ * figures entered, or the guide left part way through its questions. The
+ * home page then greets them with their answer, or that question, instead
+ * of the door for someone new. An answer with no figures behind it (cleared,
+ * or moved into an account) is nothing to come back to.
+ */
+export function isReturning(guide: GuideState | null, hasFigures: boolean): boolean {
+  return hasFigures || stoppedPartWay(guide);
 }
 
 /**
@@ -102,4 +104,4 @@ export function stoppedPartWay(guide: GuideState | null): guide is GuideState {
  * than 0 in the amounts, weights, debts or accounts); the page settles the
  * exact answer once it has loaded.
  */
-export const RETURNING_SCRIPT = `try{var s=localStorage,g=JSON.parse(s.getItem("${GUIDE_KEY}")||"null"),d=JSON.parse(s.getItem("mizan-calculator-v1")||"null");if((g&&typeof g.at==="string"&&g.at!=="have")||(d&&/[1-9]/.test(JSON.stringify([d.amounts,d.grams,d.debts,d.accounts,d.foreign]))))document.documentElement.classList.add("returning")}catch(e){}`;
+export const RETURNING_SCRIPT = `try{var s=localStorage,g=JSON.parse(s.getItem("${GUIDE_KEY}")||"null"),d=JSON.parse(s.getItem("mizan-calculator-v1")||"null");if((g&&typeof g.at==="string"&&g.at!=="have"&&g.at!=="result")||(d&&/[1-9]/.test(JSON.stringify([d.amounts,d.grams,d.debts,d.accounts,d.foreign]))))document.documentElement.classList.add("returning")}catch(e){}`;

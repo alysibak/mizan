@@ -39,6 +39,7 @@ import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
 import { readStoredValue, setStoredValue, useHydrated } from "@/lib/client-store";
+import { GUIDE_KEY } from "@/lib/guide-state";
 import { track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
 import { LOCALE_INFO, fmt, type Locale } from "@/i18n/config";
@@ -297,6 +298,8 @@ function Calculator({
 
   function clearAll() {
     if (!window.confirm(m.clearConfirm)) return;
+    // The guide starts again too, not part way through figures that are gone.
+    setStoredValue(GUIDE_KEY, null);
     setDraft({
       ...emptyDraft(draft.currency, draft.decimal),
       goldPrice: draft.goldPrice,
