@@ -613,6 +613,52 @@ test("someone who does not know their gold's weight picks pieces instead", async
   await expect(page.locator("#guide-gold-grams")).toHaveValue("28");
 });
 
+test("gold jewellery worn is asked about first, and never left out of the answer unsaid", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  await page.goto("/guide");
+  await page.getByRole("button", { name: "Money in the bank" }).click();
+  await page.getByRole("button", { name: /Gold jewellery you wear/ }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#guide-bank").fill("10000");
+  await page.getByRole("button", { name: "Next" }).click();
+
+  // Whether it counts comes before any weighing.
+  await expect(page.getByRole("heading", { name: "Do you wear gold jewellery?" })).toBeVisible();
+  const question = page.getByRole("group", { name: "Is it counted for you?" });
+  await expect(question.getByLabel("Not counted (Maliki, Shafi‘i, Hanbali)")).toBeChecked();
+  await expect(page.getByText("Not sure which you follow? Counting it is the cautious choice.")).toBeVisible();
+  const order = await page.evaluate(() => {
+    const legend = [...document.querySelectorAll("legend")].find((l) => l.textContent === "Is it counted for you?");
+    const grams = document.getElementById("guide-jewellery-grams");
+    return legend && grams ? legend.compareDocumentPosition(grams) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+  });
+  expect(order).toBeTruthy();
+  await page.locator("#guide-jewellery-grams").fill("20");
+  const show = page.getByRole("button", { name: "Show my zakat" });
+  while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
+  await show.click();
+
+  // The answer counts the bank only, and says so, with the other view's figure.
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*250/ })).toBeVisible();
+  const note = page.getByText(/^Your gold jewellery \(\S+\) is not counted here: the Maliki, Shafi‘i and Hanbali view\./);
+  await expect(note).toBeVisible();
+  const would = (await note.innerText()).match(/your zakat would be (\S+)\.$/)?.[1];
+  expect(would).toBeTruthy();
+  const choice = page.getByRole("group", { name: "Is it counted for you?" });
+  await expect(choice.getByRole("button", { name: "Not counted (Maliki, Shafi‘i, Hanbali)" })).toHaveAttribute("aria-pressed", "true");
+
+  // One tap to the Hanafi view: the figure it named is now the answer.
+  await choice.getByRole("button", { name: "Counted (Hanafi)" }).click();
+  await expect(page.getByRole("heading", { name: `Your zakat this year ${would}` })).toBeVisible();
+  await expect(page.getByText(/^Your gold jewellery \(\S+\) is counted here: the Hanafi view\.$/)).toBeVisible();
+
+  // Back again; My zakat names it as not counted rather than showing nothing.
+  await choice.getByRole("button", { name: "Not counted (Maliki, Shafi‘i, Hanbali)" }).click();
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*250/ })).toBeVisible();
+  await page.goto("/my");
+  await expect(page.getByText(/· not counted$/)).toBeVisible();
+});
+
 test("a large amount is also said in words, so a slipped zero shows", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/calculator");

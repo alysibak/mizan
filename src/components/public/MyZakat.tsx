@@ -328,7 +328,11 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
     net: result.netZakatable,
     nisab: result.nisab,
     given,
-    lines: outcome.lines.map((l) => ({ label: l.label, amount: l.amount * l.zakatablePortion })),
+    lines: outcome.lines.map((l) =>
+      l.zakatablePortion === 0 && l.key === "jewellery"
+        ? { label: `${l.label} (not counted)`, amount: l.amount }
+        : { label: l.label, amount: l.amount * l.zakatablePortion },
+    ),
     debts: result.deductibleLiabilities,
     link: `${window.location.origin}/my`,
   });
@@ -442,7 +446,11 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
                   {outcome.lines.map((l) => (
                     <li key={l.account ?? l.key} className="flex justify-between gap-3 border-b border-mist/70 pb-1">
                       <span className="text-sage">{l.label}</span>
-                      <span className="text-ink nums">{money(l.amount * l.zakatablePortion)}</span>
+                      {l.zakatablePortion === 0 && l.key === "jewellery" ? (
+                        <span className="text-end text-sage nums">{money(l.amount)} · not counted</span>
+                      ) : (
+                        <span className="text-ink nums">{money(l.amount * l.zakatablePortion)}</span>
+                      )}
                     </li>
                   ))}
                   {result.deductibleLiabilities > 0 ? (

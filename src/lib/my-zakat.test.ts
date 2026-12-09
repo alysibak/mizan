@@ -120,7 +120,7 @@ describe("todos", () => {
   it("on a monthly plan, asks for this month’s share, and nothing once it is given", () => {
     const zakat = { due: 500, given: 125, pricesAgeDays: 1 };
     const now = todos({ ...base, zakatDay: { month: 9, day: 1 }, zakat: { ...zakat, plan: "now" } }, today);
-    expect(now.find((t) => t.key === "give")?.text).toBe("Give this month’s share of your zakat");
+    expect(now.find((t) => t.key === "give")?.text).toBe("Give your zakat, or this month’s share of it");
     const later = todos({ ...base, zakatDay: { month: 9, day: 1 }, zakat: { ...zakat, plan: "later" } }, today);
     expect(later.map((t) => t.key)).not.toContain("give");
   });

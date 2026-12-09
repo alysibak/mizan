@@ -129,6 +129,70 @@ test("the guide keeps someone's place: the logo mid-way, then Carry on, opens th
   await expect(page.locator("#guide-cash")).toHaveValue("2000");
 });
 
+test("not you? start again: on a shared phone, the next person starts from the beginning", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "mizan-calculator-v1",
+      JSON.stringify({
+        v: 1,
+        currency: "GBP",
+        decimal: ".",
+        goldPrice: "80",
+        silverPrice: "1",
+        pricesAsOf: "2026-10-19T10:00:00.000Z",
+        amounts: { cash: "9000" },
+        byWeight: {},
+        grams: {},
+        purity: {},
+        portions: {},
+        debts: "",
+        standard: "silver",
+        basis: "lunar",
+        jewelleryCounted: false,
+        given: "50",
+      }),
+    );
+    localStorage.setItem(
+      "mizan-guide-v1",
+      JSON.stringify({ at: "result", n: 4, total: 3, have: ["cash"], also: [], guessed: [] }),
+    );
+  });
+  await page.reload();
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  const again = welcome.getByRole("button", { name: "Not you? Start again" });
+
+  // Asked first: saying no keeps everything.
+  page.once("dialog", (dialog) => void dialog.dismiss());
+  await again.click();
+  await expect(welcome.getByText("Your zakat this year")).toBeVisible();
+
+  page.once("dialog", (dialog) => {
+    expect(dialog.message()).toBe("Clear everything you entered?");
+    void dialog.accept();
+  });
+  await again.click();
+  await page.waitForURL("**/guide?start");
+  await expect(page.getByRole("heading", { name: "Before you start, have these near you" })).toBeVisible();
+  const kept = await page.evaluate(() => ({
+    draft: JSON.parse(localStorage.getItem("mizan-calculator-v1") ?? "null"),
+    guide: JSON.parse(localStorage.getItem("mizan-guide-v1") ?? "null"),
+  }));
+  // The figures and what was given go; the money and today's prices stay.
+  expect(kept.draft.amounts).toEqual({});
+  expect(kept.draft.given).toBe("");
+  expect(kept.draft.currency).toBe("GBP");
+  expect(kept.draft.goldPrice).toBe("80");
+  expect(kept.guide === null || kept.guide.at === "have").toBe(true);
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await expect(page.getByRole("heading", { name: "What do you have?" })).toBeVisible();
+
+  // Home is for someone new again.
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Start: work out my zakat/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeHidden();
+});
+
 test("the guide asks what they have, and points to the pages for the rest", async ({ page }) => {
   await page.route("**/api/metals?*", (route) =>
     route.fulfill({ json: { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, source: "test" } }),

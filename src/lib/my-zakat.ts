@@ -227,7 +227,8 @@ export function todos(s: Snapshot, today: Date): Todo[] {
         rank: 0,
       });
     } else if (left > 0.005 && s.zakat.plan !== "later") {
-      const text = s.zakat.plan === "now" ? "Give this month’s share of your zakat" : "Give what is left of this year’s zakat";
+      // A share a month is offered, not assumed: either is a way to give it.
+      const text = s.zakat.plan === "now" ? "Give your zakat, or this month’s share of it" : "Give what is left of this year’s zakat";
       list.push({ key: "give", text, href: "#given", rank: 3 });
     }
   }
