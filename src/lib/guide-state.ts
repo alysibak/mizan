@@ -6,6 +6,8 @@
  * unit-tested; the root layout reads the same key before the first paint.
  */
 
+import { SIGNED_IN_HINT } from "./constants";
+
 export const GUIDE_KEY = "mizan-guide-v1";
 
 /** Every step, in order. The guide shows only those that apply. */
@@ -102,6 +104,7 @@ export function isReturning(guide: GuideState | null, hasFigures: boolean): bool
  * the first paint, so a returning visitor never sees the door for someone new
  * flash up first. It can only guess at "figures entered" (any digit other
  * than 0 in the amounts, weights, debts or accounts); the page settles the
- * exact answer once it has loaded.
+ * exact answer once it has loaded. Someone signed in is returning too: the
+ * home page greets them and leads to their account.
  */
-export const RETURNING_SCRIPT = `try{var s=localStorage,g=JSON.parse(s.getItem("${GUIDE_KEY}")||"null"),d=JSON.parse(s.getItem("mizan-calculator-v1")||"null");if((g&&typeof g.at==="string"&&g.at!=="have"&&g.at!=="result")||(d&&/[1-9]/.test(JSON.stringify([d.amounts,d.grams,d.debts,d.accounts,d.foreign]))))document.documentElement.classList.add("returning")}catch(e){}`;
+export const RETURNING_SCRIPT = `try{var s=localStorage,g=JSON.parse(s.getItem("${GUIDE_KEY}")||"null"),d=JSON.parse(s.getItem("mizan-calculator-v1")||"null");if((g&&typeof g.at==="string"&&g.at!=="have"&&g.at!=="result")||(d&&/[1-9]/.test(JSON.stringify([d.amounts,d.grams,d.debts,d.accounts,d.foreign])))||/(^|; )${SIGNED_IN_HINT}=1(;|$)/.test(document.cookie))document.documentElement.classList.add("returning")}catch(e){}`;
