@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import CalendarButton from "@/components/CalendarButton";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { Choice, MoneyInput } from "@/components/ZakatCalculator";
 import { useHydrated } from "@/lib/client-store";
 import { decimalMarkFor, parseAmount } from "@/lib/calculator";
 import { ramadanStatus } from "@/lib/hijri";
 import { eveningsCalendar } from "@/lib/ics";
+import type { GoogleEvent } from "@/lib/google-calendar";
 import { formatMoney } from "@/lib/money";
 import { tenNightsPlan } from "@/lib/ten-nights";
 import { track } from "@/lib/analytics";
@@ -59,6 +61,26 @@ export default function TenNightsPlanner() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     track("Reminder", { via: "ten-nights" });
+  }
+  // Google Calendar's link holds one event, and the file has one an evening
+  // with its own amount: so one evening reminder, repeated each night of the
+  // plan, with what to give on each night listed in its note.
+  function nightsEvent(): GoogleEvent {
+    const [first] = plan;
+    return {
+      title: plan.length > 1 ? "The last ten nights: give tonight’s share" : `Night ${first.night} of Ramadan: give ${money(first.amount)}`,
+      day: first.evening,
+      time: "19:30",
+      minutes: 15,
+      repeat: plan.length > 1 ? `FREQ=DAILY;COUNT=${plan.length}` : undefined,
+      details: [
+        "Your last-ten-nights plan from Mizan:",
+        ...plan.map((n) => `Night ${n.night} (${evening(n.evening)}): ${money(n.amount)}`),
+        "",
+        "Laylat al-Qadr is sought in the odd nights. The dates follow the Umm al-Qura calendar; check your local moon sighting.",
+        `${window.location.origin}/ramadan`,
+      ].join("\n"),
+    };
   }
 
   return (
@@ -130,9 +152,14 @@ export default function TenNightsPlanner() {
             ))}
           </ol>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="btn-primary px-5 py-3 text-base" onClick={remind}>
-              Add a reminder for each night
-            </button>
+            <CalendarButton
+              className="btn-primary px-5 py-3 text-base"
+              label="Add a reminder for each night"
+              onDownload={remind}
+              event={nightsEvent}
+              onGoogle={() => track("Reminder", { via: "ten-nights" })}
+              googleLabel="Add each night to Google Calendar"
+            />
             <p className="text-xs text-sage">
               Dates follow the Umm al-Qura calendar and may move a day with your local moon sighting.
             </p>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSignedIn } from "@/components/useSignedIn";
+import CalendarButton from "@/components/CalendarButton";
 import InstallHint from "@/components/InstallHint";
 import MovePhone, { MoveFromLink } from "@/components/public/MovePhone";
 import { IconCheckCircle, IconHeart, IconQuestion, IconTick, IconYear } from "@/components/icons";
@@ -15,12 +16,14 @@ import { computeDraft, decimalMarkFor, parseAmount } from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredState, useStoredValues } from "@/lib/client-store";
 import { HIJRI_MONTHS, gregorianToHijri, ramadanStatus } from "@/lib/hijri";
 import { daysCalendar } from "@/lib/ics";
+import type { GoogleEvent } from "@/lib/google-calendar";
 import { formatMoney } from "@/lib/money";
 import {
   MY_KEY,
   addPayment,
   backupFile,
   closeYear,
+  comingZakatDay,
   daysUntil,
   draftAmount,
   hijriYearOf,
@@ -178,6 +181,34 @@ function ZakatDayStep({ n, my, save }: { n: number; my: MyZakat; save: (next: My
       }));
       download("zakat-day.ics", daysCalendar({ events, uid: `zakat-day-${zd.month}-${zd.day}` }), "text/calendar;charset=utf-8");
     }
+    // Google Calendar's link holds one event, and the zakat day comes about 11
+    // days earlier each year, so no yearly repeat can follow it: the next one
+    // (a year on if it is today), with a note to come back for the one after.
+    function zakatDayEvent(): GoogleEvent {
+      return {
+        title: "Zakat day",
+        day: comingZakatDay(zd, today).toISOString().slice(0, 10),
+        details: `Your zakat day from Mizan: update your figures, work out your zakat, and give it. The date follows the Umm al-Qura calendar; check your local moon sighting. It comes about 11 days earlier each year, so after this one, add the next from My zakat: ${window.location.origin}/my#zakat-day`,
+      };
+    }
+    // The same for the Islamic year, whose days also move each year: the next
+    // one (the zakat day has its own button), with the rest of the year in its
+    // note and a way back here for the next.
+    const [comingDay, ...laterDays] = islamicYearEvents(null, today, 1);
+    function yearEvent(): GoogleEvent {
+      return {
+        title: comingDay.summary,
+        day: comingDay.day,
+        details: [
+          comingDay.description,
+          "",
+          "Next in the Islamic year:",
+          ...laterDays.map((e) => `${monthDay(e.day)}: ${e.summary}`),
+          "",
+          `Come back to My zakat after it to add the next: ${window.location.origin}/my#zakat-day`,
+        ].join("\n"),
+      };
+    }
     return (
       <Step id="zakat-day" n={n} title="Your zakat day" done>
         <div>
@@ -192,27 +223,38 @@ function ZakatDayStep({ n, my, save }: { n: number; my: MyZakat; save: (next: My
           </div>
           <p className="mt-1 text-xs text-sage">How far through the year you are, counted in the Islamic calendar.</p>
         </div>
-        <button type="button" className="btn-primary w-full gap-3 py-3 text-base print:hidden" onClick={remind}>
-          <IconYear className="h-5 w-5" />
-          Remind me every year
-        </button>
+        <CalendarButton
+          className="btn-primary w-full gap-3 py-3 text-base print:hidden"
+          icon={<IconYear className="h-5 w-5" />}
+          label="Remind me every year"
+          onDownload={remind}
+          event={zakatDayEvent}
+          googleHint={
+            <p className="mt-1.5 text-sm text-sage">
+              Adds your next zakat day. It comes about 11 days earlier each year, so come back after it to add the next
+              one.
+            </p>
+          }
+          wrapClassName="print:hidden"
+        />
         <div className="flex flex-col items-start print:hidden">
           <button type="button" className={QUIET} onClick={() => setEditing(true)}>
             Change the day
           </button>
-          <button
-            type="button"
+          <CalendarButton
             className={QUIET + " text-start"}
-            onClick={() =>
+            label="Add the Islamic year to my calendar: Ramadan, the Eids, Arafah and more"
+            onDownload={() =>
               download(
                 "islamic-year.ics",
                 daysCalendar({ events: islamicYearEvents(zd, today, 2), uid: "islamic-year", weekBefore: false }),
                 "text/calendar;charset=utf-8",
               )
             }
-          >
-            Add the Islamic year to my calendar: Ramadan, the Eids, Arafah and more
-          </button>
+            event={comingDay ? yearEvent : null}
+            googleLabel={comingDay ? `Add to Google Calendar: ${comingDay.summary}, ${monthDay(comingDay.day)}` : undefined}
+            fileLabel="Or download the whole Islamic year as a calendar file"
+          />
         </div>
       </Step>
     );
@@ -409,6 +451,31 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
       description: "This month’s share of your zakat, from your plan in Mizan. When you give it, note it in My zakat.",
     }));
     download("zakat-each-month.ics", daysCalendar({ events, uid: "zakat-month", weekBefore: false }), "text/calendar;charset=utf-8");
+  }
+  // Google Calendar's link holds one event, so the plan is one monthly repeat
+  // from the next share on (one due today is on the screen already, and
+  // after it every share falls on the same day of the month). The shares are
+  // all the same but the last, so the title gives the monthly amount and the
+  // note the last one.
+  function monthlyEvent(): GoogleEvent {
+    const coming = plan.filter((p) => p.day > isoToday());
+    const [first] = coming;
+    const last = coming[coming.length - 1];
+    const link = `${window.location.origin}/my#given`;
+    if (coming.length === 1) {
+      return {
+        title: `Zakat: give or put aside ${money(first.amount)}`,
+        day: first.day,
+        details: `This month’s share of your zakat, from your plan in Mizan. When you give it, note it in My zakat: ${link}`,
+      };
+    }
+    const lastShare = last.amount === first.amount ? "" : `, and ${money(last.amount)} the last month`;
+    return {
+      title: `Zakat: give or put aside ${money(first.amount)} a month`,
+      day: first.day,
+      repeat: `FREQ=MONTHLY;COUNT=${coming.length}`,
+      details: `This month’s share of your zakat, from your plan in Mizan: ${money(first.amount)} a month${lastShare}. When you give it, note it in My zakat: ${link}`,
+    };
   }
 
   const summary = summaryText({
@@ -727,9 +794,13 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
                       </li>
                     ))}
                   </ol>
-                  <button type="button" className="btn-ghost mt-3 px-4" onClick={remindMonthly}>
-                    Remind me each month
-                  </button>
+                  <CalendarButton
+                    className="btn-ghost mt-3 px-4"
+                    label="Remind me each month"
+                    onDownload={remindMonthly}
+                    event={monthlyEvent}
+                    googleLabel="Add each month to Google Calendar"
+                  />
                 </section>
               </details>
             ) : !my.zakatDay ? (
