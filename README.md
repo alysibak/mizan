@@ -52,7 +52,15 @@ work.
   browser (`mizan-guide-v1`, saved and moved with everything else); a
   script in the root layout decides before the first paint, so the Start
   button never flashes up for someone coming back. Clearing the figures
-  clears the place too.
+  clears the place too. "Not you? Start again" on the welcome card (after a
+  yes to "Clear everything you entered?") clears the figures and the place,
+  keeping the currency and today's prices, for a phone shared in a family.
+- **Gold jewellery is never left out unsaid.** The guide's jewellery
+  question asks "Is it counted for you?" first, before any weighing, with
+  "Not sure which you follow? Counting it is the cautious choice." When
+  jewellery entered is not counted, the answer says so with its value and
+  what the zakat would be in the Hanafi view, and the choice is one tap
+  away there; My zakat lists it as "not counted" rather than $0.
 - **Money lent and borrowed** (`/debts`, English). Written down as the
   Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
   part payments, a reminder on the pay-back day, "forgive it" (2:280), and a
