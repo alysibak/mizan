@@ -60,7 +60,8 @@ work.
   "Not sure which you follow? Counting it is the cautious choice." When
   jewellery entered is not counted, the answer says so with its value and
   what the zakat would be in the Hanafi view, and the choice is one tap
-  away there; My zakat lists it as "not counted" rather than $0.
+  away there; My zakat says the same beside the figure, and lists it as
+  "not counted" rather than $0.
 - **Money lent and borrowed** (`/debts`, English). Written down as the
   Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
   part payments, a reminder on the pay-back day, "forgive it" (2:280), and a
@@ -235,7 +236,16 @@ work.
   figures, with personal savings added because the nisab is the owner's,
   suppliers taken off, and the answer on a balance scale.
 - **My zakat** (`/my`, English): one person's zakat year in one place,
-  fed by every page and kept on the phone. Choose a zakat day (1 Ramadan,
+  fed by every page and kept on the phone, laid out as the guide's answer
+  is: this year's zakat in large type, then three numbered steps (Give it,
+  Your zakat day, Keep it safe), each ticked once done. "I gave all" notes
+  what is left in one tap; "I gave part of it" opens the form for an
+  amount, who and when. How it was worked out, the monthly plan and the
+  other day choices are folded until tapped. A first visit sees two steps:
+  work it out, then choose a zakat day. "Change my answers" opens the
+  guide on its first question (the calculator when there are registered
+  accounts or other currencies, which the guide does not ask about).
+  Choose a zakat day (1 Ramadan,
   today, or any Hijri date) and get a countdown and a calendar file with a
   reminder a week before and on the morning, for the next five years. This
   year's zakat comes from the same figures as the calculator, the guide,
@@ -243,8 +253,10 @@ work.
   has been given; once all is given, the year closes into a record kept
   year after year. Past years, crops and animals, bank interest to give
   away, the family, Zakat al-Fitr, missed fasts and Ramadan all
-  show with a link back, and a short "What to do next" list puts the most
-  pressing first (a zakat day two weeks away, what is left to give). A
+  show with a link back; what else is waiting (bank interest to give away,
+  fasts to make up, a repayment due) is listed under "Also to do", and a
+  zakat day two weeks away or prices that have moved are said beside the
+  figure. A
   copy can be saved as a file and restored on another phone. Two weeks
   before the zakat day, a line at the top of every page says how many days
   are left and links here (dismissed until the next year).

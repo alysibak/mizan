@@ -652,10 +652,12 @@ test("gold jewellery worn is asked about first, and never left out of the answer
   await expect(page.getByRole("heading", { name: `Your zakat this year ${would}` })).toBeVisible();
   await expect(page.getByText(/^Your gold jewellery \(\S+\) is counted here: the Hanafi view\.$/)).toBeVisible();
 
-  // Back again; My zakat names it as not counted rather than showing nothing.
+  // Back again; My zakat says so beside the figure, and names it in the workings.
   await choice.getByRole("button", { name: "Not counted (Maliki, Shafi‘i, Hanbali)" }).click();
   await expect(page.getByRole("heading", { name: /Your zakat this year \S*250/ })).toBeVisible();
   await page.goto("/my");
+  await expect(page.getByText(`Counted, as in the Hanafi view, your zakat would be ${would}.`, { exact: false })).toBeVisible();
+  await page.getByText("How it was worked out").click();
   await expect(page.getByText(/· not counted$/)).toBeVisible();
 });
 
