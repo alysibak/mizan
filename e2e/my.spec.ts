@@ -20,27 +20,30 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-10-20T10:00:00"));
 });
 
-test("a newcomer is told what to do first, and chooses a zakat day with a yearly reminder", async ({ page }) => {
+test("a newcomer sees two numbered steps: work it out, then a zakat day chosen with one tap and a yearly reminder", async ({ page }) => {
   await page.goto("/my");
-  const todo = page.getByRole("region", { name: "What to do next" });
-  await expect(todo.getByRole("link")).toHaveCount(2);
-  await expect(todo.getByRole("link").first()).toContainText("Work out this year’s zakat");
-  // The day picker waits for the list's second step.
-  await expect(page.getByRole("heading", { name: "Choose your zakat day" })).toHaveCount(0);
-  await todo.getByRole("link", { name: /Choose your zakat day/ }).click();
+  const steps = page.getByRole("main").locator("ol").first().locator(":scope > li");
+  await expect(steps).toHaveCount(2);
+  const work = page.getByRole("region", { name: "Work out your zakat" });
+  await expect(work.getByRole("link", { name: "Work it out, step by step" })).toHaveAttribute("href", "/guide");
+  // Nothing worked out yet: no figure, and nothing to keep safe.
+  await expect(page.getByRole("region", { name: "This year’s zakat", exact: true })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "1 Ramadan" }).click();
+  await page.getByRole("region", { name: "Choose your zakat day" }).getByRole("button", { name: "1 Ramadan" }).click();
   const day = page.getByRole("region", { name: "Your zakat day" });
   await expect(day).toContainText("1 Ramadan");
   await expect(day).toContainText("Monday, February 8, 2027, in 111 days.");
   const download = page.waitForEvent("download");
   await day.getByRole("button", { name: "Remind me every year" }).click();
   expect((await download).suggestedFilename()).toBe("zakat-day.ics");
+  // Something kept now, so a third step: keep it safe.
+  await expect(steps).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Keep it safe" })).toBeVisible();
 
-  // Kept for next time, and no longer on the to-do list.
+  // Kept for next time.
   await page.reload();
   await expect(page.getByRole("region", { name: "Your zakat day" })).toContainText("1 Ramadan");
-  await expect(page.getByRole("region", { name: "What to do next" }).getByRole("link")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Choose your zakat day" })).toHaveCount(0);
 });
 
 test("what is worked out anywhere is here; payments are noted until it is all given, then kept in a record", async ({ page }) => {
@@ -52,9 +55,13 @@ test("what is worked out anywhere is here; payments are noted until it is all gi
 
   const year = page.getByRole("region", { name: "This year’s zakat" });
   await expect(year).toContainText("US$750");
-  await expect(year).toContainText("Business stock for sale");
+  // How it was worked out is folded until asked for.
+  await expect(year.getByText("Business stock for sale")).toBeHidden();
+  await year.getByText("How it was worked out").click();
+  await expect(year.getByText("Business stock for sale")).toBeVisible();
 
-  const given = page.getByRole("region", { name: "What you have given" });
+  const given = page.getByRole("region", { name: "Give it", exact: true });
+  await given.getByRole("button", { name: "I gave part of it" }).click();
   await page.locator("#my-amount").fill("300");
   await page.locator("#my-to").fill("My brother");
   await page.getByRole("button", { name: "Add to what I have given" }).click();
@@ -65,10 +72,10 @@ test("what is worked out anywhere is here; payments are noted until it is all gi
   await page.goto("/calculator");
   await expect(page.locator("#calc-given")).toHaveValue("300");
 
+  // What is left, given in one tap.
   await page.goto("/my");
-  await page.locator("#my-amount").fill("450");
-  await page.getByRole("button", { name: "Add to what I have given" }).click();
-  await expect(page.getByRole("region", { name: "What you have given" })).toContainText("all given");
+  await page.getByRole("button", { name: "I gave the US$450 left" }).click();
+  await expect(page.getByRole("region", { name: "Give it", exact: true })).toContainText("US$750 of US$750 · all given");
   await page.getByRole("button", { name: "Close this year and keep a record" }).click();
   const record = page.getByRole("region", { name: "Your record" });
   await expect(record).toContainText("1448 AH");
@@ -87,7 +94,7 @@ test("a copy can be saved and restored on another phone", async ({ page, browser
   // A fresh phone: nothing kept, then the copy restored.
   const other = await browser.newPage();
   await other.goto(new URL("/my", page.url()).toString());
-  await expect(other.getByRole("region", { name: "What to do next" })).toBeVisible();
+  await expect(other.getByRole("region", { name: "Choose your zakat day" })).toBeVisible();
   await other.locator("input[type=file]").setInputFiles(path!);
   await expect(other.getByRole("status")).toHaveText("Restored. Everything from your copy is back.");
   await expect(other.getByRole("region", { name: "Your zakat day" })).toContainText("1 Ramadan");
@@ -100,13 +107,13 @@ test("bank interest set aside on its page is a to-do until it is given away", as
   await page.locator("#interest-balance").fill("10000");
   await page.locator("#interest-paid").fill("300");
   await page.goto("/my");
-  await expect(page.getByRole("region", { name: "What to do next" })).toContainText("Give away the bank interest");
+  await expect(page.getByRole("region", { name: "Also to do" })).toContainText("Give away the bank interest");
   await expect(page.getByText("US$300 to give away")).toBeVisible();
 
   await page.goto("/interest");
   await page.getByRole("checkbox", { name: /I have given away/ }).check();
   await page.goto("/my");
-  await expect(page.getByRole("region", { name: "What to do next" })).not.toContainText("bank interest");
+  await expect(page.getByText("Give away the bank interest you set aside")).toHaveCount(0);
   await expect(page.getByText("US$300 given away")).toBeVisible();
 });
 
@@ -168,10 +175,10 @@ test("opening an account brings My zakat along: the year starts on the zakat day
 
   // Signed in, My zakat points to the ledger rather than starting again.
   await page.goto("/my");
-  const todo = page.getByRole("region", { name: "What to do next" });
-  await expect(todo.getByRole("link").first()).toContainText("See this year’s zakat in your account");
+  const year = page.getByRole("region", { name: "This year’s zakat" });
+  await expect(year).toContainText("Your account keeps this year’s zakat");
   await expect(page.getByRole("link", { name: "Open a free account" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Open my account" }).click();
+  await year.getByRole("link", { name: "Open my account" }).click();
   await page.waitForURL(/\/dashboard/);
 });
 
@@ -185,6 +192,7 @@ test("someone already signed in adds what they worked out on this phone to the l
   await page.fill("#calc-cash", "2000");
   await page.fill("#calc-bank", "1000");
   await page.goto("/my");
+  await page.getByRole("button", { name: "I gave part of it" }).click();
   await page.locator("#my-amount").fill("25");
   await page.locator("#my-to").fill("Food bank");
   await page.getByRole("button", { name: "Add to what I have given" }).click();
@@ -253,12 +261,14 @@ test("what is left can be spread over the months before the zakat day, with a re
   await page.locator("#tool-currency").selectOption("USD");
   await page.locator("#shop-business").fill("20000");
   await page.goto("/my");
-  const given = page.getByRole("region", { name: "What you have given" });
+  const given = page.getByRole("region", { name: "Give it", exact: true });
   await expect(given).toContainText("what is left can be spread over the months before it");
 
   await page.getByRole("button", { name: "1 Ramadan" }).click();
+  // The plan is offered by its amount, and opens when tapped.
+  const offer = given.getByText("Too much at once? US$125 a month");
+  await offer.click();
   const plan = given.getByRole("region", { name: /Too much at once/ });
-  await expect(plan).toContainText("US$125 a month");
   await expect(plan.getByRole("listitem")).toHaveCount(4);
   await expect(plan.getByRole("listitem").first()).toContainText("Today");
   const download = page.waitForEvent("download");
@@ -266,11 +276,12 @@ test("what is left can be spread over the months before the zakat day, with a re
   expect((await download).suggestedFilename()).toBe("zakat-each-month.ics");
 
   // This month's share given: the plan moves on to next month.
+  await given.getByRole("button", { name: "I gave part of it" }).click();
   await page.locator("#my-amount").fill("125");
   await page.getByRole("button", { name: "Add to what I have given" }).click();
   await expect(plan.getByRole("listitem")).toHaveCount(3);
   await expect(plan.getByRole("listitem").first()).toContainText("Nov");
-  await expect(plan).toContainText("US$125 a month");
+  await expect(offer).toBeVisible();
 });
 
 test("zakat whose day has passed is owed now, not spread over months", async ({ page }) => {
@@ -280,12 +291,9 @@ test("zakat whose day has passed is owed now, not spread over months", async ({ 
   await page.locator("#shop-business").fill("20000");
   await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
   await page.goto("/my");
-  await expect(page.getByRole("region", { name: "What to do next" }).getByRole("link").first()).toContainText(
-    "Your zakat day was 10 days ago: give what is left now",
-  );
-  const given = page.getByRole("region", { name: "What you have given" });
-  await expect(given).toContainText("what is left is owed now");
-  await expect(given.getByRole("region", { name: /Too much at once/ })).toHaveCount(0);
+  const given = page.getByRole("region", { name: "Give it", exact: true });
+  await expect(given).toContainText("Your zakat day was 10 days ago, so what is left is owed now");
+  await expect(given.getByText(/Too much at once/)).toHaveCount(0);
 });
 
 test("once there is a zakat day, My zakat offers a place on the home screen", async ({ page }) => {
@@ -307,6 +315,7 @@ test("everything moves to a new phone with a code, once, without an account", as
   await page.locator("#shop-business").fill("20000");
   await page.goto("/my#zakat-day");
   await page.getByRole("button", { name: "1 Ramadan" }).click();
+  await page.getByRole("button", { name: "I gave part of it" }).click();
   await page.locator("#my-amount").fill("125");
   await page.locator("#my-to").fill("Masjid al-Noor");
   await page.getByRole("button", { name: "Add to what I have given" }).click();
@@ -328,7 +337,7 @@ test("everything moves to a new phone with a code, once, without an account", as
   await arrive.getByRole("button", { name: "Bring it here" }).click();
   await expect(other.getByText("Brought over. Everything from your old phone is here.")).toBeVisible();
   await expect(other.getByRole("region", { name: "Your zakat day" })).toContainText("1 Ramadan");
-  await expect(other.getByRole("region", { name: "What you have given" })).toContainText("Masjid al-Noor");
+  await expect(other.getByRole("region", { name: "Give it", exact: true })).toContainText("Masjid al-Noor");
   expect(new URL(other.url()).search).toBe("");
   await fresh.close();
 
@@ -361,10 +370,9 @@ test("the Menu leads to moving phones: bringing it over on a new phone, sending 
 
 test("a phone with nothing kept is not asked to keep it safe", async ({ page }) => {
   await page.goto("/my");
-  // A first visit shows the to-do list, not cards that would repeat it.
-  await expect(page.getByRole("region", { name: "What to do next" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "This year’s zakat" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Choose your zakat day" })).toHaveCount(0);
+  // A first visit shows the two steps to take, and nothing yet to keep safe.
+  await expect(page.getByRole("region", { name: "Work out your zakat" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "This year’s zakat", exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Keep it safe" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "restore a saved copy" })).toBeVisible();
 });

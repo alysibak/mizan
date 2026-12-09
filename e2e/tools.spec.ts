@@ -324,7 +324,7 @@ test("missed fasts: the reason says what to do, the count goes down, and My zaka
 
   // My zakat counts what is left and puts it on the list.
   await page.goto("/my");
-  await expect(page.getByRole("region", { name: "What to do next" })).toContainText("Make up 3 missed fasts before Ramadan");
+  await expect(page.getByRole("region", { name: "Also to do" })).toContainText("Make up 3 missed fasts before Ramadan");
   await expect(page.getByText("3 fasts to make up · US$320 to give · 60 days of kaffarah")).toBeVisible();
 
   // And Ask finds it.
