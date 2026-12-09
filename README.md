@@ -55,6 +55,10 @@ work.
   clears the place too. "Not you? Start again" on the welcome card (after a
   yes to "Clear everything you entered?") clears the figures and the place,
   keeping the currency and today's prices, for a phone shared in a family.
+  Signed in, Mizan knows it: the logo inside the account leads to the
+  account's home, and the home page greets them with "Welcome back" and "My
+  account" as the big button (beside whatever this phone holds) instead of
+  the Start button, with the guide still offered.
 - **Gold jewellery is never left out unsaid.** The guide's jewellery
   question asks "Is it counted for you?" first, before any weighing, with
   "Not sure which you follow? Counting it is the cautious choice." When

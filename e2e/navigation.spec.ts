@@ -247,19 +247,31 @@ test("a near zakat day is announced on every page until dismissed", async ({ pag
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
 });
 
-test("signed in, the Mizan logo leads home to all of Mizan, and back to the account", async ({ page }) => {
+test("signed in, Mizan knows you: the logo keeps you in your account, and the home page greets you", async ({ page }) => {
   // Google is off on this server: no button that could not work.
   await page.goto("/register");
   await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveCount(0);
 
   await registerAndSetUp(page, { email: uniqueEmail("logo"), hawlStart: daysAgo(30), amount: "1000" });
-  await page.goto("/dashboard");
+  // In the account, the logo is the account's home.
+  await page.goto("/giving");
   await page.getByRole("link", { name: "Mizan", exact: true }).filter({ visible: true }).first().click();
-  await page.waitForURL((url) => url.pathname === "/");
-  const account = page.getByRole("banner").getByRole("link", { name: "My account" });
-  await expect(account).toBeVisible();
-  await account.click();
   await page.waitForURL("**/dashboard");
+
+  // The home page greets them, with their account as the big button instead
+  // of the door for someone new; the guide is still offered.
+  await page.goto("/");
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome.getByRole("link", { name: "Start: work out my zakat" })).toBeVisible();
+  await expect(page.locator(".first-visit").first()).toBeHidden();
+  await welcome.getByRole("link", { name: "My account" }).click();
+  await page.waitForURL("**/dashboard");
+
+  // From a public page, the logo leads to that greeting.
+  await page.goto("/guide");
+  await page.getByRole("banner").getByRole("link", { name: "Mizan", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(page.getByRole("region", { name: "Welcome back" }).getByRole("link", { name: "My account" })).toBeVisible();
 });
 
 test("the menu starts with working out zakat; signed in, it leaves out the record kept on a phone alone", async ({ page }) => {

@@ -3,6 +3,7 @@
 import { useLayoutEffect, type ComponentType } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSignedIn } from "@/components/useSignedIn";
 import {
   IconBalance,
   IconBank,
@@ -40,6 +41,10 @@ export interface WelcomeBackLabels {
   day: string;
   /** "Not you? Start again", for a phone shared in a family. */
   fresh: string;
+  /** "My account", for someone signed in. */
+  account: string;
+  /** The guide's start, offered to someone signed in with nothing on this phone. */
+  start: string;
   /** Asked before the figures are cleared. */
   clearConfirm: string;
   /** Each question's title, to show where they stopped. */
@@ -77,13 +82,15 @@ function Arrow() {
 /**
  * The home page for someone coming back: their answer, or the question they
  * stopped at, a tap from carrying on, instead of the door for someone new.
- * Everything comes from this browser. The root layout guesses before the
- * first paint whether to show this or the Start button (the "returning"
- * class); this settles it once what is kept has been read.
+ * Someone signed in is greeted too, with their account one tap away. The
+ * figures come from this browser. The root layout guesses before the first
+ * paint whether to show this or the Start button (the "returning" class);
+ * this settles it once what is kept has been read.
  */
 export default function WelcomeBack({ locale, labels }: { locale: Locale; labels: WelcomeBackLabels }) {
   const hydrated = useHydrated();
   const router = useRouter();
+  const signedIn = useSignedIn();
   const draftRaw = useStoredValue(CALC_STORAGE_KEY);
   const guideRaw = useStoredValue(GUIDE_KEY);
   const myRaw = useStoredValue(MY_KEY);
@@ -91,7 +98,8 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   const draft = hydrated ? parseDraft(draftRaw) : null;
   const hasFigures = draft !== null && !draftIsEmpty(draft);
   const guide = hydrated ? parseGuideState(guideRaw) : null;
-  const returning = hydrated && isReturning(guide, hasFigures);
+  const onPhone = hydrated && isReturning(guide, hasFigures);
+  const returning = onPhone || (hydrated && signedIn);
 
   // Before the paint, so arriving here from another page (where the guess
   // was not made) never shows the Start button first.
@@ -151,6 +159,15 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   );
   const primary = "btn-primary mt-5 flex w-full items-center justify-center px-6 py-4 text-lg sm:w-auto sm:inline-flex";
   const secondary = "inline-flex min-h-[44px] items-center text-base font-medium text-pine underline underline-offset-4";
+  // Signed in: the account, a tap away beside what this phone holds.
+  const account = signedIn ? (
+    <p className="mt-3">
+      <Link href="/dashboard" className="btn-ghost flex w-full items-center justify-center px-6 py-3 text-base sm:w-auto sm:inline-flex">
+        {labels.account}
+        <Arrow />
+      </Link>
+    </p>
+  ) : null;
 
   // Their zakat day, as chosen on the answer or in My zakat.
   const zakatDay = parseMy(myRaw).zakatDay;
@@ -170,6 +187,25 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
     }
     const date = next.toLocaleDateString(intl, { dateStyle: "long", timeZone: "UTC" });
     dayLine = hijri ? fmt(labels.day, { day: hijri, date }) : null;
+  }
+
+  // Signed in, nothing on this phone: the account is home.
+  if (!onPhone) {
+    return (
+      <section className="card border-2 border-pine/50 p-5 sm:p-6" aria-labelledby="welcome-back">
+        {title}
+        <Link href="/dashboard" className={primary}>
+          {labels.account}
+          <Arrow />
+        </Link>
+        <p className="mt-2">
+          <Link href={`${guidePath}?start`} className={secondary}>
+            {labels.start}
+          </Link>
+        </p>
+        {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
+      </section>
+    );
   }
 
   // Stopped part way through the questions: the one they were on.
@@ -206,6 +242,7 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
             </a>
           </p>
         ) : null}
+        {account}
         {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
         {fresh}
       </section>
@@ -257,6 +294,7 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
           {labels.change}
         </a>
       </p>
+      {account}
       {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
       {fresh}
     </section>

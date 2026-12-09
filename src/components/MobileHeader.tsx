@@ -10,8 +10,9 @@ export default function MobileHeader({ isAdmin = false, menu }: { isAdmin?: bool
       className="sticky top-0 z-40 flex items-center justify-between border-b border-mist bg-porcelain/90 px-4 py-3 backdrop-blur md:hidden"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
-      {/* The page says where you are, in its heading and the tabs below. */}
-      <Link href="/" className="inline-flex min-h-[44px] items-center font-serif text-2xl tracking-tight text-ink">
+      {/* The page says where you are, in its heading and the tabs below.
+          Signed in, the logo is the account's home; all of Mizan is in the Menu. */}
+      <Link href="/dashboard" className="inline-flex min-h-[44px] items-center font-serif text-2xl tracking-tight text-ink">
         Mizan
       </Link>
       <div className="flex items-center gap-1">

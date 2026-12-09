@@ -70,10 +70,10 @@ describe("stoppedPartWay", () => {
 describe("RETURNING_SCRIPT", () => {
   // The script the root layout runs before the first paint, run here against
   // a stand-in for the browser.
-  function run(store: Record<string, string>): boolean {
+  function run(store: Record<string, string>, cookie = ""): boolean {
     const classes = new Set<string>();
     const localStorage = { getItem: (k: string) => store[k] ?? null };
-    const document = { documentElement: { classList: { add: (c: string) => classes.add(c) } } };
+    const document = { cookie, documentElement: { classList: { add: (c: string) => classes.add(c) } } };
     new Function("localStorage", "document", RETURNING_SCRIPT)(localStorage, document);
     return classes.has("returning");
   }
@@ -91,6 +91,13 @@ describe("RETURNING_SCRIPT", () => {
     expect(run({ [GUIDE_KEY]: kept({ at: "result" }), "mizan-calculator-v1": draft({ amounts: { bank: "900" } }) })).toBe(
       true,
     );
+  });
+
+  it("marks someone signed in, and only by the exact hint", () => {
+    expect(run({}, "mizan_signed_in=1")).toBe(true);
+    expect(run({}, "theme=dark; mizan_signed_in=1; lang=en")).toBe(true);
+    expect(run({}, "mizan_signed_in=0")).toBe(false);
+    expect(run({}, "not_mizan_signed_in=1")).toBe(false);
   });
 
   it("leaves someone new alone", () => {
