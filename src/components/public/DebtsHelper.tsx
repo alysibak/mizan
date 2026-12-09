@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import CalendarButton from "@/components/CalendarButton";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import { MoneyInput } from "@/components/ZakatCalculator";
@@ -414,16 +415,16 @@ function NoteCard({
 
 /** A calendar reminder on the pay-back day. */
 function RemindButton({ note, money }: { note: DebtNote; money: (n: number) => string }) {
+  const summary =
+    note.kind === "lent" ? `${note.who || "Someone"} is due to pay you back` : `Pay back ${note.who || "the money you borrowed"}`;
+  const description = () => `${noteText(note, money)} Open Mizan: ${new URL("/debts", window.location.origin)}`;
   function remind() {
     const ics = hawlCalendar({
       dueDay: note.due,
       calendarLabel: "lunar",
       uid: `debt-${note.id}`,
-      summary:
-        note.kind === "lent"
-          ? `${note.who || "Someone"} is due to pay you back`
-          : `Pay back ${note.who || "the money you borrowed"}`,
-      description: `${noteText(note, money)} Open Mizan: ${new URL("/debts", window.location.origin)}`,
+      summary,
+      description: description(),
     });
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
@@ -436,9 +437,14 @@ function RemindButton({ note, money }: { note: DebtNote; money: (n: number) => s
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <button type="button" className="btn-ghost" onClick={remind}>
-      Remind me on {note.due}
-    </button>
+    <CalendarButton
+      className="btn-ghost"
+      label={<>Remind me on {note.due}</>}
+      onDownload={remind}
+      // One day: on Android, the same event through Google Calendar's link.
+      event={() => ({ title: summary, day: note.due, details: description() })}
+      googleLabel="Add the pay-back day to Google Calendar"
+    />
   );
 }
 

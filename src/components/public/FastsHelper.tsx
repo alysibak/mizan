@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import CalendarButton from "@/components/CalendarButton";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { parseAmount } from "@/lib/calculator";
@@ -19,6 +20,7 @@ import {
 import { FITR_KEY, parseFitr } from "@/lib/fitr";
 import { ramadanStatus } from "@/lib/hijri";
 import { weeklyCalendar } from "@/lib/ics";
+import { addDays, type GoogleEvent } from "@/lib/google-calendar";
 import { formatMoney } from "@/lib/money";
 
 const INTL = "en-CA";
@@ -59,6 +61,9 @@ const REASONS = [
     answer: "Feed or clothe ten poor people. Only if you cannot, fast three days. Put it under “Broken oaths” below.",
   },
 ] as const;
+
+const MAKE_UP_NOTE =
+  "A day to make up one of the fasts you missed, from Mizan. Eat suhoor before dawn and make the intention. When you have fasted it, tap “I made up a fast” in Mizan.";
 
 function download(name: string, body: string) {
   const url = URL.createObjectURL(new Blob([body], { type: "text/calendar;charset=utf-8" }));
@@ -134,23 +139,41 @@ export default function FastsHelper() {
   const showOaths = reason === "oath" || count(kept.oaths) > 0;
   const showFood = showFidya || showKaffarah || showOaths;
 
-  function remind() {
+  // Mondays and Thursdays from today until Ramadan (for a year, during it).
+  function makeUpDays() {
     const today = new Date();
     const utc = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
     const ramadan = ramadanStatus(utc);
     const until = new Date(utc.getTime() + Math.max(7, ramadan.inRamadan ? 365 : ramadan.daysUntil) * 86_400_000);
+    return { start: utc.toISOString().slice(0, 10), until: until.toISOString().slice(0, 10) };
+  }
+  function remind() {
+    const { start, until } = makeUpDays();
     download(
       "make-up-fasts.ics",
       weeklyCalendar({
-        start: utc.toISOString().slice(0, 10),
-        until: until.toISOString().slice(0, 10),
+        start,
+        until,
         days: ["MO", "TH"],
         summary: "Make up a fast",
-        description:
-          "A day to make up one of the fasts you missed, from Mizan. Eat suhoor before dawn and make the intention. When you have fasted it, tap “I made up a fast” in Mizan.",
+        description: MAKE_UP_NOTE,
         uid: "mizan-make-up-fasts",
       }),
     );
+  }
+  // The file's own weekly repeat, through Google Calendar's link on Android.
+  // It starts on the first Monday or Thursday, so the repeat and its first
+  // day agree.
+  function makeUpEvent(): GoogleEvent {
+    const { start, until } = makeUpDays();
+    let day = start;
+    while (![1, 4].includes(new Date(`${day}T00:00:00Z`).getUTCDay())) day = addDays(day, 1);
+    return {
+      title: "Make up a fast",
+      day,
+      repeat: `FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=${until.replace(/-/g, "")}`,
+      details: `${MAKE_UP_NOTE} ${window.location.origin}/fasts`,
+    };
   }
 
   return (
@@ -213,9 +236,13 @@ export default function FastsHelper() {
                   </button>
                 ) : null}
                 {owed.left > 0 ? (
-                  <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={remind}>
-                    Remind me on Mondays and Thursdays
-                  </button>
+                  <CalendarButton
+                    className="btn-ghost px-5 py-3 text-base"
+                    label="Remind me on Mondays and Thursdays"
+                    onDownload={remind}
+                    event={makeUpEvent}
+                    googleLabel="Add Mondays and Thursdays to Google Calendar"
+                  />
                 ) : null}
               </div>
             </div>

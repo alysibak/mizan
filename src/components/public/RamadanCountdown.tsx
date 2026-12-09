@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useHydrated } from "@/lib/client-store";
 import { ramadanStatus } from "@/lib/hijri";
 import { hawlCalendar } from "@/lib/ics";
+import CalendarButton from "@/components/CalendarButton";
 import { track } from "@/lib/analytics";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
@@ -83,6 +84,19 @@ export default function RamadanCountdown({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     track("Reminder", { via: "ramadan" });
   }
+  // On Android, the same one day through Google Calendar's link.
+  const reminder = {
+    onDownload: remind,
+    event: () => ({
+      title: m.reminderSummary,
+      day: reminderDay.toISOString().slice(0, 10),
+      details: `${m.reminderBody} ${new URL(localePath(locale, "/guide"), window.location.origin)}`,
+    }),
+    onGoogle: () => track("Reminder", { via: "ramadan" }),
+    label: m.remind,
+    googleLabel: m.remindGoogle,
+    fileLabel: m.remindFile,
+  };
 
   if (compact) {
     return (
@@ -99,9 +113,7 @@ export default function RamadanCountdown({
             {m.fitrLink}
           </Link>
         ) : status.daysUntil > 7 ? (
-          <button type="button" className="btn-ghost" onClick={remind}>
-            {m.remind}
-          </button>
+          <CalendarButton className="btn-ghost" {...reminder} />
         ) : null}
       </div>
     );
@@ -124,9 +136,10 @@ export default function RamadanCountdown({
             {m.fitrLink}
           </Link>
         ) : status.daysUntil > 7 ? (
-          <button type="button" className="inline-flex min-h-[44px] items-center font-medium text-pine underline-offset-2 hover:underline" onClick={remind}>
-            {m.remind}
-          </button>
+          <CalendarButton
+            className="inline-flex min-h-[44px] items-center font-medium text-pine underline-offset-2 hover:underline"
+            {...reminder}
+          />
         ) : null}
         {planLink ? (
           <Link href="/ramadan" className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">

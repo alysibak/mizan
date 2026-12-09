@@ -71,6 +71,7 @@ import {
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { useSignedIn } from "@/components/useSignedIn";
+import CalendarButton from "@/components/CalendarButton";
 
 type GuideMessages = Messages["guide"];
 type EasyLabels = Messages["common"]["easy"];
@@ -1437,6 +1438,13 @@ function Result({
     track("Reminder", { via: "calendar" });
     countStep("reminder");
   }
+  // On Android, the file's one day through Google Calendar's link instead:
+  // the zakat day kept, and counted, as for the file.
+  function remindInGoogle() {
+    if (!zakatDay) keepDay(todayDay);
+    track("Reminder", { via: "calendar" });
+    countStep("reminder");
+  }
 
   const verdict = result.isDue
     ? fmt(m.result.above, {
@@ -1481,13 +1489,25 @@ function Result({
         })}
       </div>
       <div>
-        <button type="button" className="btn-primary w-full gap-3 py-3 text-base" onClick={remind}>
-          <IconYear className="h-5 w-5" />
-          {m.result.reminder}
-        </button>
-        <p className="mt-1.5 text-sm text-sage">
-          {fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText })}
-        </p>
+        <CalendarButton
+          className="btn-primary w-full gap-3 py-3 text-base"
+          icon={<IconYear className="h-5 w-5" />}
+          label={m.result.reminder}
+          onDownload={remind}
+          event={() => ({
+            title: m.result.reminderSummary,
+            day: nextYear.toISOString().slice(0, 10),
+            details: `${m.result.reminderBody} ${new URL(localePath(locale, "/guide"), window.location.origin)}`,
+          })}
+          onGoogle={remindInGoogle}
+          googleLabel={m.result.reminderGoogle}
+          fileLabel={m.result.reminderFile}
+          hint={
+            <p className="mt-1.5 text-sm text-sage">
+              {fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText })}
+            </p>
+          }
+        />
       </div>
     </>
   );

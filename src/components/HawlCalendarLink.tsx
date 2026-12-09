@@ -1,6 +1,7 @@
 "use client";
 
-import { hawlCalendar } from "@/lib/ics";
+import CalendarButton from "@/components/CalendarButton";
+import { hawlCalendar, hawlWords } from "@/lib/ics";
 
 export default function HawlCalendarLink({
   dueDate,
@@ -22,9 +23,19 @@ export default function HawlCalendarLink({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // One day: on Android, the same event through Google Calendar's link.
+  function event() {
+    const words = hawlWords("lunar");
+    return { title: words.summary, day: dueDate, details: `${words.description} ${window.location.origin}/year` };
+  }
+
   return (
-    <button type="button" className="btn-ghost text-sm" onClick={download}>
-      Add my zakat day to my calendar
-    </button>
+    <CalendarButton
+      className="btn-ghost text-sm"
+      label="Add my zakat day to my calendar"
+      onDownload={download}
+      event={event}
+      googleLabel="Add my zakat day to Google Calendar"
+    />
   );
 }

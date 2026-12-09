@@ -676,6 +676,9 @@ const en = {
       reminderSummary: "Zakat: time to work it out again",
       reminderBody:
         "One Islamic year has passed since you last worked out your zakat. Check the date with your local moon-sighting.",
+      /** On Android, where Google Calendar cannot open the file: its own link first, the file second. */
+      reminderGoogle: "Add to Google Calendar",
+      reminderFile: "Or download the calendar file",
       print: "Print or save",
       ledger: "Keep this in a free account",
       ledgerHint: "It counts your year, records what you give, and reminds you when zakat is due.",
@@ -698,6 +701,9 @@ const en = {
     eid: "Eid Mubarak. Zakat al-Fitr is given before the Eid prayer: if you have not given it yet, give it now.",
     today: "Today is {date}.",
     remind: "Remind me a week before Ramadan",
+    /** On Android, as in the guide's answer. */
+    remindGoogle: "Add to Google Calendar",
+    remindFile: "Or download the calendar file",
     reminderSummary: "Ramadan is coming: time to work out your zakat",
     reminderBody: "Ramadan begins in about a week. Work out your zakat and plan your giving.",
     fitrLink: "Work out Zakat al-Fitr",

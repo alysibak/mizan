@@ -276,6 +276,21 @@ work.
   Once a zakat day is chosen, My zakat offers a place on the home screen
   (the browser's install button, or the steps for Safari), the same hint
   the dashboard shows; dismissing one dismisses both.
+- **Reminders on Android.** Google Calendar on an Android phone cannot open
+  a calendar file (Google imports files only on a computer), so on Android
+  every "Remind me" button becomes "Add to Google Calendar": Google's own
+  add-event link, in a new tab, with "Or download the calendar file" kept
+  below it. iPhones and computers get the file, as before. A link holds one
+  event, so the guide's answer, the Ramadan countdown and a debt's pay-back
+  day add their one day; My zakat adds the next zakat day (it comes about 11
+  days earlier each year, so the note asks to come back for the next one)
+  and the next day of the Islamic year, with the rest listed in its note;
+  the monthly plan repeats each month from the next share; the last ten
+  nights repeat each evening, with each night's amount in the note; fasts to
+  make up repeat on Mondays and Thursdays until Ramadan. The private
+  calendar feed gets "Add to Google Calendar" on a computer, and on Android
+  a line on adding it from a computer, the only place Google subscribes by
+  link.
 - **Fasts I missed** (`/fasts`, English): tap why the fasts were missed
   (illness or travel, a period or childbirth, pregnancy or breastfeeding,
   too old or ill to ever fast, broken on purpose, a broken oath) and see
@@ -408,7 +423,7 @@ work.
   School-profile defaults for disputed items. CSV import.
 - **Hawl on the Hijri calendar.** Tabular or Umm al-Qura. Restart after a dip
   below nisab, and a private calendar feed so your own calendar app reminds you
-  of the reckoning day.
+  of the reckoning day (on a computer, one link adds it to Google Calendar).
 - **Closing the year, step by step.** Setup wizard, then three steps on the
   zakat day (anything forgotten, give your zakat, close the year). Closing
   keeps a copy of the year, with a note to next year if wanted, and starts
