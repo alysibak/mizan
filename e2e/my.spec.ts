@@ -296,6 +296,21 @@ test("zakat whose day has passed is owed now, not spread over months", async ({ 
   await expect(given.getByText(/Too much at once/)).toHaveCount(0);
 });
 
+test("close to the zakat day, the figure says so and leads back to the answers", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-30T10:00:00"));
+  await page.goto("/shop");
+  await page.locator("#tool-currency").selectOption("USD");
+  await page.locator("#shop-business").fill("20000");
+  await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
+  await page.goto("/my");
+  const year = page.getByRole("region", { name: "This year’s zakat" });
+  await expect(year.getByRole("link", { name: "Your zakat day is in 9 days: update your figures →" })).toHaveAttribute(
+    "href",
+    "/guide?change",
+  );
+  await expect(year.getByRole("link", { name: "Change my answers" })).toHaveAttribute("href", "/guide?change");
+});
+
 test("once there is a zakat day, My zakat offers a place on the home screen", async ({ page }) => {
   await page.goto("/my#zakat-day");
   await expect(page.getByRole("region", { name: "On your home screen" })).toHaveCount(0);

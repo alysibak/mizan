@@ -466,24 +466,30 @@ export default function MyZakatHub({ neighbours = false }: { neighbours?: boolea
     },
   ].map((l) => ({ ...l, Icon: PAGE_ICONS[l.icon] ?? IconQuestion }));
 
-  // The zakat day close, or prices that have moved. Updating the figures
-  // happens where they were changed: the guide, unless it cannot show them all.
+  // The zakat day close, or prices that have moved. The figures are updated
+  // where they are kept: the guide (or the calculator, for what the guide
+  // does not ask), or the account for someone signed in with none here.
   const note = "block border-s-4 border-brass bg-brass/5 px-4 py-3 text-base font-medium text-ink hover:underline";
+  const soonHref = figures ? (inGuide ? "/guide?change" : "/calculator") : signedIn ? "/dashboard" : "/guide";
   const notes = urgent.length ? (
     <ul className="space-y-2 text-start">
-      {urgent.map((t) => (
-        <li key={t.key}>
-          {t.key === "soon" && inGuide ? (
-            <a href={figures ? "/guide?change" : "/guide"} className={note}>
-              {t.text} →
-            </a>
-          ) : (
-            <Link href={t.href} className={note}>
-              {t.text} →
-            </Link>
-          )}
-        </li>
-      ))}
+      {urgent.map((t) => {
+        const href = t.key === "soon" ? soonHref : t.href;
+        return (
+          <li key={t.key}>
+            {href.includes("?change") ? (
+              // A whole-page visit: the guide reads ?change as it opens.
+              <a href={href} className={note}>
+                {t.text} →
+              </a>
+            ) : (
+              <Link href={href} className={note}>
+                {t.text} →
+              </Link>
+            )}
+          </li>
+        );
+      })}
     </ul>
   ) : null;
 
