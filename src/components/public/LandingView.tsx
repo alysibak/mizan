@@ -109,6 +109,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 locale={locale}
                 labels={{
                   ...m.back,
+                  clearConfirm: all.calc.clearConfirm,
                   change: all.guide.result.change,
                   yours: all.guide.result.yours,
                   none: all.guide.result.none,

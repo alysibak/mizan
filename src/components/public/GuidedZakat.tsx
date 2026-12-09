@@ -685,11 +685,12 @@ function Guide({
       title = m.steps.jewellery.title;
       body = m.steps.jewellery.body;
       difference = m.steps.jewellery.difference;
+      // Whether it counts comes first: it decides what the weight is for,
+      // and below the weighing it went unseen.
       fields = (
         <>
-          {weighable("jewellery")}
-          <fieldset className="mt-6">
-            <legend className="text-sm font-medium text-ink">{m.steps.jewellery.question}</legend>
+          <fieldset>
+            <legend className="text-base font-medium text-ink">{m.steps.jewellery.question}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <Choice
                 name="guide-jewellery"
@@ -706,7 +707,9 @@ function Guide({
                 detail=""
               />
             </div>
+            <p className="mt-2 text-sm text-sage">{m.steps.jewellery.notSure}</p>
           </fieldset>
+          <div className="mt-6">{weighable("jewellery")}</div>
         </>
       );
       break;
@@ -812,6 +815,7 @@ function Guide({
           sentence={title}
           also={locale === "en" ? also : null}
           onStandard={(standard) => update({ standard })}
+          onJewellery={(jewelleryCounted) => update({ jewelleryCounted })}
           m={m}
           calc={calc}
           locale={locale}
@@ -1309,6 +1313,7 @@ function Result({
   onChange,
   onGiven,
   onStandard,
+  onJewellery,
   also,
   share,
   easy,
@@ -1331,6 +1336,8 @@ function Result({
   onChange: () => void;
   onGiven: (v: string) => void;
   onStandard: (standard: "silver" | "gold") => void;
+  /** Count gold jewellery worn (the Hanafi view), or not. */
+  onJewellery: (counted: boolean) => void;
   /** What else they said they have, where those pages exist (English). */
   also: Set<Also> | null;
   share: ShareLabels;
@@ -1343,6 +1350,12 @@ function Result({
 }) {
   const signedIn = useSignedIn();
   const myRaw = useStoredValue(MY_KEY);
+  // Gold jewellery worn that they entered, and the answer were it counted.
+  const worn = outcome.lines.find((l) => l.key === "jewellery" && l.amount > 0) ?? null;
+  const ifCounted = useMemo(
+    () => (worn && !draft.jewelleryCounted ? computeDraft({ ...draft, jewelleryCounted: true }).result : null),
+    [worn, draft],
+  );
   const intl = LOCALE_INFO[locale].intl;
   const { result } = outcome;
   const rate = formatPercent(result.rate, draft.basis === "solar" ? 3 : 1, intl);
@@ -1546,6 +1559,44 @@ function Result({
         <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3 text-base leading-relaxed text-ink">
           {fmt(m.result.guessed, { items: guessed.join(", ") })}
         </p>
+      ) : null}
+      {worn ? (
+        // Gold jewellery they entered is never left out unsaid: whether it is
+        // counted, what the other view gives, and the choice to change it.
+        <div className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3">
+          <p className="text-base leading-relaxed text-ink nums">
+            {draft.jewelleryCounted
+              ? fmt(m.result.jewelleryIn, { amount: money(worn.amount) })
+              : `${fmt(m.result.jewelleryOut, { amount: money(worn.amount) })} ${
+                  ifCounted?.isDue
+                    ? fmt(m.result.jewelleryIf, { zakat: money(ifCounted.zakatDue) })
+                    : m.result.jewelleryIfNone
+                }`}
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={m.steps.jewellery.question}>
+            {(
+              [
+                [true, calc.jewelleryYes],
+                [false, calc.jewelleryNo],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={draft.jewelleryCounted === value}
+                onClick={() => onJewellery(value)}
+                className={
+                  "min-h-[48px] border px-3 py-2 text-start text-sm font-medium transition " +
+                  (draft.jewelleryCounted === value
+                    ? "border-pine bg-pine/10 text-ink"
+                    : "border-mist bg-surface text-ink hover:border-pine")
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
       {result.isDue ? null : <p className="mt-4 text-base leading-relaxed text-sage">{calc.belowNext}</p>}
 

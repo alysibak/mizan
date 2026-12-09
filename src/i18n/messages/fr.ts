@@ -115,6 +115,7 @@ const fr: Messages = {
       see: "Voir ma réponse",
       saved: "Vos chiffres sont enregistrés.",
       day: "Votre jour de zakat : {day}. Prochain : {date}.",
+      fresh: "Ce n’est pas vous ? Recommencer",
     },
     quick: {
       label: "Votre épargne, vos espèces et votre or, en tout",
@@ -572,6 +573,7 @@ const fr: Messages = {
         title: "Portez-vous des bijoux en or ?",
         body: "Bagues, bracelets, colliers et autres bijoux en or que vous portez. Vous ne savez pas s’ils comptent pour vous ? Les compter est le choix prudent.",
         question: "Sont-ils comptés pour vous ?",
+        notSure: "Vous ne savez pas quelle école vous suivez ? Le compter est le choix prudent.",
         difference: "Les savants divergent ici. L’école hanafite compte les bijoux portés. Les écoles malikite, chafiite et hanbalite ne comptent pas les bijoux portés normalement. Si vous ne savez pas laquelle vous suivez, les compter est le choix le plus prudent, et vous pouvez demander à votre imam.",
       },
       silver: {
@@ -607,6 +609,10 @@ const fr: Messages = {
       dayToday: "Aujourd’hui",
       keepTitle: "Gardez tout sur ce téléphone",
       keepBody: "Vos réponses restent sur ce téléphone et nulle part ailleurs. Revenez quand vous voulez pour les voir ou les modifier.",
+      jewelleryOut: "Vos bijoux en or ({amount}) ne sont pas comptés ici : l’avis malikite, chafiite et hanbalite.",
+      jewelleryIf: "Comptés, selon l’avis hanafite, votre zakat serait de {zakat}.",
+      jewelleryIfNone: "Comptés, selon l’avis hanafite, aucune zakat ne serait due non plus.",
+      jewelleryIn: "Vos bijoux en or ({amount}) sont comptés ici : l’avis hanafite.",
       total: "Tout ce que vous avez compté fait {total}.",
       debts: "Après déduction des dettes échues ({debts}), il reste {net}.",
       above: "C’est au-dessus du nisab ({nisab}), donc la zakat est due : {rate} de {net} font {zakat}.",

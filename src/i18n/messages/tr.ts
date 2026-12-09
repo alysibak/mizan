@@ -115,6 +115,7 @@ const tr: Messages = {
       see: "Sonucumu göster",
       saved: "Rakamlarınız kayıtlı.",
       day: "Zekât gününüz: {day}. Bir sonraki: {date}.",
+      fresh: "Siz değil misiniz? Baştan başlayın",
     },
     quick: {
       label: "Birikiminiz, nakdiniz ve altınınız, hepsi birlikte",
@@ -576,6 +577,7 @@ const tr: Messages = {
         title: "Altın ziynet eşyası takıyor musunuz?",
         body: "Yüzük, bilezik, kolye ve taktığınız diğer altın takılar. Sizin için sayılıp sayılmadığından emin değil misiniz? Saymak daha ihtiyatlıdır.",
         question: "Sizin için sayılıyor mu?",
+        notSure: "Hangi mezhebe uyduğunuzdan emin değil misiniz? Saymak daha ihtiyatlı olandır.",
         difference: "Âlimler burada farklı görüştedir. Hanefi mezhebi takılan ziyneti sayar. Maliki, Şafii ve Hanbeli mezhepleri normal şekilde takılan ziyneti saymaz. Hangisini izlediğinizden emin değilseniz saymak daha ihtiyatlıdır; imamınıza da sorabilirsiniz.",
       },
       silver: {
@@ -611,6 +613,10 @@ const tr: Messages = {
       dayToday: "Bugün",
       keepTitle: "Bu telefonda saklayın",
       keepBody: "Cevaplarınız yalnızca bu telefonda kalır, başka hiçbir yere gitmez. Görmek veya değiştirmek için istediğiniz zaman geri gelin.",
+      jewelleryOut: "Altın ziynetiniz ({amount}) burada sayılmadı: Mâlikî, Şâfiî ve Hanbelî görüşü.",
+      jewelleryIf: "Hanefî görüşündeki gibi sayılsaydı zekâtınız {zakat} olurdu.",
+      jewelleryIfNone: "Hanefî görüşündeki gibi sayılsaydı da zekât gerekmezdi.",
+      jewelleryIn: "Altın ziynetiniz ({amount}) burada sayıldı: Hanefî görüşü.",
       total: "Saydığınız her şeyin toplamı {total}.",
       debts: "Vadesi gelmiş borçlar ({debts}) düşülünce {net} kalıyor.",
       above: "Bu nisabın ({nisab}) üzerinde, bu yüzden zekât farz: {net} tutarının {rate} kadarı {zakat} eder.",

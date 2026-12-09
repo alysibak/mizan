@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, type ComponentType } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   IconBalance,
   IconBank,
@@ -13,8 +14,8 @@ import {
   IconNecklace,
   IconReceipt,
 } from "@/components/icons";
-import { CALC_STORAGE_KEY, computeDraft, draftIsEmpty, parseAmount, parseDraft } from "@/lib/calculator";
-import { useHydrated, useStoredValue } from "@/lib/client-store";
+import { CALC_STORAGE_KEY, computeDraft, draftIsEmpty, emptyDraft, parseAmount, parseDraft } from "@/lib/calculator";
+import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { GUIDE_KEY, isReturning, parseGuideState, stoppedPartWay, type GuideStep } from "@/lib/guide-state";
 import { MY_KEY, nextZakatDay, parseMy } from "@/lib/my-zakat";
 import { formatMoney } from "@/lib/money";
@@ -37,6 +38,10 @@ export interface WelcomeBackLabels {
   allGiven: string;
   /** "Your zakat day: {day}. Next: {date}." */
   day: string;
+  /** "Not you? Start again", for a phone shared in a family. */
+  fresh: string;
+  /** Asked before the figures are cleared. */
+  clearConfirm: string;
   /** Each question's title, to show where they stopped. */
   questions: Partial<Record<GuideStep, string>>;
 }
@@ -78,6 +83,7 @@ function Arrow() {
  */
 export default function WelcomeBack({ locale, labels }: { locale: Locale; labels: WelcomeBackLabels }) {
   const hydrated = useHydrated();
+  const router = useRouter();
   const draftRaw = useStoredValue(CALC_STORAGE_KEY);
   const guideRaw = useStoredValue(GUIDE_KEY);
   const myRaw = useStoredValue(MY_KEY);
@@ -111,6 +117,38 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
 
   const intl = LOCALE_INFO[locale].intl;
   const guidePath = localePath(locale, "/guide");
+
+  // Someone else on this phone, or a fresh start: the figures and the guide's
+  // place go (the currency and today's prices stay), and the guide opens at
+  // its beginning, with what to have ready. My zakat is left as it is.
+  function startAgain() {
+    if (!window.confirm(labels.clearConfirm)) return;
+    const old = parseDraft(readStoredValue(CALC_STORAGE_KEY));
+    setStoredValue(
+      CALC_STORAGE_KEY,
+      old
+        ? JSON.stringify({
+            ...emptyDraft(old.currency, old.decimal),
+            goldPrice: old.goldPrice,
+            silverPrice: old.silverPrice,
+            pricesAsOf: old.pricesAsOf,
+          })
+        : null,
+    );
+    setStoredValue(GUIDE_KEY, null);
+    router.push(`${guidePath}?start`);
+  }
+  const fresh = (
+    <p className="mt-4 border-t border-mist pt-2">
+      <button
+        type="button"
+        onClick={startAgain}
+        className="inline-flex min-h-[44px] items-center text-sm text-sage underline underline-offset-4 hover:text-ink"
+      >
+        {labels.fresh}
+      </button>
+    </p>
+  );
   const primary = "btn-primary mt-5 flex w-full items-center justify-center px-6 py-4 text-lg sm:w-auto sm:inline-flex";
   const secondary = "inline-flex min-h-[44px] items-center text-base font-medium text-pine underline underline-offset-4";
 
@@ -169,6 +207,7 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
           </p>
         ) : null}
         {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
+        {fresh}
       </section>
     );
   }
@@ -219,6 +258,7 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
         </a>
       </p>
       {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
+      {fresh}
     </section>
   );
 }

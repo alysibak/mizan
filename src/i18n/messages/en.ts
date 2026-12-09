@@ -126,6 +126,7 @@ const en = {
       see: "See my answer",
       saved: "Your figures are saved.",
       day: "Your zakat day: {day}. Next: {date}.",
+      fresh: "Not you? Start again",
     },
     quick: {
       label: "Your savings, cash and gold, all together",
@@ -617,6 +618,7 @@ const en = {
         title: "Do you wear gold jewellery?",
         body: "Rings, bangles, necklaces, and other gold jewellery you wear. Not sure whether yours counts? Counting it is the cautious choice.",
         question: "Is it counted for you?",
+        notSure: "Not sure which you follow? Counting it is the cautious choice.",
         difference:
           "Scholars differ here. The Hanafi school counts jewellery you wear. The Maliki, Shafi‘i, and Hanbali schools do not count jewellery worn in the normal way. If you are not sure which you follow, counting it is the cautious choice, and you can ask your imam.",
       },
@@ -658,6 +660,11 @@ const en = {
       dayToday: "Today",
       keepTitle: "Keep it on this phone",
       keepBody: "Your answers stay on this phone and nowhere else. Come back any time to see or change them.",
+      /** Gold jewellery worn, entered: whether it is counted, and the other view. */
+      jewelleryOut: "Your gold jewellery ({amount}) is not counted here: the Maliki, Shafi‘i and Hanbali view.",
+      jewelleryIf: "Counted, as in the Hanafi view, your zakat would be {zakat}.",
+      jewelleryIfNone: "Counted, as in the Hanafi view, no zakat would be due either.",
+      jewelleryIn: "Your gold jewellery ({amount}) is counted here: the Hanafi view.",
       total: "Everything you counted comes to {total}.",
       debts: "Taking off debts due now ({debts}) leaves {net}.",
       above: "That is above nisab ({nisab}), so zakat is due: {rate} of {net} is {zakat}.",

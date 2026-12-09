@@ -115,6 +115,7 @@ const ms: Messages = {
       see: "Lihat jawapan saya",
       saved: "Angka anda disimpan.",
       day: "Hari zakat anda: {day}. Seterusnya: {date}.",
+      fresh: "Bukan anda? Mula semula",
     },
     quick: {
       label: "Simpanan, wang tunai dan emas anda, semuanya",
@@ -574,6 +575,7 @@ const ms: Messages = {
         title: "Adakah anda memakai barang kemas emas?",
         body: "Cincin, gelang, rantai, dan barang kemas emas lain yang anda pakai. Tidak pasti sama ada dikira? Mengiranya ialah pilihan yang lebih berhati-hati.",
         question: "Adakah ia dikira bagi anda?",
+        notSure: "Tidak pasti mazhab yang anda ikuti? Mengiranya ialah pilihan yang lebih berhati-hati.",
         difference: "Ulama berbeza pendapat di sini. Mazhab Hanafi mengira barang kemas yang dipakai. Mazhab Maliki, Syafie, dan Hanbali tidak mengira barang kemas yang dipakai secara biasa. Jika anda tidak pasti mengikut yang mana, mengiranya ialah pilihan yang lebih berhati-hati, dan anda boleh bertanya kepada imam anda.",
       },
       silver: {
@@ -609,6 +611,10 @@ const ms: Messages = {
       dayToday: "Hari ini",
       keepTitle: "Simpan dalam telefon ini",
       keepBody: "Jawapan anda kekal dalam telefon ini sahaja, tidak di tempat lain. Kembali bila-bila masa untuk melihat atau mengubahnya.",
+      jewelleryOut: "Barang kemas emas anda ({amount}) tidak dikira di sini: pandangan Maliki, Syafi‘i dan Hanbali.",
+      jewelleryIf: "Jika dikira, seperti pandangan Hanafi, zakat anda menjadi {zakat}.",
+      jewelleryIfNone: "Jika dikira, seperti pandangan Hanafi, tetap tiada zakat yang wajib.",
+      jewelleryIn: "Barang kemas emas anda ({amount}) dikira di sini: pandangan Hanafi.",
       total: "Semua yang anda kira berjumlah {total}.",
       debts: "Selepas menolak hutang yang sampai tempoh ({debts}), tinggal {net}.",
       above: "Itu melebihi nisab ({nisab}), jadi zakat wajib: {rate} daripada {net} ialah {zakat}.",
