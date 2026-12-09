@@ -190,6 +190,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
     confirm an address for whoever asked for the link. A page with a button
     (POST) would close that; Google sign-in relies on "confirmed" meaning the
     owner of the address said yes.
+13. **A picture guide for each browser on "Put Mizan on your phone".**
+    Paused part-way: see `docs/INSTALL-GUIDE-PLAN.md` for the look, the
+    steps for each browser (with sources), and what is left.
 
 ## Conventions
 
