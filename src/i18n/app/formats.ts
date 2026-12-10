@@ -1,4 +1,6 @@
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
+import type { CategoryKey } from "@/lib/categories";
+import type { Madhhab } from "@/lib/madhhab";
 import type { AppMessages, Plural } from "./en";
 
 /**
@@ -19,4 +21,21 @@ export function hijriWords(t: AppMessages): { months: readonly string[]; templat
 export function plural(forms: Plural, count: number, intl: string): string {
   const rule = new Intl.PluralRules(intl).select(count);
   return (forms[rule] ?? forms.other).replace("{count}", new Intl.NumberFormat(intl).format(count));
+}
+
+/**
+ * A kind of holding, named and explained in the account's language. Worn
+ * jewellery is explained by the madhhab chosen in Settings. The English words
+ * are the ones in categories.ts and madhhab.ts (a test keeps them the same).
+ */
+export function categoryWords(
+  t: AppMessages,
+  key: string,
+  madhhab: Madhhab = "general",
+): { label: string; note: string } {
+  const k = (Object.hasOwn(t.assets.categories, key) ? key : "other") as CategoryKey;
+  return {
+    label: t.assets.categories[k],
+    note: k === "jewellery" ? t.assets.jewellery[madhhab] : t.assets.notes[k],
+  };
 }

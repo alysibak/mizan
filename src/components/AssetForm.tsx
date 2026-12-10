@@ -13,17 +13,18 @@ import {
   type Metal,
 } from "@/lib/metals";
 import { formatMoney, toCents } from "@/lib/money";
-import { sendJson } from "@/lib/client-fetch";
+import { inAccountLanguage, sendJson } from "@/lib/client-fetch";
 import type { Asset } from "@/db/schema";
+import { fmt } from "@/i18n/config";
+import { categoryWords } from "@/i18n/app/formats";
+import { useAppText } from "@/components/AppText";
 import { IconBank, IconCash, IconCoins, IconGoldBar, IconNecklace, IconOwed, IconQuestion } from "@/components/icons";
 
-const GROUPS: { key: CategoryMeta["group"]; label: string }[] = [
-  { key: "liquid", label: "Money" },
-  { key: "metals", label: "Gold and silver" },
-  { key: "investments", label: "Shares and savings plans" },
-  { key: "business", label: "Business" },
-  { key: "other", label: "Something else" },
-];
+/** The groups of the full list, in order; their names are in the account's language. */
+const GROUPS: CategoryMeta["group"][] = ["liquid", "metals", "investments", "business", "other"];
+
+/** The one karat label with a word in it. */
+const STERLING = "Sterling (925)";
 
 /** The kinds most people have, picked as pictures; the rest are under "Something else". */
 const COMMON_KINDS: { key: string; Icon: (p: { className?: string }) => React.ReactNode }[] = [
@@ -62,6 +63,8 @@ export default function AssetForm({
   onSaved: () => void;
   onCancel?: () => void;
 }) {
+  const { intl, t } = useAppText();
+  const money = (amount: number) => formatMoney(amount, currency, intl);
   const editing = Boolean(asset);
   const idPrefix = asset ? `asset-${asset.id}` : "asset-new";
   const startCategory =
@@ -112,12 +115,14 @@ export default function AssetForm({
     ).catch(() => null);
     const data = (await res?.json().catch(() => ({}))) ?? {};
     if (!res?.ok) {
-      setRateHint(data.error || "Enter the rate by hand.");
+      setRateHint(data.error ? inAccountLanguage(data.error) : t.assets.rateByHand);
       return;
     }
     setFxRate(String(data.rate));
     setRateHint(
-      `From ${data.source ?? "a free source"}${data.asOf ? `, ${data.asOf}` : ""}. Check it against your bank's rate.`,
+      fmt(t.assets.rateFrom, {
+        source: `${data.source ?? t.assets.freeSource}${data.asOf ? `, ${data.asOf}` : ""}`,
+      }),
     );
   }
   const activeMetal = metalFor(category, metal);
@@ -154,15 +159,11 @@ export default function AssetForm({
     e.preventDefault();
     setError(null);
     if (foreign && !(parseFloat(fxRate) > 0)) {
-      setError(`Enter how many ${currency} one ${foreignCurrency} is worth.`);
+      setError(fmt(t.assets.rateNeeded, { currency, foreign: foreignCurrency }));
       return;
     }
     if (weighed && !(weightValue > 0)) {
-      setError(
-        perGram > 0
-          ? "Enter the weight in grams and a purity above zero."
-          : `Set a ${activeMetal} price in settings before valuing by weight.`,
-      );
+      setError(perGram > 0 ? t.assets.weightNeeded : t.assets.priceNeeded[activeMetal ?? "gold"]);
       return;
     }
     setBusy(true);
@@ -182,8 +183,8 @@ export default function AssetForm({
       fxRate: foreign ? fxRate : null,
     };
     const res = asset
-      ? await sendJson(`/api/assets/${asset.id}`, "PATCH", body, "Could not save this")
-      : await sendJson("/api/assets", "POST", body, "Could not add this");
+      ? await sendJson(`/api/assets/${asset.id}`, "PATCH", body, t.assets.couldNotSaveThis)
+      : await sendJson("/api/assets", "POST", body, t.assets.couldNotAddThis);
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
@@ -197,7 +198,7 @@ export default function AssetForm({
     <form onSubmit={submit} className="space-y-4">
       {editing ? null : (
         <fieldset>
-          <legend className="label mb-2">What is it?</legend>
+          <legend className="label mb-2">{t.assets.whatIsIt}</legend>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {COMMON_KINDS.map(({ key, Icon }) => {
               const on = !allKinds && category === key;
@@ -217,7 +218,7 @@ export default function AssetForm({
                   >
                     <Icon className={"h-7 w-7 " + (on ? "text-pine" : "text-sage")} />
                     <span className="text-sm font-medium leading-snug text-ink">
-                      {CATEGORY_LIST.find((c) => c.key === key)?.label ?? key}
+                      {categoryWords(t, key).label}
                     </span>
                   </button>
                 </li>
@@ -234,7 +235,7 @@ export default function AssetForm({
                 }
               >
                 <IconQuestion className={"h-7 w-7 " + (allKinds ? "text-pine" : "text-sage")} />
-                <span className="text-sm font-medium leading-snug text-ink">Something else</span>
+                <span className="text-sm font-medium leading-snug text-ink">{t.assets.somethingElse}</span>
               </button>
             </li>
           </ul>
@@ -243,7 +244,7 @@ export default function AssetForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className={editing || allKinds ? "" : "hidden"}>
           <label className="label mb-1.5" htmlFor={`${idPrefix}-category`}>
-            What kind
+            {t.assets.whatKind}
           </label>
           <select
             id={`${idPrefix}-category`}
@@ -252,10 +253,10 @@ export default function AssetForm({
             onChange={(e) => pickCategory(e.target.value)}
           >
             {GROUPS.map((g) => (
-              <optgroup key={g.key} label={g.label}>
-                {CATEGORY_LIST.filter((c) => c.group === g.key).map((c) => (
+              <optgroup key={g} label={t.assets.groups[g]}>
+                {CATEGORY_LIST.filter((c) => c.group === g).map((c) => (
                   <option key={c.key} value={c.key}>
-                    {c.label}
+                    {categoryWords(t, c.key).label}
                   </option>
                 ))}
               </optgroup>
@@ -264,12 +265,13 @@ export default function AssetForm({
         </div>
         <div>
           <label className="label mb-1.5" htmlFor={`${idPrefix}-label`}>
-            Name it
+            {t.assets.nameIt}
           </label>
           <input
             id={`${idPrefix}-label`}
             className="field"
-            placeholder="e.g. My savings account"
+            dir="auto"
+            placeholder={t.assets.namePlaceholder}
             value={label}
             maxLength={120}
             onChange={(e) => setLabel(e.target.value)}
@@ -287,13 +289,13 @@ export default function AssetForm({
               checked={byWeight}
               onChange={(e) => setByWeight(e.target.checked)}
             />
-            Value by weight, at today’s {activeMetal} price
+            {t.assets.byWeight[activeMetal ?? "gold"]}
           </label>
           {byWeight && (
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="label mb-1" htmlFor={`${idPrefix}-grams`}>
-                  Grams
+                  {t.assets.grams}
                 </label>
                 <input
                   id={`${idPrefix}-grams`}
@@ -309,7 +311,7 @@ export default function AssetForm({
               </div>
               <div>
                 <label className="label mb-1" htmlFor={`${idPrefix}-purity`}>
-                  Purity (22 carat is 0.916)
+                  {t.assets.purity}
                 </label>
                 <input
                   id={`${idPrefix}-purity`}
@@ -327,7 +329,7 @@ export default function AssetForm({
                 <datalist id={`${idPrefix}-karats`}>
                   {KARAT_PURITY.map((k) => (
                     <option key={k.label} value={k.purity}>
-                      {k.label}
+                      {k.label === STERLING ? t.assets.sterling : k.label}
                     </option>
                   ))}
                 </datalist>
@@ -335,7 +337,7 @@ export default function AssetForm({
               {category === "jewellery" ? (
                 <div>
                   <label className="label mb-1" htmlFor={`${idPrefix}-metal`}>
-                    Metal
+                    {t.assets.metal}
                   </label>
                   <select
                     id={`${idPrefix}-metal`}
@@ -343,15 +345,15 @@ export default function AssetForm({
                     value={metal}
                     onChange={(e) => setMetal(e.target.value === "silver" ? "silver" : "gold")}
                   >
-                    <option value="gold">Gold</option>
-                    <option value="silver">Silver</option>
+                    <option value="gold">{t.assets.metals.gold}</option>
+                    <option value="silver">{t.assets.metals.silver}</option>
                   </select>
                 </div>
               ) : null}
               <p className="text-xs text-sage sm:col-span-3">
                 {perGram > 0
-                  ? `${formatMoney(perGram, currency)} a gram → ${formatMoney(weightValue, currency)}. It changes when you update prices in Settings.`
-                  : `Set a ${activeMetal} price in Settings first.`}
+                  ? fmt(t.assets.perGram, { price: money(perGram), value: money(weightValue) })
+                  : t.assets.setPriceFirst[activeMetal ?? "gold"]}
               </p>
             </div>
           )}
@@ -367,13 +369,13 @@ export default function AssetForm({
               checked={inForeign}
               onChange={(e) => setInForeign(e.target.checked)}
             />
-            Held in another currency
+            {t.assets.foreign}
           </label>
           {inForeign && (
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="label mb-1" htmlFor={`${idPrefix}-fcur`}>
-                  Currency
+                  {t.assets.currency}
                 </label>
                 <input
                   id={`${idPrefix}-fcur`}
@@ -388,7 +390,7 @@ export default function AssetForm({
               </div>
               <div>
                 <label className="label mb-1" htmlFor={`${idPrefix}-famount`}>
-                  Amount ({foreignCurrency || "…"})
+                  {fmt(t.assets.amountIn, { currency: foreignCurrency || "…" })}
                 </label>
                 <input
                   id={`${idPrefix}-famount`}
@@ -404,7 +406,9 @@ export default function AssetForm({
               </div>
               <div>
                 <label className="label mb-1" htmlFor={`${idPrefix}-rate`}>
-                  1 {foreignCurrency || "…"} = ? {currency}
+                  <span dir="ltr">
+                    1 {foreignCurrency || "…"} = ? {currency}
+                  </span>
                 </label>
                 <input
                   id={`${idPrefix}-rate`}
@@ -425,13 +429,13 @@ export default function AssetForm({
                   onClick={() => void suggestRate()}
                   disabled={foreignCurrency.length !== 3}
                 >
-                  Look up the rate
+                  {t.assets.lookUpRate}
                 </button>
                 <p className="text-xs text-sage">
                   {foreignValue > 0
-                    ? `Counts as ${formatMoney(foreignValue, currency)}. `
+                    ? `${fmt(t.assets.countsAs, { amount: money(foreignValue) })} `
                     : ""}
-                  {rateHint ?? "Use the rate you would really get, and update it on your zakat day."}
+                  {rateHint ?? t.assets.rateHint}
                 </p>
               </div>
             </div>
@@ -441,9 +445,7 @@ export default function AssetForm({
 
       {(category === "receivables" || category === "business_inventory") && (
         <p className="text-xs text-sage">
-          {category === "receivables"
-            ? "Not sure you will be paid back? Lower the part that counts: many count it only once it is paid."
-            : "Use what the goods would sell for today, not what you paid."}
+          {category === "receivables" ? t.assets.receivablesHint : t.assets.businessHint}
         </p>
       )}
 
@@ -451,7 +453,7 @@ export default function AssetForm({
         {!weighed && !foreign && (
           <div>
             <label id={`${idPrefix}-amount-label`} className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
-              Amount ({currency})
+              {fmt(t.assets.amountIn, { currency })}
             </label>
             <div className="relative">
               <input
@@ -475,7 +477,7 @@ export default function AssetForm({
         {meta.portionEditable && (
           <div>
             <label className="label mb-1.5" htmlFor={`${idPrefix}-portion`}>
-              Part that counts (1 = all, 0.5 = half)
+              {t.assets.portion}
             </label>
             <input
               id={`${idPrefix}-portion`}
@@ -495,12 +497,12 @@ export default function AssetForm({
 
       <details open={Boolean(asset?.hawlStartDate || asset?.note) || undefined}>
         <summary className="cursor-pointer text-sm text-pine hover:underline">
-          Add a note or a reminder date (optional)
+          {t.assets.noteOrDate}
         </summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label mb-1.5" htmlFor={`${idPrefix}-hawl`}>
-              Reminder date
+              {t.assets.reminderDate}
             </label>
             <input
               id={`${idPrefix}-hawl`}
@@ -510,18 +512,18 @@ export default function AssetForm({
               onChange={(e) => setHawlStartDate(e.target.value)}
             />
             <p className="mt-1 text-xs text-sage">
-              Only a reminder, such as for money that came in later. Your zakat is
-              still worked out on your zakat day.
+              {t.assets.reminderHelp}
             </p>
           </div>
           <div>
             <label className="label mb-1.5" htmlFor={`${idPrefix}-note`}>
-              Note
+              {t.assets.note}
             </label>
             <input
               id={`${idPrefix}-note`}
               className="field"
-              placeholder="e.g. inherited"
+              dir="auto"
+              placeholder={t.assets.notePlaceholder}
               value={note}
               maxLength={400}
               onChange={(e) => setNote(e.target.value)}
@@ -531,7 +533,7 @@ export default function AssetForm({
       </details>
 
       <p className="rounded-card bg-porcelain px-3 py-2 text-xs leading-relaxed text-sage">
-        {meta.note}
+        {categoryWords(t, category, madhhab).note}
       </p>
 
       {error && (
@@ -542,11 +544,11 @@ export default function AssetForm({
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy} className="btn-primary">
-          {busy ? "Saving…" : editing ? "Save" : "Add it"}
+          {busy ? t.common.saving : editing ? t.common.save : t.assets.addIt}
         </button>
         {onCancel && (
           <button type="button" className="btn-ghost" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t.common.cancel}
           </button>
         )}
       </div>

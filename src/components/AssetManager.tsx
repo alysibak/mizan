@@ -3,24 +3,33 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
+import type { Madhhab } from "@/lib/madhhab";
 import { formatMoney, formatPercent, sumCents } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
 import type { Asset, Liability } from "@/db/schema";
+import { fmt } from "@/i18n/config";
+import type { AppMessages } from "@/i18n/app/en";
+import { categoryWords } from "@/i18n/app/formats";
+import { InEnglish, useAppText, withParts } from "./AppText";
 import AssetImport from "./AssetImport";
 import AssetForm from "./AssetForm";
 import { readableDay } from "@/lib/dates";
 
-function foreignNote(a: Asset): string | null {
+function foreignNote(a: Asset, intl: string): string | null {
   if (!a.foreignCurrency || a.foreignAmount == null || !a.fxRate) return null;
-  return `${formatMoney(a.foreignAmount, a.foreignCurrency)} @ ${a.fxRate}`;
+  const rate = new Intl.NumberFormat(intl, { maximumFractionDigits: 6 }).format(a.fxRate);
+  return `${formatMoney(a.foreignAmount, a.foreignCurrency, intl)} @ ${rate}`;
 }
 
-function weightNote(a: Asset): string | null {
+function weightNote(a: Asset, t: AppMessages, intl: string): string | null {
   if (!a.grams) return null;
   const purity = a.purity ?? 1;
-  const metal = a.metal ?? (a.category === "silver" ? "silver" : "gold");
-  return `${a.grams} g × ${Math.round(purity * 1000) / 10}% ${metal}`;
+  const metal = (a.metal ?? a.category) === "silver" ? "silver" : "gold";
+  const number = new Intl.NumberFormat(intl, { maximumFractionDigits: 3, useGrouping: false });
+  return fmt(t.assets.weight[metal], {
+    grams: number.format(a.grams),
+    purity: number.format(Math.round(purity * 1000) / 10),
+  });
 }
 
 function LiabilityForm({
@@ -32,6 +41,7 @@ function LiabilityForm({
   onSaved: () => void;
   onCancel?: () => void;
 }) {
+  const { t } = useAppText();
   const idPrefix = liability ? `liability-${liability.id}` : "liability-new";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,8 +58,8 @@ function LiabilityForm({
       deductible: form.get("deductible") === "on",
     };
     const res = liability
-      ? await sendJson(`/api/liabilities/${liability.id}`, "PATCH", body, "Could not save this debt")
-      : await sendJson("/api/liabilities", "POST", body, "Could not add this debt");
+      ? await sendJson(`/api/liabilities/${liability.id}`, "PATCH", body, t.assets.couldNotSaveDebt)
+      : await sendJson("/api/liabilities", "POST", body, t.assets.couldNotAddDebt);
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
@@ -70,13 +80,13 @@ function LiabilityForm({
     >
       <div>
         <label className="label mb-1.5" htmlFor={`${idPrefix}-label`}>
-          What it is
+          {t.assets.whatItIs}
         </label>
         <input
           id={`${idPrefix}-label`}
           name="label"
           className="field"
-          placeholder="e.g. Credit card bill"
+          placeholder={t.assets.debtPlaceholder}
           defaultValue={liability?.label}
           maxLength={120}
           required
@@ -84,7 +94,7 @@ function LiabilityForm({
       </div>
       <div>
         <label className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
-          Amount
+          {t.assets.amount}
         </label>
         <input
           id={`${idPrefix}-amount`}
@@ -106,7 +116,7 @@ function LiabilityForm({
           defaultChecked={liability?.deductible ?? true}
           className="h-4 w-4 accent-pine"
         />
-        Take it off
+        {t.assets.takeOff}
       </label>
       <div className={"flex gap-2 " + (liability ? "sm:col-span-3" : "sm:self-end")}>
         <button
@@ -114,11 +124,11 @@ function LiabilityForm({
           disabled={busy}
           className={liability ? "btn-primary" : "btn-ghost"}
         >
-          {busy ? "Saving…" : liability ? "Save" : "Add"}
+          {busy ? t.common.saving : liability ? t.common.save : t.assets.add}
         </button>
         {onCancel && (
           <button type="button" className="btn-ghost" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t.common.cancel}
           </button>
         )}
       </div>
@@ -151,16 +161,18 @@ export default function AssetManager({
   initialLabel?: string;
 }) {
   const router = useRouter();
+  const { locale, intl, dates, t } = useAppText();
+  const money = (amount: number) => formatMoney(amount, currency, intl);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingLiabilityId, setEditingLiabilityId] = useState<string | null>(null);
   const prices = { goldPricePerGram, silverPricePerGram };
 
   async function remove(kind: "assets" | "liabilities", id: string, label: string) {
-    const what = kind === "assets" ? "from what you own" : "debt";
-    if (!window.confirm(`Remove “${label}” ${what}?`)) return;
+    const question = kind === "assets" ? t.assets.removeAsset : t.assets.removeDebt;
+    if (!window.confirm(fmt(question, { label }))) return;
     setError(null);
-    const res = await sendJson(`/api/${kind}/${id}`, "DELETE", undefined, `Could not remove “${label}”`);
+    const res = await sendJson(`/api/${kind}/${id}`, "DELETE", undefined, fmt(t.assets.couldNotRemove, { label }));
     if (!res.ok) {
       setError(res.error);
       return;
@@ -179,29 +191,32 @@ export default function AssetManager({
       <section>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-serif text-lg text-ink">
-            Added so far{" "}
-            <span className="text-sm font-normal text-sage">({assets.length})</span>
+            {t.assets.addedSoFar}{" "}
+            <span className="text-sm font-normal text-sage">({new Intl.NumberFormat(intl).format(assets.length)})</span>
           </h2>
           {assets.length > 0 ? (
             <p className="text-sm text-sage nums">
-              {formatMoney(sumCents(assets.map((a) => a.amount)), currency)} in all ·{" "}
-              <span className="text-ink">
-                {formatMoney(sumCents(assets.map((a) => a.amount * a.zakatablePortion)), currency)}
-              </span>{" "}
-              counts for zakat
+              {withParts(t.assets.totals, {
+                total: money(sumCents(assets.map((a) => a.amount))),
+                counts: (
+                  <span className="text-ink">
+                    {money(sumCents(assets.map((a) => a.amount * a.zakatablePortion)))}
+                  </span>
+                ),
+              })}
             </p>
           ) : null}
         </div>
         {assets.length === 0 ? (
           <p className="border border-dashed border-mist p-5 text-sm text-sage">
-            Nothing added yet. Add your savings, cash or gold below.
+            {t.assets.empty}
           </p>
         ) : (
           <ul className="divide-y divide-mist border-y border-mist">
             {assets.map((a) => {
-              const m = categoryForMadhhab(a.category, madhhab);
+              const kindName = categoryWords(t, a.category, madhhab).label;
               const zakatable = a.amount * a.zakatablePortion;
-              const weight = weightNote(a);
+              const weight = weightNote(a, t, intl);
               if (editingId === a.id) {
                 return (
                   <li key={a.id} className="space-y-3 py-4">
@@ -217,23 +232,23 @@ export default function AssetManager({
                       onCancel={() => setEditingId(null)}
                     />
                     <button type="button" className="btn-danger" onClick={() => remove("assets", a.id, a.label)}>
-                      Remove “{a.label}”
+                      {fmt(t.assets.remove, { label: a.label })}
                     </button>
                   </li>
                 );
               }
               // The kind is shown only when the name does not already say it.
-              const kind = m.label.toLowerCase() === a.label.trim().toLowerCase() ? null : m.label;
+              const same = kindName.toLocaleLowerCase(locale) === a.label.trim().toLocaleLowerCase(locale);
               const details = [
-                kind,
+                same ? null : kindName,
                 weight,
-                foreignNote(a),
+                foreignNote(a, intl),
                 a.zakatablePortion < 1
                   ? a.zakatablePortion <= 0
-                    ? "not counted"
-                    : `only ${formatPercent(a.zakatablePortion, 0)} is counted`
+                    ? t.assets.notCounted
+                    : fmt(t.assets.onlyCounted, { percent: formatPercent(a.zakatablePortion, 0, intl) })
                   : null,
-                a.hawlStartDate ? `reminder ${readableDay(a.hawlStartDate)}` : null,
+                a.hawlStartDate ? fmt(t.assets.reminderOn, { date: readableDay(a.hawlStartDate, dates) }) : null,
                 a.note,
               ].filter(Boolean);
               return (
@@ -242,24 +257,24 @@ export default function AssetManager({
                   <button
                     type="button"
                     onClick={() => setEditingId(a.id)}
-                    className="flex min-h-[3.5rem] w-full items-center justify-between gap-4 py-3 text-left transition hover:bg-mist/30"
+                    className="flex min-h-[3.5rem] w-full items-center justify-between gap-4 py-3 text-start transition hover:bg-mist/30"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink">{a.label}</span>
+                      <span className="block truncate font-medium text-ink" dir="auto">{a.label}</span>
                       {details.length > 0 ? (
                         <span className="block text-xs text-sage">{details.join(" · ")}</span>
                       ) : null}
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className="text-right">
-                        <span className="block font-medium text-ink nums">{formatMoney(a.amount, currency)}</span>
+                      <span className="text-end">
+                        <span className="block font-medium text-ink nums">{money(a.amount)}</span>
                         {a.zakatablePortion < 1 && (
                           <span className="block text-xs text-brassDeep nums">
-                            {formatMoney(zakatable, currency)} counted
+                            {fmt(t.assets.counted, { amount: money(zakatable) })}
                           </span>
                         )}
                       </span>
-                      <span className="text-sm text-pine">Edit</span>
+                      <span className="text-sm text-pine">{t.assets.edit}</span>
                     </span>
                   </button>
                 </li>
@@ -271,16 +286,18 @@ export default function AssetManager({
 
       {assets.some((a) => a.category === "receivables") ? (
         <p className="text-sm text-sage">
-          Someone cannot pay you back?{" "}
-          <Link href="/tools/forgive" className="text-pine underline underline-offset-2">
-            Forgive the debt
-          </Link>
-          , and it stops counting for zakat.
+          {withParts(t.assets.forgive, {
+            link: (
+              <Link href="/tools/forgive" className="text-pine underline underline-offset-2">
+                {t.assets.forgiveLink}
+              </Link>
+            ),
+          })}
         </p>
       ) : null}
 
       <section className="card p-5">
-        <h2 className="font-serif text-lg text-ink">Add something you own</h2>
+        <h2 className="font-serif text-lg text-ink">{t.assets.addTitle}</h2>
         <div className="mt-4">
           <AssetForm
             currency={currency}
@@ -294,15 +311,14 @@ export default function AssetManager({
       </section>
 
       <section id="debts" className="scroll-mt-20">
-        <h2 className="mb-1 font-serif text-lg text-ink">Debts you owe</h2>
+        <h2 className="mb-1 font-serif text-lg text-ink">{t.assets.debtsTitle}</h2>
         <p className="mb-2 text-sm text-sage">
-          Bills and payments due soon are taken off what counts.
+          {t.assets.debtsIntro}
         </p>
         <details className="mb-4 text-sm text-sage">
-          <summary className="text-pine">A long loan, like a mortgage?</summary>
+          <summary className="text-pine">{t.assets.longLoan}</summary>
           <p className="mt-1">
-            Scholars differ on long loans. Many take off only this month’s
-            payment. Untick “Take it off” for the rest if that is what you follow.
+            {fmt(t.assets.longLoanBody, { takeOff: t.assets.takeOff })}
           </p>
         </details>
 
@@ -323,7 +339,7 @@ export default function AssetManager({
                       onCancel={() => setEditingLiabilityId(null)}
                     />
                     <button type="button" className="btn-danger" onClick={() => remove("liabilities", l.id, l.label)}>
-                      Remove “{l.label}”
+                      {fmt(t.assets.remove, { label: l.label })}
                     </button>
                   </li>
                 );
@@ -333,18 +349,18 @@ export default function AssetManager({
                   <button
                     type="button"
                     onClick={() => setEditingLiabilityId(l.id)}
-                    className="flex min-h-[3.5rem] w-full items-center justify-between gap-4 py-3 text-left transition hover:bg-mist/30"
+                    className="flex min-h-[3.5rem] w-full items-center justify-between gap-4 py-3 text-start transition hover:bg-mist/30"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink">{l.label}</span>
-                      <span className="block text-xs text-sage">{l.deductible ? "Taken off" : "Not taken off"}</span>
+                      <span className="block truncate font-medium text-ink" dir="auto">{l.label}</span>
+                      <span className="block text-xs text-sage">{l.deductible ? t.assets.takenOff : t.assets.notTakenOff}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
                       <span className={"font-medium nums " + (l.deductible ? "text-danger" : "text-sage")}>
                         {l.deductible ? "−" : ""}
-                        {formatMoney(l.amount, currency)}
+                        {money(l.amount)}
                       </span>
-                      <span className="text-sm text-pine">Edit</span>
+                      <span className="text-sm text-pine">{t.assets.edit}</span>
                     </span>
                   </button>
                 </li>
@@ -354,7 +370,10 @@ export default function AssetManager({
         )}
       </section>
 
-      <AssetImport currency={currency} madhhab={madhhab} />
+      {/* Importing a spreadsheet is not translated yet. */}
+      <InEnglish>
+        <AssetImport currency={currency} madhhab={madhhab} />
+      </InEnglish>
     </div>
   );
 }

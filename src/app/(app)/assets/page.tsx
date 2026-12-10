@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { assets, liabilities } from "@/db/schema";
 import { getCurrentUser, getUserSettings } from "@/lib/session";
+import { accountText, ledgerLabels } from "@/lib/account-locale";
 import { isDemoUser } from "@/lib/demo";
 import { parseMadhhab } from "@/lib/madhhab";
 import { CATEGORIES } from "@/lib/categories";
@@ -15,6 +16,7 @@ export default async function AssetsPage({
 }) {
   const user = (await getCurrentUser())!;
   const settings = await getUserSettings(user.id);
+  const { locale, t } = await accountText(settings.locale);
   const params = await searchParams;
   const initialCategory =
     params.category && Object.hasOwn(CATEGORIES, params.category)
@@ -30,11 +32,11 @@ export default async function AssetsPage({
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-3xl text-ink">What you own</h1>
-        <p className="mt-2 text-base text-sage">Savings, cash, gold, and the debts you owe, as they are today.</p>
+        <h1 className="font-serif text-3xl text-ink">{t.assets.title}</h1>
+        <p className="mt-2 text-base text-sage">{t.assets.intro}</p>
       </header>
 
-      {isDemoUser(user) ? null : <FromThisPhone currency={settings.currency} />}
+      {isDemoUser(user) ? null : <FromThisPhone currency={settings.currency} labels={ledgerLabels(locale)} />}
 
       <AssetManager
         key={`${initialCategory ?? "default"}-${initialLabel ?? ""}`}

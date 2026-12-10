@@ -1,8 +1,11 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { CATEGORY_LIST } from "@/lib/categories";
+import { MADHHABS, categoryForMadhhab } from "@/lib/madhhab";
 import { LOCALES } from "../config";
 import en from "./en";
+import { categoryWords } from "./formats";
 import { appMessagesFor } from "./index";
 
 /** Every string in a message tree, by its path. */
@@ -69,5 +72,23 @@ describe("the account's words", () => {
     const code = files.map((f) => readFileSync(f, "utf8")).join("\n");
     const missing = Object.keys(en.errors).filter((key) => !code.includes(key));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("the kinds of holding", () => {
+  it("are named and explained in English as the app's own lists say", () => {
+    for (const { key } of CATEGORY_LIST) {
+      for (const madhhab of MADHHABS) {
+        const meta = categoryForMadhhab(key, madhhab);
+        expect(categoryWords(en, key, madhhab)).toEqual({ label: meta.label, note: meta.note });
+      }
+    }
+  });
+
+  it("fall back to Something else for a kind the account does not know", () => {
+    for (const locale of LOCALES) {
+      const t = appMessagesFor(locale);
+      expect(categoryWords(t, "not-a-kind").label).toBe(t.assets.categories.other);
+    }
   });
 });

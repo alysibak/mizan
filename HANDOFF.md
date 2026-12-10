@@ -172,8 +172,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   An account made from a page in another language keeps it
   (`settings.locale`, migration 0018); until one is saved, the language this
   device last read decides (the `mizan-lang` cookie, set by the translated
-  public pages). Sign in, sign up, the password reset, setup, the menus and
-  Settings' language choice are translated. Settings changes the language
+  public pages). Sign in, sign up, the password reset, setup, the menus,
+  Home, What I own and Settings' language choice are translated (What I
+  own's spreadsheet import is still English). The kinds of holding are
+  named in `t.assets` through `categoryWords`; their English must match
+  `categories.ts` and `madhhab.ts`, which a test checks. Settings changes the language
   for every device; the demo changes it for that browser only. Server pages
   use `appMessagesFor`, client parts `useAppText()`, which also formats money
   and dates for the language. A part not yet translated sits inside
@@ -199,9 +202,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    account's words (`src/i18n/app`), and the number words in
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
-2. **Translate the rest of the signed-in app and the free tools.** Home,
-   What I own, Zakat and Give come next: each has a `layout.tsx` that wraps
-   it in `InEnglish` until it is translated; delete that file when it is.
+2. **Translate the rest of the signed-in app and the free tools.** Zakat
+   and Give come next: each has a `layout.tsx` that wraps it in `InEnglish`
+   until it is translated; delete that file when it is.
    Then the rest of Settings, the statement, the tools page and the mosque
    desk. The free tools outside the account are English only; footer links
    say so in each language, and the Menu lists them on English pages only.

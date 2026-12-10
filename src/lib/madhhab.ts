@@ -33,17 +33,18 @@ type Override = Partial<
   Pick<CategoryMeta, "defaultZakatablePortion" | "portionEditable" | "note">
 >;
 
-/** Shared modern estimates — not attributed to a classical school. */
+/**
+ * Shared modern estimates — not attributed to a classical school. Their notes
+ * (in categories.ts) say so in plain words.
+ */
 const MODERN_ESTIMATES: Partial<Record<CategoryKey, Override>> = {
   stocks_longterm: {
     defaultZakatablePortion: 0.25,
     portionEditable: true,
-    note: "Modern estimate: many advisers count roughly 25–40% of long-term share value as a stand-in for underlying zakatable assets. This is not classical madhhab “stock law.” Prefer your fund’s published zakatable % or a scholar’s method.",
   },
   pension: {
     defaultZakatablePortion: 0.25,
     portionEditable: true,
-    note: "Modern estimate. Access and structure matter more than school label. Inaccessible funds are often deferred until withdrawal — set the portion to the ruling you follow.",
   },
 };
 
@@ -51,7 +52,6 @@ const JEWELLERY: Record<Madhhab, Override> = {
   general: {
     defaultZakatablePortion: 0,
     portionEditable: true,
-    note: "Schools differ on jewellery worn for adornment. Default is not counted. Pick a school below or set the portion yourself after asking someone of knowledge.",
   },
   hanafi: {
     defaultZakatablePortion: 1,

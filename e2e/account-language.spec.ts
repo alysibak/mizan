@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import ur from "../src/i18n/app/ur";
 import fr from "../src/i18n/app/fr";
 import en from "../src/i18n/app/en";
+import { fmt } from "../src/i18n/config";
 import {
   PASSWORD,
   asNewVisitor,
@@ -11,6 +12,12 @@ import {
   untilInteractive,
   watchConsole,
 } from "./helpers";
+
+/** A line made from a template, whatever the figures in it. */
+function lineOf(template: string): RegExp {
+  const parts = template.split(/\{\w+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(parts.join(".+"));
+}
 
 /** The language this device last read Mizan in, once the page has noted it. */
 async function lastRead(page: Page, locale: string) {
@@ -73,12 +80,37 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.locator(".in-english")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
-  // A page not yet translated says so, and reads left to right.
+  // What I own is in Urdu too: a bank balance added, named by its kind, and
+  // taken out again after a question in Urdu.
   await page.getByRole("link", { name: ur.nav.assets }).first().click();
   await page.waitForURL(/\/assets/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.assets.title);
+  await expect(page.getByText(ur.assets.empty)).toBeVisible();
+  await page.getByRole("button", { name: ur.assets.categories.bank }).click();
+  await page.fill("#asset-new-label", "میری بچت");
+  await page.fill("#asset-new-amount", "5000");
+  // (The debts form below has its own "add" button, the same word in Urdu.)
+  const addForm = page.locator("form", { has: page.locator("#asset-new-label") });
+  await addForm.getByRole("button", { name: ur.assets.addIt }).click();
+  const row = page.getByRole("button", { name: /میری بچت/ });
+  await expect(row).toContainText(ur.assets.categories.bank);
+  await expect(row).toContainText(ur.assets.edit);
+  await expect(page.getByText(lineOf(ur.assets.totals))).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await row.click();
+  let asked = "";
+  page.once("dialog", (dialog) => {
+    asked = dialog.message();
+    void dialog.accept();
+  });
+  await page.getByRole("button", { name: fmt(ur.assets.remove, { label: "میری بچت" }) }).click();
+  await expect(page.getByText(ur.assets.empty)).toBeVisible();
+  expect(asked).toBe(fmt(ur.assets.removeAsset, { label: "میری بچت" }));
+
+  // The one part not translated yet, bringing in a spreadsheet, says so and
+  // reads left to right.
   await expect(page.getByText(ur.common.englishOnly)).toBeVisible();
   await expect(page.locator(".in-english").first()).toHaveAttribute("dir", "ltr");
-  await expectNoHorizontalScroll(page);
 
   // Settings: the language, found by its own name, changed with one tap.
   await page.goto("/settings");
