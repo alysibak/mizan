@@ -14,7 +14,7 @@ export default async function AboutFrame({ children }: { children: React.ReactNo
     const settings = await getUserSettings(user.id);
     if (settings.setupComplete) {
       return (
-        <AppShell user={user} settings={settings}>
+        <AppShell user={user} settings={settings} english>
           <article>{children}</article>
         </AppShell>
       );

@@ -351,7 +351,10 @@ work.
   browser (or earlier choice) prefers another language is offered the page in
   it, in that language. Arabic and Urdu are right to left with an
   Arabic-script face, and amounts typed in Arabic-Indic digits work. Every page
-  links its translations for search engines.
+  links its translations for search engines. An account made from a page in
+  another language keeps that language on every phone and computer: signing
+  in, setup and the menus read in it, and Settings changes it. Parts of the
+  account not yet translated say so, in that language, and show in English.
 - **Nisab today** (`/nisab`, `/nisab/{currency}`). Today's silver and gold
   thresholds in every currency, refreshed hourly, each with a link that opens
   the calculator in that currency. A shared nisab link previews that day's
@@ -533,7 +536,8 @@ src/
   proxy.ts             redirects, cross-site write refusal, body-size limit
   instrumentation.ts   one structured log line per server error
   db/                  schema, client, demo seed
-  i18n/                languages: config, and one typed message file each
+  i18n/                languages: config, and one typed message file each;
+                       app/ holds the signed-in account's words
   content/             answers, evidence, guides and good deeds, as data
   lib/
     zakat.ts           calculation engine (pure)
@@ -571,7 +575,7 @@ src/
     api/               JSON routes; account routes are scoped to the
                        signed-in user, move/ and metals/ need no account
   components/          app components; public/ holds the public pages' parts
-drizzle/               SQL migrations (0000…0013)
+drizzle/               SQL migrations (0000…0018)
 e2e/                   Playwright: yearly cycle, public pages, languages,
                        tools, navigation, My zakat, email, two-step sign-in,
                        accessibility

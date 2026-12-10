@@ -8,6 +8,7 @@ import { hashPassword, createSession } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/session";
 import { LIMITS, overLimit, tooManyRequests } from "@/lib/rate-limit";
 import { errorJson, readJson } from "@/lib/api";
+import { deviceLocale } from "@/lib/account-locale";
 
 const TAKEN = "An account with this email already exists";
 
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
         userId,
         ...DEFAULT_SETTINGS,
         setupComplete: false,
+        // The language they were reading Mizan in.
+        locale: await deviceLocale(),
       }),
     ]);
   } catch (err) {

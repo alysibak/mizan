@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import { countStep, track } from "@/lib/analytics";
 import PasswordField from "@/components/PasswordField";
+import { useAppText, withParts } from "@/components/AppText";
 
 /**
  * `afterGoogle`: the form sits under "Continue with Google", folded, so the
@@ -13,6 +14,7 @@ import PasswordField from "@/components/PasswordField";
  */
 export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: boolean }) {
   const router = useRouter();
+  const { t } = useAppText();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -29,7 +31,7 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
         email: form.get("email"),
         password: form.get("password"),
       },
-      "Could not create your account",
+      t.register.failed,
     );
     if (res.ok) {
       track("Signup");
@@ -47,7 +49,7 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
       <form onSubmit={onSubmit} className={(afterGoogle ? "mt-4 " : "mt-8 ") + "space-y-4"}>
         <div>
           <label className="label mb-1.5" htmlFor="name">
-            Name
+            {t.register.name}
           </label>
           <input
             id="name"
@@ -61,7 +63,7 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
         </div>
         <div>
           <label className="label mb-1.5" htmlFor="email">
-            Email
+            {t.register.email}
           </label>
           <input
             id="email"
@@ -75,7 +77,7 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
         </div>
         <div>
           <label className="label mb-1.5" htmlFor="password">
-            Password
+            {t.register.password}
           </label>
           <PasswordField
             id="password"
@@ -86,7 +88,7 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
             maxLength={72}
             className="field"
           />
-          <p className="mt-1.5 text-xs text-sage">At least 8 characters.</p>
+          <p className="mt-1.5 text-xs text-sage">{t.register.atLeast}</p>
         </div>
 
         {error && (
@@ -96,26 +98,29 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
         )}
 
         <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-          {busy ? "Making it…" : "Make my account"}
+          {busy ? t.register.making : t.register.make}
         </button>
         <p className="text-xs leading-relaxed text-sage">
-          By creating an account you agree to the{" "}
-          <Link href="/terms" className="text-pine underline-offset-2 hover:underline">
-            terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-pine underline-offset-2 hover:underline">
-            privacy policy
-          </Link>
-          .
+          {withParts(t.register.agree, {
+            terms: (
+              <Link href="/terms" className="text-pine underline-offset-2 hover:underline">
+                {t.register.terms}
+              </Link>
+            ),
+            privacy: (
+              <Link href="/privacy" className="text-pine underline-offset-2 hover:underline">
+                {t.register.privacyPolicy}
+              </Link>
+            ),
+          })}
         </p>
       </form>
 
       {afterGoogle ? null : (
         <p className="mt-6 text-sm text-sage">
-          Already have an account?{" "}
+          {t.register.already}{" "}
           <Link href="/login" className="text-pine underline-offset-2 hover:underline">
-            Sign in
+            {t.register.signIn}
           </Link>
         </p>
       )}

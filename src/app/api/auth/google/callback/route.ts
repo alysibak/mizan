@@ -21,6 +21,7 @@ import { LIMITS, overLimit } from "@/lib/rate-limit";
 import { safeNextPath } from "@/lib/redirect";
 import { siteUrl } from "@/lib/site";
 import { DEFAULT_SETTINGS } from "@/lib/session";
+import { deviceLocale } from "@/lib/account-locale";
 import { CHALLENGE_MINUTES } from "@/lib/totp";
 
 function readStart(raw: string | undefined): GoogleStart | null {
@@ -125,7 +126,7 @@ async function accountFor(who: GoogleIdentity): Promise<Found | "taken"> {
       emailVerifiedAt: now,
       lastLoginAt: now,
     }),
-    db.insert(settings).values({ userId, ...DEFAULT_SETTINGS, setupComplete: false }),
+    db.insert(settings).values({ userId, ...DEFAULT_SETTINGS, setupComplete: false, locale: await deviceLocale() }),
   ]);
   const [created] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   if (!created) throw new Error("The new account could not be read back");

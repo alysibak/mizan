@@ -4,24 +4,30 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNextPath } from "@/lib/redirect";
+import { inAccountLanguage, OFFLINE } from "@/lib/client-fetch";
 import GoogleButton, { OrEmail } from "@/components/GoogleButton";
 import PasswordField from "@/components/PasswordField";
+import { useAppText, withParts } from "@/components/AppText";
+import type { AppMessages } from "@/i18n/app/en";
 
 /** Why a sign-in with Google came back here instead of signing in. */
-const GOOGLE_TROUBLE: Record<string, string> = {
-  failed: "Could not sign in with Google. Try again, or use your email.",
-  taken: "This email is joined to a different Google account. Sign in with your email and password.",
-  busy: "Too many tries. Wait a few minutes, then try again.",
-};
+function googleTrouble(reason: string | null, t: AppMessages): string | null {
+  if (reason === "failed") return t.login.googleFailed;
+  if (reason === "taken") return t.login.googleTaken;
+  if (reason === "busy") return t.login.googleBusy;
+  return null;
+}
 
 /** `google`: this server offers "Continue with Google". */
 export default function LoginForm({ google = false }: { google?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
+  const { t } = useAppText();
   const next = safeNextPath(params.get("next"));
   const [error, setError] = useState<string | null>(null);
   // Why Google sent them back, shown above everything else on the page.
-  const [googleTrouble] = useState<string | null>(() => GOOGLE_TROUBLE[params.get("google") ?? ""] ?? null);
+  const [googleReason] = useState<string | null>(() => params.get("google"));
+  const trouble = googleTrouble(googleReason, t);
   const [busy, setBusy] = useState(false);
   // Set once the password (or Google) is right and the account has two-step
   // sign-in. Google's way back carries it in the address.
@@ -49,7 +55,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
       body: JSON.stringify({ ticket, code: form.get("code") }),
     }).catch(() => null);
     if (!res) {
-      setError("Could not reach Mizan. Check your connection and try again.");
+      setError(inAccountLanguage(OFFLINE));
       setBusy(false);
       return;
     }
@@ -59,7 +65,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
       return;
     }
     const data = await res.json().catch(() => ({}));
-    setError(data.error || "Could not sign in");
+    setError(data.error ? inAccountLanguage(data.error) : t.login.failed);
     setBusy(false);
     // An expired ticket means starting over from the password.
     if (data.restart) setTicket(null);
@@ -79,7 +85,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
       }),
     }).catch(() => null);
     if (!res) {
-      setError("Could not reach Mizan. Check your connection and try again.");
+      setError(inAccountLanguage(OFFLINE));
       setBusy(false);
       return;
     }
@@ -94,7 +100,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
       router.refresh();
     } else {
       const data = await res.json().catch(() => ({}));
-      setError(data.error || "Could not sign in");
+      setError(data.error ? inAccountLanguage(data.error) : t.login.failed);
       setBusy(false);
     }
   }
@@ -104,7 +110,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
       <form onSubmit={onCode} className="mt-8 space-y-4">
         <div>
           <label className="label mb-1.5" htmlFor="code">
-            Code from your authenticator app
+            {t.login.code}
           </label>
           <input
             id="code"
@@ -127,14 +133,16 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
           </p>
         )}
         <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-          {busy ? "Checking…" : "Sign in"}
+          {busy ? t.login.checking : t.login.signIn}
         </button>
         <p className="text-sm text-sage">
-          Lost the phone with your app?{" "}
-          <Link href="/forgot" className="text-pine underline-offset-2 hover:underline">
-            Use your recovery code
-          </Link>
-          .
+          {withParts(t.login.lostPhone, {
+            link: (
+              <Link href="/forgot" className="text-pine underline-offset-2 hover:underline">
+                {t.login.useRecovery}
+              </Link>
+            ),
+          })}
         </p>
       </form>
     );
@@ -144,27 +152,27 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
     <>
       {justReset ? (
         <p className="mt-6 border border-pine/30 bg-pine/5 px-3 py-2 text-sm text-ink" role="status">
-          Password changed. Sign in with it and the code from your authenticator app.
+          {t.login.justReset}
         </p>
       ) : null}
-      {googleTrouble ? (
+      {trouble ? (
         <p
           className="mt-6 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-base text-danger"
           role="alert"
         >
-          {googleTrouble}
+          {trouble}
         </p>
       ) : null}
       {google ? (
         <div className="mt-8">
-          <GoogleButton next={params.get("next")} />
-          <OrEmail />
+          <GoogleButton next={params.get("next")} label={t.login.google} />
+          <OrEmail label={t.login.orEmail} />
         </div>
       ) : null}
       <form onSubmit={onSubmit} className={(google ? "" : "mt-8 ") + "space-y-4"}>
         <div>
           <label className="label mb-1.5" htmlFor="email">
-            Email
+            {t.login.email}
           </label>
           <input
             id="email"
@@ -178,7 +186,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
         </div>
         <div>
           <label className="label mb-1.5" htmlFor="password">
-            Password
+            {t.login.password}
           </label>
           <PasswordField
             id="password"
@@ -199,16 +207,16 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
         )}
 
         <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? t.login.signingIn : t.login.signIn}
         </button>
       </form>
 
       <p className="mt-4 flex flex-wrap justify-between gap-2 text-sm">
         <Link href="/forgot" className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline">
-          Forgot your password?
+          {t.login.forgot}
         </Link>
         <Link href="/register" className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline">
-          New here? Make an account
+          {t.login.newHere}
         </Link>
       </p>
     </>

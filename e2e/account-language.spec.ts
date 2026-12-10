@@ -1,0 +1,129 @@
+import { test, expect, type Page } from "@playwright/test";
+import ur from "../src/i18n/app/ur";
+import fr from "../src/i18n/app/fr";
+import en from "../src/i18n/app/en";
+import {
+  PASSWORD,
+  asNewVisitor,
+  expectNoHorizontalScroll,
+  setPrices,
+  uniqueEmail,
+  untilInteractive,
+  watchConsole,
+} from "./helpers";
+
+/** The language this device last read Mizan in, once the page has noted it. */
+async function lastRead(page: Page, locale: string) {
+  await expect
+    .poll(async () => (await page.context().cookies()).find((c) => c.name === "mizan-lang")?.value)
+    .toBe(locale);
+}
+
+test("an account opened from an Urdu page is in Urdu, and Settings changes it everywhere", async ({
+  page,
+}) => {
+  const errors = watchConsole(page);
+  const email = uniqueEmail("urdu");
+  await asNewVisitor(page);
+  // Today's prices, as the free source would give them.
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({
+      json: {
+        currency: "CAD",
+        goldPricePerGram: 120,
+        silverPricePerGram: 1.5,
+        asOf: "2026-12-01T12:00:00.000Z",
+        source: "test prices",
+      },
+    }),
+  );
+
+  // Read Mizan in Urdu, then make an account.
+  await page.goto("/ur");
+  await lastRead(page, "ur");
+  await page.goto("/register");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.register.title);
+  await page.fill("#name", "Amina Test");
+  await page.fill("#email", email);
+  await page.fill("#password", PASSWORD);
+  await page.click("button[type=submit]");
+  await page.waitForURL("**/begin");
+
+  // Setup, in Urdu.
+  await expect(page.locator("html")).toHaveAttribute("lang", "ur");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Amina");
+  await page.click("#change-currency");
+  await page.selectOption("#currency", "CAD");
+  await setPrices(page, "120", "1.5");
+  await page.getByRole("button", { name: ur.common.continue }).click();
+  await page.getByRole("button", { name: ur.begin.skip }).click();
+  await page.waitForURL(/\/dashboard/);
+
+  // The frame is in Urdu, right to left; a page not yet translated says so
+  // and reads left to right.
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("link", { name: ur.nav.assets }).first()).toBeVisible();
+  await expect(page.getByText(ur.common.englishOnly)).toBeVisible();
+  await expect(page.locator(".in-english").first()).toHaveAttribute("dir", "ltr");
+  await expectNoHorizontalScroll(page);
+
+  // Settings: the language, found by its own name, changed with one tap.
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.settings.title);
+  await page.locator("#language summary").click();
+  await page.getByRole("button", { name: "Français" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.settings.title);
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+
+  // Saved with the account: a device that has never read Mizan in French
+  // signs in to French.
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.login.title);
+  await page.fill("#email", email);
+  await page.fill("#password", PASSWORD);
+  await page.click("button[type=submit]");
+  await page.waitForURL(/\/dashboard/);
+  await expect(page.getByRole("link", { name: fr.nav.assets }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the server's refusals come back in the page's language", async ({ page }) => {
+  await asNewVisitor(page);
+  await page.goto("/ur");
+  await lastRead(page, "ur");
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.login.title);
+  await page.fill("#email", uniqueEmail("nobody"));
+  await page.fill("#password", "not-the-password");
+  await page.click("button[type=submit]");
+  await expect(page.getByText(ur.errors["Email or password is incorrect"])).toBeVisible();
+});
+
+test("signing in follows the language last read, and can be changed there", async ({ page }) => {
+  await asNewVisitor(page);
+  // An English page that exists in every language means English was chosen…
+  await page.goto("/ur");
+  await lastRead(page, "ur");
+  await page.goto("/calculator");
+  await lastRead(page, "en");
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.login.title);
+
+  // …an English-only tool does not.
+  await page.goto("/ur");
+  await lastRead(page, "ur");
+  await page.goto("/family");
+  await untilInteractive(page, "header summary");
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.login.title);
+
+  // Someone who cannot read Urdu finds English by its own name.
+  await page.locator("summary", { hasText: "اردو" }).click();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.login.title);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).not.toHaveAttribute("dir", "rtl");
+});

@@ -109,6 +109,9 @@ export const settings = sqliteTable(
     // The last reminder sent, as "<due day>:week" or "<due day>:day", so a
     // daily run sends each one once.
     reminderSentFor: text("reminder_sent_for"),
+    // The account's language (one of LOCALES). Null until chosen: the
+    // language last read on this device is used meanwhile.
+    locale: text("locale"),
     // The column is named created_at for historical reasons; it holds the time
     // of the last settings save.
     updatedAt: text("created_at")

@@ -284,6 +284,20 @@
   .script-bengali .label {
     font-size: 0.85rem;
   }
+  /* A part of an Arabic or Urdu account page still in English keeps Latin
+     type and spacing. */
+  :is(.script-arabic, .script-urdu) .in-english {
+    font-family: var(--font-source), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  :is(.script-arabic, .script-urdu) .in-english .font-serif {
+    font-family: var(--font-literata), Georgia, serif;
+  }
+  .script-urdu
+    .in-english
+    :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl, .text-3xl, .leading-snug, .leading-normal, .leading-relaxed) {
+    line-height: 1.5;
+  }
 }
 
 /* The mosque poster and the worksheet print on their own A4 sheet; other pages keep the printer's paper. */

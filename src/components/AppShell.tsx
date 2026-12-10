@@ -9,57 +9,70 @@ import MobileTabBar from "@/components/MobileTabBar";
 import AppFooter from "@/components/AppFooter";
 import type { MenuProps } from "@/components/SiteMenu";
 import { siteDirectory } from "@/lib/site-directory";
+import { accountLocale } from "@/lib/account-locale";
 import { messagesFor } from "@/i18n/messages";
+import { appMessagesFor } from "@/i18n/app";
+import { localePath } from "@/i18n/config";
+import LanguageFrame from "@/components/LanguageFrame";
+import { AppText, InEnglish } from "@/components/AppText";
 
 /**
- * The signed-in frame: sidebar, phone header and tab bar. The app's own pages
- * sit in it, and so do the about pages (privacy, terms, method, what is
- * verified) when a signed-in person opens them.
+ * The signed-in frame: sidebar, phone header and tab bar, in the account's
+ * language. The app's own pages sit in it, and so do the about pages
+ * (privacy, terms, method, what is verified) when a signed-in person opens
+ * them: those are in English only, so `english` marks them as such.
  */
-export default function AppShell({
+export default async function AppShell({
   user,
   settings,
+  english = false,
   children,
 }: {
   user: User;
   settings: Settings;
+  english?: boolean;
   children: React.ReactNode;
 }) {
   const admin = isAdmin(user);
   const demo = isDemoUser(user);
+  const locale = await accountLocale(settings.locale);
   // The whole of Mizan stays one tap away once signed in, through the same
-  // Menu the public pages have. The account is in English.
-  const en = messagesFor("en");
+  // Menu the public pages have.
+  const m = messagesFor(locale);
   const menu: MenuProps = {
-    labels: { open: en.common.menu.open, close: en.common.menu.close },
-    groups: siteDirectory("en", { account: true }),
-    search: { action: "/ask", label: en.ask.searchLabel, placeholder: en.ask.placeholder, button: en.ask.nav },
-    largerText: en.common.largerText,
-    report: { href: "/report", label: en.common.report.nav },
+    labels: { open: m.common.menu.open, close: m.common.menu.close },
+    groups: siteDirectory(locale, { account: true }),
+    search: { action: localePath(locale, "/ask"), label: m.ask.searchLabel, placeholder: m.ask.placeholder, button: m.ask.nav },
+    largerText: m.common.largerText,
+    report: { href: "/report", label: m.common.report.nav },
   };
 
   return (
-    <div className="md:flex">
-      {/* The shared demo is read-only, time zone included. */}
-      {demo ? null : <TimezoneSync saved={settings.timezone} />}
-      <div className="print:hidden">
-        <Nav name={user.name} isAdmin={admin} menu={menu} />
-      </div>
-      <div className="flex min-h-[100dvh] w-full flex-col">
-        <div className="print:hidden">
-          <MobileHeader isAdmin={admin} menu={menu} />
-        </div>
-        <main className="flex-1 px-5 pb-28 pt-5 md:px-10 md:py-10 print:p-0">
-          <div className="mx-auto max-w-3xl">
-            {demo ? <DemoBanner /> : null}
-            {children}
-            <AppFooter />
+    <LanguageFrame locale={locale}>
+      <AppText locale={locale} t={appMessagesFor(locale)}>
+        <div className="md:flex">
+          {/* The shared demo is read-only, time zone included. */}
+          {demo ? null : <TimezoneSync saved={settings.timezone} />}
+          <div className="print:hidden">
+            <Nav name={user.name} isAdmin={admin} menu={menu} />
           </div>
-        </main>
-        <div className="print:hidden">
-          <MobileTabBar />
+          <div className="flex min-h-[100dvh] w-full flex-col">
+            <div className="print:hidden">
+              <MobileHeader isAdmin={admin} menu={menu} />
+            </div>
+            <main className="flex-1 px-5 pb-28 pt-5 md:px-10 md:py-10 print:p-0">
+              <div className="mx-auto max-w-3xl">
+                {demo ? <DemoBanner /> : null}
+                {english ? <InEnglish>{children}</InEnglish> : children}
+                <AppFooter locale={locale} />
+              </div>
+            </main>
+            <div className="print:hidden">
+              <MobileTabBar />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </AppText>
+    </LanguageFrame>
   );
 }

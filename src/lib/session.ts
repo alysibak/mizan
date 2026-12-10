@@ -45,6 +45,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, "userId" | "updatedAt"> = {
   calendarTokenHash: null,
   emailReminders: false,
   reminderSentFor: null,
+  locale: null,
 };
 
 export async function getUserSettings(userId: string): Promise<Settings> {

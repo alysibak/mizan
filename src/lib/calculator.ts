@@ -530,14 +530,21 @@ export interface LedgerCarryOver {
   liabilities: { label: string; amount: number; deductible: true }[];
 }
 
+/** What the lines are called in the account's language; English where left out. */
+export interface LedgerLabels {
+  fields?: Partial<Record<CalcFieldKey, string>>;
+  debts?: string;
+}
+
 /** The draft as ledger rows, for bringing it into a new account. */
-export function draftToLedger(draft: CalcDraft): LedgerCarryOver {
+export function draftToLedger(draft: CalcDraft, labels: LedgerLabels = {}): LedgerCarryOver {
   return {
     currency: draft.currency,
     prices: draftPrices(draft),
     assets: draftLines(draft).map((l) => ({
       category: l.category,
-      label: l.label,
+      // A registered account keeps its own name (RRSP, 401(k)…).
+      label: (l.key !== "account" && labels.fields?.[l.key]) || l.label,
       amount: l.amount,
       zakatablePortion: l.zakatablePortion,
       ...(l.grams && l.metal
@@ -548,7 +555,7 @@ export function draftToLedger(draft: CalcDraft): LedgerCarryOver {
       parseAmount(draft.debts, draft.decimal) > 0
         ? [
             {
-              label: "Debts due now",
+              label: labels.debts || "Debts due now",
               amount: toCents(parseAmount(draft.debts, draft.decimal)),
               deductible: true,
             },

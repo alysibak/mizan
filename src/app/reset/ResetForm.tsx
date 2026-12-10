@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
+import { useAppText } from "@/components/AppText";
 
 export default function ResetForm({ token }: { token: string }) {
   const router = useRouter();
+  const { t } = useAppText();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -14,7 +16,7 @@ export default function ResetForm({ token }: { token: string }) {
     setError(null);
     const form = new FormData(e.currentTarget);
     if (form.get("newPassword") !== form.get("confirmPassword")) {
-      setError("The new passwords do not match.");
+      setError(t.reset.noMatch);
       return;
     }
     setBusy(true);
@@ -22,7 +24,7 @@ export default function ResetForm({ token }: { token: string }) {
       "/api/auth/reset",
       "POST",
       { token, newPassword: form.get("newPassword") },
-      "Could not reset your password",
+      t.forgot.couldNotReset,
     );
     if (!res.ok) {
       setError(res.error);
@@ -38,7 +40,7 @@ export default function ResetForm({ token }: { token: string }) {
     <form onSubmit={onSubmit} className="mt-8 space-y-4">
       <div>
         <label className="label mb-1.5" htmlFor="newPassword">
-          New password
+          {t.reset.newPassword}
         </label>
         <input
           id="newPassword"
@@ -53,7 +55,7 @@ export default function ResetForm({ token }: { token: string }) {
       </div>
       <div>
         <label className="label mb-1.5" htmlFor="confirmPassword">
-          Confirm new password
+          {t.reset.confirm}
         </label>
         <input
           id="confirmPassword"
@@ -75,7 +77,7 @@ export default function ResetForm({ token }: { token: string }) {
         </p>
       )}
       <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-        {busy ? "Saving…" : "Set new password"}
+        {busy ? t.common.saving : t.reset.set}
       </button>
     </form>
   );

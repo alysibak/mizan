@@ -12,6 +12,8 @@ import { sendJson } from "@/lib/client-fetch";
 import { countStep } from "@/lib/analytics";
 import { readStoredValue, setStoredValue, useHydrated } from "@/lib/client-store";
 import { readableDay } from "@/lib/dates";
+import { fmt } from "@/i18n/config";
+import { plural, useAppText, withParts } from "@/components/AppText";
 import {
   CALC_STORAGE_KEY,
   VISITOR_CURRENCY_KEY,
@@ -22,41 +24,43 @@ import {
   parseDraft,
   type CalcDraft,
   type LedgerCarryOver,
+  type LedgerLabels,
 } from "@/lib/calculator";
 import { MY_KEY, lastZakatDay, parseMy, paymentsTotal } from "@/lib/my-zakat";
-import { HIJRI_MONTHS } from "@/lib/hijri";
 import { IconBank, IconCash, IconCoins, IconGoldBar, IconOwed, IconQuestion } from "@/components/icons";
 
 // Two steps: the zakat day (with the money and today's prices filled in,
 // changeable on the same screen), then what you have.
-const STEPS = ["Your zakat day", "What you have"] as const;
+const STEP_COUNT = 2;
 const STEP_KEY = "mizan-begin-step";
 
-/** What this visitor entered in the public calculator, if anything. */
-function calculatorDraft(): { draft: CalcDraft; ledger: LedgerCarryOver } | null {
+/** What this visitor entered in the public calculator, if anything, as lines named in the account's words. */
+function calculatorDraft(labels: LedgerLabels): { draft: CalcDraft; ledger: LedgerCarryOver } | null {
   const stored = parseDraft(readStoredValue(CALC_STORAGE_KEY));
   if (!stored) return null;
   const draft = stored.decimal ? stored : { ...stored, decimal: decimalMarkFor(navigator.language) };
-  return draftIsEmpty(draft) ? null : { draft, ledger: draftToLedger(draft) };
+  return draftIsEmpty(draft) ? null : { draft, ledger: draftToLedger(draft, labels) };
 }
 
 /** The step to resume at, if setup was left part-way. */
 function resumeStep(): number {
   const n = parseInt(readStoredValue(STEP_KEY) ?? "", 10);
-  return n >= 0 && n < STEPS.length ? n : 0;
+  return n >= 0 && n < STEP_COUNT ? n : 0;
 }
 
 /** The kinds a first holding is picked from, as pictures. */
 const FIRST_KINDS = [
-  { value: "bank", label: "Money in the bank", Icon: IconBank },
-  { value: "cash", label: "Cash in hand", Icon: IconCash },
-  { value: "gold", label: "Gold coins and bars", Icon: IconGoldBar },
-  { value: "silver", label: "Silver coins and bars", Icon: IconCoins },
-  { value: "receivables", label: "Money owed to you", Icon: IconOwed },
-  { value: "other", label: "Something else", Icon: IconQuestion },
+  { value: "bank", Icon: IconBank },
+  { value: "cash", Icon: IconCash },
+  { value: "gold", Icon: IconGoldBar },
+  { value: "silver", Icon: IconCoins },
+  { value: "receivables", Icon: IconOwed },
+  { value: "other", Icon: IconQuestion },
 ] as const;
+type FirstKind = (typeof FIRST_KINDS)[number]["value"];
 
-export default function BeginWizard(props: { name: string; settings: Settings }) {
+/** `labels`: the calculator's lines in the account's language. */
+export default function BeginWizard(props: { name: string; settings: Settings; labels: LedgerLabels }) {
   // The saved step lives in this browser, so mount once hydrated with it as
   // the initial state.
   const hydrated = useHydrated();
@@ -67,11 +71,15 @@ export default function BeginWizard(props: { name: string; settings: Settings })
 function Wizard({
   name,
   settings,
+  labels,
 }: {
   name: string;
   settings: Settings;
+  labels: LedgerLabels;
 }) {
   const router = useRouter();
+  const { t, locale, intl, dates } = useAppText();
+  const money = (n: number, code: string) => formatMoney(n, code, intl);
   const [step, setStep] = useState(resumeStep);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +87,7 @@ function Wizard({
   // Starter placeholders are not real prices, so the fields start empty, or
   // with what the visitor already used in the public calculator.
   const starter = metalsLookLikeDefaults(settings.goldPricePerGram, settings.silverPricePerGram);
-  const [carry] = useState(calculatorDraft);
+  const [carry] = useState(() => calculatorDraft(labels));
   const fromCalc = starter ? carry?.draft : undefined;
   // A new account starts in the visitor's own money: what they chose on the
   // public pages, or their browser's region, never a fixed default.
@@ -120,7 +128,7 @@ function Wizard({
   const [assetAmount, setAssetAmount] = useState("");
   // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
   const voice = useSpokenAmount(".", setAssetAmount);
-  const [assetCategory, setAssetCategory] = useState("bank");
+  const [assetCategory, setAssetCategory] = useState<FirstKind>("bank");
   // Set once the first holding is saved, so retrying a failed finish does
   // not add it twice. The calculator's holdings and debts are tracked apart
   // for the same reason: a retry sends only what has not landed yet.
@@ -145,7 +153,7 @@ function Wizard({
       setupComplete: false,
       ...patch,
     };
-    const res = await sendJson("/api/settings", "PUT", body, "Could not save");
+    const res = await sendJson("/api/settings", "PUT", body, t.common.couldNotSave);
     if (!res.ok) throw new Error(res.error);
   }
 
@@ -182,7 +190,7 @@ function Wizard({
   async function nextFromYear(date: string) {
     if (!pricesKnown) {
       setEditPrices(true);
-      setError("Enter today’s gold and silver prices for a gram, so Mizan knows the minimum (nisab).");
+      setError(t.begin.needPrices);
       return;
     }
     setBusy(true);
@@ -191,7 +199,7 @@ function Wizard({
       await saveSettings({ hawlStartDate: date || null, trustedAckAt: settings.trustedAckAt ?? new Date().toISOString() });
       go(1);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save");
+      setError(e instanceof Error ? e.message : t.common.couldNotSave);
     }
     setBusy(false);
   }
@@ -208,14 +216,14 @@ function Wizard({
             "/api/assets/import",
             "POST",
             { rows: carry.ledger.assets },
-            "Could not bring in your holdings",
+            t.begin.couldNotBringHoldings,
           );
           if (!res.ok) throw new Error(res.error);
           setCarriedAssets(true);
         }
         for (const [i, debt] of carry.ledger.liabilities.entries()) {
           if (i < carriedDebts) continue;
-          const res = await sendJson("/api/liabilities", "POST", debt, "Could not add your debts");
+          const res = await sendJson("/api/liabilities", "POST", debt, t.begin.couldNotAddDebts);
           if (!res.ok) throw new Error(res.error);
           setCarriedDebts(i + 1);
         }
@@ -225,7 +233,7 @@ function Wizard({
             "/api/giving",
             "POST",
             { amount: p.amount, type: "zakat", recipient: p.to || null, date: p.day },
-            "Could not bring in what you have given",
+            t.begin.couldNotBringGiven,
           );
           if (!res.ok) throw new Error(res.error);
           setCarriedPayments(i + 1);
@@ -239,12 +247,12 @@ function Wizard({
       } else if (withAsset === true && !assetSaved) {
         const amount = parseFloat(assetAmount);
         if (!(amount >= 0)) {
-          setError("Enter how much, or tap “Skip for now”.");
+          setError(t.begin.enterHowMuch);
           setBusy(false);
           return;
         }
         // A name is optional: the kind they tapped stands in for it.
-        const label = assetLabel.trim() || FIRST_KINDS.find((k) => k.value === assetCategory)?.label || "Savings";
+        const label = assetLabel.trim() || t.begin.kinds[assetCategory];
         const portion = categoryForMadhhab(assetCategory, madhhab).defaultZakatablePortion;
         const res = await sendJson(
           "/api/assets",
@@ -255,7 +263,7 @@ function Wizard({
             amount,
             zakatablePortion: portion,
           },
-          "Could not add holding",
+          t.begin.couldNotAdd,
         );
         if (!res.ok) throw new Error(res.error);
         setAssetSaved(true);
@@ -269,7 +277,7 @@ function Wizard({
       router.push("/dashboard?welcome=1");
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not finish setup");
+      setError(e instanceof Error ? e.message : t.begin.couldNotFinish);
       setBusy(false);
     }
   }
@@ -281,12 +289,12 @@ function Wizard({
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="font-serif text-3xl text-ink">{name}, let’s set up your account</h1>
-        <p className="mt-2 text-base text-sage">You can change it later.</p>
+        <h1 className="font-serif text-3xl text-ink">{fmt(t.begin.title, { name })}</h1>
+        <p className="mt-2 text-base text-sage">{t.begin.later}</p>
       </header>
 
-      <ol className="flex gap-2" aria-label="Steps">
-        {STEPS.map((label, i) => (
+      <ol className="flex gap-2" aria-label={t.begin.stepsLabel}>
+        {t.begin.steps.map((label, i) => (
           <li
             key={label}
             aria-current={i === step ? "step" : undefined}
@@ -309,7 +317,7 @@ function Wizard({
         <section className="space-y-6">
           <div className="space-y-2 text-base text-sage">
             <p>
-              Amounts in <span className="font-medium text-ink">{currency}</span> ·{" "}
+              {withParts(t.begin.amountsIn, { currency: <span className="font-medium text-ink">{currency}</span> })} ·{" "}
               <button
                 id="change-currency"
                 type="button"
@@ -317,38 +325,44 @@ function Wizard({
                 aria-expanded={pickCurrency}
                 onClick={() => setPickCurrency((p) => !p)}
               >
-                Change
+                {t.common.change}
               </button>
             </p>
             {pickCurrency ? (
               <div className="max-w-xs">
-                <CurrencySelect value={currency} onChange={changeCurrency} id="currency" label="The money you count in" />
+                <CurrencySelect
+                  value={currency}
+                  onChange={changeCurrency}
+                  id="currency"
+                  label={t.begin.currencyLabel}
+                  locale={locale}
+                />
               </div>
             ) : null}
             {lookup === "loading" ? (
-              <p role="status">Getting today’s gold and silver prices…</p>
+              <p role="status">{t.begin.gettingPrices}</p>
             ) : pricesKnown && !editPrices ? (
               <p>
-                Today’s prices: gold {formatMoney(gold, currency)}, silver {formatMoney(silver, currency)} a gram ·{" "}
+                {fmt(t.begin.todaysPrices, { gold: money(gold, currency), silver: money(silver, currency) })} ·{" "}
                 <button
                   id="change-prices"
                   type="button"
                   className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
                   onClick={() => setEditPrices(true)}
                 >
-                  Change
+                  {t.common.change}
                 </button>
               </p>
             ) : null}
             {showPriceFields ? (
               <div className="space-y-3">
                 {lookup === "failed" ? (
-                  <p>We could not get today’s prices. Enter the price of a gram, as your jeweller says.</p>
+                  <p>{t.begin.pricesFailed}</p>
                 ) : null}
                 <div className="grid max-w-md gap-4 sm:grid-cols-2">
                   <div>
                     <label className="label mb-1.5" htmlFor="gold">
-                      Gold, a gram ({currency})
+                      {fmt(t.begin.goldGram, { currency })}
                     </label>
                     <input
                       id="gold"
@@ -363,7 +377,7 @@ function Wizard({
                   </div>
                   <div>
                     <label className="label mb-1.5" htmlFor="silver">
-                      Silver, a gram ({currency})
+                      {fmt(t.begin.silverGram, { currency })}
                     </label>
                     <input
                       id="silver"
@@ -382,15 +396,15 @@ function Wizard({
           </div>
 
           <div className="space-y-3">
-            <h2 className="font-serif text-2xl text-ink">When did your zakat year start?</h2>
+            <h2 className="font-serif text-2xl text-ink">{t.begin.yearTitle}</h2>
             <p className="text-base text-sage">
               {mine.zakatDay
-                ? `From My zakat: your zakat day, ${mine.zakatDay.day} ${HIJRI_MONTHS[mine.zakatDay.month - 1]}.`
-                : "Most people use 1 Ramadan."}
+                ? fmt(t.begin.fromMy, { date: `${mine.zakatDay.day} ${t.hijriMonths[mine.zakatDay.month - 1]}` })
+                : t.begin.mostPeople}
             </p>
             <div className="max-w-xs">
               <label className="label mb-1.5" htmlFor="hawl">
-                The day it started
+                {t.begin.dayStarted}
               </label>
               <input
                 id="hawl"
@@ -400,7 +414,9 @@ function Wizard({
                 onChange={(e) => setHawlStartDate(e.target.value)}
               />
               {hawlStartDate ? (
-                <p className="mt-1 text-sm text-sage">Zakat is due a year later, around {readableDay(nextYear(hawlStartDate))}.</p>
+                <p className="mt-1 text-sm text-sage">
+                  {fmt(t.begin.dueAround, { date: readableDay(nextYear(hawlStartDate), dates) })}
+                </p>
               ) : null}
             </div>
           </div>
@@ -412,7 +428,7 @@ function Wizard({
               disabled={busy || lookup === "loading"}
               onClick={() => void nextFromYear(hawlStartDate)}
             >
-              Continue
+              {t.common.continue}
             </button>
             <button
               type="button"
@@ -423,7 +439,7 @@ function Wizard({
                 void nextFromYear("");
               }}
             >
-              I’ll set the day later
+              {t.begin.setLater}
             </button>
           </div>
         </section>
@@ -431,38 +447,33 @@ function Wizard({
 
       {step === 1 && (
         <section className="space-y-5">
-          <h2 className="font-serif text-2xl text-ink">What do you have?</h2>
+          <h2 className="font-serif text-2xl text-ink">{t.begin.haveTitle}</h2>
           {offerCarry && carry ? (
             <div className="border border-pine/40 bg-pine/5 px-4 py-4">
-              <p className="text-base font-medium text-ink">From your calculator</p>
+              <p className="text-base font-medium text-ink">{t.begin.fromCalculator}</p>
               <ul className="mt-2 space-y-1 text-sm">
                 {carry.ledger.assets.map((a) => (
                   <li key={a.label} className="flex justify-between gap-3">
                     <span className="text-sage">{a.label}</span>
-                    <span className="text-ink nums">{formatMoney(a.amount, carry.ledger.currency)}</span>
+                    <span className="text-ink nums">{money(a.amount, carry.ledger.currency)}</span>
                   </li>
                 ))}
                 {carry.ledger.liabilities.map((l) => (
                   <li key={l.label} className="flex justify-between gap-3">
                     <span className="text-sage">{l.label}</span>
-                    <span className="text-danger nums">−{formatMoney(l.amount, carry.ledger.currency)}</span>
+                    <span className="text-danger nums">−{money(l.amount, carry.ledger.currency)}</span>
                   </li>
                 ))}
                 {mine.payments.length ? (
                   <li className="flex justify-between gap-3 border-t border-pine/20 pt-1">
-                    <span className="text-sage">
-                      Zakat already given ({mine.payments.length} {mine.payments.length === 1 ? "payment" : "payments"})
-                    </span>
-                    <span className="text-pine nums">
-                      {formatMoney(paymentsTotal(mine.payments), carry.ledger.currency)}
-                    </span>
+                    <span className="text-sage">{plural(t.begin.given, mine.payments.length, intl)}</span>
+                    <span className="text-pine nums">{money(paymentsTotal(mine.payments), carry.ledger.currency)}</span>
                   </li>
                 ) : null}
               </ul>
               {carry.ledger.currency !== currency ? (
                 <p className="mt-2 text-sm text-warn">
-                  These were entered in {carry.ledger.currency}; your account uses {currency}. Bring them in, then
-                  correct the figures on What I own.
+                  {fmt(t.begin.otherCurrency, { from: carry.ledger.currency, to: currency })}
                 </p>
               ) : null}
               <button
@@ -471,7 +482,7 @@ function Wizard({
                 disabled={busy}
                 onClick={() => finish("calculator")}
               >
-                {busy ? "Saving…" : "Bring these in and finish"}
+                {busy ? t.common.saving : t.begin.bringIn}
               </button>
             </div>
           ) : null}
@@ -484,7 +495,7 @@ function Wizard({
                 className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
                 onClick={() => setAddOwn(true)}
               >
-                Add something else instead
+                {t.begin.addElse}
               </button>
               <button
                 type="button"
@@ -492,21 +503,21 @@ function Wizard({
                 disabled={busy}
                 onClick={() => finish(false)}
               >
-                Skip for now
+                {t.begin.skip}
               </button>
               <button
                 type="button"
                 className="inline-flex min-h-[44px] items-center text-base text-sage underline-offset-2 hover:underline"
                 onClick={() => go(0)}
               >
-                Back
+                {t.common.back}
               </button>
             </div>
           ) : (
             <>
-              <p className="text-base text-sage">Start with one thing.</p>
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="What it is">
-                {FIRST_KINDS.map(({ value, label, Icon }) => {
+              <p className="text-base text-sage">{t.begin.startWithOne}</p>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={t.begin.whatItIs}>
+                {FIRST_KINDS.map(({ value, Icon }) => {
                   const on = assetCategory === value;
                   return (
                     <li key={value}>
@@ -520,7 +531,7 @@ function Wizard({
                         }
                       >
                         <Icon className={"h-7 w-7 " + (on ? "text-pine" : "text-sage")} />
-                        <span className="text-sm font-medium leading-snug text-ink">{label}</span>
+                        <span className="text-sm font-medium leading-snug text-ink">{t.begin.kinds[value]}</span>
                       </button>
                     </li>
                   );
@@ -529,7 +540,7 @@ function Wizard({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label id="aamount-label" className="label mb-1.5" htmlFor="aamount">
-                    How much ({currency})
+                    {fmt(t.begin.howMuch, { currency })}
                   </label>
                   <div className="relative">
                     <input
@@ -550,14 +561,14 @@ function Wizard({
                 </div>
                 <div>
                   <label className="label mb-1.5" htmlFor="alabel">
-                    Name it (optional)
+                    {t.begin.nameIt}
                   </label>
                   <input
                     id="alabel"
                     className="field"
                     value={assetLabel}
                     onChange={(e) => setAssetLabel(e.target.value)}
-                    placeholder={FIRST_KINDS.find((k) => k.value === assetCategory)?.label}
+                    placeholder={t.begin.kinds[assetCategory]}
                   />
                 </div>
               </div>
@@ -568,7 +579,7 @@ function Wizard({
                   disabled={busy}
                   onClick={() => finish(true)}
                 >
-                  {busy ? "Saving…" : "Add and finish"}
+                  {busy ? t.common.saving : t.begin.addFinish}
                 </button>
                 <button
                   type="button"
@@ -576,14 +587,14 @@ function Wizard({
                   disabled={busy}
                   onClick={() => finish(false)}
                 >
-                  Skip for now
+                  {t.begin.skip}
                 </button>
                 <button
                   type="button"
                   className="min-h-[44px] text-base text-pine underline-offset-2 hover:underline sm:order-3"
                   onClick={() => (carry && !assetSaved ? setAddOwn(false) : go(0))}
                 >
-                  Back
+                  {t.common.back}
                 </button>
               </div>
             </>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AccountLinks from "@/components/AccountLinks";
 import LanguageMenu from "@/components/LanguageMenu";
+import RememberLanguage from "@/components/RememberLanguage";
 import MyZakatChip from "@/components/MyZakatChip";
 import LanguageSuggestion, { type SuggestionTexts } from "@/components/LanguageSuggestion";
 import SiteMenu from "@/components/SiteMenu";
@@ -31,6 +32,8 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
   return (
     <>
       <LanguageSuggestion locale={locale} texts={suggestionTexts()} />
+      {/* Other languages are remembered by their layout; signing in then stays in English. */}
+      {locale === "en" ? <RememberLanguage locale="en" onlyTranslated /> : null}
       {locale === "en" ? <ZakatDayNotice /> : null}
       {/* The top bar stays in view while reading, so the menu is always one tap away. */}
       <header className="sticky top-0 z-30 border-b border-mist/70 bg-porcelain/90 backdrop-blur print:hidden">

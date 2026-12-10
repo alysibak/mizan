@@ -12,6 +12,7 @@ import {
   type Locale,
 } from "@/i18n/config";
 import { setStoredValue } from "@/lib/client-store";
+import { rememberLanguage } from "./RememberLanguage";
 import { IconGlobe } from "./icons";
 
 /** The language a visitor picked from the menu; it outranks the browser's. */
@@ -67,6 +68,8 @@ export default function LanguageMenu({ locale, label }: { locale: Locale; label:
               aria-current={l === locale ? "true" : undefined}
               onClick={() => {
                 setStoredValue(CHOSEN_LOCALE_KEY, l);
+                // English pages do not set it themselves.
+                rememberLanguage(l);
                 if (ref.current) ref.current.open = false;
               }}
               className={

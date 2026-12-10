@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 503 unit tests
+npm run lint && npm run typecheck && npm test   # 520 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -167,6 +167,20 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   has a voice for the language. Less motion: four still pictures. The
   example is in US dollars in every language, like the home page's sample,
   so it is above the nisab everywhere.
+- The account in the reader's language (`src/i18n/app`: one file per
+  language, typed against English and checked by `app-messages.test.ts`).
+  An account made from a page in another language keeps it
+  (`settings.locale`, migration 0018); until one is saved, the language this
+  device last read decides (the `mizan-lang` cookie, set by the translated
+  public pages). Sign in, sign up, the password reset, setup, the menus and
+  Settings' language choice are translated. Settings changes the language
+  for every device; the demo changes it for that browser only. Server pages
+  use `appMessagesFor`, client parts `useAppText()`, which also formats money
+  and dates for the language. A part not yet translated sits inside
+  `InEnglish`: English, left to right, with one line saying so. Server errors
+  stay English in the code and are translated on the way to the screen
+  (`inAccountLanguage`); the test checks that each translated error still
+  appears in the code.
 - `npm start` serves the standalone build (`scripts/start.cjs`).
 - Docker image no longer installs OS packages; APP_URL is a build argument.
 
@@ -181,13 +195,17 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    language; Urdu and Bengali keep the English names, as most phones there
    are set to English), the guide's "What to count", the phone-reminder
    lines (`common.reminders`), the microphone's (`common.voice`), the home
-   page's "Watch how it works" lines (`landing.watch`), and the number words
-   in `src/lib/spoken-amount.ts` (a native speaker saying amounts into a
-   phone is the real test).
-2. **Translate the free tools and the signed-in app.** Tool pages and the
-   ledger are English only; footer links say so in each language, and the
-   Menu lists them on English pages only. So are the account lines, the
-   mosque kit, `/independence` and `/donate`.
+   page's "Watch how it works" lines (`landing.watch`), the signed-in
+   account's words (`src/i18n/app`), and the number words in
+   `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
+   is the real test).
+2. **Translate the rest of the signed-in app and the free tools.** Home,
+   What I own, Zakat and Give come next: each has a `layout.tsx` that wraps
+   it in `InEnglish` until it is translated; delete that file when it is.
+   Then the rest of Settings, the statement, the tools page and the mosque
+   desk. The free tools outside the account are English only; footer links
+   say so in each language, and the Menu lists them on English pages only.
+   So are the account lines, the mosque kit, `/independence` and `/donate`.
 3. **Every year.** The local notes carry yearly figures: Pakistan's bank
    deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and
    BAZNAS's income nisab (Rp7,640,144 a month for 2026). Update them in

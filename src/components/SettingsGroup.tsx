@@ -12,7 +12,7 @@ export default function SettingsGroup({
   children,
 }: {
   id: string;
-  title: string;
+  title: ReactNode;
   /** Where it stands, in a few words, so it can be read without opening. */
   now?: string;
   open?: boolean;
