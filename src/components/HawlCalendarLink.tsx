@@ -1,6 +1,7 @@
 "use client";
 
 import ReminderButton from "@/components/ReminderButton";
+import { useAppText } from "@/components/AppText";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { hawlCalendar } from "@/lib/ics";
@@ -26,6 +27,7 @@ export default function HawlCalendarLink({
   locale?: Locale;
   labels: Messages["common"]["reminders"];
 }) {
+  const { t } = useAppText();
   function download() {
     const ics = hawlCalendar({ dueDay: dueDate, calendarLabel: "lunar" });
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
@@ -49,7 +51,7 @@ export default function HawlCalendarLink({
       onText={fmt(labels.phoneDay, { date: next })}
       className="btn-ghost text-sm"
     >
-      Remind me on my zakat day
+      {t.home.remind}
     </ReminderButton>
   );
 }

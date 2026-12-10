@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { amountParam, formatMoney } from "@/lib/money";
 import type { DuePhase } from "@/lib/giving-window";
+import { fmt } from "@/i18n/config";
+import { useAppText } from "@/components/AppText";
 
 /**
  * One way to finish a year everywhere: give, close the year, print if wanted.
@@ -21,6 +25,7 @@ export default function CycleActions({
   /** True when a snapshot already exists for this payment window. */
   frozenThisCycle?: boolean;
 }) {
+  const { t, intl } = useAppText();
   if (phase === "below_nisab") return null;
 
   const wrap = compact ? "flex flex-wrap gap-3" : "mt-4 flex flex-wrap gap-3";
@@ -29,7 +34,7 @@ export default function CycleActions({
     return (
       <div className={wrap}>
         <Link href="/settings#metal-prices" className="btn-primary">
-          Set today’s gold and silver prices
+          {t.cycle.setPrices}
         </Link>
       </div>
     );
@@ -39,7 +44,7 @@ export default function CycleActions({
     return (
       <div className={wrap}>
         <Link href="/year" className="btn-primary">
-          See this year’s zakat
+          {t.cycle.seeYear}
         </Link>
       </div>
     );
@@ -52,7 +57,7 @@ export default function CycleActions({
           href={`/giving?type=zakat&amount=${amountParam(outstanding)}`}
           className="btn-primary"
         >
-          I gave {formatMoney(outstanding, currency)} zakat
+          {fmt(t.cycle.gave, { amount: formatMoney(outstanding, currency, intl) })}
         </Link>
       </div>
     );
@@ -65,10 +70,10 @@ export default function CycleActions({
           href={`/year/snapshots/${latestSnapshotId}`}
           className="btn-primary"
         >
-          Start next year’s count
+          {t.cycle.nextYear}
         </Link>
         <Link href="/statement" className="btn-ghost">
-          Print this year
+          {t.cycle.print}
         </Link>
       </div>
     );
@@ -77,10 +82,10 @@ export default function CycleActions({
   return (
     <div className={wrap}>
       <Link href="/year#freeze-year" className="btn-primary">
-        Close this year
+        {t.cycle.close}
       </Link>
       <Link href="/statement" className="btn-ghost">
-        Print this year
+        {t.cycle.print}
       </Link>
     </div>
   );

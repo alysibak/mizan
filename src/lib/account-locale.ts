@@ -1,6 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { isLocale, type Locale } from "@/i18n/config";
+import { appMessagesFor } from "@/i18n/app";
+import { appFormats } from "@/i18n/app/formats";
+import { messagesFor } from "@/i18n/messages";
+import type { CalcFieldKey, LedgerLabels } from "@/lib/calculator";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 
 /** The language this device last read Mizan in, if it has one. */
@@ -13,4 +17,22 @@ export async function deviceLocale(): Promise<Locale | null> {
 export async function accountLocale(saved?: string | null): Promise<Locale> {
   if (isLocale(saved)) return saved;
   return (await deviceLocale()) ?? "en";
+}
+
+/** The account's language, its words, and the Intl tags for its money and dates. */
+export async function accountText(saved?: string | null) {
+  const locale = await accountLocale(saved);
+  return { locale, t: appMessagesFor(locale), ...appFormats(locale) };
+}
+
+/**
+ * The calculator's lines as the calculator names them in this language, for
+ * figures brought in from this phone. English keeps the ledger's own names.
+ */
+export function ledgerLabels(locale: Locale): LedgerLabels {
+  if (locale === "en") return {};
+  const fields = Object.fromEntries(
+    Object.entries(messagesFor(locale).calc.fields).map(([key, field]) => [key, field.label]),
+  ) as Partial<Record<CalcFieldKey, string>>;
+  return { fields, debts: appMessagesFor(locale).begin.debtsNow };
 }

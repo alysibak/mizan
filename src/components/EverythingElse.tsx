@@ -7,6 +7,8 @@ import { formatMoney } from "@/lib/money";
 import { PHONE_KEYS, phoneLines } from "@/lib/phone-features";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { IconQuestion } from "@/components/icons";
+import { localePath } from "@/i18n/config";
+import { useAppText } from "@/components/AppText";
 
 /** The rest of Mizan, each a tap away, for anyone who has not used it yet. */
 const MORE = [
@@ -19,6 +21,9 @@ const MORE = [
   { key: "ask", icon: "ask", title: "Ask a question", status: "Every answer, with where it comes from", href: "/ask" },
 ];
 
+/** The tiles whose pages read in every language. */
+const TRANSLATED = ["fitr", "missed", "who", "ask"] as const;
+
 /**
  * Signed in, the rest of Mizan is still here: what the phone's tools are
  * keeping (from the one registry, with where each stands), then the tools
@@ -27,6 +32,7 @@ const MORE = [
 export default function EverythingElse({ currency }: { currency: string }) {
   const hydrated = useHydrated();
   const phone = useStoredValues(PHONE_KEYS);
+  const { locale, t } = useAppText();
   const intl = hydrated ? navigator.language : "en";
   const ctx = {
     today: new Date(),
@@ -34,17 +40,27 @@ export default function EverythingElse({ currency }: { currency: string }) {
     decimal: decimalMarkFor(intl),
     intl,
   };
-  const kept = hydrated ? phoneLines(phone, ctx) : [];
+  // What the phone keeps is written in English, by the English tools; in
+  // another language, only the pages that read in it.
+  const english = locale === "en";
+  const kept = hydrated && english ? phoneLines(phone, ctx) : [];
   const keptPaths = new Set(kept.map((l) => l.href));
-  const rows = [
-    ...kept.map((l) => ({ ...l, kept: true })),
-    ...MORE.filter((m) => !keptPaths.has(m.href) && !kept.some((l) => l.key === m.key)).map((m) => ({ ...m, kept: false })),
-  ];
+  const rows = english
+    ? [
+        ...kept.map((l) => ({ ...l, kept: true })),
+        ...MORE.filter((m) => !keptPaths.has(m.href) && !kept.some((l) => l.key === m.key)).map((m) => ({ ...m, kept: false })),
+      ]
+    : MORE.filter((m) => (TRANSLATED as readonly string[]).includes(m.key)).map((m) => ({
+        ...m,
+        title: t.home.more[m.key as (typeof TRANSLATED)[number]],
+        href: localePath(locale, m.href),
+        kept: false,
+      }));
 
   return (
     <section aria-labelledby="else-title">
       <h2 id="else-title" className="font-serif text-xl text-ink">
-        Everything else
+        {t.home.everythingElse}
       </h2>
       {/* Two tiles to a row, even on a phone: half the scrolling of a list. */}
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">

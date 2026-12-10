@@ -60,10 +60,22 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await page.getByRole("button", { name: ur.begin.skip }).click();
   await page.waitForURL(/\/dashboard/);
 
-  // The frame is in Urdu, right to left; a page not yet translated says so
-  // and reads left to right.
+  // Home is in Urdu, right to left: the first thing to do, and the rest of
+  // Mizan as the pages that read in Urdu.
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("link", { name: ur.nav.assets }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.home.nothingYet);
+  await expect(page.getByRole("link", { name: ur.home.addOwn }).first()).toBeVisible();
+  // The zakat day setup chose, as an Islamic date in Urdu, with its reminder.
+  await expect(page.getByRole("heading", { name: ur.home.dayTitle })).toBeVisible();
+  await expect(page.getByText(new RegExp(`(${ur.hijriMonths.join("|")}) \\d{4} ھ`))).toBeVisible();
+  await expect(page.getByRole("button", { name: ur.home.remind })).toBeVisible();
+  await expect(page.getByRole("link", { name: ur.home.more.fitr })).toHaveAttribute("href", "/ur/zakat-al-fitr");
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+
+  // A page not yet translated says so, and reads left to right.
+  await page.getByRole("link", { name: ur.nav.assets }).first().click();
+  await page.waitForURL(/\/assets/);
   await expect(page.getByText(ur.common.englishOnly)).toBeVisible();
   await expect(page.locator(".in-english").first()).toHaveAttribute("dir", "ltr");
   await expectNoHorizontalScroll(page);
@@ -86,6 +98,7 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await page.fill("#password", PASSWORD);
   await page.click("button[type=submit]");
   await page.waitForURL(/\/dashboard/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.home.nothingYet);
   await expect(page.getByRole("link", { name: fr.nav.assets }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });

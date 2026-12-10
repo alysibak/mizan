@@ -22,6 +22,9 @@ const app = {
     englishOnly: "This part is in English for now.",
     /** The language menu on the sign-in pages and setup. */
     language: "Language",
+    dismiss: "Dismiss",
+    /** An Islamic date: day, month name, year. */
+    hijriDate: "{day} {month} {year} AH",
   },
 
   /**
@@ -262,6 +265,146 @@ const app = {
     language: "Language",
     languageHelp: "Your account is shown in this language on every phone and computer you sign in on.",
     couldNotChange: "Could not change the language",
+  },
+
+  /** Home: the account's first page. */
+  home: {
+    checklist: {
+      zakatDay: "Set your zakat day",
+      addOwn: "Add what you own",
+      pricesAgain: "Check gold and silver prices again",
+      pricesToday: "Check today’s gold and silver prices",
+      codeOrEmail: "Confirm your email, or save a code in case you forget your password",
+      code: "Save a code in case you forget your password",
+    },
+    belowTitle: "No zakat to pay right now.",
+    belowBody: "What counts for zakat, {net}, is below the minimum (nisab) of {nisab}.",
+    aboutTitle: "Your zakat would be about {amount}.",
+    dueOn: "Due on your zakat day, {date}.",
+    dueAfterYear: "Due one lunar year after you first had the minimum (nisab). Set that day, and Mizan will tell you when.",
+    givenSoFar: "You have given {amount} so far.",
+    nothingYet: "Nothing added yet",
+    giveNow: "Zakat to give now: {amount}",
+    allGiven: "You have given all of this year’s zakat.",
+    yourZakat: "Your zakat",
+    addIntro: "Add your savings, cash and gold, and Mizan works out your zakat.",
+    addOwn: "Add what I own",
+    setDay: "Set my zakat day",
+    dayHasCome: "Your zakat day has come, and you have more than the minimum (nisab).",
+    closeIntro: "Close the year: Mizan keeps a copy and starts counting the next one.",
+    desk: "Mosque desk: {name}",
+    deskWhat: "Needs, payments to confirm, and reports",
+    dayTitle: "Your zakat day",
+    seeYear: "See this year",
+    setIt: "Set it",
+    hasCome: "It has come",
+    daysLeft: { one: "{count} day left", other: "{count} days left" } as Plural,
+    notSet: "Not set yet.",
+    remind: "Remind me on my zakat day",
+    whenComes: "When your zakat day comes",
+    stepByStep: "Close the year, step by step",
+    stepsIntro: "Check for anything you forgot, give your zakat, then close the year.",
+    start: "Start",
+    lastStep: "Go to the last step",
+    everythingElse: "Everything else",
+    /** The rest of Mizan, on tiles. Other languages show only the pages translated into them. */
+    more: {
+      fitr: "Zakat al-Fitr",
+      missed: "Years I did not pay",
+      who: "Who can receive zakat",
+      ask: "Ask a question",
+    },
+  },
+
+  notices: {
+    pricesFailed: "Today’s prices could not be fetched. Try again shortly, or type them in yourself.",
+    pricesNotSaved: "Could not save today’s prices.",
+    ready: "Ready",
+    setUp: "You are set up.",
+    addElse: "Add anything else you own, such as cash at home or gold. Mizan adds it up.",
+    addSavings: "Add your savings, cash and gold. Mizan works out your zakat.",
+    addMore: "Add more",
+    updateTitle: "Update gold and silver prices",
+    getTitle: "Get today’s gold and silver prices",
+    agedBody: "The prices Mizan has are from {days} days ago. Prices move, and so does the minimum (nisab).",
+    neededBody: "The minimum (nisab) is a weight of gold or silver, so Mizan needs today’s prices to know it.",
+    getting: "Getting today’s prices…",
+    useToday: "Use today’s prices",
+    typeThem: "Type them in myself",
+    notNow: "Not now",
+    gettingStarted: "Getting started",
+    left: { one: "{count} thing left to do", other: "{count} things left to do" } as Plural,
+    installPitch: "Put Mizan on your home screen, so it opens like an app. No app store needed.",
+  },
+
+  /** Putting Mizan on the home screen. {share}, {add} and {install} are the buttons, named as the phone shows them. */
+  install: {
+    title: "On your home screen",
+    install: "Install Mizan",
+    ios: "In Safari, tap {share}, then {add}.",
+    browser: "In your browser menu, choose {install} or {add}.",
+    share: "Share",
+    addHome: "Add to Home Screen",
+    installWord: "Install",
+    showMe: "Show me how, with pictures →",
+  },
+
+  letter: {
+    title: "Your note from last year",
+    written: "Written {date}",
+    open: "Open last year’s copy",
+  },
+
+  /** The next step for the year, wherever it is shown. */
+  cycle: {
+    setPrices: "Set today’s gold and silver prices",
+    seeYear: "See this year’s zakat",
+    gave: "I gave {amount} zakat",
+    nextYear: "Start next year’s count",
+    print: "Print this year",
+    close: "Close this year",
+  },
+
+  /** The balance: what counts against the minimum. */
+  scale: {
+    counts: "What counts",
+    /** {standard} is the word for silver or gold below. */
+    minimum: "Minimum (nisab, {standard})",
+    silver: "silver",
+    gold: "gold",
+    above: "Above the minimum: zakat is due on your zakat day.",
+    below: "Below the minimum: no zakat is due.",
+  },
+
+  estimate: {
+    text: "Mizan adds up what you enter. For your own case, ask someone of knowledge you trust.",
+    how: "How it works",
+  },
+
+  /** Figures worked out on the public pages, kept on this phone. */
+  fromPhone: {
+    notice: "You have figures on this phone from the calculator or My zakat. Add them to your account.",
+    addedBelow: "Added. You will find them in the list below.",
+    addedWorking: "Added. Working out your zakat…",
+    added: "Added.",
+    givenTo: "Zakat given to {to} on {date}",
+    given: "Zakat given on {date}",
+    couldNotHoldings: "Could not add your holdings",
+    couldNotDebts: "Could not add your debts",
+    couldNotGiven: "Could not add what you have given",
+    removeConfirm: "Remove these figures from this phone? Your account is not changed.",
+    homeTitle: "You worked these out on this phone",
+    title: "From this phone",
+    homeIntro: "Add them to your account, and Mizan keeps them and works out your zakat. Untick anything that is not right.",
+    intro: "You worked these out on the calculator or noted them in My zakat. Untick anything your account already has, then add the rest.",
+    /** {calculator} is a link with the word below. */
+    otherCurrency: "These are in {from}, and your account counts in {to}. Open the {calculator}, choose {to}, and check the amounts first.",
+    calculator: "calculator",
+    adding: "Adding…",
+    addAll: "Add them to my account",
+    addTicked: "Add the {count} ticked",
+    remove: "Remove from this phone",
+    addInstead: "Add what I own instead",
   },
 
   /** The months of the Islamic year, as they are said in this language. */

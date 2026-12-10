@@ -173,12 +173,21 @@ export function hijriToGregorian(
   return new Date(Date.UTC(year, month - 1, day));
 }
 
+/**
+ * The Islamic date in words ("12 Ramadan 1448 AH"). `words` gives the months
+ * and the order in another language: `{day} {month} {year}` and its era.
+ */
 export function formatHijri(
   date: Date | string,
   calendar: HijriCalendar = "tabular",
+  words?: { months: readonly string[]; template: string },
 ): string {
   const h = gregorianToHijri(date, calendar);
-  return `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year} AH`;
+  if (!words) return `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year} AH`;
+  return words.template
+    .replace("{day}", String(h.day))
+    .replace("{month}", words.months[h.month - 1])
+    .replace("{year}", String(h.year));
 }
 
 const MS_PER_DAY = 86_400_000;

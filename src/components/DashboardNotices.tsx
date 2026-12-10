@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { sendJson } from "@/lib/client-fetch";
+import { fmt } from "@/i18n/config";
+import { plural, useAppText } from "@/components/AppText";
 import InstallHint, { useInstallHint } from "@/components/InstallHint";
 import { usePhoneHasFigures } from "@/components/FromThisPhone";
 
@@ -40,6 +42,8 @@ export default function DashboardNotices({
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
+  const { t, intl } = useAppText();
+  const n = t.notices;
   const [metalsHidden, setMetalsHidden] = useState(false);
   const checklistDismissed = useStoredValue(CHECKLIST_KEY) === "1";
   const install = useInstallHint().show;
@@ -62,16 +66,14 @@ export default function DashboardNotices({
     } | null;
     if (!res?.ok || !data?.goldPricePerGram || !data.silverPricePerGram) {
       setUpdating(false);
-      setPriceError(
-        "Today’s prices could not be fetched. Try again shortly, or type them in yourself.",
-      );
+      setPriceError(n.pricesFailed);
       return;
     }
     const saved = await sendJson(
       "/api/settings/metals",
       "PUT",
       { goldPricePerGram: data.goldPricePerGram, silverPricePerGram: data.silverPricePerGram },
-      "Could not save today’s prices.",
+      n.pricesNotSaved,
     );
     setUpdating(false);
     if (!saved.ok) {
@@ -103,23 +105,19 @@ export default function DashboardNotices({
     <div className="space-y-6">
       {top && welcomeShown ? (
         <section className="border border-pine/40 bg-pine/5 px-5 py-5">
-          <p className="eyebrow text-pine">Ready</p>
-          <p className="mt-1 font-serif text-xl text-ink">You are set up.</p>
-          <p className="mt-1 text-base text-sage">
-            {hasAssets
-              ? "Add anything else you own, such as cash at home or gold. Mizan adds it up."
-              : "Add your savings, cash and gold. Mizan works out your zakat."}
-          </p>
+          <p className="eyebrow text-pine">{n.ready}</p>
+          <p className="mt-1 font-serif text-xl text-ink">{n.setUp}</p>
+          <p className="mt-1 text-base text-sage">{hasAssets ? n.addElse : n.addSavings}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link href="/assets" className="btn-primary">
-              {hasAssets ? "Add more" : "Add what I own"}
+              {hasAssets ? n.addMore : t.home.addOwn}
             </Link>
             <button
               type="button"
               className="inline-flex min-h-[44px] items-center px-2 text-sm text-sage hover:text-ink"
               onClick={dismissWelcome}
             >
-              Dismiss
+              {t.common.dismiss}
             </button>
           </div>
         </section>
@@ -129,12 +127,10 @@ export default function DashboardNotices({
       {top && metalsStale && !metalsHidden ? (
         <section aria-labelledby="prices-title" className="border border-brass/40 bg-brass/5 px-5 py-5">
           <h2 id="prices-title" className="font-serif text-xl text-ink">
-            {metalsReason === "aged" ? "Update gold and silver prices" : "Get today’s gold and silver prices"}
+            {metalsReason === "aged" ? n.updateTitle : n.getTitle}
           </h2>
           <p className="mt-1 text-base text-sage">
-            {metalsReason === "aged"
-              ? `The prices Mizan has are from ${metalsAgeDays ?? "30+"} days ago. Prices move, and so does the minimum (nisab).`
-              : "The minimum (nisab) is a weight of gold or silver, so Mizan needs today’s prices to know it."}
+            {metalsReason === "aged" ? fmt(n.agedBody, { days: metalsAgeDays ?? "30+" }) : n.neededBody}
           </p>
           <button
             type="button"
@@ -142,7 +138,7 @@ export default function DashboardNotices({
             disabled={updating}
             onClick={() => void applyTodaysPrices()}
           >
-            {updating ? "Getting today’s prices…" : "Use today’s prices"}
+            {updating ? n.getting : n.useToday}
           </button>
           {priceError ? (
             <p className="mt-2 text-sm text-danger" role="alert">
@@ -151,14 +147,14 @@ export default function DashboardNotices({
           ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-x-6">
             <Link href="/settings#metal-prices" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
-              Type them in myself
+              {n.typeThem}
             </Link>
             <button
               type="button"
               className="inline-flex min-h-[44px] items-center text-sm text-sage hover:text-ink"
               onClick={() => setMetalsHidden(true)}
             >
-              Not now
+              {n.notNow}
             </button>
           </div>
         </section>
@@ -168,17 +164,15 @@ export default function DashboardNotices({
         <section className="border border-mist bg-paper px-5 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="eyebrow">Getting started</p>
-              <p className="mt-1 font-serif text-lg text-ink">
-                {remaining.length} {remaining.length === 1 ? "thing" : "things"} left to do
-              </p>
+              <p className="eyebrow">{n.gettingStarted}</p>
+              <p className="mt-1 font-serif text-lg text-ink">{plural(n.left, remaining.length, intl)}</p>
             </div>
             <button
               type="button"
               className="inline-flex min-h-[44px] items-center px-2 text-sm text-sage hover:text-ink"
               onClick={() => setStoredValue(CHECKLIST_KEY, "1")}
             >
-              Dismiss
+              {t.common.dismiss}
             </button>
           </div>
           <ul className="mt-4 space-y-2">
@@ -201,7 +195,7 @@ export default function DashboardNotices({
       ) : null}
 
       {bottom && installShown ? (
-        <InstallHint pitch="Put Mizan on your home screen, so it opens like an app. No app store needed." />
+        <InstallHint pitch={n.installPitch} />
       ) : null}
     </div>
   );

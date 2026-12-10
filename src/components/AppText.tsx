@@ -2,8 +2,8 @@
 
 import { Fragment, createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
-import appEn, { type AppMessages, type Plural } from "@/i18n/app/en";
-import { appFormats } from "@/i18n/app/formats";
+import appEn, { type AppMessages } from "@/i18n/app/en";
+import { appFormats, plural } from "@/i18n/app/formats";
 import { setErrorWords } from "@/lib/client-fetch";
 
 interface AppTextValue {
@@ -47,11 +47,8 @@ export function withParts(template: string, parts: Record<string, ReactNode>): R
   });
 }
 
-/** One of the forms of a counted line ("1 payment", "3 payments"), as the language counts. */
-export function plural(forms: Plural, count: number, intl: string): string {
-  const rule = new Intl.PluralRules(intl).select(count);
-  return (forms[rule] ?? forms.other).replace("{count}", new Intl.NumberFormat(intl).format(count));
-}
+/** For client components; server pages import it from `@/i18n/app/formats`. */
+export { plural };
 
 /**
  * A part of the account not translated yet: English, laid out left to right,

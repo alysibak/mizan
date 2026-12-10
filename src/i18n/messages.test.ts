@@ -96,5 +96,9 @@ describe("locale paths", () => {
   it("fills placeholders and leaves unknown ones alone", () => {
     expect(fmt("{a} of {b}", { a: 1, b: "two" })).toBe("1 of two");
     expect(fmt("{a} {missing}", { a: "x" })).toBe("x {missing}");
+    // An amount that ends in a full stop ends the sentence with it.
+    expect(fmt("نحو {amount}.", { amount: "\u200f27,500 ر.س.\u200f" })).toBe("نحو \u200f27,500 ر.س.\u200f");
+    expect(fmt("about {amount}.", { amount: "$27,500" })).toBe("about $27,500.");
+    expect(fmt("{a}. {b}.", { a: "x.", b: "y" })).toBe("x. y.");
   });
 });

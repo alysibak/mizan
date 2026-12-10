@@ -5,6 +5,8 @@ import { useState, useSyncExternalStore } from "react";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { isStandalone, thisDevice } from "@/lib/device";
 import { getInstallPrompt, promptInstall, subscribeInstallPrompt } from "@/lib/install-prompt";
+import { localePath } from "@/i18n/config";
+import { useAppText, withParts } from "@/components/AppText";
 
 const INSTALL_KEY = "mizan-install-dismissed";
 
@@ -34,38 +36,41 @@ export function useInstallHint() {
  */
 export default function InstallHint({ pitch, className = "" }: { pitch: string; className?: string }) {
   const hint = useInstallHint();
+  const { locale, t } = useAppText();
   if (!hint.show) return null;
+  const button = (name: string) => <span className="text-ink">{name}</span>;
   return (
     <section className={"border border-dashed border-mist px-5 py-4 print:hidden " + className} aria-labelledby="install-title">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="install-title" className="eyebrow">
-            On your home screen
+            {t.install.title}
           </h2>
           <p className="mt-1 text-sm text-sage">{pitch}</p>
           {hint.event ? (
             <button type="button" className="btn-primary mt-3" onClick={() => void hint.install()}>
-              Install Mizan
+              {t.install.install}
             </button>
           ) : hint.ios ? (
             <p className="mt-2 text-sm text-sage">
-              In Safari, tap <span className="text-ink">Share</span>, then{" "}
-              <span className="text-ink">Add to Home Screen</span>.
+              {withParts(t.install.ios, { share: button(t.install.share), add: button(t.install.addHome) })}
             </p>
           ) : (
             <p className="mt-2 text-sm text-sage">
-              In your browser menu, choose <span className="text-ink">Install</span> or{" "}
-              <span className="text-ink">Add to Home Screen</span>.
+              {withParts(t.install.browser, { install: button(t.install.installWord), add: button(t.install.addHome) })}
             </p>
           )}
           {hint.event ? null : (
-            <Link href="/phone" className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-pine hover:underline">
-              Show me how, with pictures →
+            <Link
+              href={localePath(locale, "/phone")}
+              className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-pine hover:underline"
+            >
+              {t.install.showMe}
             </Link>
           )}
         </div>
         <button type="button" className="shrink-0 text-xs text-sage hover:text-ink" onClick={hint.dismiss}>
-          Dismiss
+          {t.common.dismiss}
         </button>
       </div>
     </section>

@@ -80,9 +80,15 @@ export function languageAlternates(path: string): Record<string, string> {
   return out;
 }
 
-/** Fill "{name}" placeholders. Messages stay plain strings so client components can take them. */
+/**
+ * Fill "{name}" placeholders. Messages stay plain strings so client components
+ * can take them. A value that already ends in a full stop ends the sentence
+ * too: Arabic writes the riyal "ر.س.", and "ر.س.." would be wrong.
+ */
 export function fmt(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
-    key in values ? String(values[key]) : whole,
-  );
+  return template.replace(/\{(\w+)\}(\.?)/g, (whole, key: string, stop: string) => {
+    if (!(key in values)) return whole;
+    const value = String(values[key]);
+    return value + (stop && /\.[\u200e\u200f]?$/.test(value) ? "" : stop);
+  });
 }

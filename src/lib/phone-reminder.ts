@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { appFormats } from "@/i18n/app/formats";
 import { messagesFor } from "@/i18n/messages";
 import { readableDay } from "./dates";
 import { comingZakatDay, zakatDayOf } from "./my-zakat";
@@ -12,7 +13,7 @@ export function phoneReminder(dueDate: Date, today: Date, locale: Locale = "en")
   const zakatDay = zakatDayOf(dueDate);
   return {
     zakatDay,
-    next: readableDay(comingZakatDay(zakatDay, today)),
+    next: readableDay(comingZakatDay(zakatDay, today), appFormats(locale).dates),
     locale,
     labels: messagesFor(locale).common.reminders,
   };
