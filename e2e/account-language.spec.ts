@@ -150,6 +150,31 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   expect(asked).toBe(ur.copy.deleteConfirm);
   await expect(page.getByRole("heading", { name: ur.year.kept })).toHaveCount(0);
 
+  // What you gave, in Urdu: a gift noted for one of the eight groups, shown
+  // in the list in Urdu, and taken out again after a question in Urdu.
+  await page.getByRole("link", { name: ur.nav.give }).first().click();
+  await page.waitForURL(/\/giving/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.give.title);
+  await expect(page.getByText(ur.give.empty)).toBeVisible();
+  await untilInteractive(page, "#amount");
+  await page.fill("#amount", "250");
+  await page.getByText(ur.give.more).click();
+  await page.fill("#recipient", "محلے کی مسجد");
+  await page.selectOption("#asnaf", "miskin");
+  await page.getByRole("button", { name: ur.give.save }).click();
+  const gift = page.getByRole("listitem").filter({ hasText: "محلے کی مسجد" });
+  await expect(gift).toContainText(ur.give.groups.miskin);
+  await expect(gift).toContainText(ur.give.types.zakat);
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  page.once("dialog", (dialog) => {
+    asked = dialog.message();
+    void dialog.accept();
+  });
+  await gift.getByRole("button", { name: lineOf(ur.give.removeLabel) }).click();
+  await expect(page.getByText(ur.give.empty)).toBeVisible();
+  expect(asked).toMatch(lineOf(ur.give.removeConfirm));
+
   // Settings: the language, found by its own name, changed with one tap.
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.settings.title);

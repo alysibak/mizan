@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/messages/en";
 import ur from "../src/i18n/messages/ur";
-import { untilInteractive } from "./helpers";
+import { registerWithNothing, uniqueEmail, untilInteractive } from "./helpers";
 
 /**
  * A test browser has no speech service, so what is "heard" is set by the
@@ -75,6 +75,17 @@ test("in the guide, a lakh said in English goes in the box, said back in words",
   await page.getByRole("button", { name: en.common.voice.speak }).click();
   await expect(page.locator("#guide-bank")).toHaveValue("250000");
   await expect(page.getByText("Heard “two lakh fifty thousand”")).toBeVisible();
+});
+
+test("what was given can be said too", async ({ page }) => {
+  await fakeSpeech(page);
+  await registerWithNothing(page, uniqueEmail("voice-give"));
+  await page.goto("/giving");
+  await untilInteractive(page, "#amount");
+  await say(page, "fifteen hundred");
+  await page.getByRole("button", { name: en.common.voice.speak }).click();
+  await expect(page.locator("#amount")).toHaveValue("1500");
+  await expect(page.getByText("Heard “fifteen hundred”")).toBeVisible();
 });
 
 test("without speech recognition there is no microphone", async ({ page }) => {

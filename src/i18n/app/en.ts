@@ -741,6 +741,71 @@ const app = {
     backHome: "Back to Home",
   },
 
+  give: {
+    /** What you gave: this year's zakat, everything noted, and the form to note more. */
+    title: "What you gave",
+    /** The line under the title: what this year's zakat given comes to, then what is left. */
+    given: "{amount} given",
+    left: "{amount} still to give",
+    /** Everything else given, all years, joined into one line: Also: a · b · c. */
+    allYears: "{amount} zakat in all years",
+    interestTotal: "{amount} interest given away (not zakat)",
+    fitrTotal: "{amount} Zakat al-Fitr",
+    also: "Also: {list}.",
+    download: "Download this list",
+    workOutFitr: "Work out Zakat al-Fitr",
+    covered: "That covers all of this year’s zakat. May Allah accept it from you.",
+    /** {amount} is shown darker. */
+    stillLeft: "{amount} of this year’s zakat is still to give.",
+    noteTitle: "Note what you gave",
+    amount: "Amount ({currency})",
+    what: "What it was",
+    options: {
+      zakat: "Zakat (the yearly 2.5%)",
+      fitr: "Zakat al-Fitr (before Eid)",
+      purification: "Interest given away",
+    },
+    date: "Date",
+    /** {link} is workOutAmount, a link. */
+    fitrNote: "Zakat al-Fitr is separate. It does not count toward this year’s zakat. {link}.",
+    workOutAmount: "Work out the amount",
+    more: "Add who it went to, or a note (optional)",
+    who: "Who it went to",
+    whoPlaceholder: "e.g. Local mosque",
+    note: "Note",
+    notePlaceholder: "e.g. Ramadan",
+    group: "Which group it went to",
+    notSaying: "Not saying",
+    /** {link} is seeGroups, a link. */
+    groupsHelp: "The eight groups the Quran names, for your own record. {link}.",
+    seeGroups: "See the groups",
+    /** The eight groups who may receive zakat (Quran 9:60). Keep the Arabic name where it helps. */
+    groups: {
+      faqir: "The poor (al-fuqara’)",
+      miskin: "The needy (al-masakin)",
+      amil: "Zakat workers (al-‘amilin)",
+      muallaf: "Hearts to be brought close (al-mu’allafah qulubuhum)",
+      riqab: "Freeing people (fi al-riqab)",
+      gharim: "People in debt (al-gharimin)",
+      fisabilillah: "In the way of Allah (fi sabil Allah)",
+      ibn_sabil: "Stranded travellers (ibn al-sabil)",
+    },
+    save: "Save it",
+    history: "History",
+    empty: "Nothing noted yet. What you note shows here, newest first.",
+    /** Each kind of gift, in the list. */
+    types: {
+      zakat: "Zakat",
+      sadaqah: "Sadaqah",
+      purification: "Interest given away",
+      fitr: "Zakat al-Fitr",
+    },
+    removeConfirm: "Remove this gift ({amount})?",
+    removeLabel: "Remove {type} of {amount} on {date}",
+    couldNotSave: "Could not record this gift",
+    couldNotRemove: "Could not remove this gift",
+  },
+
   /** The months of the Islamic year, as they are said in this language. */
   hijriMonths: [
     "Muharram",

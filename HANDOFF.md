@@ -174,7 +174,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   device last read decides (the `mizan-lang` cookie, set by the translated
   public pages). Sign in, sign up, the password reset, setup, the menus,
   Home, What I own, how the zakat is worked out (`/zakat`), this year's
-  zakat and the years kept (`/year`, `/year/snapshots/…`) and Settings'
+  zakat and the years kept (`/year`, `/year/snapshots/…`), what was given
+  (`/giving`, with the eight groups in `t.give.groups`) and Settings'
   language choice are translated (What I own's spreadsheet import is still
   English). Sentences with a link inside use `withParts`; which zakat counts
   toward the year is written by `windowDetail`; a change of amount is
@@ -210,9 +211,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
 2. **Translate the rest of the signed-in app and the free tools.** The
-   Give comes next: it has a `layout.tsx` that wraps it in `InEnglish`
-   until it is translated; delete that file when it is.
-   Then the rest of Settings, the statement, the tools page and the mosque
+   rest of Settings comes next (its language choice is done; the
+   security parts can stay in `InEnglish` a while longer). A page not yet
+   translated has a `layout.tsx` that wraps it in `InEnglish`; delete that
+   file when it is. Then the statement, the tools page and the mosque
    desk. The free tools outside the account are English only; footer links
    say so in each language, and the Menu lists them on English pages only.
    So are the account lines, the mosque kit, `/independence` and `/donate`.

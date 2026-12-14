@@ -6,6 +6,8 @@ import { formatMoney, sumCents, toCents } from "@/lib/money";
 import { parseGivingType } from "@/lib/giving";
 import GivingManager from "@/components/GivingManager";
 import { parseAsnaf } from "@/lib/asnaf";
+import { accountText } from "@/lib/account-locale";
+import { fmt, localePath } from "@/i18n/config";
 
 function parseAmount(value?: string): number | undefined {
   if (!value) return undefined;
@@ -42,23 +44,25 @@ export default async function GivingPage({
   const totalPurification = totalOf("purification");
   const totalFitr = totalOf("fitr");
 
-  const money = (n: number) => formatMoney(n, settings.currency);
+  const { locale, t, intl } = await accountText(settings.locale);
+  const g = t.give;
+  const money = (n: number) => formatMoney(n, settings.currency, intl);
   // Everything else given, all years, in one line under the list.
   const others = [
-    totalZakat > zakatCycle ? `${money(totalZakat)} zakat in all years` : null,
-    totalPurification > 0 ? `${money(totalPurification)} interest given away (not zakat)` : null,
-    totalFitr > 0 ? `${money(totalFitr)} Zakat al-Fitr` : null,
+    totalZakat > zakatCycle ? fmt(g.allYears, { amount: money(totalZakat) }) : null,
+    totalPurification > 0 ? fmt(g.interestTotal, { amount: money(totalPurification) }) : null,
+    totalFitr > 0 ? fmt(g.fitrTotal, { amount: money(totalFitr) }) : null,
   ].filter(Boolean);
 
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-3xl text-ink">What you gave</h1>
+        <h1 className="font-serif text-3xl text-ink">{g.title}</h1>
         {/* One line: what is given this year, and what is left. */}
         <p className="mt-2 text-lg text-ink nums">
-          <span className="text-pine">{money(zakatCycle)} given</span>
-          {outstanding > 0 && result.isDue ? <> · {money(outstanding)} still to give</> : null}
-          <span className="block text-sm text-sage">{window.label}</span>
+          <span className="text-pine">{fmt(g.given, { amount: money(zakatCycle) })}</span>
+          {outstanding > 0 && result.isDue ? <> · {fmt(g.left, { amount: money(outstanding) })}</> : null}
+          <span className="block text-sm text-sage">{t.year.window.label[window.kind]}</span>
         </p>
       </header>
 
@@ -74,23 +78,27 @@ export default async function GivingPage({
         cleared={params.cleared === "1"}
       />
 
-      {others.length ? <p className="text-sm text-sage nums">Also: {others.join(" · ")}.</p> : null}
+      {others.length ? <p className="text-sm text-sage nums">{fmt(g.also, { list: others.join(" · ") })}</p> : null}
 
       <div className="flex flex-wrap items-center gap-x-3 text-sm">
         {rows.length > 0 ? (
           <>
             <a href="/api/export/giving" className="inline-flex min-h-[44px] items-center text-pine hover:underline" download>
-              Download this list
+              {g.download}
             </a>
             <span className="text-sage" aria-hidden>
               ·
             </span>
           </>
         ) : null}
-        <Link href="/zakat-al-fitr" className="inline-flex min-h-[44px] items-center text-pine hover:underline">
-          Work out Zakat al-Fitr
+        <Link
+          href={localePath(locale, "/zakat-al-fitr")}
+          className="inline-flex min-h-[44px] items-center text-pine hover:underline"
+        >
+          {g.workOutFitr}
         </Link>
-        {neighboursMode() === "on" ? (
+        {/* Neighbours reads in English only, so, like the Menu, only English pages link to it. */}
+        {neighboursMode() === "on" && locale === "en" ? (
           <>
             <span className="text-sage" aria-hidden>
               ·
