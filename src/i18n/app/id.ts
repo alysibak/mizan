@@ -198,6 +198,16 @@ const app: AppMessages = {
     set: "Simpan kata sandi baru",
   },
 
+  confirmEmail: {
+    title: "Konfirmasi email Anda",
+    lead: "Ketuk tombol untuk mengonfirmasi bahwa alamat ini milik Anda.",
+    button: "Konfirmasi email saya",
+    done: "Email Anda sudah dikonfirmasi.",
+    expired: "Tautan ini sudah kedaluwarsa atau sudah dipakai. Minta tautan baru di Pengaturan.",
+    toSettings: "Buka Pengaturan",
+    couldNot: "Email tidak dapat dikonfirmasi. Coba lagi.",
+  },
+
   begin: {
     metaTitle: "Siapkan akun Anda",
     title: "{name}, mari siapkan akun Anda",

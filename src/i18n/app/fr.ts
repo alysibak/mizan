@@ -202,6 +202,16 @@ const app: AppMessages = {
     set: "Enregistrer le nouveau mot de passe",
   },
 
+  confirmEmail: {
+    title: "Confirmez votre e-mail",
+    lead: "Touchez le bouton pour confirmer que cette adresse est la vôtre.",
+    button: "Confirmer mon e-mail",
+    done: "Votre e-mail est confirmé.",
+    expired: "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau dans les Réglages.",
+    toSettings: "Ouvrir les Réglages",
+    couldNot: "Impossible de confirmer votre e-mail. Réessayez.",
+  },
+
   begin: {
     metaTitle: "Préparez votre compte",
     title: "{name}, préparons votre compte",

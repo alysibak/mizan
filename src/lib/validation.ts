@@ -137,6 +137,10 @@ export const resetPasswordSchema = z.object({
   newPassword,
 });
 
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(20, "This link is incomplete").max(64),
+});
+
 export const emailRemindersSchema = z.object({
   reminders: z.boolean(),
 });

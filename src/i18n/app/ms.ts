@@ -199,6 +199,16 @@ const app: AppMessages = {
     set: "Simpan kata laluan baharu",
   },
 
+  confirmEmail: {
+    title: "Sahkan e-mel anda",
+    lead: "Ketik butang untuk mengesahkan bahawa alamat ini milik anda.",
+    button: "Sahkan e-mel saya",
+    done: "E-mel anda telah disahkan.",
+    expired: "Pautan ini telah tamat tempoh atau sudah digunakan. Minta pautan baharu di Tetapan.",
+    toSettings: "Buka Tetapan",
+    couldNot: "E-mel tidak dapat disahkan. Cuba lagi.",
+  },
+
   begin: {
     metaTitle: "Sediakan akaun anda",
     title: "{name}, mari sediakan akaun anda",

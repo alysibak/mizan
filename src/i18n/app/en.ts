@@ -216,6 +216,17 @@ const app = {
     set: "Set new password",
   },
 
+  // The page an emailed confirmation link opens: one tap confirms.
+  confirmEmail: {
+    title: "Confirm your email",
+    lead: "Tap the button to confirm this address is yours.",
+    button: "Confirm my email",
+    done: "Your email is confirmed.",
+    expired: "This link has expired or was already used. Ask for a new one in Settings.",
+    toSettings: "Open Settings",
+    couldNot: "Could not confirm your email. Try again.",
+  },
+
   begin: {
     metaTitle: "Set up your account",
     title: "{name}, let’s set up your account",

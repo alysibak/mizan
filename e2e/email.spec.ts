@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import urApp from "../src/i18n/app/ur";
 import {
   CRON_SECRET,
   daysAgo,
@@ -19,16 +20,22 @@ test("confirm an address, get a hawl reminder once, and reset a password by link
   // A lunar year is about 354 days, so this hawl ends in about four days.
   await registerAndSetUp(page, { email, hawlStart: daysAgo(350), amount: "20000" });
 
-  await test.step("confirm the address", async () => {
+  await test.step("confirm the address: a tap confirms, opening the link does not", async () => {
     await page.goto("/settings#account");
     await page.getByRole("button", { name: "Send a confirmation link" }).click();
     await expect(page.getByText("Sent. Open the link")).toBeVisible();
-    const link = linkInEmail(email, "Confirm your email for Mizan");
-    expect(link).toContain("http://localhost:3210/api/auth/verify-email?token=");
-    await page.goto(link!);
+    const link = linkInEmail(email, "Confirm your email for Mizan")!;
+    expect(link).toContain("http://localhost:3210/confirm-email?token=");
+    // A mail scanner opens every link it is sent: that uses nothing up.
+    expect((await request.get(link)).ok()).toBe(true);
+    // A link sent before the page existed opens the page, still unused.
+    await page.goto(link.replace("/confirm-email?", "/api/auth/verify-email?"));
+    await expect(page).toHaveURL(/\/confirm-email\?token=/);
+    await page.getByRole("button", { name: "Confirm my email" }).click();
     await expect(page.getByText("Your email is confirmed.")).toBeVisible();
-    await page.goto(link!);
+    await page.goto(link);
     await expect(page.getByText("expired or was already used")).toBeVisible();
+    await page.goto("/settings#account");
   });
 
   await test.step("a reminder goes out once, a week ahead", async () => {
@@ -109,4 +116,33 @@ test("reset requests look the same for unknown and unconfirmed addresses", async
   await page.waitForTimeout(500);
   expect(emailsTo(unknown)).toHaveLength(0);
   expect(emailsTo(unconfirmed)).toHaveLength(0);
+});
+
+test("a confirmation link opened on another phone, signed out: one tap confirms, in that phone's language", async ({
+  page,
+  browser,
+}) => {
+  const email = uniqueEmail("elsewhere");
+  await registerAndSetUp(page, { email, hawlStart: daysAgo(30), amount: "100" });
+  await page.goto("/settings#account");
+  await page.getByRole("button", { name: "Send a confirmation link" }).click();
+  await expect(page.getByText("Sent. Open the link")).toBeVisible();
+  const link = linkInEmail(email, "Confirm your email for Mizan")!;
+
+  // The phone the email is read on has never signed in, and reads Mizan in Urdu.
+  const phone = await browser.newContext();
+  await phone.addCookies([{ name: "mizan-lang", value: "ur", url: "http://localhost:3210" }]);
+  const other = await phone.newPage();
+  await other.goto(link);
+  const t = urApp.confirmEmail;
+  await expect(other.getByRole("heading", { name: t.title })).toBeVisible();
+  await other.getByRole("button", { name: t.button }).click();
+  await expect(other.getByText(t.done)).toBeVisible();
+  await expect(other.getByRole("link", { name: urApp.login.signIn })).toHaveAttribute("href", "/login");
+  await phone.close();
+
+  // Back on the first phone, Settings knows: email reminders can be turned on.
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /Email me a week before my zakat day/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send a confirmation link" })).toHaveCount(0);
 });

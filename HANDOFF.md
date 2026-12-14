@@ -137,7 +137,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   pensions, the jewellery choice, debts due now) must stay true if those
   change.
 - Optional email (`src/lib/email.ts`): confirmation, reset links, hawl
-  reminders via `/api/cron/reminders`. Off unless configured.
+  reminders via `/api/cron/reminders`. Off unless configured. The
+  confirmation link opens `/confirm-email`, whose button confirms (a POST to
+  `api/auth/verify-email`): mail scanners open every link, and confirming on
+  opening would confirm an address for whoever asked for the link, which
+  Google sign-in trusts. Links sent before this land on the same page.
 - Two-step sign-in (`src/lib/totp.ts`, `api/auth/login/two-factor`,
   `api/account/two-factor`).
 - Reminders that pop up on a phone (Web Push, no library:
@@ -269,11 +273,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    that address, never confirmed, would count. Requiring a confirmed address
    is the fix; first make sure the owner's own account is confirmed (sign in
    with Google once, or follow an email link), or it locks the owner out.
-12. The confirmation link confirms on GET. A mail scanner that opens links can
-    confirm an address for whoever asked for the link. A page with a button
-    (POST) would close that; Google sign-in relies on "confirmed" meaning the
-    owner of the address said yes.
-13. **A picture guide for each browser on "Put Mizan on your phone".**
+12. **A picture guide for each browser on "Put Mizan on your phone".**
     Paused part-way: see `docs/INSTALL-GUIDE-PLAN.md` for the look, the
     steps for each browser (with sources), and what is left.
 

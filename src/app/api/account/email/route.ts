@@ -24,7 +24,8 @@ export async function POST(request: Request) {
     verifyEmailMessage({
       to: user.email,
       name: user.name,
-      link: emailLink(`/api/auth/verify-email?token=${token}`),
+      // A page with a button: opening the link alone confirms nothing.
+      link: emailLink(`/confirm-email?token=${token}`),
     }),
   );
   if (!sent) return errorJson("The email could not be sent. Try again later.", 502);

@@ -198,6 +198,16 @@ const app: AppMessages = {
     set: "Yeni şifreyi kaydet",
   },
 
+  confirmEmail: {
+    title: "E-postanızı onaylayın",
+    lead: "Bu adresin size ait olduğunu onaylamak için düğmeye dokunun.",
+    button: "E-postamı onayla",
+    done: "E-postanız onaylandı.",
+    expired: "Bu bağlantının süresi dolmuş ya da zaten kullanılmış. Ayarlar’dan yeni bir bağlantı isteyin.",
+    toSettings: "Ayarlar’ı aç",
+    couldNot: "E-postanız onaylanamadı. Tekrar deneyin.",
+  },
+
   begin: {
     metaTitle: "Hesabınızı hazırlayın",
     title: "{name}, hesabınızı hazırlayalım",
