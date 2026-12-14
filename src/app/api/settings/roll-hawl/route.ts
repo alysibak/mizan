@@ -32,8 +32,9 @@ export async function POST() {
   );
   const due = isoDay(status.dueDate);
   if (!status.isComplete) {
+    // Fixed words, so the page can say them in the account's language.
     return NextResponse.json(
-      { error: `This hawl runs until ${due}. Roll it after that day.` },
+      { error: "This zakat year has not ended yet. Start the next one on its zakat day." },
       { status: 409 },
     );
   }

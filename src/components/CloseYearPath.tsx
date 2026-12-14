@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { amountParam, formatMoney } from "@/lib/money";
+import { fmt } from "@/i18n/config";
+import type { AppMessages } from "@/i18n/app/en";
 
 export type CloseYearStep = "pay" | "freeze" | "roll" | "statement";
 
-const STEPS: { id: CloseYearStep; label: string }[] = [
-  { id: "pay", label: "Give" },
-  { id: "freeze", label: "Close the year" },
-  { id: "statement", label: "Print" },
-];
+/** The steps in order, each with its word in `t.year.steps`. */
+const STEPS = [
+  { id: "pay", word: "give" },
+  { id: "freeze", word: "close" },
+  { id: "statement", word: "print" },
+] as const;
 
 /**
  * Closing a year in order: give what is left, close the year (a copy is kept
@@ -19,15 +22,20 @@ export default function CloseYearPath({
   outstanding = 0,
   latestSnapshotId = null,
   compact = false,
+  t,
+  intl,
 }: {
   current: CloseYearStep;
   currency: string;
   outstanding?: number;
   latestSnapshotId?: string | null;
   compact?: boolean;
+  t: AppMessages;
+  intl: string;
 }) {
   // Starting next year's count is part of closing it.
   const idx = STEPS.findIndex((s) => s.id === (current === "roll" ? "freeze" : current));
+  const gave = fmt(t.cycle.gave, { amount: formatMoney(outstanding, currency, intl) });
 
   return (
     <div className={compact ? "" : "mt-4"}>
@@ -37,7 +45,8 @@ export default function CloseYearPath({
           const done = i < idx;
           return (
             <li key={s.id} className="flex items-center gap-2">
-              {i > 0 ? <span className="text-sage" aria-hidden>→</span> : null}
+              {/* Points the way the language reads. */}
+              {i > 0 ? <span className="inline-block text-sage rtl:-scale-x-100" aria-hidden>→</span> : null}
               <span
                 className={
                   active
@@ -47,7 +56,7 @@ export default function CloseYearPath({
                       : "text-sage"
                 }
               >
-                {s.label}
+                {t.year.steps[s.word]}
               </span>
             </li>
           );
@@ -59,12 +68,12 @@ export default function CloseYearPath({
             href={`/giving?type=zakat&amount=${amountParam(outstanding)}`}
             className="btn-primary"
           >
-            I gave {formatMoney(outstanding, currency)} zakat
+            {gave}
           </Link>
         ) : null}
         {current === "pay" && outstanding <= 0 ? (
           <Link href="/year#freeze-year" className="btn-primary">
-            Close this year
+            {t.cycle.close}
           </Link>
         ) : null}
         {current === "freeze" ? (
@@ -74,7 +83,7 @@ export default function CloseYearPath({
                 href={`/giving?type=zakat&amount=${amountParam(outstanding)}`}
                 className="btn-primary"
               >
-                I gave {formatMoney(outstanding, currency)} zakat
+                {gave}
               </Link>
             ) : null}
             {latestSnapshotId ? (
@@ -82,7 +91,7 @@ export default function CloseYearPath({
                 href={`/year/snapshots/${latestSnapshotId}`}
                 className="btn-ghost"
               >
-                Open the last copy
+                {t.year.openLastCopy}
               </Link>
             ) : null}
           </>
@@ -92,17 +101,17 @@ export default function CloseYearPath({
             href={`/year/snapshots/${latestSnapshotId}`}
             className="btn-primary"
           >
-            Start next year’s count
+            {t.cycle.nextYear}
           </Link>
         ) : null}
         {current === "roll" && !latestSnapshotId ? (
           <Link href="/year#freeze-year" className="btn-primary">
-            Close the year first
+            {t.year.closeFirst}
           </Link>
         ) : null}
         {current === "statement" ? (
           <Link href="/statement" className="btn-primary">
-            Print this year
+            {t.cycle.print}
           </Link>
         ) : null}
       </div>

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import type { Madhhab } from "@/lib/madhhab";
 import { readableDay } from "@/lib/dates";
+import { fmt } from "@/i18n/config";
+import { useAppText } from "@/components/AppText";
 
 /**
  * Wealth dipped below nisab during the year. Whether that restarts the hawl
@@ -21,6 +23,8 @@ export default function HawlRestart({
   today: string;
 }) {
   const router = useRouter();
+  const { t, dates } = useAppText();
+  const r = t.year.restart;
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,12 +32,12 @@ export default function HawlRestart({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!window.confirm(`Start your zakat year again from ${readableDay(date)}? The year will count from that day.`)) {
+    if (!window.confirm(fmt(r.confirm, { date: readableDay(date, dates) }))) {
       return;
     }
     setBusy(true);
     setError(null);
-    const res = await sendJson("/api/settings/hawl-restart", "POST", { date }, "Could not start the year again");
+    const res = await sendJson("/api/settings/hawl-restart", "POST", { date }, r.couldNot);
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
@@ -51,24 +55,18 @@ export default function HawlRestart({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        Did you drop below the minimum (nisab) during this year?
+        {r.question}
       </button>
       {open && (
         <div className="mt-3 space-y-3 text-sm text-sage">
           <p>
-            The madhhabs differ here. In the Hanafi madhhab only the start and
-            end of the year matter, so a dip in between changes nothing. In the
-            Maliki, Shafi&apos;i and Hanbali madhhabs the year starts again from
-            the day you are back above the minimum.
-            {madhhab === "hanafi"
-              ? " You follow the Hanafi madhhab, so you would normally leave it as it is."
-              : ""}{" "}
-            Ask someone you trust if unsure.
+            {r.body}
+            {madhhab === "hanafi" ? ` ${r.hanafi}` : ""} {r.ask}
           </p>
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <div>
               <label className="label mb-1.5" htmlFor="hawl-restart">
-                The day you were back above the minimum
+                {r.day}
               </label>
               <input
                 id="hawl-restart"
@@ -82,7 +80,7 @@ export default function HawlRestart({
               />
             </div>
             <button type="submit" className="btn-ghost" disabled={busy || !date}>
-              {busy ? "Saving…" : "Start the year again from this day"}
+              {busy ? t.common.saving : r.button}
             </button>
           </form>
           {error && (

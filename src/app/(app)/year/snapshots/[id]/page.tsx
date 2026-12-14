@@ -8,7 +8,9 @@ import { loadReckoning } from "@/lib/reckoning";
 import { parseSnapshotPayload } from "@/lib/snapshot";
 import { isoDay, readableDay } from "@/lib/dates";
 import { formatMoney, formatPercent } from "@/lib/money";
-import { categoryMeta } from "@/lib/categories";
+import { accountText } from "@/lib/account-locale";
+import { fmt } from "@/i18n/config";
+import { categoryWords, withParts } from "@/i18n/app/formats";
 import DeleteSnapshotButton from "@/components/DeleteSnapshotButton";
 import PrintButton from "@/components/PrintButton";
 import RollHawlButton from "@/components/RollHawlButton";
@@ -33,43 +35,43 @@ export default async function SnapshotPage({ params }: Ctx) {
 
   const c = row.currency;
   const r = payload.result;
-  const { hawl, latestFreeze, frozenThisCycle } = reckoning;
+  const { hawl, latestFreeze, frozenThisCycle, settings } = reckoning;
+  const { t, intl, dates } = await accountText(settings.locale);
+  const k = t.copy;
+  const money = (amount: number) => formatMoney(amount, c, intl);
+  const day = (value: string | Date) => readableDay(value, dates);
   // Rolling belongs to the freeze that closed the current cycle, once that
   // hawl is complete. Older freezes are history only.
   const closesCurrentCycle = latestFreeze?.id === row.id && frozenThisCycle;
   const windowLabel =
     payload.givingYtd.windowStart && payload.givingYtd.windowEnd
-      ? `${payload.givingYtd.windowStart} → ${payload.givingYtd.windowEnd}`
+      ? fmt(k.range, {
+          start: day(payload.givingYtd.windowStart),
+          end: day(payload.givingYtd.windowEnd),
+        })
       : String(payload.givingYtd.year);
 
   const nextYear = (
     <section className={"print:hidden " + (closesCurrentCycle ? "border border-pine/40 bg-pine/5 px-5 py-5" : "panel")}>
-      <h2 className="font-serif text-lg text-ink">Start next year’s count</h2>
-      <p className="mt-2 text-sm text-sage">
-        Once you have given your zakat and kept this copy, start counting the
-        next zakat year.
-      </p>
+      <h2 className="font-serif text-lg text-ink">{t.cycle.nextYear}</h2>
+      <p className="mt-2 text-sm text-sage">{k.nextBody}</p>
       <div className="mt-4">
         {!hawl ? (
           <p className="text-sm text-sage">
-            First{" "}
-            <Link href="/settings#zakat-day" className="text-pine hover:underline">
-              set your zakat day
-            </Link>
-            .
+            {withParts(k.first, {
+              link: (
+                <Link href="/settings#zakat-day" className="text-pine hover:underline">
+                  {k.setDay}
+                </Link>
+              ),
+            })}
           </p>
         ) : !closesCurrentCycle ? (
-          <p className="text-sm text-sage">
-            This copy is from an earlier year. Your current zakat year began{" "}
-            {isoDay(hawl.startDate)}.
-          </p>
+          <p className="text-sm text-sage">{fmt(k.earlier, { date: day(hawl.startDate) })}</p>
         ) : hawl.isComplete ? (
           <RollHawlButton nextStart={isoDay(hawl.dueDate)} />
         ) : (
-          <p className="text-sm text-sage">
-            This zakat year runs until {isoDay(hawl.dueDate)}. You can start the
-            next one on that day.
-          </p>
+          <p className="text-sm text-sage">{fmt(k.runsUntil, { date: day(hawl.dueDate) })}</p>
         )}
       </div>
     </section>
@@ -80,14 +82,14 @@ export default async function SnapshotPage({ params }: Ctx) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-serif text-2xl text-ink print:text-3xl">Mizan</p>
-          <p className="eyebrow mt-3">A year you kept</p>
-          <h1 className="mt-1 font-serif text-3xl text-ink">{row.label}</h1>
-          <p className="mt-2 text-sm text-sage">Kept on {readableDay(row.takenAt)}</p>
+          <p className="eyebrow mt-3">{k.eyebrow}</p>
+          <h1 className="mt-1 font-serif text-3xl text-ink" dir="auto">{row.label}</h1>
+          <p className="mt-2 text-sm text-sage">{fmt(k.keptOn, { date: day(row.takenAt) })}</p>
         </div>
         <div className="flex gap-2 print:hidden">
-          <PrintButton />
+          <PrintButton label={k.print} />
           <Link href="/year" className="btn-ghost">
-            Back
+            {t.common.back}
           </Link>
           <DeleteSnapshotButton id={row.id} />
         </div>
@@ -97,62 +99,64 @@ export default async function SnapshotPage({ params }: Ctx) {
 
       {payload.letterToNextYear ? (
         <section className="border border-brass/40 bg-brass/5 px-5 py-6">
-          <p className="eyebrow">Your note</p>
-          <p className="mt-3 whitespace-pre-wrap font-serif text-lg leading-relaxed text-ink">
+          <p className="eyebrow">{k.yourNote}</p>
+          <p className="mt-3 whitespace-pre-wrap font-serif text-lg leading-relaxed text-ink" dir="auto">
             {payload.letterToNextYear}
           </p>
         </section>
       ) : null}
 
       <section className="panel">
-        <h2 className="font-serif text-lg text-ink">The figures</h2>
+        <h2 className="font-serif text-lg text-ink">{k.figures}</h2>
         <dl className="mt-3 space-y-2 text-sm">
           <div className="ledger-row">
-            <dt className="text-sage">What counted, after debts</dt>
-            <dd className="nums">{formatMoney(r.netZakatable, c)}</dd>
+            <dt className="text-sage">{k.countedAfterDebts}</dt>
+            <dd className="nums">{money(r.netZakatable)}</dd>
           </div>
           <div className="ledger-row">
-            <dt className="text-sage">The minimum (nisab, by {payload.settings.nisabStandard})</dt>
-            <dd className="nums">{formatMoney(r.nisab, c)}</dd>
+            <dt className="text-sage">
+              {t.year.nisabBy[payload.settings.nisabStandard === "silver" ? "silver" : "gold"]}
+            </dt>
+            <dd className="nums">{money(r.nisab)}</dd>
           </div>
           <div className="ledger-row">
-            <dt className="text-ink">Zakat</dt>
+            <dt className="text-ink">{k.zakat}</dt>
             <dd className="font-serif text-xl nums text-pine">
-              {r.isDue ? formatMoney(r.zakatDue, c) : "None: below the minimum"}
+              {r.isDue ? money(r.zakatDue) : k.noneBelow}
             </dd>
           </div>
           <div className="ledger-row">
             <dt className="text-sage">
-              Rate ({formatPercent(r.rate, r.basis === "solar" ? 3 : 1)})
+              {fmt(k.rate, { rate: formatPercent(r.rate, r.basis === "solar" ? 3 : 1, intl) })}
             </dt>
-            <dd className="nums text-sage">{r.basis === "solar" ? "solar year" : "lunar year"}</dd>
+            <dd className="nums text-sage">{r.basis === "solar" ? k.solarYear : k.lunarYear}</dd>
           </div>
           <div className="ledger-row">
-            <dt className="text-sage">Zakat given ({windowLabel})</dt>
-            <dd className="nums">{formatMoney(payload.givingYtd.zakat, c)}</dd>
+            <dt className="text-sage">{fmt(k.given, { window: windowLabel })}</dt>
+            <dd className="nums">{money(payload.givingYtd.zakat)}</dd>
           </div>
           {payload.givingYtd.fitr ? (
             <div className="ledger-row">
-              <dt className="text-sage">Zakat al-Fitr given</dt>
-              <dd className="nums">{formatMoney(payload.givingYtd.fitr, c)}</dd>
+              <dt className="text-sage">{k.fitrGiven}</dt>
+              <dd className="nums">{money(payload.givingYtd.fitr)}</dd>
             </div>
           ) : null}
         </dl>
       </section>
 
       <section className="panel">
-        <h2 className="font-serif text-lg text-ink">What you owned then</h2>
+        <h2 className="font-serif text-lg text-ink">{k.owned}</h2>
         {payload.assets.length === 0 ? (
-          <p className="mt-3 text-sm text-sage">Nothing was added that year.</p>
+          <p className="mt-3 text-sm text-sage">{k.nothing}</p>
         ) : (
           <ul className="mt-3">
             {payload.assets.map((a, i) => (
               <li key={i} className="ledger-row">
                 <div>
-                  <p className="text-ink">{a.label}</p>
-                  <p className="text-xs text-sage">{categoryMeta(a.category).label}</p>
+                  <p className="text-ink" dir="auto">{a.label}</p>
+                  <p className="text-xs text-sage">{categoryWords(t, a.category).label}</p>
                 </div>
-                <p className="nums">{formatMoney(a.amount, c)}</p>
+                <p className="nums">{money(a.amount)}</p>
               </li>
             ))}
           </ul>
@@ -161,13 +165,11 @@ export default async function SnapshotPage({ params }: Ctx) {
 
       {closesCurrentCycle ? null : nextYear}
 
-      <p className="text-xs text-sage">
-        This copy stays as it was. Changing what you own today does not change it.
-      </p>
+      <p className="text-xs text-sage">{k.staysAsItWas}</p>
 
       <div className="flex flex-wrap gap-3 print:hidden">
         <Link href="/dashboard" className="btn-ghost">
-          Back to Home
+          {k.backHome}
         </Link>
       </div>
     </div>

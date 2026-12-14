@@ -2,10 +2,11 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATEGORY_LIST } from "@/lib/categories";
+import { paymentWindow } from "@/lib/giving-window";
 import { MADHHABS, categoryForMadhhab } from "@/lib/madhhab";
 import { LOCALES } from "../config";
 import en from "./en";
-import { categoryWords } from "./formats";
+import { appFormats, categoryWords, windowDetail } from "./formats";
 import { appMessagesFor } from "./index";
 
 /** Every string in a message tree, by its path. */
@@ -89,6 +90,37 @@ describe("the kinds of holding", () => {
     for (const locale of LOCALES) {
       const t = appMessagesFor(locale);
       expect(categoryWords(t, "not-a-kind").label).toBe(t.assets.categories.other);
+    }
+  });
+});
+
+describe("which zakat counts toward the year", () => {
+  const today = new Date("2026-06-01T12:00:00Z");
+  const windows = [
+    paymentWindow("2026-01-10", today),
+    // Part of the year already counted toward the copy kept before it.
+    paymentWindow("2026-01-10", today, "2026-02-01"),
+    paymentWindow(null, today),
+  ];
+
+  it("is said in English as giving-window.ts says it", () => {
+    expect(windows.map((w) => w.kind)).toEqual(["hawl", "hawl", "gregorian"]);
+    expect(windows[1].start).not.toBe(windows[1].cycleStart);
+    for (const w of windows) expect(windowDetail(en, w, appFormats("en").dates)).toBe(w.detail);
+  });
+
+  it("names the days in every language", () => {
+    for (const locale of LOCALES) {
+      const t = appMessagesFor(locale);
+      const { dates } = appFormats(locale);
+      const carried = windowDetail(t, windows[1], dates);
+      expect(carried).not.toMatch(/\{\w+\}/);
+      expect(carried).toContain(new Date("2026-02-01T12:00:00Z").toLocaleDateString(dates, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }));
     }
   });
 });

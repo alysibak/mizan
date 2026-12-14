@@ -68,6 +68,8 @@ const app = {
     "Use a portion from 0 to 1": "Use a share from 0% to 100%",
     "Set a hawl start in settings first.": "Set the day your zakat year started in Settings first.",
     "That day has not happened yet.": "That day has not happened yet.",
+    "This zakat year has not ended yet. Start the next one on its zakat day.":
+      "This zakat year has not ended yet. Start the next one on its zakat day.",
     "The demo is not set up on this server.": "The demo is not set up here.",
     "There is no demo on this server.": "The demo is not set up here.",
     "The demo is read-only. Make a free account to keep your own.":
@@ -592,6 +594,151 @@ const app = {
     estimate: "This is an estimate to help you plan. Rulings differ on long-term investments, retirement funds, and debt. {link}. For your specific situation, consult a qualified scholar.",
     /** In English this opens How it works (/method). The other languages open the translated Where this comes from page (/sources), so name that page. */
     methodLink: "How it works",
+  },
+
+  /** This year's zakat: the year's figures, the zakat day, and closing the year. */
+  year: {
+    title: "This year’s zakat",
+    intro: "How much, what you have given, and when it is due.",
+    /** Under the title, for the madhhab chosen in Settings. */
+    countedWay: {
+      hanafi: "Counted the Hanafi way.",
+      maliki: "Counted the Maliki way.",
+      shafii: "Counted the Shafi'i way.",
+      hanbali: "Counted the Hanbali way.",
+    },
+    newYear: "A new year",
+    newYearStarts: "Your next zakat year starts {date}.",
+    /** {kept} is the name of the list of years kept (kept, below). */
+    newYearKept: "Last year’s copy is kept below, under “{kept}”. Open it to print it.",
+    allGiven: "All given",
+    dayHasCome: "Your zakat day has come",
+    reminderHasCome: "A reminder date on something you own has come",
+    /** Under the amount still to give, by how the year is counted. */
+    stillAfter: {
+      hawl: "Still to give, after the zakat you noted this zakat year.",
+      gregorian: "Still to give, after the zakat you noted this calendar year.",
+    },
+    figures: "This year’s figures",
+    nisabBy: {
+      gold: "The minimum (nisab, by gold)",
+      silver: "The minimum (nisab, by silver)",
+    },
+    /** {rate} is the rate, such as 2.5%. */
+    zakatDue: "Zakat due ({rate})",
+    zakatSoFar: "Zakat, so far ({rate})",
+    none: "None",
+    givenSoFar: "Given so far",
+    stillToGive: "Still to give",
+    notGivenYet: "Not given yet",
+    /** Which zakat you noted counts toward this year. label is shown beside what you gave. */
+    window: {
+      label: {
+        hawl: "This zakat year",
+        gregorian: "This calendar year",
+      },
+      hawl: "Counts the zakat you noted from {start} to {end}.",
+      carried: "Zakat noted up to {date} was counted toward the year you saved before this one.",
+      gregorian: "Your zakat day is not set yet, so the zakat you noted is counted from January to December.",
+    },
+    howWorked: "How it is worked out",
+    changeIt: "Change it",
+    /** {start} is an Islamic date, {due} a day. */
+    dayBody: "Your zakat year began {start}. It is due on {due}, if you still have more than the minimum (nisab) then. The moon where you live may move it by a day.",
+    remindersTitle: "Reminder dates",
+    remindersBody: "Dates you put on some of the things you own. They are reminders only: your zakat is still worked out on your zakat day.",
+    /** {date} is an Islamic date. */
+    dueOn: "Due {date}",
+    /** {page} is the name of What I own. */
+    changeThem: "Change them on “{page}”",
+    closeTitle: "Close the year",
+    /** {link} is stepByStep, a link. */
+    closeBody: "Once you have given your zakat, close the year: Mizan keeps a copy of this year’s figures and starts counting the next. You can add a note to read next year. {link}",
+    stepByStep: "Do it step by step",
+    kept: "Years you kept",
+    open: "Open",
+    /** The name a kept copy gets, unless it is changed. */
+    copyName: {
+      hawl: "Zakat year from {date}",
+      gregorian: "Zakat {year}",
+    },
+    /** Closing the year in order: give, close the year, print. */
+    steps: {
+      give: "Give",
+      close: "Close the year",
+      print: "Print",
+    },
+    openLastCopy: "Open the last copy",
+    closeFirst: "Close the year first",
+    keepCopy: "Keep a copy of this year",
+    closeHelp: "Keeps a copy of this year’s figures and starts counting the next year from {date}.",
+    keepHelp: "Saves today’s figures, with a note to yourself for next year if you like.",
+    nameCopy: "Name this copy",
+    noteLabel: "A note to yourself for next year (optional)",
+    notePlaceholder: "What should you remember next year?",
+    noteHelp: "Kept with this copy, and shown on your Home page until you put it away.",
+    closeButton: "Close the year",
+    keepTheCopy: "Keep the copy",
+    couldNotKeep: "Could not keep a copy of this year",
+    /** When what you own dipped below the minimum during the year. */
+    restart: {
+      question: "Did you drop below the minimum (nisab) during this year?",
+      body: "The madhhabs differ here. In the Hanafi madhhab only the start and end of the year matter, so a dip in between changes nothing. In the Maliki, Shafi'i and Hanbali madhhabs the year starts again from the day you are back above the minimum.",
+      hanafi: "You follow the Hanafi madhhab, so you would normally leave it as it is.",
+      ask: "Ask someone you trust if unsure.",
+      day: "The day you were back above the minimum",
+      button: "Start the year again from this day",
+      confirm: "Start your zakat year again from {date}? The year will count from that day.",
+      couldNot: "Could not start the year again",
+    },
+    /** The last two copies side by side. */
+    compare: {
+      title: "Your last two copies",
+      /** The older copy, then the newer. Point the arrow the way the language reads. */
+      line: "{older} ({olderDate}) → {newer} ({newerDate})",
+      counted: "What counted",
+      zakat: "Zakat that year",
+      given: "Zakat given",
+      openOlder: "Open older",
+      openNewer: "Open newer",
+    },
+  },
+
+  /** A year kept: the copy made when the year was closed. */
+  copy: {
+    eyebrow: "A year you kept",
+    keptOn: "Kept on {date}",
+    print: "Print or save PDF",
+    delete: "Delete",
+    deleting: "Deleting…",
+    deleteConfirm: "Delete this copy?",
+    couldNotDelete: "Could not delete this copy",
+    nextBody: "Once you have given your zakat and kept this copy, start counting the next zakat year.",
+    /** {link} is setDay, a link. */
+    first: "First {link}.",
+    setDay: "set your zakat day",
+    earlier: "This copy is from an earlier year. Your current zakat year began {date}.",
+    runsUntil: "This zakat year runs until {date}. You can start the next one on that day.",
+    rollButton: "Start next year’s count on {date}",
+    rollConfirm: "Start counting next year from {date}, the zakat day of the year you just closed?",
+    rollHelp: "Your next zakat year starts on this year’s zakat day, so the next one falls a lunar year later.",
+    couldNotRoll: "Could not start next year’s count",
+    yourNote: "Your note",
+    figures: "The figures",
+    countedAfterDebts: "What counted, after debts",
+    zakat: "Zakat",
+    noneBelow: "None: below the minimum",
+    rate: "Rate ({rate})",
+    solarYear: "solar year",
+    lunarYear: "lunar year",
+    /** {window} is the days counted (range), or the year. */
+    given: "Zakat given ({window})",
+    range: "{start} to {end}",
+    fitrGiven: "Zakat al-Fitr given",
+    owned: "What you owned then",
+    nothing: "Nothing was added that year.",
+    staysAsItWas: "This copy stays as it was. Changing what you own today does not change it.",
+    backHome: "Back to Home",
   },
 
   /** The months of the Islamic year, as they are said in this language. */

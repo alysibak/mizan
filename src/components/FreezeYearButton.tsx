@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import { setStoredValue } from "@/lib/client-store";
+import { readableDay } from "@/lib/dates";
+import { fmt } from "@/i18n/config";
+import { useAppText } from "@/components/AppText";
 
 /**
  * Keep a copy of the year. Once the zakat day has come, the same tap also
@@ -20,6 +23,8 @@ export default function FreezeYearButton({
   nextStart?: string | null;
 }) {
   const router = useRouter();
+  const { t, dates } = useAppText();
+  const y = t.year;
   const [open, setOpen] = useState(emphasize);
   const [label, setLabel] = useState(defaultLabel);
   const [letter, setLetter] = useState("");
@@ -37,7 +42,7 @@ export default function FreezeYearButton({
         label: label.trim() || defaultLabel,
         letterToNextYear: letter.trim() || null,
       },
-      "Could not keep a copy of this year",
+      y.couldNotKeep,
     );
     setBusy(false);
     if (!res.ok) {
@@ -67,12 +72,10 @@ export default function FreezeYearButton({
           className={emphasize ? "btn-primary" : "btn-ghost"}
           onClick={() => setOpen(true)}
         >
-          {nextStart ? "Close this year" : "Keep a copy of this year"}
+          {nextStart ? t.cycle.close : y.keepCopy}
         </button>
         <p className="mt-2 text-xs text-sage">
-          {nextStart
-            ? `Keeps a copy of this year’s figures and starts counting the next year from ${nextStart}.`
-            : "Saves today’s figures, with a note to yourself for next year if you like."}
+          {nextStart ? fmt(y.closeHelp, { date: readableDay(nextStart, dates) }) : y.keepHelp}
         </p>
       </div>
     );
@@ -80,34 +83,36 @@ export default function FreezeYearButton({
 
   return (
     <form onSubmit={freeze} className="space-y-3 border border-pine/30 bg-pine/5 p-4">
-      <p className="font-serif text-lg text-ink">Name this copy</p>
+      <p className="font-serif text-lg text-ink">{y.nameCopy}</p>
       <input
         className="field"
+        dir="auto"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
         maxLength={80}
-        aria-label="Name of this copy"
+        aria-label={y.nameCopy}
       />
       <div>
         <label className="label mb-1.5" htmlFor="letter">
-          A note to yourself for next year (optional)
+          {y.noteLabel}
         </label>
         <textarea
           id="letter"
           className="field min-h-[6rem] resize-y"
+          dir="auto"
           maxLength={2000}
           value={letter}
           onChange={(e) => setLetter(e.target.value)}
-          placeholder="What should you remember next year?"
+          placeholder={y.notePlaceholder}
         />
         <p className="mt-1 text-xs text-sage">
-          Kept with this copy, and shown on your Home page until you put it away.
+          {y.noteHelp}
         </p>
       </div>
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? "Saving…" : nextStart ? "Close the year" : "Keep the copy"}
+          {busy ? t.common.saving : nextStart ? y.closeButton : y.keepTheCopy}
         </button>
         {!emphasize && (
           <button
@@ -116,7 +121,7 @@ export default function FreezeYearButton({
             onClick={() => setOpen(false)}
             disabled={busy}
           >
-            Cancel
+            {t.common.cancel}
           </button>
         )}
       </div>

@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendJson } from "@/lib/client-fetch";
+import { readableDay } from "@/lib/dates";
+import { fmt } from "@/i18n/config";
+import { useAppText } from "@/components/AppText";
 
 /** Advance ledger hawl start to the tabular due day of the closed cycle. */
 export default function RollHawlButton({
@@ -11,26 +15,22 @@ export default function RollHawlButton({
   nextStart: string;
 }) {
   const router = useRouter();
+  const { t, dates } = useAppText();
+  const k = t.copy;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const day = readableDay(nextStart, dates);
 
   async function roll() {
-    if (
-      !window.confirm(
-        `Start counting next year from ${nextStart}, the zakat day of the year you just closed?`,
-      )
-    ) {
+    if (!window.confirm(fmt(k.rollConfirm, { date: day }))) {
       return;
     }
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/settings/roll-hawl", { method: "POST" }).catch(
-      () => null,
-    );
+    const res = await sendJson("/api/settings/roll-hawl", "POST", undefined, k.couldNotRoll);
     setBusy(false);
-    if (!res?.ok) {
-      const data = await res?.json().catch(() => ({}));
-      setError(data?.error || "Could not start next year’s count");
+    if (!res.ok) {
+      setError(res.error);
       return;
     }
     // This snapshot stops being the current cycle's once rolled, so the
@@ -47,13 +47,10 @@ export default function RollHawlButton({
         disabled={busy}
         onClick={roll}
       >
-        {busy ? "Saving…" : `Start next year’s count on ${nextStart}`}
+        {busy ? t.common.saving : fmt(k.rollButton, { date: day })}
       </button>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-      <p className="mt-2 text-xs text-sage">
-        Your next zakat year starts on this year’s zakat day, so the next one
-        falls a lunar year later.
-      </p>
+      <p className="mt-2 text-xs text-sage">{k.rollHelp}</p>
     </div>
   );
 }

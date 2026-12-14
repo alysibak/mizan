@@ -1,13 +1,14 @@
 /** A sum in a currency. `locale` is a BCP 47 tag; the app itself uses en-CA. */
 /**
  * Money as people write it: "$1,500", "$2,720.52". A whole amount drops its
- * ".00". `whole` rounds an estimate to whole money.
+ * ".00". `whole` rounds an estimate to whole money. `signed` writes a change
+ * with its plus or minus: "+$300", "-$300".
  */
 export function formatMoney(
   amount: number,
   currency = "CAD",
   locale = "en-CA",
-  { whole = false }: { whole?: boolean } = {},
+  { whole = false, signed = false }: { whole?: boolean; signed?: boolean } = {},
 ): string {
   const value = whole ? Math.round(amount || 0) : amount || 0;
   const noCents = Math.abs(value - Math.round(value)) < 0.005;
@@ -21,9 +22,13 @@ export function formatMoney(
       currency,
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
+      // A change shows its plus or minus the way the language writes it, so
+      // right to left "+" and "-" sit on the same side of the number.
+      signDisplay: signed ? "exceptZero" : "auto",
     }).format(noCents ? Math.round(value) : value);
   } catch {
-    return `${noCents ? Math.round(value) : value.toFixed(2)} ${currency}`;
+    const sign = signed && value > 0 ? "+" : "";
+    return `${sign}${noCents ? Math.round(value) : value.toFixed(2)} ${currency}`;
   }
 }
 

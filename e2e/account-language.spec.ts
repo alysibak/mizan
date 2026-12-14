@@ -119,6 +119,37 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.locator('a[href="/settings#how-counted"]')).toHaveText(ur.nav.settings);
   await expect(page.locator(".in-english")).toHaveCount(0);
 
+  // This year's zakat, in Urdu: the figures, the zakat day, the madhhabs'
+  // difference on dropping below the minimum, and a copy of the year kept
+  // under a name in Urdu, opened, and deleted after a question in Urdu.
+  await page.goto("/year");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.year.title);
+  await expect(page.getByRole("heading", { name: ur.year.figures })).toBeVisible();
+  await expect(page.getByRole("link", { name: ur.year.changeIt, exact: true })).toHaveAttribute("href", "/settings#zakat-day");
+  await page.getByRole("button", { name: ur.year.restart.question }).click();
+  await expect(page.getByText(ur.year.restart.body)).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("button", { name: ur.year.keepCopy }).click();
+  await expect(page.getByRole("textbox", { name: ur.year.nameCopy })).toHaveValue(lineOf(ur.year.copyName.hawl));
+  await page.fill("#letter", "اگلے سال سونا بھی گنیں");
+  await page.getByRole("button", { name: ur.year.keepTheCopy }).click();
+  await page.waitForURL(/\/year\/snapshots\//);
+  await expect(page.getByText(ur.copy.eyebrow)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(lineOf(ur.year.copyName.hawl));
+  await expect(page.getByText("اگلے سال سونا بھی گنیں")).toBeVisible();
+  await expect(page.getByRole("button", { name: ur.copy.print })).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  page.once("dialog", (dialog) => {
+    asked = dialog.message();
+    void dialog.accept();
+  });
+  await page.getByRole("button", { name: ur.copy.delete }).click();
+  await page.waitForURL(/\/year$/);
+  expect(asked).toBe(ur.copy.deleteConfirm);
+  await expect(page.getByRole("heading", { name: ur.year.kept })).toHaveCount(0);
+
   // Settings: the language, found by its own name, changed with one tap.
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.settings.title);

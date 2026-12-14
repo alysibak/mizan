@@ -1,6 +1,8 @@
 import { Fragment, createElement, type ReactNode } from "react";
-import { LOCALE_INFO, type Locale } from "@/i18n/config";
+import { LOCALE_INFO, fmt, type Locale } from "@/i18n/config";
 import type { CategoryKey } from "@/lib/categories";
+import { addDays, readableDay } from "@/lib/dates";
+import type { PaymentWindow } from "@/lib/giving-window";
 import type { Madhhab } from "@/lib/madhhab";
 import type { AppMessages, Plural } from "./en";
 
@@ -39,6 +41,22 @@ export function categoryWords(
     label: t.assets.categories[k],
     note: k === "jewellery" ? t.assets.jewellery[madhhab] : t.assets.notes[k],
   };
+}
+
+/**
+ * Which zakat you noted counts toward the year, in the account's words: the
+ * same sentence giving-window.ts writes in English, with the days in the
+ * account's language.
+ */
+export function windowDetail(t: AppMessages, window: PaymentWindow, dates: string): string {
+  const w = t.year.window;
+  if (window.kind === "gregorian") return w.gregorian;
+  const counts = fmt(w.hawl, {
+    start: readableDay(window.start, dates),
+    end: readableDay(window.end, dates),
+  });
+  if (window.start === window.cycleStart) return counts;
+  return `${counts} ${fmt(w.carried, { date: readableDay(addDays(window.start, -1), dates) })}`;
 }
 
 /**
