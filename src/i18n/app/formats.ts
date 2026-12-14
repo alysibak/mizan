@@ -4,6 +4,7 @@ import type { CategoryKey } from "@/lib/categories";
 import { addDays, readableDay } from "@/lib/dates";
 import type { PaymentWindow } from "@/lib/giving-window";
 import type { Madhhab } from "@/lib/madhhab";
+import { TOLA_NISAB_TOLAS, gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import type { AppMessages, Plural } from "./en";
 
 /**
@@ -57,6 +58,14 @@ export function windowDetail(t: AppMessages, window: PaymentWindow, dates: strin
   });
   if (window.start === window.cycleStart) return counts;
   return `${counts} ${fmt(w.carried, { date: readableDay(addDays(window.start, -1), dates) })}`;
+}
+
+/** The nisab weight in the account's words: "85 g", or "7.5 tola, 87.48 g" for rupees and taka. */
+export function nisabWeight(t: AppMessages, metal: "gold" | "silver", currency: string, intl: string): string {
+  const grams = gramsText(nisabGrams(currency)[metal], intl);
+  return usesTolaNisab(currency)
+    ? fmt(t.zakat.tolas, { tolas: gramsText(TOLA_NISAB_TOLAS[metal], intl), grams })
+    : fmt(t.zakat.grams, { grams });
 }
 
 /**

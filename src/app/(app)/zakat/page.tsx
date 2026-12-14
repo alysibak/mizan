@@ -3,11 +3,10 @@ import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { accountText } from "@/lib/account-locale";
 import { formatMoney, formatPercent } from "@/lib/money";
-import { TOLA_NISAB_TOLAS, gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import type { DuePhase } from "@/lib/giving-window";
 import { fmt, localePath } from "@/i18n/config";
 import type { AppMessages } from "@/i18n/app/en";
-import { categoryWords, plural, withParts } from "@/i18n/app/formats";
+import { categoryWords, nisabWeight, plural, withParts } from "@/i18n/app/formats";
 import EstimateBanner from "@/components/EstimateBanner";
 import CycleActions from "@/components/CycleActions";
 
@@ -44,14 +43,6 @@ function Row({
     </p>
   </div>
 );
-}
-
-/** The nisab weight in the account's words: "85 g", or "7.5 tola, 87.48 g" for rupees and taka. */
-function nisabWeight(t: AppMessages, metal: "gold" | "silver", currency: string, intl: string): string {
-  const grams = gramsText(nisabGrams(currency)[metal], intl);
-  return usesTolaNisab(currency)
-    ? fmt(t.zakat.tolas, { tolas: gramsText(TOLA_NISAB_TOLAS[metal], intl), grams })
-    : fmt(t.zakat.grams, { grams });
 }
 
 /** Where the year stands, as a sentence (duePhaseLabel's words, in the account's language). */

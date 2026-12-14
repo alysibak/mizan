@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATEGORY_LIST } from "@/lib/categories";
 import { paymentWindow } from "@/lib/giving-window";
-import { MADHHABS, categoryForMadhhab } from "@/lib/madhhab";
+import { MADHHABS, MADHHAB_LABELS, categoryForMadhhab } from "@/lib/madhhab";
 import { LOCALES } from "../config";
 import en from "./en";
 import { appFormats, categoryWords, windowDetail } from "./formats";
@@ -91,6 +91,12 @@ describe("the kinds of holding", () => {
       const t = appMessagesFor(locale);
       expect(categoryWords(t, "not-a-kind").label).toBe(t.assets.categories.other);
     }
+  });
+});
+
+describe("the madhhabs", () => {
+  it("are named in English as the statement names them", () => {
+    expect(en.settings.counted.madhhabs).toEqual(MADHHAB_LABELS);
   });
 });
 

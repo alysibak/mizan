@@ -12,7 +12,7 @@ import { hasPassword } from "@/lib/api";
 import { isDemoUser } from "@/lib/demo";
 import { accountLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
-import { LOCALE_INFO } from "@/i18n/config";
+import { LOCALE_INFO, localePath } from "@/i18n/config";
 import { InEnglish } from "@/components/AppText";
 import { LanguageSettings } from "@/components/AccountLanguage";
 
@@ -54,26 +54,26 @@ export default async function SettingsPage({
         <LanguageSettings save={!isDemoUser(user)} />
       </SettingsGroup>
 
-      {/* Translated in a later step. */}
-      <InEnglish>
-        <div>
-          <SettingsForm settings={{ ...settings, calendarTokenHash: null }} />
-          <SettingsGroup
-            id="reminders"
-            title="Reminders and backup"
-            now="Your calendar, and a copy of your figures"
-          >
-            <CalendarFeed enabled={Boolean(settings.calendarTokenHash)} />
-            <DataBackup />
-          </SettingsGroup>
-          <SettingsGroup
-            id="account"
-            title="Account"
-            now={user.email}
-            // Back from a recovery code, an email link or a Google claim: what
-            // happened is in here.
-            open={Boolean(recovered || email || claimed)}
-          >
+      <div>
+        <SettingsForm settings={{ ...settings, calendarTokenHash: null }} />
+        <SettingsGroup
+          id="reminders"
+          title={t.settings.reminders.title}
+          now={t.settings.reminders.now}
+        >
+          <CalendarFeed enabled={Boolean(settings.calendarTokenHash)} />
+          <DataBackup />
+        </SettingsGroup>
+        <SettingsGroup
+          id="account"
+          title={t.settings.account}
+          now={user.email}
+          // Back from a recovery code, an email link or a Google claim: what
+          // happened is in here.
+          open={Boolean(recovered || email || claimed)}
+        >
+          {/* Sign-in and security: translated in a later step. */}
+          <InEnglish>
             <AccountPanel
               email={user.email}
               hasPassword={hasPassword(user)}
@@ -95,18 +95,19 @@ export default async function SettingsPage({
                   : null
               }
             />
-          </SettingsGroup>
-        </div>
-        <p className="text-base">
-          <Link
-            href="/method"
-            className="inline-flex min-h-[44px] items-center text-pine hover:underline"
-          >
-            How Mizan works it out
-          </Link>
-        </p>
-        <SignOutButton />
-      </InEnglish>
+          </InEnglish>
+        </SettingsGroup>
+      </div>
+      <p className="text-base">
+        {/* In English, How it works; the other languages have the sources page. */}
+        <Link
+          href={locale === "en" ? "/method" : localePath(locale, "/sources")}
+          className="inline-flex min-h-[44px] items-center text-pine hover:underline"
+        >
+          {t.settings.methodLink}
+        </Link>
+      </p>
+      <SignOutButton />
     </div>
   );
 }

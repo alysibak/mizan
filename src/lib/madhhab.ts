@@ -104,16 +104,3 @@ export function categoryForMadhhab(
 export function defaultPortion(key: string, madhhab: Madhhab = "general"): number {
   return categoryForMadhhab(key, madhhab).defaultZakatablePortion;
 }
-
-export function madhhabSummary(madhhab: Madhhab): string {
-  switch (madhhab) {
-    case "hanafi":
-      return "Jewellery you wear is counted, as the Hanafi madhhab usually holds.";
-    case "maliki":
-    case "shafii":
-    case "hanbali":
-      return "Jewellery you wear is not counted, as this madhhab usually holds.";
-    default:
-      return "Jewellery you wear is not counted unless you say so. Ask someone you trust about anything you are unsure of.";
-  }
-}

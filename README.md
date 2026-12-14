@@ -353,8 +353,11 @@ work.
   Arabic-script face, and amounts typed in Arabic-Indic digits work. Every page
   links its translations for search engines. An account made from a page in
   another language keeps that language on every phone and computer: signing
-  in, setup and the menus read in it, and Settings changes it. Parts of the
-  account not yet translated say so, in that language, and show in English.
+  in, setup, the menus, Home, What I own, the zakat and this year's pages,
+  what was given, and Settings read in it, and Settings changes it. The parts
+  not yet translated (the statement, the tools page, the mosque desk, and
+  the sign-in and security settings) say so, in that language, and show in
+  English.
 - **Nisab today** (`/nisab`, `/nisab/{currency}`). Today's silver and gold
   thresholds in every currency, refreshed hourly, each with a link that opens
   the calculator in that currency. A shared nisab link previews that day's

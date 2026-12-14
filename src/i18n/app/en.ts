@@ -90,6 +90,10 @@ const app = {
     "Nothing to import": "There is nothing to bring in.",
     "That could not be read.": "That could not be read.",
     "Reminders are not set up here.": "Reminders are not set up here.",
+    "A free price source was unavailable. Enter prices by hand.": "We could not get today’s prices. Enter them yourself.",
+    "This file is not a Mizan backup, or it is larger than 8 MB.": "This file is not a Mizan backup, or it is larger than 8 MB.",
+    "This file is not a Mizan backup.": "This file is not a Mizan backup.",
+    "A frozen year in this backup is damaged.": "A year kept in this backup is damaged.",
   },
   /** "Too many attempts…", with the minutes to wait. */
   tooMany: "Too many tries. Wait {minutes} minutes, then try again.",
@@ -267,6 +271,117 @@ const app = {
     language: "Language",
     languageHelp: "Your account is shown in this language on every phone and computer you sign in on.",
     couldNotChange: "Could not change the language",
+    saved: "Saved.",
+    couldNotSave: "Could not save settings",
+    day: {
+      began: "Your year began {date}",
+      notSet: "Not set yet",
+      intro: "Zakat is due a lunar year after the day you first had the minimum (nisab). Not sure? Many people keep 1 Ramadan.",
+      label: "Your zakat year began on",
+      calendar: "Islamic calendar",
+      calendars: {
+        tabular: "Worked out (used in most places)",
+        umalqura: "Saudi calendar (Umm al-Qura)",
+      },
+      calendarHelp: "Either may be a day off from the moon where you live.",
+      save: "Save zakat day",
+    },
+    prices: {
+      title: "Gold and silver prices",
+      now: "Gold {gold}, silver {silver} a gram",
+      intro: "The minimum (nisab) is a weight of gold or silver, so it moves with their prices.",
+      lastSaved: "Last saved {date}. Check them at least every {days} days.",
+      notSaved: "Not saved yet. Check them before you trust the minimum (nisab).",
+      old: { one: "These are {count} day old.", other: "These are {count} days old." } as Plural,
+      starting: "These are only starting figures, not today’s prices.",
+      lookingUp: "Looking up…",
+      getToday: "Get today’s prices in {currency}",
+      /** {source} is the name of a website, such as gold-api.com. */
+      suggested: "Suggested from {source} ({date}). Review, then save. Nothing changes until you save.",
+      couldNotSuggest: "We could not get today’s prices. Enter them yourself.",
+      byGold: "Minimum by gold: {amount}",
+      bySilver: "Minimum by silver: {amount}",
+      stillRight: "These prices are still right",
+      save: "Save prices",
+    },
+    counted: {
+      title: "How zakat is counted",
+      /** Under the title: the currency's code, what sets the minimum, and the madhhab. */
+      now: {
+        gold: "{currency} · minimum by gold · {madhhab}",
+        silver: "{currency} · minimum by silver · {madhhab}",
+      },
+      money: "Your money",
+      notConverted: "Amounts are not converted, only labelled.",
+      nisabBy: "The minimum (nisab) is set by",
+      nisab: {
+        silver: "Silver ({weight}): a lower minimum",
+        gold: "Gold ({weight}): a higher minimum",
+      },
+      nisabHelp: "Not sure? Leave it on silver: many scholars advise it, as it is better for the poor.",
+      yearBy: "Count the year by",
+      year: {
+        lunar: "The lunar (Hijri) year: {rate}",
+        solar: "The solar year: about {rate}",
+      },
+      yearHelp: "Most people use the lunar year. A solar year is 11 days longer, so its rate is a little higher to make up for it. That is a modern adjustment, not a separate rate from the Prophet ﷺ.",
+      madhhab: "Your madhhab (it changes how jewellery is counted)",
+      /** The names in the list. The English ones are MADHHAB_LABELS in madhhab.ts (a test keeps them the same). */
+      madhhabs: {
+        general: "General / undecided",
+        hanafi: "Hanafi",
+        maliki: "Maliki",
+        shafii: "Shafi'i",
+        hanbali: "Hanbali",
+      },
+      /** Under the list, for the madhhab chosen: Maliki, Shafi'i and Hanbali share "others". */
+      jewellery: {
+        general: "Jewellery you wear is not counted unless you say so. Ask someone you trust about anything you are unsure of.",
+        hanafi: "Jewellery you wear is counted, as the Hanafi madhhab usually holds.",
+        others: "Jewellery you wear is not counted, as this madhhab usually holds.",
+      },
+      notShares: "It does not change shares or pensions. Things you already added keep their part that counts until you change them.",
+      save: "Save these",
+    },
+    reminders: {
+      title: "Reminders and backup",
+      now: "Your calendar, and a copy of your figures",
+    },
+    account: "Account",
+    /** In English this opens How it works (/method). The other languages open the translated Where this comes from page (/sources), so name that page. */
+    methodLink: "How Mizan works it out",
+    calendar: {
+      title: "Your zakat day in your calendar",
+      body: "Add it to your phone’s calendar: it shows your zakat day, with a reminder the day before, and moves when you start the next year. The link holds only the date, never amounts, but keep it private.",
+      yourLink: "Your link (shown once):",
+      subscribe: "Subscribe on this device",
+      copy: "Copy link",
+      newLink: "Make a new link",
+      turnOn: "Turn on calendar reminders",
+      turnOff: "Turn off",
+      on: "Reminders are on. A new link stops the old one working.",
+      couldNotMake: "Could not make a link",
+      couldNotTurnOff: "Could not turn it off",
+    },
+    backup: {
+      title: "Take your figures with you",
+      body: "One file with everything: what you own, your debts, what you gave, the years you kept, and your settings. Keep it somewhere safe; it does not need this website to stay up.",
+      download: "Download backup",
+      restore: "Restore from file",
+      confirm: "This replaces what you own, your debts, what you gave and your settings with the file. Continue?",
+      couldNotRestore: "Could not restore this file",
+      /** {error} is what went wrong, as a sentence. */
+      unchanged: "{error} Nothing was changed.",
+      /** Each part is one of the counts below. */
+      restored: "Restored {assets}, {debts}, {gifts}.",
+      restoredYears: "Restored {assets}, {debts}, {gifts}, {years}.",
+      counts: {
+        assets: { one: "{count} thing you own", other: "{count} things you own" } as Plural,
+        debts: { one: "{count} debt", other: "{count} debts" } as Plural,
+        gifts: { one: "{count} gift", other: "{count} gifts" } as Plural,
+        years: { one: "{count} kept year", other: "{count} kept years" } as Plural,
+      },
+    },
   },
 
   /** Home: the account's first page. */

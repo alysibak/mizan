@@ -19,6 +19,12 @@ function lineOf(template: string): RegExp {
   return new RegExp(parts.join(".+"));
 }
 
+/** Opens one part of Settings, unless it is open already. */
+async function openPart(page: Page, id: string) {
+  const open = await page.locator(`#${id} details`).evaluate((d) => (d as HTMLDetailsElement).open);
+  if (!open) await page.locator(`#${id} summary`).click();
+}
+
 /** The language this device last read Mizan in, once the page has noted it. */
 async function lastRead(page: Page, locale: string) {
   await expect
@@ -175,9 +181,24 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.getByText(ur.give.empty)).toBeVisible();
   expect(asked).toMatch(lineOf(ur.give.removeConfirm));
 
-  // Settings: the language, found by its own name, changed with one tap.
+  // Settings, in Urdu: only sign-in and security are still in English.
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.settings.title);
+  await expect(page.locator(".in-english")).toHaveCount(1);
+  await expect(page.locator("#account .in-english")).toHaveCount(1);
+  await openPart(page, "metal-prices");
+  await page.getByRole("button", { name: fmt(ur.settings.prices.getToday, { currency: "CAD" }) }).click();
+  await expect(page.getByText(lineOf(ur.settings.prices.suggested))).toBeVisible();
+  await expect(page.locator("#goldPricePerGram")).toHaveValue("120");
+  await openPart(page, "how-counted");
+  await page.selectOption("#madhhab", "hanafi");
+  await expect(page.getByText(ur.settings.counted.jewellery.hanafi)).toBeVisible();
+  await page.getByRole("button", { name: ur.settings.counted.save }).click();
+  await expect(page.getByText(ur.settings.saved)).toBeVisible();
+  await expect(page.locator("#how-counted summary")).toContainText(ur.settings.counted.madhhabs.hanafi);
+  await expectNoHorizontalScroll(page);
+
+  // The language, found by its own name, changed with one tap.
   await page.locator("#language summary").click();
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.settings.title);

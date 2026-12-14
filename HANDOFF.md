@@ -175,9 +175,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   public pages). Sign in, sign up, the password reset, setup, the menus,
   Home, What I own, how the zakat is worked out (`/zakat`), this year's
   zakat and the years kept (`/year`, `/year/snapshots/…`), what was given
-  (`/giving`, with the eight groups in `t.give.groups`) and Settings'
-  language choice are translated (What I own's spreadsheet import is still
-  English). Sentences with a link inside use `withParts`; which zakat counts
+  (`/giving`, with the eight groups in `t.give.groups`) and Settings
+  (`t.settings`) are translated; Settings' sign-in and security panel and
+  What I own's spreadsheet import are still English. The nisab weight is
+  written by `nisabWeight` (grams, or tola and grams), and the madhhab
+  names' English must match `MADHHAB_LABELS`, which a test checks. Sentences with a link inside use `withParts`; which zakat counts
   toward the year is written by `windowDetail`; a change of amount is
   `formatMoney(…, { signed: true })`, so right to left its plus or minus sits
   where the language puts it. The kinds of holding are
@@ -211,11 +213,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
 2. **Translate the rest of the signed-in app and the free tools.** The
-   rest of Settings comes next (its language choice is done; the
-   security parts can stay in `InEnglish` a while longer). A page not yet
-   translated has a `layout.tsx` that wraps it in `InEnglish`; delete that
-   file when it is. Then the statement, the tools page and the mosque
-   desk. The free tools outside the account are English only; footer links
+   statement, the tools page and the mosque desk come next, then Settings'
+   sign-in and security panel (`AccountPanel`, still in `InEnglish`). A page
+   not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
+   delete that file when it is. The free tools outside the account are English only; footer links
    say so in each language, and the Menu lists them on English pages only.
    So are the account lines, the mosque kit, `/independence` and `/donate`.
 3. **Every year.** The local notes carry yearly figures: Pakistan's bank
