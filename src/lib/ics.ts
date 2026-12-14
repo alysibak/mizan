@@ -127,6 +127,8 @@ export function daysCalendar(opts: {
   now?: Date;
   /** Also remind a week before; off for something that comes every month. */
   weekBefore?: boolean;
+  /** That reminder's words, in the page's language: "{summary}: in a week". */
+  weekWords?: string;
 }): string {
   const stamp = (opts.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mizan//Zakat day//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
@@ -142,7 +144,7 @@ export function daysCalendar(opts: {
       "TRANSP:TRANSPARENT",
       ...(opts.weekBefore === false
         ? []
-        : ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(`${e.summary}: in a week`)}`, "TRIGGER:-P7D", "END:VALARM"]),
+        : ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText((opts.weekWords ?? "{summary}: in a week").replace("{summary}", e.summary))}`, "TRIGGER:-P7D", "END:VALARM"]),
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
       `DESCRIPTION:${icsText(e.summary)}`,

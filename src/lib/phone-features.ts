@@ -3,8 +3,9 @@
  * one entry here and the rest follows: My zakat shows it with where it stands
  * and puts what it owes on the to-do list, the home page offers it to someone
  * coming back, and it is saved in a copy and moved to a new phone with
- * everything else. Words are English for now. Pure, so it is tested.
+ * everything else. Pure, so it is tested.
  */
+import { counted, daysText, fmt, type Counted } from "@/i18n/config";
 import { parseAmount, type DecimalMark } from "./calculator";
 import { FARM_KEY, farmDues, parseFarm } from "./farm";
 import { FASTS_KEY, fastsKept, fastsOwed, parseFasts } from "./fasts";
@@ -36,6 +37,50 @@ export interface PhoneLine {
   href: string;
 }
 
+/**
+ * The lines' words. These are the English ones; each language's are in its
+ * messages (`my.lines`), and a test keeps the English there the same as here.
+ */
+export interface PhoneWords {
+  missed: { title: string; left: string; done: string };
+  farm: { title: string; give: string; crop: string; herd: string; herds: Record<"sheep" | "cattle" | "camels", string> };
+  interest: { title: string; toGive: string; given: string };
+  family: { title: string; people: Counted };
+  fitr: { title: string; status: Counted };
+  fasts: { title: string; left: Counted; toGive: string; kaffarah: string; done: string };
+  debts: { title: string; owedToYou: string; youOwe: string; done: string };
+  pledges: { title: string; status: Counted };
+}
+
+export const PHONE_WORDS: PhoneWords = {
+  missed: { title: "Past years", left: "{amount} still to give", done: "All paid off" },
+  farm: {
+    title: "Crops and animals",
+    give: "Give {what}",
+    crop: "{kg} kg of your harvest",
+    herd: "{count} from your {herd}",
+    herds: { sheep: "sheep and goats", cattle: "cattle", camels: "camels" },
+  },
+  interest: { title: "Bank interest (not zakat)", toGive: "{amount} to give away", given: "{amount} given away" },
+  family: {
+    title: "Your family",
+    people: { one: "1 person, weighed on their own", other: "{count} people, each weighed on their own" },
+  },
+  fitr: {
+    title: "Zakat al-Fitr",
+    status: { one: "{amount} for 1 person, before the Eid prayer", other: "{amount} for {count} people, before the Eid prayer" },
+  },
+  fasts: {
+    title: "Missed fasts",
+    left: { one: "1 fast to make up", other: "{count} fasts to make up" },
+    toGive: "{amount} to give",
+    kaffarah: "{days} of kaffarah",
+    done: "All made up",
+  },
+  debts: { title: "Money lent and borrowed", owedToYou: "{amount} owed to you", youOwe: "you owe {amount}", done: "All paid back" },
+  pledges: { title: "Help a family near you", status: { one: "1 promise: see if it arrived", other: "{count} promises: see if they arrived" } },
+};
+
 /** What the phone's tools say is still owed, for the to-do list. */
 export interface PhoneDues {
   missedLeft: number;
@@ -52,7 +97,7 @@ interface PhoneFeature {
   key: string;
   storageKey: string;
   /** Its line, or null when nothing worth showing is kept. */
-  line: (raw: string | null, ctx: PhoneContext) => PhoneLine | null;
+  line: (raw: string | null, ctx: PhoneContext, w: PhoneWords) => PhoneLine | null;
   /** What it adds to the dues, if anything. */
   dues?: (raw: string | null, ctx: PhoneContext) => Partial<PhoneDues>;
 }
@@ -64,20 +109,19 @@ function missedLeft(raw: string | null, ctx: PhoneContext) {
 }
 
 const farmOwes = (raw: string | null) => farmDues(parseFarm(raw), (v) => parseAmount(v, "."));
-const HERD_NAMES = { sheep: "sheep and goats", cattle: "cattle", camels: "camels" } as const;
 
 export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "missed",
     storageKey: MISSED_KEY,
-    line(raw, ctx) {
+    line(raw, ctx, w) {
       const left = missedLeft(raw, ctx);
       if (left === null) return null;
       return {
         key: "missed",
         icon: "missed",
-        title: "Past years",
-        status: left > 0.005 ? `${ctx.money(left)} still to give` : "All paid off",
+        title: w.missed.title,
+        status: left > 0.005 ? fmt(w.missed.left, { amount: ctx.money(left) }) : w.missed.done,
         href: "/missed-years",
       };
     },
@@ -86,14 +130,16 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "farm",
     storageKey: FARM_KEY,
-    line(raw, ctx) {
+    line(raw, ctx, w) {
       const owes = farmOwes(raw);
       if (!(owes.cropKg > 0) && !owes.herds.length) return null;
       const parts = [
-        owes.cropKg > 0 ? `${owes.cropKg.toLocaleString(ctx.intl)} kg of your harvest` : "",
-        ...owes.herds.map((h) => h.dues.map((d) => `${d.count} from your ${HERD_NAMES[h.herd]}`).join(", ")),
+        owes.cropKg > 0 ? fmt(w.farm.crop, { kg: owes.cropKg.toLocaleString(ctx.intl) }) : "",
+        ...owes.herds.map((h) =>
+          h.dues.map((d) => fmt(w.farm.herd, { count: d.count.toLocaleString(ctx.intl), herd: w.farm.herds[h.herd] })).join(", "),
+        ),
       ].filter(Boolean);
-      return { key: "farm", icon: "farm", title: "Crops and animals", status: `Give ${parts.join("; ")}`, href: "/farm" };
+      return { key: "farm", icon: "farm", title: w.farm.title, status: fmt(w.farm.give, { what: parts.join("; ") }), href: "/farm" };
     },
     dues(raw) {
       const owes = farmOwes(raw);
@@ -103,15 +149,15 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "interest",
     storageKey: INTEREST_KEY,
-    line(raw, ctx) {
+    line(raw, ctx, w) {
       const interest = parseInterest(raw);
       const amount = parseAmount(interest.interest, ".");
       if (!(amount > 0)) return null;
       return {
         key: "interest",
         icon: "interest",
-        title: "Bank interest (not zakat)",
-        status: `${ctx.money(amount)} ${interest.given ? "given away" : "to give away"}`,
+        title: w.interest.title,
+        status: fmt(interest.given ? w.interest.given : w.interest.toGive, { amount: ctx.money(amount) }),
         href: "/interest",
       };
     },
@@ -123,7 +169,7 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "family",
     storageKey: FAMILY_KEY,
-    line(raw) {
+    line(raw, ctx, w) {
       let count = 0;
       try {
         const members = raw ? (JSON.parse(raw) as { members?: unknown[] }).members : null;
@@ -132,22 +178,23 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
         /* nothing readable kept */
       }
       return count > 1
-        ? { key: "family", icon: "family", title: "Your family", status: `${count} people, each weighed on their own`, href: "/family" }
+        ? { key: "family", icon: "family", title: w.family.title, status: counted(w.family.people, count, ctx.intl), href: "/family" }
         : null;
     },
   },
   {
     key: "fitr",
     storageKey: FITR_KEY,
-    line(raw, ctx) {
+    line(raw, ctx, w) {
       const fitr = parseFitr(raw);
-      const result = zakatAlFitr(parseInt(fitr.people, 10) || 0, parseFloat(fitr.perPerson) || 0);
+      const people = parseInt(fitr.people, 10) || 0;
+      const result = zakatAlFitr(people, parseFloat(fitr.perPerson) || 0);
       if (!(result.total > 0)) return null;
       return {
         key: "fitr",
         icon: "fitr",
-        title: "Zakat al-Fitr",
-        status: `${ctx.money(result.total)} for ${fitr.people} ${fitr.people === "1" ? "person" : "people"}, before the Eid prayer`,
+        title: w.fitr.title,
+        status: counted(w.fitr.status, people, ctx.intl).replace("{amount}", ctx.money(result.total)),
         href: "/zakat-al-fitr",
       };
     },
@@ -155,20 +202,20 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "fasts",
     storageKey: FASTS_KEY,
-    line(raw, ctx) {
+    line(raw, ctx, w) {
       const s = parseFasts(raw);
       if (!fastsKept(s)) return null;
       const owed = fastsOwed(s, parseAmount(s.perDay, "."));
       const parts = [
-        owed.left > 0 ? `${owed.left} ${owed.left === 1 ? "fast" : "fasts"} to make up` : "",
-        owed.toGive > 0.005 ? `${ctx.money(owed.toGive)} to give` : "",
-        owed.kaffarahDays > 0 && !s.kaffarahDone ? `${owed.kaffarahDays} days of kaffarah` : "",
+        owed.left > 0 ? counted(w.fasts.left, owed.left, ctx.intl) : "",
+        owed.toGive > 0.005 ? fmt(w.fasts.toGive, { amount: ctx.money(owed.toGive) }) : "",
+        owed.kaffarahDays > 0 && !s.kaffarahDone ? fmt(w.fasts.kaffarah, { days: daysText(owed.kaffarahDays, ctx.intl) }) : "",
       ].filter(Boolean);
       return {
         key: "fasts",
         icon: "fasts",
-        title: "Missed fasts",
-        status: parts.length ? parts.join(" · ") : "All made up",
+        title: w.fasts.title,
+        status: parts.length ? parts.join(" · ") : w.fasts.done,
         href: "/fasts",
       };
     },
@@ -181,19 +228,21 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "debts",
     storageKey: DEBTS_KEY,
-    line(raw, ctx) {
+    line(raw, ctx, w) {
       const notes = parseDebts(raw);
       if (!notes.length) return null;
       const t = debtTotals(notes);
       const parts = [
-        t.owedToYou > 0 ? `${ctx.money(t.owedToYou)} owed to you` : "",
-        t.youOwe > 0 ? `you owe ${ctx.money(t.youOwe)}` : "",
+        t.owedToYou > 0 ? fmt(w.debts.owedToYou, { amount: ctx.money(t.owedToYou) }) : "",
+        t.youOwe > 0 ? fmt(w.debts.youOwe, { amount: ctx.money(t.youOwe) }) : "",
       ].filter(Boolean);
+      // "You owe…" starts the line with a capital when nothing is owed to you.
+      const joined = parts.join(" · ");
       return {
         key: "debts",
         icon: "debts",
-        title: "Money lent and borrowed",
-        status: parts.length ? parts.join(" · ") : "All paid back",
+        title: w.debts.title,
+        status: joined ? joined.charAt(0).toLocaleUpperCase(ctx.intl) + joined.slice(1) : w.debts.done,
         href: "/debts",
       };
     },
@@ -202,14 +251,14 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
     key: "pledges",
     storageKey: PLEDGES_KEY,
-    line(raw) {
+    line(raw, ctx, w) {
       const n = parsePledges(raw).length;
       if (!n) return null;
       return {
         key: "pledges",
         icon: "neighbours",
-        title: "Help a family near you",
-        status: n === 1 ? "1 promise: see if it arrived" : `${n} promises: see if they arrived`,
+        title: w.pledges.title,
+        status: counted(w.pledges.status, n, ctx.intl),
         href: "/neighbours/mine",
       };
     },
@@ -220,8 +269,12 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
 export const PHONE_KEYS: readonly string[] = PHONE_FEATURES.map((f) => f.storageKey);
 
 /** Each tool's line, in the list's order, leaving out those with nothing kept. */
-export function phoneLines(read: (key: string) => string | null, ctx: PhoneContext): PhoneLine[] {
-  return PHONE_FEATURES.map((f) => f.line(read(f.storageKey), ctx)).filter((l): l is PhoneLine => l !== null);
+export function phoneLines(
+  read: (key: string) => string | null,
+  ctx: PhoneContext,
+  words: PhoneWords = PHONE_WORDS,
+): PhoneLine[] {
+  return PHONE_FEATURES.map((f) => f.line(read(f.storageKey), ctx, words)).filter((l): l is PhoneLine => l !== null);
 }
 
 /** What the tools say is still owed. */

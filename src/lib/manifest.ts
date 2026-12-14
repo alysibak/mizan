@@ -17,8 +17,7 @@ export function appManifest(locale: Locale): MetadataRoute.Manifest {
     { name: m.landing.choose.start, short_name: m.common.nav.start, url: to("/guide"), icons: ICON },
     { name: m.landing.choose.ask, url: to("/ask"), icons: ICON },
     { name: m.landing.choose.fitr, short_name: m.common.footer.fitr, url: to("/zakat-al-fitr"), icons: ICON },
-    // My zakat is in English so far, so only the English app offers it.
-    ...(locale === "en" ? [{ name: "My zakat", url: "/my", icons: ICON }] : []),
+    { name: m.my.nav, url: to("/my"), icons: ICON },
   ];
   return {
     // One app whichever language it was added in.

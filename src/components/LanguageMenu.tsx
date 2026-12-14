@@ -51,10 +51,11 @@ export default function LanguageMenu({ locale, label }: { locale: Locale; label:
 
   return (
     <details ref={ref} className="relative">
-      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sage hover:text-ink [&::-webkit-details-marker]:hidden">
-        <IconGlobe className="h-5 w-5" />
+      {/* On a phone, the globe alone: the names of some languages would push the row off the screen. */}
+      <summary className="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center gap-1.5 text-sage hover:text-ink sm:justify-start [&::-webkit-details-marker]:hidden">
+        <IconGlobe className="h-6 w-6 sm:h-5 sm:w-5" />
         <span className="sr-only">{label}: </span>
-        <span lang={locale} className="max-w-[7rem] truncate sm:max-w-none">
+        <span lang={locale} className="sr-only whitespace-nowrap sm:not-sr-only">
           {LOCALE_INFO[locale].name}
         </span>
       </summary>

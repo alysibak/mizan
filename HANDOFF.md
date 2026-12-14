@@ -105,6 +105,21 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   with the guide; signed in, it leaves out My zakat and "Move to a new
   phone", which keep a record on one phone only (`siteDirectory(locale,
   { account: true })`). Passwords have Show.
+- My zakat (`/my`) is in all eight languages (`/[locale]/my`, words in
+  `messages.my`). The shared helpers keep English defaults (`TODO_WORDS`,
+  `SUMMARY_WORDS` and `YEAR_WORDS` in `src/lib/my-zakat.ts`, `PHONE_WORDS` in
+  `src/lib/phone-features.ts`), and a test keeps `messages.my` the same as
+  them. The zakat-day notice above every page, the header's My zakat chip,
+  the Menu, the home page's "See all of it" link, the guide's and the
+  calculator's links, and the home-screen app's shortcut now show in every
+  language. Counts use `Intl.PluralRules` (`counted` in `src/i18n/config.ts`),
+  with Arabic's two, few and many forms. Its links to English-only tools say
+  so, as the footer does.
+- The top bar fits a 360-wide phone in every language. On a phone the
+  language is its globe alone, and once the phone keeps something "My zakat"
+  takes the place of "Sign in", which is then in the Menu, after the tools,
+  with "Make an account" (`useKeptOnPhone`, the Menu's `account`). Signed in, a
+  phone shows "My account" alone. A test checks the row in all eight.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -226,7 +241,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    language; Urdu and Bengali keep the English names, as most phones there
    are set to English), the guide's "What to count", the phone-reminder
    lines (`common.reminders`), the microphone's (`common.voice`), the home
-   page's "Watch how it works" lines (`landing.watch`), the signed-in
+   page's "Watch how it works" lines (`landing.watch`), My zakat
+   (`messages.my`: its counted lines, calendar notes and the move-phone
+   steps), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language), and the number
@@ -239,8 +256,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    words of the account's zakat-day calendar file and its Google Calendar
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
-   delete that file when it is. The free tools outside the account are English only; footer links
-   say so in each language, and the Menu lists them on English pages only.
+   delete that file when it is. The free tools outside the account, except
+   My zakat, are English only; footer links say so in each language, and the
+   Menu lists them on English pages only.
    So are the account lines, the mosque kit, `/independence` and `/donate`.
 3. **Every year.** The local notes carry yearly figures: Pakistan's bank
    deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and

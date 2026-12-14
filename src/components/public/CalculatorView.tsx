@@ -52,7 +52,7 @@ export default function CalculatorView({ locale }: { locale: Locale }) {
         </header>
 
         <div className="mt-10">
-          <ZakatCalculator m={all.calc} explain={all.guide.steps} locale={locale} />
+          <ZakatCalculator m={all.calc} explain={all.guide.steps} locale={locale} myLink={all.my.fromCalc} />
         </div>
 
         <div className="mt-8">

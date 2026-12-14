@@ -4,6 +4,7 @@
  * the catch-up tally, …); this keeps what ties them together: the zakat day,
  * the payments made, and a record of past years. Pure, so it is unit-tested.
  */
+import { counted, daysText, fmt, type Counted } from "@/i18n/config";
 import { gregorianToHijri, hijriToGregorian, type HijriCalendar } from "./hijri";
 import { toCents } from "./money";
 import { PHONE_KEYS } from "./phone-features";
@@ -206,74 +207,108 @@ export interface Todo {
   rank: number;
 }
 
-/** What to do next, most pressing first. Words are English for now. */
-export function todos(s: Snapshot, today: Date): Todo[] {
+/**
+ * The to-do list's words. These are the English ones; each language's are in
+ * its messages (`my.todo`), and a test keeps the English there the same.
+ */
+export interface TodoWords {
+  ledger: string;
+  work: string;
+  prices: string;
+  overdue: string;
+  giveNow: string;
+  giveLeft: string;
+  interest: string;
+  day: string;
+  today: string;
+  soon: string;
+  missed: string;
+  repay: Counted;
+  farm: string;
+  fasts: Counted;
+  fidya: string;
+  fitr: string;
+  ramadan: string;
+}
+
+export const TODO_WORDS: TodoWords = {
+  ledger: "See this year’s zakat in your account",
+  work: "Work out this year’s zakat",
+  prices: "Gold and silver prices have moved: check your figures",
+  overdue: "Your zakat day was {days} ago: give what is left now",
+  giveNow: "Give your zakat, or this month’s share of it",
+  giveLeft: "Give what is left of this year’s zakat",
+  interest: "Give away the bank interest you set aside",
+  day: "Choose your zakat day, so it comes round each year",
+  today: "Today is your zakat day: update your figures",
+  soon: "Your zakat day is in {days}: update your figures",
+  missed: "Keep paying off past years",
+  repay: { one: "A repayment you owe is due", other: "{count} repayments you owe are due" },
+  farm: "Give the share of your harvest or herd",
+  fasts: { one: "Make up 1 missed fast before Ramadan", other: "Make up {count} missed fasts before Ramadan" },
+  fidya: "Give the fidya for fasts you cannot make up",
+  fitr: "Give Zakat al-Fitr before the Eid prayer",
+  ramadan: "Ramadan is in {days}: plan your giving",
+};
+
+/** What to do next, most pressing first, in the words given (English unless told). */
+export function todos(s: Snapshot, today: Date, w: TodoWords = TODO_WORDS, intl = "en-CA"): Todo[] {
   const list: Todo[] = [];
+  const days = (n: number) => daysText(n, intl);
   if (!s.zakat && s.signedIn) {
-    list.push({ key: "ledger", text: "See this year’s zakat in your account", href: "/dashboard", rank: 1 });
+    list.push({ key: "ledger", text: w.ledger, href: "/dashboard", rank: 1 });
   } else if (!s.zakat) {
-    list.push({ key: "work", text: "Work out this year’s zakat", href: "/guide", rank: 1 });
+    list.push({ key: "work", text: w.work, href: "/guide", rank: 1 });
   } else {
     const left = s.zakat.due - s.zakat.given;
     if (s.zakat.pricesAgeDays !== null && s.zakat.pricesAgeDays > 14) {
-      list.push({ key: "prices", text: "Gold and silver prices have moved: check your figures", href: "/calculator", rank: 2 });
+      list.push({ key: "prices", text: w.prices, href: "/calculator", rank: 2 });
     }
     const overdue = s.overdueDays ?? 0;
     if (left > 0.005 && overdue > 0) {
-      list.push({
-        key: "give",
-        text: `Your zakat day was ${overdue} ${overdue === 1 ? "day" : "days"} ago: give what is left now`,
-        href: "#given",
-        rank: 0,
-      });
+      list.push({ key: "give", text: fmt(w.overdue, { days: days(overdue) }), href: "#given", rank: 0 });
     } else if (left > 0.005 && s.zakat.plan !== "later") {
       // A share a month is offered, not assumed: either is a way to give it.
-      const text = s.zakat.plan === "now" ? "Give your zakat, or this month’s share of it" : "Give what is left of this year’s zakat";
-      list.push({ key: "give", text, href: "#given", rank: 3 });
+      list.push({ key: "give", text: s.zakat.plan === "now" ? w.giveNow : w.giveLeft, href: "#given", rank: 3 });
     }
   }
   if (s.interestToGive > 0) {
-    list.push({ key: "interest", text: "Give away the bank interest you set aside", href: "/interest", rank: 4 });
+    list.push({ key: "interest", text: w.interest, href: "/interest", rank: 4 });
   }
   if (!s.zakatDay) {
-    list.push({ key: "day", text: "Choose your zakat day, so it comes round each year", href: "#zakat-day", rank: 5 });
+    list.push({ key: "day", text: w.day, href: "#zakat-day", rank: 5 });
   } else {
-    const days = daysUntil(nextZakatDay(s.zakatDay, today), today);
-    if (days <= 14) {
+    const away = daysUntil(nextZakatDay(s.zakatDay, today), today);
+    if (away <= 14) {
       list.push({
         key: "soon",
-        text: days === 0 ? "Today is your zakat day: update your figures" : `Your zakat day is in ${days} ${days === 1 ? "day" : "days"}: update your figures`,
+        text: away === 0 ? w.today : fmt(w.soon, { days: days(away) }),
         href: "/calculator",
         rank: 0,
       });
     }
   }
-  if (s.missedLeft > 0.005) list.push({ key: "missed", text: "Keep paying off past years", href: "/missed-years", rank: 6 });
+  if (s.missedLeft > 0.005) list.push({ key: "missed", text: w.missed, href: "/missed-years", rank: 6 });
   if (s.repaymentsDue) {
-    list.push({
-      key: "repay",
-      text: s.repaymentsDue === 1 ? "A repayment you owe is due" : `${s.repaymentsDue} repayments you owe are due`,
-      href: "/debts",
-      rank: 2,
-    });
+    list.push({ key: "repay", text: counted(w.repay, s.repaymentsDue, intl), href: "/debts", rank: 2 });
   }
-  if (s.farmDue) list.push({ key: "farm", text: "Give the share of your harvest or herd", href: "/farm", rank: 7 });
+  if (s.farmDue) list.push({ key: "farm", text: w.farm, href: "/farm", rank: 7 });
   const fasts = s.fastsLeft ?? 0;
   if (fasts > 0) {
     // Fasts are made up before the next Ramadan; close to it, they come first.
     list.push({
       key: "fasts",
-      text: `Make up ${fasts} missed ${fasts === 1 ? "fast" : "fasts"} before Ramadan`,
+      text: counted(w.fasts, fasts, intl),
       href: "/fasts",
       rank: s.ramadanIn > 0 && s.ramadanIn <= 60 ? 2 : 6,
     });
   } else if ((s.fastsToGive ?? 0) > 0.005) {
-    list.push({ key: "fasts", text: "Give the fidya for fasts you cannot make up", href: "/fasts", rank: 6 });
+    list.push({ key: "fasts", text: w.fidya, href: "/fasts", rank: 6 });
   }
   if (s.ramadanIn === 0) {
-    list.push({ key: "fitr", text: "Give Zakat al-Fitr before the Eid prayer", href: "/zakat-al-fitr", rank: 1 });
+    list.push({ key: "fitr", text: w.fitr, href: "/zakat-al-fitr", rank: 1 });
   } else if (s.ramadanIn <= 30) {
-    list.push({ key: "ramadan", text: `Ramadan is in ${s.ramadanIn} days: plan your giving`, href: "/ramadan", rank: 5 });
+    list.push({ key: "ramadan", text: fmt(w.ramadan, { days: days(s.ramadanIn) }), href: "/ramadan", rank: 5 });
   }
   return list.sort((a, b) => a.rank - b.rank);
 }
@@ -376,6 +411,37 @@ export function comingZakatDay(zd: ZakatDay, today: Date): Date {
   return daysUntil(first, today) === 0 ? second : first;
 }
 
+/**
+ * The words of the summary to send. These are the English ones; each
+ * language's are in its messages (`my.summary`), and a test keeps the English
+ * there the same.
+ */
+export interface SummaryWords {
+  title: string;
+  day: string;
+  due: string;
+  none: string;
+  given: string;
+  left: string;
+  allGiven: string;
+  counted: string;
+  debts: string;
+  footer: string;
+}
+
+export const SUMMARY_WORDS: SummaryWords = {
+  title: "My zakat for {year} AH",
+  day: "Zakat day: {day}",
+  due: "Zakat: {zakat} (2.5% of {net}, above the nisab of {nisab})",
+  none: "No zakat due: {net} is below the nisab of {nisab}",
+  given: "Given: {given} · {left}",
+  left: "Left: {amount}",
+  allGiven: "All given",
+  counted: "What I counted:",
+  debts: "Debts due now",
+  footer: "Worked out with Mizan: {link}",
+};
+
 /** This year's zakat as plain text to send to family or an imam, by the visitor's choice. */
 export function summaryText(s: {
   money: (n: number) => string;
@@ -389,22 +455,24 @@ export function summaryText(s: {
   lines: { label: string; amount: number }[];
   debts: number;
   link: string;
+  words?: SummaryWords;
 }): string {
-  const out = [`My zakat for ${s.hijriYear} AH`];
-  if (s.zakatDay) out.push(`Zakat day: ${s.zakatDay}`);
+  const w = s.words ?? SUMMARY_WORDS;
+  const out = [fmt(w.title, { year: s.hijriYear })];
+  if (s.zakatDay) out.push(fmt(w.day, { day: s.zakatDay }));
   out.push(
     s.isDue
-      ? `Zakat: ${s.money(s.zakat)} (2.5% of ${s.money(s.net)}, above the nisab of ${s.money(s.nisab)})`
-      : `No zakat due: ${s.money(s.net)} is below the nisab of ${s.money(s.nisab)}`,
+      ? fmt(w.due, { zakat: s.money(s.zakat), net: s.money(s.net), nisab: s.money(s.nisab) })
+      : fmt(w.none, { net: s.money(s.net), nisab: s.money(s.nisab) }),
   );
   if (s.isDue) {
     const left = Math.max(0, s.zakat - s.given);
-    out.push(`Given: ${s.money(s.given)} · ${left > 0.005 ? `Left: ${s.money(left)}` : "All given"}`);
+    out.push(fmt(w.given, { given: s.money(s.given), left: left > 0.005 ? fmt(w.left, { amount: s.money(left) }) : w.allGiven }));
   }
-  out.push("", "What I counted:");
+  out.push("", w.counted);
   for (const l of s.lines) out.push(`- ${l.label}: ${s.money(l.amount)}`);
-  if (s.debts > 0) out.push(`- Debts due now: −${s.money(s.debts)}`);
-  out.push("", `Worked out with Mizan: ${s.link}`);
+  if (s.debts > 0) out.push(`- ${w.debts}: −${s.money(s.debts)}`);
+  out.push("", fmt(w.footer, { link: s.link }));
   return out.join("\n");
 }
 
@@ -426,27 +494,62 @@ export interface YearEvent {
   description: string;
 }
 
+type YearDayWords = { summary: string; description: string };
+
+/**
+ * The Islamic year's days in words. These are the English ones; each
+ * language's are in its messages (`my.year`), and a test keeps the English
+ * there the same.
+ */
+export interface YearWords {
+  check: string;
+  newYear: YearDayWords;
+  ashura: YearDayWords;
+  ramadan: YearDayWords;
+  lastTen: YearDayWords;
+  night27: YearDayWords;
+  eidFitr: YearDayWords;
+  dhulHijjah: YearDayWords;
+  arafah: YearDayWords;
+  eidAdha: YearDayWords;
+  zakatDay: YearDayWords;
+}
+
+export const YEAR_WORDS: YearWords = {
+  check: "Expected by the Umm al-Qura calendar; your local moon sighting may move it by a day.",
+  newYear: { summary: "Islamic new year", description: "1 Muharram." },
+  ashura: { summary: "Ashura", description: "10 Muharram. Many fast this day, with a day before or after." },
+  ramadan: { summary: "Ramadan begins", description: "1 Ramadan. A good time to work out your zakat in Mizan." },
+  lastTen: { summary: "The last ten nights", description: "The 21st night of Ramadan is tonight, the evening before 21 Ramadan." },
+  night27: { summary: "The 27th night", description: "The 27th night of Ramadan is tonight, the evening before 27 Ramadan." },
+  eidFitr: { summary: "Eid al-Fitr", description: "1 Shawwal. Give Zakat al-Fitr before the Eid prayer." },
+  dhulHijjah: { summary: "The first ten days of Dhul Hijjah", description: "1 Dhul Hijjah: the best days of the year for good deeds." },
+  arafah: { summary: "Day of Arafah", description: "9 Dhul Hijjah. Fasting it is greatly rewarded for those not on Hajj." },
+  eidAdha: { summary: "Eid al-Adha", description: "10 Dhul Hijjah." },
+  zakatDay: { summary: "Zakat day", description: "Your zakat day from Mizan: update your figures, work out your zakat, and give it." },
+};
+
 /**
  * The year's days for a family calendar, by Umm al-Qura, from today for
  * `years` Islamic years: the zakat day (if chosen), Ramadan and its last ten
  * nights, both Eids, the first ten days of Dhul Hijjah and Arafah, the new
  * year and Ashura. Each is an estimate: local moon sighting may move it.
  */
-export function islamicYearEvents(zakatDay: ZakatDay | null, today: Date, years = 2): YearEvent[] {
-  const check = "Expected by the Umm al-Qura calendar; your local moon sighting may move it by a day.";
+export function islamicYearEvents(zakatDay: ZakatDay | null, today: Date, years = 2, w: YearWords = YEAR_WORDS): YearEvent[] {
+  const check = w.check;
   const days: { month: number; day: number; summary: string; description: string; evening?: boolean }[] = [
-    { month: 1, day: 1, summary: "Islamic new year", description: "1 Muharram." },
-    { month: 1, day: 10, summary: "Ashura", description: "10 Muharram. Many fast this day, with a day before or after." },
-    { month: 9, day: 1, summary: "Ramadan begins", description: "1 Ramadan. A good time to work out your zakat in Mizan." },
-    { month: 9, day: 21, summary: "The last ten nights", description: "The 21st night of Ramadan is tonight, the evening before 21 Ramadan.", evening: true },
-    { month: 9, day: 27, summary: "The 27th night", description: "The 27th night of Ramadan is tonight, the evening before 27 Ramadan.", evening: true },
-    { month: 10, day: 1, summary: "Eid al-Fitr", description: "1 Shawwal. Give Zakat al-Fitr before the Eid prayer." },
-    { month: 12, day: 1, summary: "The first ten days of Dhul Hijjah", description: "1 Dhul Hijjah: the best days of the year for good deeds." },
-    { month: 12, day: 9, summary: "Day of Arafah", description: "9 Dhul Hijjah. Fasting it is greatly rewarded for those not on Hajj." },
-    { month: 12, day: 10, summary: "Eid al-Adha", description: "10 Dhul Hijjah." },
+    { month: 1, day: 1, ...w.newYear },
+    { month: 1, day: 10, ...w.ashura },
+    { month: 9, day: 1, ...w.ramadan },
+    { month: 9, day: 21, ...w.lastTen, evening: true },
+    { month: 9, day: 27, ...w.night27, evening: true },
+    { month: 10, day: 1, ...w.eidFitr },
+    { month: 12, day: 1, ...w.dhulHijjah },
+    { month: 12, day: 9, ...w.arafah },
+    { month: 12, day: 10, ...w.eidAdha },
   ];
   if (zakatDay) {
-    days.push({ ...zakatDay, summary: "Zakat day", description: "Your zakat day from Mizan: update your figures, work out your zakat, and give it." });
+    days.push({ ...zakatDay, ...w.zakatDay });
   }
   const start = utcDay(today);
   const h = gregorianToHijri(start, CALENDAR);

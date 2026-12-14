@@ -2,10 +2,14 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { renderSVG } from "uqr";
-import { sendJson } from "@/lib/client-fetch";
+import { OFFLINE, sendJson } from "@/lib/client-fetch";
+import { fmt, localePath, type Locale } from "@/i18n/config";
+import type { MyWords } from "@/components/public/my-words";
 import { readStoredValue, setStoredValue } from "@/lib/client-store";
 import { BACKUP_KEYS, backupFile, readBackup } from "@/lib/my-zakat";
 import { MOVE_MINUTES, makeCode, moveId, readCode, seal, showCode, unseal } from "@/lib/move";
+
+type MoveWords = MyWords["move"];
 
 /** Whether this phone keeps anything a copy would replace. */
 function keepsAnything(): boolean {
@@ -16,30 +20,25 @@ function keepsAnything(): boolean {
  * Bring a copy from the old phone: collect it once with the code, open it
  * here, and put each kept thing back. Resolves to a message for the visitor.
  */
-export async function bringFromOldPhone(code: string): Promise<{ ok: boolean; message: string }> {
-  if (keepsAnything() && !window.confirm("This phone already keeps some figures. Replace them with the ones from your old phone?")) {
-    return { ok: false, message: "Nothing was changed." };
+export async function bringFromOldPhone(code: string, w: MoveWords): Promise<{ ok: boolean; message: string }> {
+  if (keepsAnything() && !window.confirm(w.replace)) {
+    return { ok: false, message: w.unchanged };
   }
   try {
-    return await collect(code);
+    return await collect(code, w);
   } catch {
-    return { ok: false, message: "That copy could not be opened here. Try “Restore a copy” with a saved file instead." };
+    return { ok: false, message: w.cannotOpenHere };
   }
 }
 
-async function collect(code: string): Promise<{ ok: boolean; message: string }> {
-  const res = await sendJson<{ sealed: string }>(
-    "/api/move/claim",
-    "POST",
-    { id: await moveId(code) },
-    "Could not reach Mizan. Check your connection and try again.",
-  );
+async function collect(code: string, w: MoveWords): Promise<{ ok: boolean; message: string }> {
+  const res = await sendJson<{ sealed: string }>("/api/move/claim", "POST", { id: await moveId(code) }, w.errors[OFFLINE]);
   if (!res.ok) return { ok: false, message: res.error };
   const opened = await unseal(code, res.data.sealed);
   const data = opened ? readBackup(opened) : null;
-  if (!data) return { ok: false, message: "That copy could not be opened. Make a new code on your old phone." };
+  if (!data) return { ok: false, message: w.cannotOpen };
   for (const [key, value] of Object.entries(data)) setStoredValue(key, value);
-  return { ok: true, message: "Brought over. Everything from your old phone is here." };
+  return { ok: true, message: w.done };
 }
 
 /**
@@ -47,7 +46,7 @@ async function collect(code: string): Promise<{ ok: boolean; message: string }> 
  * a code and a picture to scan; the new phone types the code or scans it.
  * Works without an account, once, for half an hour.
  */
-export default function MovePhone() {
+export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale }) {
   const [sent, setSent] = useState<{ code: string; qr: string; link: string } | null>(null);
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
@@ -67,16 +66,17 @@ export default function MovePhone() {
     let res: Awaited<ReturnType<typeof sendJson>>;
     try {
       const sealed = await seal(code, backupFile(readStoredValue, new Date()));
-      res = await sendJson("/api/move", "POST", { id: await moveId(code), sealed }, "Could not make a code. Please try again.");
+      res = await sendJson("/api/move", "POST", { id: await moveId(code), sealed }, w.couldNotMake);
     } catch {
-      res = { ok: false, error: "This browser cannot seal a copy. Use “Save a copy” instead.", status: 0 };
+      res = { ok: false, error: w.noSeal, status: 0 };
     }
     setBusy(false);
     if (!res.ok) {
       setStatus({ ok: false, message: res.error });
       return;
     }
-    const link = `${window.location.origin}/my?move=${code}`;
+    // The new phone opens My zakat in the language it was sent from.
+    const link = `${window.location.origin}${localePath(locale, "/my")}?move=${code}`;
     const qr = renderSVG(link, { border: 1, ecc: "M", blackColor: "#14302a", whiteColor: "#ffffff" }).replace(
       "<svg",
       '<svg aria-hidden="true" focusable="false"',
@@ -89,12 +89,12 @@ export default function MovePhone() {
     e.preventDefault();
     const code = readCode(typed);
     if (!code) {
-      setStatus({ ok: false, message: "A code is 8 letters and numbers, like K7P4-QX2M. Check it and try again." });
+      setStatus({ ok: false, message: w.badCode });
       return;
     }
     setBusy(true);
     setStatus(null);
-    const result = await bringFromOldPhone(code);
+    const result = await bringFromOldPhone(code, w);
     setBusy(false);
     setStatus(result);
     if (result.ok) {
@@ -106,28 +106,26 @@ export default function MovePhone() {
   return (
     <section id="move" className="mt-5 scroll-mt-24 border-t border-mist pt-4" aria-labelledby="move-title">
       <h3 id="move-title" className="font-serif text-xl text-ink">
-        Getting a new phone?
+        {w.title}
       </h3>
-      <p className="mt-1 text-base text-sage">
-        Move everything to it with a code. No account, and only eight letters and numbers to type.
-      </p>
+      <p className="mt-1 text-base text-sage">{w.body}</p>
 
       {sent ? (
         <div className="mt-3 border-2 border-pine/40 bg-pine/5 p-4" role="status">
-          <p className="text-sm text-sage">On your new phone, scan this with the camera:</p>
+          <p className="text-sm text-sage">{w.scan}</p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <div
               className="h-36 w-36 shrink-0 bg-surface [&>svg]:h-full [&>svg]:w-full"
               role="img"
-              aria-label={`A picture to scan that opens ${sent.link}`}
+              aria-label={fmt(w.picture, { link: sent.link })}
               dangerouslySetInnerHTML={{ __html: sent.qr }}
             />
             <div>
-              <p className="text-sm text-sage">Or open My zakat there, tap “I have a code”, and type:</p>
+              <p className="text-sm text-sage">{w.orType}</p>
               <p className="mt-1 font-mono text-3xl tracking-wider text-pine" dir="ltr">
                 {showCode(sent.code)}
               </p>
-              <p className="mt-1 text-xs text-sage">Works once, for the next {MOVE_MINUTES} minutes.</p>
+              <p className="mt-1 text-xs text-sage">{fmt(w.once, { minutes: MOVE_MINUTES })}</p>
             </div>
           </div>
         </div>
@@ -137,7 +135,7 @@ export default function MovePhone() {
         <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={receive}>
           <div className="min-w-0 flex-1">
             <label className="label mb-1.5" htmlFor="move-code">
-              The code from your old phone
+              {w.codeLabel}
             </label>
             <input
               id="move-code"
@@ -153,7 +151,7 @@ export default function MovePhone() {
             />
           </div>
           <button type="submit" className="btn-primary min-h-[48px] px-5 text-base" disabled={busy}>
-            {busy ? "Bringing it…" : "Bring it here"}
+            {busy ? w.bringing : w.bring}
           </button>
         </form>
       ) : null}
@@ -166,7 +164,7 @@ export default function MovePhone() {
 
       <div className="mt-3 flex flex-wrap gap-3">
         <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={() => void send()} disabled={busy}>
-          {sent ? "Make a new code" : "Move to a new phone"}
+          {sent ? w.newCode : w.move}
         </button>
         {typing ? null : (
           <button
@@ -177,7 +175,7 @@ export default function MovePhone() {
               setStatus(null);
             }}
           >
-            I have a code
+            {w.haveCode}
           </button>
         )}
       </div>
@@ -186,6 +184,18 @@ export default function MovePhone() {
 }
 
 const noSubscribe = () => () => {};
+
+/** A sentence with the code set into it where "{code}" stands. */
+function withCode(template: string, code: React.ReactNode): React.ReactNode {
+  const [before, after = ""] = template.split("{code}");
+  return (
+    <>
+      {before}
+      {code}
+      {after}
+    </>
+  );
+}
 
 /** The code in "?move=…", "" for a bare "?move", or null when there is none. */
 function linkCode(): string | null {
@@ -197,7 +207,7 @@ function linkCode(): string | null {
  * Arriving from the old phone's picture (/my?move=CODE): one tap brings
  * everything over. A bare /my?move, or `asked`, asks for the code instead.
  */
-export function MoveFromLink({ asked = false }: { asked?: boolean }) {
+export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w: MoveWords; locale: Locale }) {
   // The page's own "bring it over" button asks for the form without a link.
   const raw = useSyncExternalStore(noSubscribe, linkCode, () => null) ?? (asked ? "" : null);
   const [typed, setTyped] = useState("");
@@ -215,7 +225,7 @@ export function MoveFromLink({ asked = false }: { asked?: boolean }) {
   const fromLink = readCode(raw);
 
   function leave() {
-    window.history.replaceState(null, "", "/my");
+    window.history.replaceState(null, "", localePath(locale, "/my"));
     setClosed(true);
   }
 
@@ -223,12 +233,12 @@ export function MoveFromLink({ asked = false }: { asked?: boolean }) {
     e?.preventDefault();
     const code = fromLink ?? readCode(typed);
     if (!code) {
-      setStatus({ ok: false, message: "A code is 8 letters and numbers, like K7P4-QX2M. Check it and try again." });
+      setStatus({ ok: false, message: w.badCode });
       return;
     }
     setBusy(true);
     setStatus(null);
-    const result = await bringFromOldPhone(code);
+    const result = await bringFromOldPhone(code, w);
     setBusy(false);
     setStatus(result);
     if (result.ok) leave();
@@ -237,35 +247,34 @@ export function MoveFromLink({ asked = false }: { asked?: boolean }) {
   return (
     <section className="border-2 border-pine/50 bg-pine/5 p-5" aria-labelledby="move-link-title">
       <h2 id="move-link-title" className="font-serif text-2xl text-ink">
-        From your old phone
+        {w.fromOld}
       </h2>
       {fromLink ? (
         <>
           <p className="mt-2 text-base text-sage">
-            Bring your zakat day, figures, payments and record from your old phone to this one. Code{" "}
-            <span className="font-mono text-ink" dir="ltr">
-              {showCode(fromLink)}
-            </span>
-            .
+            {withCode(
+              w.fromLink,
+              <span className="font-mono text-ink" dir="ltr">
+                {showCode(fromLink)}
+              </span>,
+            )}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className="btn-primary px-5 py-3 text-base" onClick={() => void bring()} disabled={busy}>
-              {busy ? "Bringing it…" : "Bring it here"}
+              {busy ? w.bringing : w.bring}
             </button>
             <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={leave} disabled={busy}>
-              Not now
+              {w.notNow}
             </button>
           </div>
         </>
       ) : (
         <form className="mt-2" onSubmit={bring}>
-          <p className="text-base text-sage">
-            On your old phone, open My zakat and tap “Move to a new phone”. Then type the code it shows.
-          </p>
+          <p className="text-base text-sage">{w.howTo}</p>
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <div className="min-w-0 flex-1">
               <label className="label mb-1.5" htmlFor="move-link-code">
-                The code from your old phone
+                {w.codeLabel}
               </label>
               <input
                 id="move-link-code"
@@ -281,10 +290,10 @@ export function MoveFromLink({ asked = false }: { asked?: boolean }) {
               />
             </div>
             <button type="submit" className="btn-primary min-h-[48px] px-5 text-base" disabled={busy}>
-              {busy ? "Bringing it…" : "Bring it here"}
+              {busy ? w.bringing : w.bring}
             </button>
             <button type="button" className="btn-ghost min-h-[48px] px-4 text-base" onClick={leave} disabled={busy}>
-              Not now
+              {w.notNow}
             </button>
           </div>
         </form>

@@ -19,6 +19,8 @@ export interface ResumeLabels {
   stillToGive: string;
   allGiven: string;
   missed: string;
+  /** "See all of it in My zakat". */
+  seeAll: string;
 }
 
 interface Row {
@@ -106,11 +108,12 @@ export default function ResumeCard({ locale, labels }: { locale: Locale; labels:
           </li>
         ))}
       </ul>
-      {locale === "en" ? (
-        <Link href="/my" className="mt-3 inline-block text-base font-medium text-pine hover:underline">
-          See all of it in My zakat →
-        </Link>
-      ) : null}
+      <Link href={localePath(locale, "/my")} className="mt-3 inline-flex items-center gap-1 text-base font-medium text-pine hover:underline">
+        {labels.seeAll}
+        <span aria-hidden className="inline-block rtl:-scale-x-100">
+          →
+        </span>
+      </Link>
     </section>
   );
 }

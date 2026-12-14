@@ -2,6 +2,8 @@
 // must match (see ./index.ts). Placeholders like {amount} are filled with
 // `fmt` from ../config.
 
+import type { Counted } from "../config";
+
 const en = {
   common: {
     nav: {
@@ -1243,6 +1245,324 @@ const en = {
     ],
   },
 
+  /** My zakat (/my): one person's zakat year, kept on this phone. */
+  my: {
+    /** Its name in the Menu, the top bar and the home-screen app's shortcuts. */
+    nav: "My zakat",
+    metaTitle: "My zakat: your zakat year in one place",
+    metaDescription:
+      "Your zakat day with a reminder every year, this year's zakat, what you have given and what is left, past years, interest to give away, and a record of every year. Free, private, kept on your phone.",
+    appName: "Mizan My zakat",
+    eyebrow: "My zakat",
+    title: "Your zakat year, in one place",
+    lede: "When it is due, how much, what you have given, and what to do next. Kept on this phone only.",
+    faqTitle: "Questions",
+    faq: [
+      {
+        q: "Where is this kept?",
+        a: "Only in this browser, on this phone. Nothing is sent to Mizan. Save a copy now and then, or open a free account to keep it on every device.",
+      },
+      {
+        q: "How do I move it to a new phone?",
+        a: "Under “Keep it safe”, tap “Move to a new phone”, then scan the picture it shows with your new phone, or type its code there. You can also save a copy as a file and restore it on the new phone.",
+      },
+      {
+        q: "Why choose a zakat day?",
+        a: "Zakat is due once a full Islamic year has passed over your savings. Keeping one day each year, such as 1 Ramadan, makes sure a year never goes by without it.",
+      },
+    ],
+    /** The Islamic months, as the account names them in each language. */
+    months: [
+      "Muharram",
+      "Safar",
+      "Rabi al-Awwal",
+      "Rabi al-Thani",
+      "Jumada al-Awwal",
+      "Jumada al-Thani",
+      "Rajab",
+      "Shaban",
+      "Ramadan",
+      "Shawwal",
+      "Dhul-Qadah",
+      "Dhul-Hijjah",
+    ],
+    /** A day of the Islamic year: "1 Ramadan". */
+    dayMonth: "{day} {month}",
+    /** An Islamic year: "1448 AH". */
+    year: "{year} AH",
+    /** This year's zakat, at the top, as large as the answer's. */
+    top: {
+      title: "This year’s zakat",
+      due: "2.5% of {net}, above the nisab of {nisab}.",
+      below: "{net} is below the nisab of {nisab}.",
+      lastYear: "Last year ({year}): {amount}.",
+      same: "About the same this year.",
+      more: "{amount} more this year: check anything that changed a lot.",
+      less: "{amount} less this year: check anything that changed a lot.",
+      changeFigures: "Change my figures",
+      send: "Send to family or the imam",
+      workings: "How it was worked out",
+      notCounted: "{amount} · not counted",
+      /** In the summary to send: a line that is not counted. */
+      notCountedLine: "{label} (not counted)",
+      inCurrency: "Money in {currency}",
+      yours: "Yours",
+      nisab: "Nisab",
+      calculator: "See every figure in the full calculator",
+      /** Signed in, with nothing worked out on this phone. */
+      inAccount: "Your account keeps this year’s zakat, worked out from everything you have put in it, and what you have given.",
+      openAccount: "Open my account",
+      noteGiven: "Note zakat I gave",
+    },
+    /** The first step, until it is worked out. */
+    work: {
+      title: "Work out your zakat",
+      new: "A few minutes, one question at a time.",
+      prices: "Today’s gold and silver prices are needed to finish.",
+      start: "Work it out, step by step",
+      finish: "Finish it",
+    },
+    /** The step for giving it, and what has been given. */
+    give: {
+      title: "Give it",
+      of: "{given} of {due}",
+      allGiven: "all given",
+      left: "{amount} left",
+      overdue: "Your zakat day was {days} ago, so what is left is owed now. Give it as soon as you can.",
+      all: "I gave all {amount}",
+      rest: "I gave the {amount} left",
+      part: "I gave part of it",
+      amount: "I gave",
+      to: "To (optional)",
+      toHint: "A relative, the mosque…",
+      toChoices: ["A relative in need", "A neighbour", "The mosque’s zakat fund", "A charity"],
+      on: "On",
+      add: "Add to what I have given",
+      where: "Where to give it",
+      neighbours: "Give it to a family near you, checked by a mosque",
+      plan: "Too much at once? {amount} a month",
+      planBody: "Give it, or put it aside, a little each month, and it is all done by your zakat day.",
+      today: "Today",
+      remind: "Remind me each month",
+      google: "Add each month to Google Calendar",
+      /** {link} is chooseLink, a link to the zakat day. */
+      chooseFirst: "{link} and what is left can be spread over the months before it.",
+      chooseLink: "Choose your zakat day",
+      remove: "Remove {amount} given on {date}",
+      close: "Close this year and keep a record",
+      /** The monthly plan in a calendar. */
+      event: {
+        title: "Zakat: give or put aside {amount}",
+        titleEach: "Zakat: give or put aside {amount} a month",
+        note: "This month’s share of your zakat, from your plan in Mizan. When you give it, note it in My zakat.",
+        noteLink: "This month’s share of your zakat, from your plan in Mizan. When you give it, note it in My zakat: {link}",
+        noteEach: "This month’s share of your zakat, from your plan in Mizan: {amount} a month. When you give it, note it in My zakat: {link}",
+        noteLast:
+          "This month’s share of your zakat, from your plan in Mizan: {amount} a month, and {last} the last month. When you give it, note it in My zakat: {link}",
+      },
+    },
+    /** The step for the zakat day: chosen with one tap, then when it comes. */
+    day: {
+      title: "Your zakat day",
+      choose: "Choose your zakat day",
+      today: "Today.",
+      inDays: "{date}, in {days}.",
+      progress: "How far through the year you are, counted in the Islamic calendar.",
+      remind: "Remind me every year",
+      googleHint: "Adds your next zakat day. It comes about 11 days earlier each year, so come back after it to add the next one.",
+      change: "Change the day",
+      yearCalendar: "Add the Islamic year to my calendar: Ramadan, the Eids, Arafah and more",
+      yearGoogle: "Add to Google Calendar: {name}, {date}",
+      yearFile: "Or download the whole Islamic year as a calendar file",
+      body: "One day each Islamic year to work out your zakat and give it. Tap one:",
+      nextOn: "next on {date}",
+      todayIs: "Today: {day}",
+      same: "the same day each year",
+      note: "Many choose 1 Ramadan. If you do not know when your savings first reached the nisab, any day you keep to is fine.",
+      other: "Or another day",
+      dayLabel: "Day",
+      monthLabel: "Month",
+      use: "Use this day",
+      otherNext: "{day} is next on {date}.",
+      /** The zakat day in a calendar, and the Islamic year's next day. */
+      event: {
+        note: "Your zakat day from Mizan: update your figures, work out your zakat, and give it. The date follows the Umm al-Qura calendar; check your local moon sighting.",
+        next: "It comes about 11 days earlier each year, so after this one, add the next from My zakat: {link}",
+        yearNext: "Next in the Islamic year:",
+        yearBack: "Come back to My zakat after it to add the next: {link}",
+        /** The calendar's reminder a week before a day. */
+        week: "{summary}: in a week",
+      },
+    },
+    /** The step for keeping it safe. */
+    keep: {
+      title: "Keep it safe",
+      body: "All of this stays on this phone, and nowhere else. Clearing the browser deletes it.",
+      save: "Save a copy as a file",
+      restore: "Restore a copy",
+      print: "Print",
+      restored: "Restored. Everything from your copy is back.",
+      notACopy: "That file is not a Mizan copy.",
+      choose: "Choose a Mizan copy to restore",
+      /** {link} is everyDeviceLink, a link to open an account. */
+      everyDevice: "Want it on every device? {link} and your figures, zakat day and payments come with you.",
+      everyDeviceLink: "Open a free account",
+      /** On a phone with nothing kept yet. */
+      otherPhone: "Used Mizan on another phone?",
+      bringCode: "Bring everything over with a code",
+      restoreSaved: "Restore a saved copy",
+    },
+    /** The line at the top of every page as the zakat day comes near. */
+    notice: {
+      today: "Today is your zakat day.",
+      soon: "Your zakat day is in {days}.",
+      open: "Open My zakat",
+      hide: "Hide until next year",
+    },
+    /** Under the home page's "Pick up where you left off". */
+    seeAll: "See all of it in My zakat",
+    /** The links to it from the guide's answer and from the calculator. */
+    fromGuide: "My zakat: your zakat day, what you gave, and what is next",
+    fromCalc: "Saved in My zakat: note what you give, and get a reminder every year",
+    alsoToDo: "Also to do",
+    record: "Your record",
+    recordLine: "{given} given of {due}",
+    everythingElse: "Everything else",
+    ramadan: { title: "Ramadan", day: "Day {day} of Ramadan", in: "In {days}" },
+    /** Keeping My zakat on the home screen. */
+    install: {
+      pitch:
+        "Keep My zakat one tap away: your zakat day, what is left, and what to do next open from your home screen like an app. No app store, and it works without the internet.",
+      title: "On your home screen",
+      install: "Install Mizan",
+      ios: "In Safari, tap {share}, then {add}.",
+      browser: "In your browser menu, choose {install} or {add}.",
+      share: "Share",
+      addHome: "Add to Home Screen",
+      installWord: "Install",
+      showMe: "Show me how, with pictures →",
+      dismiss: "Dismiss",
+    },
+    /** Moving everything to a new phone with a code. */
+    move: {
+      title: "Getting a new phone?",
+      body: "Move everything to it with a code. No account, and only eight letters and numbers to type.",
+      scan: "On your new phone, scan this with the camera:",
+      picture: "A picture to scan that opens {link}",
+      orType: "Or open My zakat there, tap “I have a code”, and type:",
+      once: "Works once, for the next {minutes} minutes.",
+      codeLabel: "The code from your old phone",
+      bring: "Bring it here",
+      bringing: "Bringing it…",
+      newCode: "Make a new code",
+      move: "Move to a new phone",
+      haveCode: "I have a code",
+      badCode: "A code is 8 letters and numbers, like K7P4-QX2M. Check it and try again.",
+      replace: "This phone already keeps some figures. Replace them with the ones from your old phone?",
+      unchanged: "Nothing was changed.",
+      cannotOpenHere: "That copy could not be opened here. Try “Restore a copy” with a saved file instead.",
+      cannotOpen: "That copy could not be opened. Make a new code on your old phone.",
+      done: "Brought over. Everything from your old phone is here.",
+      couldNotMake: "Could not make a code. Please try again.",
+      noSeal: "This browser cannot seal a copy. Use “Save a copy” instead.",
+      fromOld: "From your old phone",
+      /** {code} is the code, shown as typed. */
+      fromLink: "Bring your zakat day, figures, payments and record from your old phone to this one. Code {code}.",
+      notNow: "Not now",
+      howTo: "On your old phone, open My zakat and tap “Move to a new phone”. Then type the code it shows.",
+      /** The server's English messages, in this language. */
+      errors: {
+        "Could not reach Mizan. Check your connection and try again.":
+          "Could not reach Mizan. Check your connection and try again.",
+        "That copy could not be read. Please try again.": "That copy could not be read. Please try again.",
+        "Please make a new code.": "Please make a new code.",
+        "Check the code and try again.": "Check the code and try again.",
+        "That code has run out or was already used. Make a new one on your old phone.":
+          "That code has run out or was already used. Make a new one on your old phone.",
+      },
+      tooMany: "Too many tries. Wait {minutes} minutes, then try again.",
+    },
+    /** What to do next. A test keeps these the same as TODO_WORDS in src/lib/my-zakat.ts. */
+    todo: {
+      ledger: "See this year’s zakat in your account",
+      work: "Work out this year’s zakat",
+      prices: "Gold and silver prices have moved: check your figures",
+      overdue: "Your zakat day was {days} ago: give what is left now",
+      giveNow: "Give your zakat, or this month’s share of it",
+      giveLeft: "Give what is left of this year’s zakat",
+      interest: "Give away the bank interest you set aside",
+      day: "Choose your zakat day, so it comes round each year",
+      today: "Today is your zakat day: update your figures",
+      soon: "Your zakat day is in {days}: update your figures",
+      missed: "Keep paying off past years",
+      repay: { one: "A repayment you owe is due", other: "{count} repayments you owe are due" } as Counted,
+      farm: "Give the share of your harvest or herd",
+      fasts: { one: "Make up 1 missed fast before Ramadan", other: "Make up {count} missed fasts before Ramadan" } as Counted,
+      fidya: "Give the fidya for fasts you cannot make up",
+      fitr: "Give Zakat al-Fitr before the Eid prayer",
+      ramadan: "Ramadan is in {days}: plan your giving",
+    },
+    /** The summary to send. A test keeps these the same as SUMMARY_WORDS in src/lib/my-zakat.ts. */
+    summary: {
+      title: "My zakat for {year} AH",
+      day: "Zakat day: {day}",
+      due: "Zakat: {zakat} (2.5% of {net}, above the nisab of {nisab})",
+      none: "No zakat due: {net} is below the nisab of {nisab}",
+      given: "Given: {given} · {left}",
+      left: "Left: {amount}",
+      allGiven: "All given",
+      counted: "What I counted:",
+      debts: "Debts due now",
+      footer: "Worked out with Mizan: {link}",
+    },
+    /** The Islamic year's days in a calendar. A test keeps these the same as YEAR_WORDS in src/lib/my-zakat.ts. */
+    islamicYear: {
+      check: "Expected by the Umm al-Qura calendar; your local moon sighting may move it by a day.",
+      newYear: { summary: "Islamic new year", description: "1 Muharram." },
+      ashura: { summary: "Ashura", description: "10 Muharram. Many fast this day, with a day before or after." },
+      ramadan: { summary: "Ramadan begins", description: "1 Ramadan. A good time to work out your zakat in Mizan." },
+      lastTen: { summary: "The last ten nights", description: "The 21st night of Ramadan is tonight, the evening before 21 Ramadan." },
+      night27: { summary: "The 27th night", description: "The 27th night of Ramadan is tonight, the evening before 27 Ramadan." },
+      eidFitr: { summary: "Eid al-Fitr", description: "1 Shawwal. Give Zakat al-Fitr before the Eid prayer." },
+      dhulHijjah: { summary: "The first ten days of Dhul Hijjah", description: "1 Dhul Hijjah: the best days of the year for good deeds." },
+      arafah: { summary: "Day of Arafah", description: "9 Dhul Hijjah. Fasting it is greatly rewarded for those not on Hajj." },
+      eidAdha: { summary: "Eid al-Adha", description: "10 Dhul Hijjah." },
+      zakatDay: { summary: "Zakat day", description: "Your zakat day from Mizan: update your figures, work out your zakat, and give it." },
+    },
+    /** What the phone's other tools keep. A test keeps these the same as PHONE_WORDS in src/lib/phone-features.ts. */
+    lines: {
+      missed: { title: "Past years", left: "{amount} still to give", done: "All paid off" },
+      farm: {
+        title: "Crops and animals",
+        give: "Give {what}",
+        crop: "{kg} kg of your harvest",
+        herd: "{count} from your {herd}",
+        herds: { sheep: "sheep and goats", cattle: "cattle", camels: "camels" },
+      },
+      interest: { title: "Bank interest (not zakat)", toGive: "{amount} to give away", given: "{amount} given away" },
+      family: {
+        title: "Your family",
+        people: { one: "1 person, weighed on their own", other: "{count} people, each weighed on their own" } as Counted,
+      },
+      fitr: {
+        title: "Zakat al-Fitr",
+        status: { one: "{amount} for 1 person, before the Eid prayer", other: "{amount} for {count} people, before the Eid prayer" } as Counted,
+      },
+      fasts: {
+        title: "Missed fasts",
+        left: { one: "1 fast to make up", other: "{count} fasts to make up" } as Counted,
+        toGive: "{amount} to give",
+        kaffarah: "{days} of kaffarah",
+        done: "All made up",
+      },
+      debts: { title: "Money lent and borrowed", owedToYou: "{amount} owed to you", youOwe: "you owe {amount}", done: "All paid back" },
+      pledges: {
+        title: "Help a family near you",
+        status: { one: "1 promise: see if it arrived", other: "{count} promises: see if they arrived" } as Counted,
+      },
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:
@@ -1319,7 +1639,9 @@ const en = {
 /** Every string a translation must provide, with the same structure. */
 type Shape<T> = T extends string
   ? string
-  : T extends readonly (infer U)[]
+  : T extends undefined
+    ? undefined
+    : T extends readonly (infer U)[]
     ? Shape<U>[]
     : { [K in keyof T]: Shape<T[K]> };
 

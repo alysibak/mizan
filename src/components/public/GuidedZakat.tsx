@@ -149,6 +149,8 @@ export interface PhoneLabels {
   body: string;
   /** Reminders that pop up on the phone. */
   reminders: Messages["common"]["reminders"];
+  /** The link to My zakat, for those not signed in. */
+  my: string;
 }
 
 /**
@@ -1532,12 +1534,11 @@ function Result({
           </Link>
           <p className="mt-2 text-sm text-sage">{calc.keepMineBody}</p>
         </div>
-      ) : locale === "en" ? (
-        // My zakat is in English only so far.
-        <Link href="/my" className={link}>
-          My zakat: your zakat day, what you gave, and what is next →
+      ) : (
+        <Link href={localePath(locale, "/my")} className={link}>
+          {phone.my} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
         </Link>
-      ) : null}
+      )}
     </>
   );
 

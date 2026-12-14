@@ -12,9 +12,11 @@ import { useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { useMyDraft } from "@/components/public/useMyDraft";
 import { BalanceScale } from "@/components/public/Visuals";
 import { MoneyInput } from "@/components/ZakatCalculator";
-import { computeDraft, decimalMarkFor, parseAmount } from "@/lib/calculator";
+import type { MyWords } from "@/components/public/my-words";
+import { computeDraft, decimalMarkFor, parseAmount, type CalcLine } from "@/lib/calculator";
+import { setErrorWords } from "@/lib/client-fetch";
 import { readStoredValue, setStoredValue, useHydrated, useStoredState, useStoredValues } from "@/lib/client-store";
-import { HIJRI_MONTHS, gregorianToHijri, ramadanStatus } from "@/lib/hijri";
+import { gregorianToHijri, ramadanStatus } from "@/lib/hijri";
 import { daysCalendar } from "@/lib/ics";
 import type { GoogleEvent } from "@/lib/google-calendar";
 import { formatMoney } from "@/lib/money";
@@ -43,18 +45,63 @@ import {
 } from "@/lib/my-zakat";
 import { PHONE_KEYS, phoneDues, phoneLines } from "@/lib/phone-features";
 import ReminderButton from "@/components/ReminderButton";
-import { fmt } from "@/i18n/config";
-import type { Messages } from "@/i18n/messages/en";
+import { LOCALE_INFO, daysText, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
 
-type ReminderLabels = Messages["common"]["reminders"];
+/** Dates in the page's language. */
+function datesIn(intl: string) {
+  return {
+    longDate: (d: Date) =>
+      d.toLocaleDateString(intl, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    shortDay: (day: string) =>
+      new Date(`${day}T12:00:00Z`).toLocaleDateString(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+    monthDay: (day: string) =>
+      new Date(`${day}T12:00:00Z`).toLocaleDateString(intl, { day: "numeric", month: "short", timeZone: "UTC" }),
+  };
+}
 
-const INTL = "en-CA";
-const longDate = (d: Date) =>
-  d.toLocaleDateString(INTL, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const shortDay = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString(INTL, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const monthDay = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString(INTL, { day: "numeric", month: "short", timeZone: "UTC" });
+/** The account's pages, which open in the language the phone last chose. */
+const ACCOUNT = ["/dashboard", "/giving", "/register", "/login", "/settings"];
+
+/**
+ * Links from My zakat in the page's language: to the page in that language
+ * where there is one, and otherwise to the English page, said to be English.
+ */
+function linksIn(locale: Locale, inEnglish: string) {
+  const pathOf = (target: string) => target.split(/[?#]/)[0];
+  return {
+    href(target: string): string {
+      const path = pathOf(target);
+      if (locale === "en" || !path || !isLocalizedPath(path)) return target;
+      return localePath(locale, path) + target.slice(path.length);
+    },
+    suffix(target: string): string {
+      const path = pathOf(target);
+      return locale === "en" || !path || isLocalizedPath(path) || ACCOUNT.includes(path) ? "" : inEnglish;
+    },
+  };
+}
+
+/** "→", pointing the way the page reads. */
+function Arrow() {
+  return (
+    <span aria-hidden className="inline-block rtl:-scale-x-100">
+      →
+    </span>
+  );
+}
+
+/** A sentence with a link set into it where "{link}" stands. */
+function withLink(template: string, link: React.ReactNode): React.ReactNode {
+  const [before, after = ""] = template.split("{link}");
+  return (
+    <>
+      {before}
+      {link}
+      {after}
+    </>
+  );
+}
+
 const isoToday = () => {
   const t = new Date();
   return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())).toISOString().slice(0, 10);
@@ -144,17 +191,17 @@ function Step({
  * Send this year's figures to someone who can check them: the phone's own
  * share sheet, or WhatsApp elsewhere. Only on the visitor's tap.
  */
-function SendSummary({ text }: { text: string }) {
+function SendSummary({ text, title, label }: { text: string; title: string; label: string }) {
   if (typeof navigator.share === "function") {
     return (
-      <button type="button" className={QUIET} onClick={() => navigator.share({ title: "My zakat", text }).catch(() => undefined)}>
-        Send to family or the imam
+      <button type="button" className={QUIET} onClick={() => navigator.share({ title, text }).catch(() => undefined)}>
+        {label}
       </button>
     );
   }
   return (
     <a className={QUIET} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
-      Send to family or the imam
+      {label}
     </a>
   );
 }
@@ -164,13 +211,19 @@ function ZakatDayStep({
   n,
   my,
   save,
-  reminders,
+  w,
+  locale,
 }: {
   n: number;
   my: MyZakat;
   save: (next: MyZakat) => void;
-  reminders: ReminderLabels;
+  w: MyWords;
+  locale: Locale;
 }) {
+  const intl = LOCALE_INFO[locale].intl;
+  const { longDate, shortDay, monthDay } = datesIn(intl);
+  const named = (zd: ZakatDay) => fmt(w.dayMonth, { day: zd.day, month: w.months[zd.month - 1] });
+  const backHere = () => `${window.location.origin}${localePath(locale, "/my")}#zakat-day`;
   const [editing, setEditing] = useState(false);
   const [month, setMonth] = useState(my.zakatDay?.month ?? 9);
   const [day, setDay] = useState(my.zakatDay?.day ?? 1);
@@ -190,26 +243,29 @@ function ZakatDayStep({
     function remind() {
       const events = zakatDays(zd, today, 5).map((d) => ({
         day: d.toISOString().slice(0, 10),
-        summary: "Zakat day",
-        description:
-          "Your zakat day from Mizan: update your figures, work out your zakat, and give it. The date follows the Umm al-Qura calendar; check your local moon sighting.",
+        summary: w.islamicYear.zakatDay.summary,
+        description: w.day.event.note,
       }));
-      download("zakat-day.ics", daysCalendar({ events, uid: `zakat-day-${zd.month}-${zd.day}` }), "text/calendar;charset=utf-8");
+      download(
+        "zakat-day.ics",
+        daysCalendar({ events, uid: `zakat-day-${zd.month}-${zd.day}`, weekWords: w.day.event.week }),
+        "text/calendar;charset=utf-8",
+      );
     }
     // Google Calendar's link holds one event, and the zakat day comes about 11
     // days earlier each year, so no yearly repeat can follow it: the next one
     // (a year on if it is today), with a note to come back for the one after.
     function zakatDayEvent(): GoogleEvent {
       return {
-        title: "Zakat day",
+        title: w.islamicYear.zakatDay.summary,
         day: comingZakatDay(zd, today).toISOString().slice(0, 10),
-        details: `Your zakat day from Mizan: update your figures, work out your zakat, and give it. The date follows the Umm al-Qura calendar; check your local moon sighting. It comes about 11 days earlier each year, so after this one, add the next from My zakat: ${window.location.origin}/my#zakat-day`,
+        details: `${w.day.event.note} ${fmt(w.day.event.next, { link: backHere() })}`,
       };
     }
     // The same for the Islamic year, whose days also move each year: the next
     // one (the zakat day has its own button), with the rest of the year in its
     // note and a way back here for the next.
-    const [comingDay, ...laterDays] = islamicYearEvents(null, today, 1);
+    const [comingDay, ...laterDays] = islamicYearEvents(null, today, 1, w.islamicYear);
     function yearEvent(): GoogleEvent {
       return {
         title: comingDay.summary,
@@ -217,68 +273,61 @@ function ZakatDayStep({
         details: [
           comingDay.description,
           "",
-          "Next in the Islamic year:",
+          w.day.event.yearNext,
           ...laterDays.map((e) => `${monthDay(e.day)}: ${e.summary}`),
           "",
-          `Come back to My zakat after it to add the next: ${window.location.origin}/my#zakat-day`,
+          fmt(w.day.event.yearBack, { link: backHere() }),
         ].join("\n"),
       };
     }
     return (
-      <Step id="zakat-day" n={n} title="Your zakat day" done>
+      <Step id="zakat-day" n={n} title={w.day.title} done>
         <div>
-          <p className="font-serif text-4xl leading-tight text-pine">
-            {zd.day} {HIJRI_MONTHS[zd.month - 1]}
-          </p>
+          <p className="font-serif text-4xl leading-tight text-pine">{named(zd)}</p>
           <p className="mt-1 text-base text-ink nums">
-            {left === 0 ? "Today." : `${longDate(next)}, in ${left} ${left === 1 ? "day" : "days"}.`}
+            {left === 0 ? w.day.today : fmt(w.day.inDays, { date: longDate(next), days: daysText(left, intl) })}
           </p>
           <div className="mt-3 h-2 overflow-hidden bg-mist" aria-hidden>
             <div className="h-full bg-brass" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
-          <p className="mt-1 text-xs text-sage">How far through the year you are, counted in the Islamic calendar.</p>
+          <p className="mt-1 text-xs text-sage">{w.day.progress}</p>
         </div>
         {/* On the phone where it can; else the calendar, through Google Calendar's link on Android. */}
         <div className="print:hidden">
           <ReminderButton
             want={{ zakatDay: zd }}
-            locale="en"
-            labels={reminders}
+            locale={locale}
+            labels={w.reminders}
             calendar={remind}
             google={{
               event: zakatDayEvent,
               icon: <IconYear className="h-5 w-5" />,
-              hint: (
-                <p className="mt-1.5 text-sm text-sage">
-                  Adds your next zakat day. It comes about 11 days earlier each year, so come back after it to add the
-                  next one.
-                </p>
-              ),
+              hint: <p className="mt-1.5 text-sm text-sage">{w.day.googleHint}</p>,
             }}
-            onText={fmt(reminders.phoneDay, { date: longDate(comingZakatDay(zd, today)) })}
+            onText={fmt(w.reminders.phoneDay, { date: longDate(comingZakatDay(zd, today)) })}
             className="btn-primary w-full gap-3 py-3 text-base"
           >
             <IconYear className="h-5 w-5" />
-            Remind me every year
+            {w.day.remind}
           </ReminderButton>
         </div>
         <div className="flex flex-col items-start print:hidden">
           <button type="button" className={QUIET} onClick={() => setEditing(true)}>
-            Change the day
+            {w.day.change}
           </button>
           <CalendarButton
             className={QUIET + " text-start"}
-            label="Add the Islamic year to my calendar: Ramadan, the Eids, Arafah and more"
+            label={w.day.yearCalendar}
             onDownload={() =>
               download(
                 "islamic-year.ics",
-                daysCalendar({ events: islamicYearEvents(zd, today, 2), uid: "islamic-year", weekBefore: false }),
+                daysCalendar({ events: islamicYearEvents(zd, today, 2, w.islamicYear), uid: "islamic-year", weekBefore: false }),
                 "text/calendar;charset=utf-8",
               )
             }
             event={comingDay ? yearEvent : null}
-            googleLabel={comingDay ? `Add to Google Calendar: ${comingDay.summary}, ${monthDay(comingDay.day)}` : undefined}
-            fileLabel="Or download the whole Islamic year as a calendar file"
+            googleLabel={comingDay ? fmt(w.day.yearGoogle, { name: comingDay.summary, date: monthDay(comingDay.day) }) : undefined}
+            fileLabel={w.day.yearFile}
           />
         </div>
       </Step>
@@ -287,35 +336,33 @@ function ZakatDayStep({
 
   const ramadanToday = todayDay.month === RAMADAN_DAY.month && todayDay.day === RAMADAN_DAY.day;
   return (
-    <Step id="zakat-day" n={n} title="Choose your zakat day">
-      <p className="text-base leading-relaxed text-ink">One day each Islamic year to work out your zakat and give it. Tap one:</p>
+    <Step id="zakat-day" n={n} title={w.day.choose}>
+      <p className="text-base leading-relaxed text-ink">{w.day.body}</p>
       <div className={"grid gap-2 " + (ramadanToday ? "" : "grid-cols-2")}>
         <button type="button" className="btn-primary min-h-[3.75rem] flex-col px-3 text-base" onClick={() => choose(RAMADAN_DAY)}>
-          1 Ramadan
+          {named(RAMADAN_DAY)}
           <span className="block text-sm font-normal opacity-90 nums">
-            next on {shortDay(nextZakatDay(RAMADAN_DAY, today).toISOString().slice(0, 10))}
+            {fmt(w.day.nextOn, { date: shortDay(nextZakatDay(RAMADAN_DAY, today).toISOString().slice(0, 10)) })}
           </span>
         </button>
         {ramadanToday ? null : (
           <button type="button" className="btn-ghost min-h-[3.75rem] flex-col px-3 text-base" onClick={() => choose(todayDay)}>
-            Today: {todayDay.day} {HIJRI_MONTHS[todayDay.month - 1]}
-            <span className="block text-sm font-normal text-sage">the same day each year</span>
+            {fmt(w.day.todayIs, { day: named(todayDay) })}
+            <span className="block text-sm font-normal text-sage">{w.day.same}</span>
           </button>
         )}
       </div>
-      <p className="text-sm text-sage">
-        Many choose 1 Ramadan. If you do not know when your savings first reached the nisab, any day you keep to is fine.
-      </p>
+      <p className="text-sm text-sage">{w.day.note}</p>
       <details className="group border-t border-mist pt-1">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden">
-          Or another day
+          {w.day.other}
           <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
             +
           </span>
         </summary>
         <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto]">
           <label className="sr-only" htmlFor="zd-day">
-            Day
+            {w.day.dayLabel}
           </label>
           <select id="zd-day" className="field" value={day} onChange={(e) => setDay(Number(e.target.value))}>
             {Array.from({ length: 29 }, (_, i) => (
@@ -325,21 +372,21 @@ function ZakatDayStep({
             ))}
           </select>
           <label className="sr-only" htmlFor="zd-month">
-            Month
+            {w.day.monthLabel}
           </label>
           <select id="zd-month" className="field" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
-            {HIJRI_MONTHS.map((name, i) => (
-              <option key={name} value={i + 1}>
+            {w.months.map((name, i) => (
+              <option key={i} value={i + 1}>
                 {name}
               </option>
             ))}
           </select>
           <button type="button" className="btn-ghost col-span-2 min-h-[44px] px-4 sm:col-span-1" onClick={() => choose({ month, day })}>
-            Use this day
+            {w.day.use}
           </button>
         </div>
         <p className="mt-1.5 text-xs text-sage nums">
-          {day} {HIJRI_MONTHS[month - 1]} is next on {longDate(nextZakatDay({ month, day }, today))}.
+          {fmt(w.day.otherNext, { day: named({ month, day }), date: longDate(nextZakatDay({ month, day }, today)) })}
         </p>
       </details>
     </Step>
@@ -354,10 +401,12 @@ function ZakatDayStep({
  */
 export default function MyZakatHub({
   neighbours = false,
-  reminders,
+  locale = "en",
+  w,
 }: {
   neighbours?: boolean;
-  reminders: ReminderLabels;
+  locale?: Locale;
+  w: MyWords;
 }) {
   const hydrated = useHydrated();
   const [visitorCurrency] = useVisitorCurrency();
@@ -375,6 +424,13 @@ export default function MyZakatHub({
   const signedIn = useSignedIn();
   const [moving, setMoving] = useState(false);
 
+  // The server's few English messages here (moving phones), in the page's language.
+  useEffect(() => {
+    if (locale === "en") return;
+    setErrorWords({ exact: w.move.errors, tooMany: w.move.tooMany });
+    return () => setErrorWords(null);
+  }, [locale, w]);
+
   // A link to one step (#zakat-day, #given) lands on it once the page is drawn.
   useEffect(() => {
     if (!hydrated) return;
@@ -390,10 +446,22 @@ export default function MyZakatHub({
   if (!hydrated) return <div className="card min-h-[24rem]" aria-busy="true" />;
 
   const today = new Date();
+  const intl = LOCALE_INFO[locale].intl;
+  const { longDate, shortDay, monthDay } = datesIn(intl);
+  const { href: linkTo, suffix } = linksIn(locale, w.inEnglish);
+  const named = (zd: ZakatDay) => fmt(w.dayMonth, { day: zd.day, month: w.months[zd.month - 1] });
+  const myLink = () => `${window.location.origin}${localePath(locale, "/my")}`;
   const { draft, outcome, started, update } = mine;
   const currency = draft.currency;
-  const money = (n: number) => formatMoney(n, currency, INTL);
-  const visitorMoney = (n: number) => formatMoney(n, visitorCurrency, INTL);
+  const money = (n: number) => formatMoney(n, currency, intl);
+  const visitorMoney = (n: number) => formatMoney(n, visitorCurrency, intl);
+  // The calculator's names for what was counted; English keeps each line's own.
+  const lineLabel = (l: CalcLine) =>
+    locale === "en" || l.account
+      ? l.label
+      : l.key === "foreign" && l.currency
+        ? fmt(w.top.inCurrency, { currency: l.currency })
+        : (w.fields[l.key] ?? l.label);
   const { result, needsPrices } = outcome;
   const figures = started && !needsPrices;
   const given = parseAmount(draft.given, draft.decimal);
@@ -401,12 +469,12 @@ export default function MyZakatHub({
   const left = Math.max(0, due - given);
   const lastYear = comparedToLastYear(my.history, due, currency);
 
-  const decimal = decimalMarkFor(INTL);
-  const phoneCtx = { today, money: visitorMoney, decimal, intl: INTL };
+  const decimal = decimalMarkFor(intl);
+  const phoneCtx = { today, money: visitorMoney, decimal, intl };
+  const kept = phoneLines(phone, phoneCtx, w.lines);
   // Whether this phone keeps anything yet: until it does, there is nothing to
   // save, move or print.
-  const keepsAnything =
-    Boolean(my.zakatDay) || started || my.payments.length > 0 || my.history.length > 0 || phoneLines(phone, phoneCtx).length > 0;
+  const keepsAnything = Boolean(my.zakatDay) || started || my.payments.length > 0 || my.history.length > 0 || kept.length > 0;
   const dues = phoneDues(phone, phoneCtx);
   const ramadan = ramadanStatus(new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())));
   const pricesAgeDays = draft.pricesAsOf
@@ -432,6 +500,8 @@ export default function MyZakatHub({
       overdueDays: overdue,
     },
     today,
+    w.todo,
+    intl,
   );
   // The zakat day close, or prices that have moved: said beside the figure.
   const urgent = list.filter((t) => t.key === "soon" || t.key === "prices");
@@ -443,13 +513,12 @@ export default function MyZakatHub({
   const inGuide = !outcome.lines.some((l) => l.key === "account" || l.key === "foreign");
   const change = inGuide ? (
     // A whole-page visit, not <Link>: the guide reads ?change as it opens.
-    // eslint-disable-next-line @next/next/no-html-link-for-pages
-    <a href="/guide?change" className={QUIET}>
-      Change my answers
+    <a href={linkTo("/guide?change")} className={QUIET}>
+      {w.change}
     </a>
   ) : (
-    <Link href="/calculator" className={QUIET}>
-      Change my figures
+    <Link href={linkTo("/calculator")} className={QUIET}>
+      {w.top.changeFigures}
     </Link>
   );
 
@@ -478,8 +547,8 @@ export default function MyZakatHub({
   function remindMonthly() {
     const events = plan.map((p) => ({
       day: p.day,
-      summary: `Zakat: give or put aside ${money(p.amount)}`,
-      description: "This month’s share of your zakat, from your plan in Mizan. When you give it, note it in My zakat.",
+      summary: fmt(w.give.event.title, { amount: money(p.amount) }),
+      description: w.give.event.note,
     }));
     download("zakat-each-month.ics", daysCalendar({ events, uid: "zakat-month", weekBefore: false }), "text/calendar;charset=utf-8");
   }
@@ -492,29 +561,29 @@ export default function MyZakatHub({
     const coming = plan.filter((p) => p.day > isoToday());
     const [first] = coming;
     const last = coming[coming.length - 1];
-    const link = `${window.location.origin}/my#given`;
+    const link = `${myLink()}#given`;
     if (coming.length === 1) {
       return {
-        title: `Zakat: give or put aside ${money(first.amount)}`,
+        title: fmt(w.give.event.title, { amount: money(first.amount) }),
         day: first.day,
-        details: `This month’s share of your zakat, from your plan in Mizan. When you give it, note it in My zakat: ${link}`,
+        details: fmt(w.give.event.noteLink, { link }),
       };
     }
-    const lastShare = last.amount === first.amount ? "" : `, and ${money(last.amount)} the last month`;
     return {
-      title: `Zakat: give or put aside ${money(first.amount)} a month`,
+      title: fmt(w.give.event.titleEach, { amount: money(first.amount) }),
       day: first.day,
       repeat: `FREQ=MONTHLY;COUNT=${coming.length}`,
-      details: `This month’s share of your zakat, from your plan in Mizan: ${money(first.amount)} a month${lastShare}. When you give it, note it in My zakat: ${link}`,
+      details:
+        last.amount === first.amount
+          ? fmt(w.give.event.noteEach, { amount: money(first.amount), link })
+          : fmt(w.give.event.noteLast, { amount: money(first.amount), last: money(last.amount), link }),
     };
   }
 
   const summary = summaryText({
     money,
     hijriYear: hijriYearOf(today),
-    zakatDay: my.zakatDay
-      ? `${my.zakatDay.day} ${HIJRI_MONTHS[my.zakatDay.month - 1]} (${longDate(nextZakatDay(my.zakatDay, today))})`
-      : null,
+    zakatDay: my.zakatDay ? `${named(my.zakatDay)} (${longDate(nextZakatDay(my.zakatDay, today))})` : null,
     isDue: result.isDue,
     zakat: result.zakatDue,
     net: result.netZakatable,
@@ -522,11 +591,12 @@ export default function MyZakatHub({
     given,
     lines: outcome.lines.map((l) =>
       l.zakatablePortion === 0 && l.key === "jewellery"
-        ? { label: `${l.label} (not counted)`, amount: l.amount }
-        : { label: l.label, amount: l.amount * l.zakatablePortion },
+        ? { label: fmt(w.top.notCountedLine, { label: lineLabel(l) }), amount: l.amount }
+        : { label: lineLabel(l), amount: l.amount * l.zakatablePortion },
     ),
     debts: result.deductibleLiabilities,
-    link: `${window.location.origin}/my`,
+    link: myLink(),
+    words: w.summary,
   });
 
   function close() {
@@ -537,11 +607,11 @@ export default function MyZakatHub({
     file.text().then((body) => {
       const data = readBackup(body);
       if (!data) {
-        setRestored("That file is not a Mizan copy.");
+        setRestored(w.keep.notACopy);
         return;
       }
       for (const [key, value] of Object.entries(data)) setStoredValue(key, value);
-      setRestored("Restored. Everything from your copy is back.");
+      setRestored(w.keep.restored);
     });
   }
   // A printed copy shows how it was worked out, folded or not.
@@ -554,12 +624,14 @@ export default function MyZakatHub({
 
   // Ramadan always comes round, kept or not.
   const also = [
-    ...phoneLines(phone, phoneCtx),
+    ...kept,
     {
       key: "ramadan",
       icon: "ramadan",
-      title: "Ramadan",
-      status: ramadan.inRamadan ? `Day ${ramadan.day} of Ramadan` : `In ${ramadan.daysUntil} days`,
+      title: w.ramadan.title,
+      status: ramadan.inRamadan
+        ? fmt(w.ramadan.day, { day: ramadan.day ?? "" })
+        : fmt(w.ramadan.in, { days: daysText(ramadan.daysUntil, intl) }),
       href: "/ramadan",
     },
   ].map((l) => ({ ...l, Icon: PAGE_ICONS[l.icon] ?? IconQuestion }));
@@ -573,16 +645,22 @@ export default function MyZakatHub({
     <ul className="space-y-2 text-start">
       {urgent.map((t) => {
         const href = t.key === "soon" ? soonHref : t.href;
+        const said = (
+          <>
+            {t.text}
+            {suffix(href)} <Arrow />
+          </>
+        );
         return (
           <li key={t.key}>
             {href.includes("?change") ? (
               // A whole-page visit: the guide reads ?change as it opens.
-              <a href={href} className={note}>
-                {t.text} →
+              <a href={linkTo(href)} className={note}>
+                {said}
               </a>
             ) : (
-              <Link href={href} className={note}>
-                {t.text} →
+              <Link href={linkTo(href)} className={note}>
+                {said}
               </Link>
             )}
           </li>
@@ -591,25 +669,23 @@ export default function MyZakatHub({
     </ul>
   ) : null;
 
-  const figure = result.isDue ? money(result.zakatDue) : "No zakat due";
+  const figure = result.isDue ? money(result.zakatDue) : w.noneDue;
   // Gold jewellery worn is never left out unsaid, here as on the answer.
   const worn = figures ? (outcome.lines.find((l) => l.key === "jewellery" && l.amount > 0) ?? null) : null;
   const ifCounted = worn && !draft.jewelleryCounted ? computeDraft({ ...draft, jewelleryCounted: true }).result : null;
   const jewellery = !worn
     ? null
     : draft.jewelleryCounted
-      ? `Your gold jewellery (${money(worn.amount)}) is counted here: the Hanafi view.`
-      : `Your gold jewellery (${money(worn.amount)}) is not counted here: the Maliki, Shafi‘i and Hanbali view. ${
-          ifCounted?.isDue
-            ? `Counted, as in the Hanafi view, your zakat would be ${money(ifCounted.zakatDue)}.`
-            : "Counted, as in the Hanafi view, no zakat would be due either."
+      ? fmt(w.jewellery.in, { amount: money(worn.amount) })
+      : `${fmt(w.jewellery.out, { amount: money(worn.amount) })} ${
+          ifCounted?.isDue ? fmt(w.jewellery.ifCounted, { zakat: money(ifCounted.zakatDue) }) : w.jewellery.ifNone
         }`;
 
   // The answer at the top, as large as the answer screen's.
   const top = figures ? (
     <section id="this-year" className="card scroll-mt-24 p-5 text-center sm:p-6" aria-labelledby="this-year-title">
       <h2 id="this-year-title" className="text-sm font-semibold uppercase tracking-wide text-sage">
-        This year’s zakat
+        {w.top.title}
       </h2>
       <p
         className={
@@ -619,16 +695,14 @@ export default function MyZakatHub({
         {figure}
       </p>
       <p className="mt-3 text-base text-sage nums">
-        {result.isDue
-          ? `2.5% of ${money(result.netZakatable)}, above the nisab of ${money(result.nisab)}.`
-          : `${money(result.netZakatable)} is below the nisab of ${money(result.nisab)}.`}
+        {fmt(result.isDue ? w.top.due : w.top.below, { net: money(result.netZakatable), nisab: money(result.nisab) })}
       </p>
       {lastYear ? (
         <p className="mt-1 text-sm text-sage nums">
-          {`Last year (${lastYear.hijriYear} AH): ${money(lastYear.lastDue)}. `}
+          {fmt(w.top.lastYear, { year: fmt(w.year, { year: lastYear.hijriYear }), amount: money(lastYear.lastDue) })}{" "}
           {Math.abs(lastYear.change) < 0.5
-            ? "About the same this year."
-            : `${money(Math.abs(lastYear.change))} ${lastYear.change > 0 ? "more" : "less"} this year: check anything that changed a lot.`}
+            ? w.top.same
+            : fmt(lastYear.change > 0 ? w.top.more : w.top.less, { amount: money(Math.abs(lastYear.change)) })}
         </p>
       ) : null}
       {jewellery ? (
@@ -637,22 +711,22 @@ export default function MyZakatHub({
       {notes ? <div className="mt-4">{notes}</div> : null}
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 print:hidden">
         {change}
-        <SendSummary text={summary} />
+        <SendSummary text={summary} title={w.eyebrow} label={w.top.send} />
       </div>
       <details className="group mt-3 border-t border-mist pt-1 text-start">
         <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
-          How it was worked out
+          {w.top.workings}
           <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
             +
           </span>
         </summary>
         <div className="mt-2 grid gap-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-center">
           <ul className="space-y-1 text-sm">
-            {outcome.lines.map((l) => (
-              <li key={l.account ?? l.key} className="flex justify-between gap-3 border-b border-mist/70 pb-1">
-                <span className="text-sage">{l.label}</span>
+            {outcome.lines.map((l, i) => (
+              <li key={`${l.account ?? l.key}-${i}`} className="flex justify-between gap-3 border-b border-mist/70 pb-1">
+                <span className="text-sage">{lineLabel(l)}</span>
                 {l.zakatablePortion === 0 && l.key === "jewellery" ? (
-                  <span className="text-end text-sage nums">{money(l.amount)} · not counted</span>
+                  <span className="text-end text-sage nums">{fmt(w.top.notCounted, { amount: money(l.amount) })}</span>
                 ) : (
                   <span className="text-ink nums">{money(l.amount * l.zakatablePortion)}</span>
                 )}
@@ -660,33 +734,31 @@ export default function MyZakatHub({
             ))}
             {result.deductibleLiabilities > 0 ? (
               <li className="flex justify-between gap-3 border-b border-mist/70 pb-1">
-                <span className="text-sage">Debts due now</span>
+                <span className="text-sage">{w.debts}</span>
                 <span className="text-danger nums">−{money(result.deductibleLiabilities)}</span>
               </li>
             ) : null}
           </ul>
-          <BalanceScale net={result.netZakatable} nisab={result.nisab} money={money} labels={{ you: "Yours", nisab: "Nisab" }} />
+          <BalanceScale net={result.netZakatable} nisab={result.nisab} money={money} labels={{ you: w.top.yours, nisab: w.top.nisab }} />
         </div>
-        <Link href="/calculator" className={QUIET + " print:hidden"}>
-          See every figure in the full calculator →
+        <Link href={linkTo("/calculator")} className={QUIET + " gap-1 print:hidden"}>
+          {w.top.calculator} <Arrow />
         </Link>
       </details>
     </section>
   ) : signedIn && !started ? (
     <section id="this-year" className="card scroll-mt-24 p-5 text-center sm:p-6" aria-labelledby="this-year-title">
       <h2 id="this-year-title" className="text-sm font-semibold uppercase tracking-wide text-sage">
-        This year’s zakat
+        {w.top.title}
       </h2>
-      <p className="mt-2 text-base leading-relaxed text-ink">
-        Your account keeps this year’s zakat, worked out from everything you have put in it, and what you have given.
-      </p>
+      <p className="mt-2 text-base leading-relaxed text-ink">{w.top.inAccount}</p>
       {notes ? <div className="mt-4">{notes}</div> : null}
       <div className="mt-4 flex flex-wrap justify-center gap-3 print:hidden">
         <Link href="/dashboard" className="btn-primary px-5 py-3 text-base">
-          Open my account
+          {w.top.openAccount}
         </Link>
         <Link href="/giving?type=zakat" className="btn-ghost px-5 py-3 text-base">
-          Note zakat I gave
+          {w.top.noteGiven}
         </Link>
       </div>
     </section>
@@ -699,12 +771,10 @@ export default function MyZakatHub({
   const steps: React.ReactNode[] = [];
   if (!figures && !(signedIn && !started)) {
     steps.push(
-      <Step key="work" id="work" n={++n} title="Work out your zakat">
-        <p className="text-base leading-relaxed text-ink">
-          {started ? "Today’s gold and silver prices are needed to finish." : "A few minutes, one question at a time."}
-        </p>
-        <Link href={started ? "/calculator" : "/guide"} className="btn-primary w-full py-3 text-base">
-          {started ? "Finish it" : "Work it out, step by step"}
+      <Step key="work" id="work" n={++n} title={w.work.title}>
+        <p className="text-base leading-relaxed text-ink">{started ? w.work.prices : w.work.new}</p>
+        <Link href={linkTo(started ? "/calculator" : "/guide")} className="btn-primary w-full py-3 text-base">
+          {started ? w.work.finish : w.work.start}
         </Link>
       </Step>,
     );
@@ -712,20 +782,20 @@ export default function MyZakatHub({
   if (due > 0) {
     const allGiven = left <= 0.005;
     steps.push(
-      <Step key="given" id="given" n={++n} title="Give it" done={allGiven}>
+      <Step key="given" id="given" n={++n} title={w.give.title} done={allGiven}>
         <div>
           <div className="h-3 overflow-hidden bg-mist" aria-hidden>
             <div className="h-full bg-pine transition-all" style={{ width: `${Math.min(100, Math.round((given / due) * 100))}%` }} />
           </div>
           <p className="mt-2 text-base font-medium text-ink nums" aria-live="polite">
-            {money(given)} of {money(due)} · {allGiven ? "all given" : `${money(left)} left`}
+            {fmt(w.give.of, { given: money(given), due: money(due) })} ·{" "}
+            {allGiven ? w.give.allGiven : fmt(w.give.left, { amount: money(left) })}
           </p>
         </div>
 
         {!allGiven && overdue !== null && overdue > 0 ? (
           <p className="border-s-4 border-brass bg-brass/5 px-4 py-3 text-base text-ink">
-            Your zakat day was {overdue} {overdue === 1 ? "day" : "days"} ago, so what is left is owed now. Give it as soon
-            as you can.
+            {fmt(w.give.overdue, { days: daysText(overdue, intl) })}
           </p>
         ) : null}
 
@@ -735,7 +805,7 @@ export default function MyZakatHub({
             <div className="grid gap-2 sm:grid-cols-2 print:hidden">
               <button type="button" className="btn-primary min-h-[52px] gap-2 px-4 text-base nums" onClick={gaveAll}>
                 <IconCheckCircle className="h-5 w-5" />
-                {given > 0.005 ? `I gave the ${money(left)} left` : `I gave all ${money(left)}`}
+                {fmt(given > 0.005 ? w.give.rest : w.give.all, { amount: money(left) })}
               </button>
               <button
                 type="button"
@@ -743,62 +813,62 @@ export default function MyZakatHub({
                 aria-expanded={noting}
                 onClick={() => setNoting((v) => !v)}
               >
-                I gave part of it
+                {w.give.part}
               </button>
             </div>
             {noting ? (
               <form className="grid gap-3 border border-mist bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:hidden" onSubmit={addGiven}>
-                <MoneyInput id="my-amount" label="I gave" currency={currency} value={amount} onChange={setAmount} intl={INTL} decimal={draft.decimal ?? decimal} />
+                <MoneyInput id="my-amount" label={w.give.amount} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={draft.decimal ?? decimal} />
                 <div>
                   <label className="label mb-1.5" htmlFor="my-to">
-                    To (optional)
+                    {w.give.to}
                   </label>
                   <input
                     id="my-to"
                     list="my-to-list"
                     className="field"
                     autoComplete="off"
-                    placeholder="A relative, the mosque…"
+                    placeholder={w.give.toHint}
                     value={to}
                     maxLength={60}
                     onChange={(e) => setTo(e.target.value)}
                   />
                   <datalist id="my-to-list">
-                    <option value="A relative in need" />
-                    <option value="A neighbour" />
-                    <option value="The mosque’s zakat fund" />
-                    <option value="A charity" />
+                    {w.give.toChoices.map((choice) => (
+                      <option key={choice} value={choice} />
+                    ))}
                   </datalist>
                 </div>
                 <div>
                   <label className="label mb-1.5" htmlFor="my-when">
-                    On
+                    {w.give.on}
                   </label>
                   <input id="my-when" type="date" className="field" value={when || isoToday()} max={isoToday()} onChange={(e) => setWhen(e.target.value)} />
                 </div>
                 <div className="flex items-end">
                   <button type="submit" className="btn-primary min-h-[48px] w-full px-5 text-base">
-                    Add to what I have given
+                    {w.give.add}
                   </button>
                 </div>
               </form>
             ) : null}
             <ul className="print:hidden">
               <li>
-                <Link href="/who-can-receive" className={QUIET + " gap-2"}>
+                <Link href={linkTo("/who-can-receive")} className={QUIET + " gap-2"}>
                   <IconHeart className="h-5 w-5" />
-                  Who can receive zakat? →
+                  {w.who} <Arrow />
                 </Link>
               </li>
               <li>
-                <Link href="/give" className={QUIET}>
-                  Where to give it →
+                <Link href="/give" className={QUIET + " gap-1"}>
+                  {w.give.where}
+                  {suffix("/give")} <Arrow />
                 </Link>
               </li>
               {neighbours ? (
                 <li>
-                  <Link href="/neighbours?zakat=1" className={QUIET}>
-                    Give it to a family near you, checked by a mosque →
+                  <Link href="/neighbours?zakat=1" className={QUIET + " gap-1"}>
+                    {w.give.neighbours} <Arrow />
                   </Link>
                 </li>
               ) : null}
@@ -810,36 +880,39 @@ export default function MyZakatHub({
                   id="plan-title"
                   className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink nums [&::-webkit-details-marker]:hidden"
                 >
-                  Too much at once? {money(plan[0].amount)} a month
+                  {fmt(w.give.plan, { amount: money(plan[0].amount) })}
                   <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
                     +
                   </span>
                 </summary>
                 <section className="pb-4" aria-labelledby="plan-title">
-                  <p className="text-sm text-sage">Give it, or put it aside, a little each month, and it is all done by your zakat day.</p>
+                  <p className="text-sm text-sage">{w.give.planBody}</p>
                   <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {plan.map((p) => (
                       <li key={p.day} className="border border-mist bg-surface px-2 py-2 text-center">
-                        <span className="block text-xs text-sage">{p.day === isoToday() ? "Today" : monthDay(p.day)}</span>
+                        <span className="block text-xs text-sage">{p.day === isoToday() ? w.give.today : monthDay(p.day)}</span>
                         <span className="block text-sm font-medium text-ink nums">{money(p.amount)}</span>
                       </li>
                     ))}
                   </ol>
                   <CalendarButton
                     className="btn-ghost mt-3 px-4"
-                    label="Remind me each month"
+                    label={w.give.remind}
                     onDownload={remindMonthly}
                     event={monthlyEvent}
-                    googleLabel="Add each month to Google Calendar"
+                    googleLabel={w.give.google}
+                    fileLabel={w.reminders.file}
                   />
                 </section>
               </details>
             ) : !my.zakatDay ? (
               <p className="text-sm text-sage">
-                <Link href="#zakat-day" className="font-medium text-pine hover:underline">
-                  Choose your zakat day
-                </Link>{" "}
-                and what is left can be spread over the months before it.
+                {withLink(
+                  w.give.chooseFirst,
+                  <Link href="#zakat-day" className="font-medium text-pine hover:underline">
+                    {w.give.chooseLink}
+                  </Link>,
+                )}
               </p>
             ) : null}
           </>
@@ -859,7 +932,7 @@ export default function MyZakatHub({
                 <button
                   type="button"
                   className="flex h-10 w-10 items-center justify-center text-xl text-sage hover:text-ink print:hidden"
-                  aria-label={`Remove ${money(p.amount)} given on ${shortDay(p.day)}`}
+                  aria-label={fmt(w.give.remove, { amount: money(p.amount), date: shortDay(p.day) })}
                   onClick={() => removeGiven(p.id)}
                 >
                   ×
@@ -874,36 +947,34 @@ export default function MyZakatHub({
             <p lang="ar" dir="rtl" className="quran text-2xl text-pine">
               رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
             </p>
-            <p className="mt-1 text-sm text-sage">“Our Lord, accept this from us. You are the All-Hearing, the All-Knowing.” (Quran 2:127)</p>
+            <p className="mt-1 text-sm text-sage">{w.dua}</p>
             <button type="button" className="btn-primary mt-4 px-5 py-3 text-base print:hidden" onClick={close}>
-              Close this year and keep a record
+              {w.give.close}
             </button>
           </div>
         ) : null}
       </Step>,
     );
   }
-  steps.push(<ZakatDayStep key="day" n={++n} my={my} save={save} reminders={reminders} />);
+  steps.push(<ZakatDayStep key="day" n={++n} my={my} save={save} w={w} locale={locale} />);
   // Nothing to keep safe until something is kept.
   if (keepsAnything) {
     steps.push(
-      <Step key="keep" id="keep" n={++n} title="Keep it safe" className="print:hidden">
-        <p className="text-base leading-relaxed text-ink">
-          All of this stays on this phone, and nowhere else. Clearing the browser deletes it.
-        </p>
+      <Step key="keep" id="keep" n={++n} title={w.keep.title} className="print:hidden">
+        <p className="text-base leading-relaxed text-ink">{w.keep.body}</p>
         <button
           type="button"
           className="btn-ghost w-full py-3 text-base"
           onClick={() => download(`mizan-${isoToday()}.json`, backupFile(readStoredValue, new Date()), "application/json")}
         >
-          Save a copy as a file
+          {w.keep.save}
         </button>
         <div className="flex flex-wrap gap-x-5">
           <button type="button" className={QUIET} onClick={() => fileInput.current?.click()}>
-            Restore a copy
+            {w.keep.restore}
           </button>
           <button type="button" className={QUIET} onClick={printIt}>
-            Print
+            {w.keep.print}
           </button>
         </div>
         {restored ? (
@@ -911,14 +982,15 @@ export default function MyZakatHub({
             {restored}
           </p>
         ) : null}
-        <MovePhone />
+        <MovePhone w={w.move} locale={locale} />
         {signedIn ? null : (
           <p className="border-t border-mist pt-4 text-sm text-sage">
-            Want it on every device?{" "}
-            <Link href={started ? "/register?from=calculator" : "/register"} className="font-medium text-pine hover:underline">
-              Open a free account
-            </Link>{" "}
-            and your figures, zakat day and payments come with you.
+            {withLink(
+              w.keep.everyDevice,
+              <Link href={started ? "/register?from=calculator" : "/register"} className="font-medium text-pine hover:underline">
+                {w.keep.everyDeviceLink}
+              </Link>,
+            )}
           </p>
         )}
       </Step>,
@@ -930,7 +1002,7 @@ export default function MyZakatHub({
       {/* Arriving from the old phone's code or picture. */}
       {/* The Menu's "Move to a new phone" lands here: on a phone with nothing
           kept yet, that means bringing it over, so the code form opens. */}
-      <MoveFromLink asked={moving || (!keepsAnything && window.location.hash === "#move")} />
+      <MoveFromLink asked={moving || (!keepsAnything && window.location.hash === "#move")} w={w.move} locale={locale} />
 
       {top}
 
@@ -939,13 +1011,13 @@ export default function MyZakatHub({
       {/* Someone new here may have it all on another phone already. */}
       {!moving && !keepsAnything ? (
         <div className="text-base text-sage print:hidden">
-          <p>Used Mizan on another phone?</p>
+          <p>{w.keep.otherPhone}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className="btn-ghost" onClick={() => setMoving(true)}>
-              Bring everything over with a code
+              {w.keep.bringCode}
             </button>
             <button type="button" className="btn-ghost" onClick={() => fileInput.current?.click()}>
-              Restore a saved copy
+              {w.keep.restoreSaved}
             </button>
           </div>
         </div>
@@ -959,17 +1031,20 @@ export default function MyZakatHub({
       {alsoToDo.length ? (
         <section className="print:hidden" aria-labelledby="todo-title">
           <h2 id="todo-title" className="font-serif text-2xl text-ink">
-            Also to do
+            {w.alsoToDo}
           </h2>
           <ul className="mt-3 space-y-2">
             {alsoToDo.map((t) => (
               <li key={t.key}>
                 <Link
-                  href={t.href}
+                  href={linkTo(t.href)}
                   className="group flex items-center gap-3 border border-mist border-s-4 border-s-brass bg-surface px-4 py-3 transition hover:border-pine"
                 >
-                  <span className="flex-1 text-base font-medium text-ink">{t.text}</span>
-                  <span className="text-pine transition group-hover:translate-x-0.5" aria-hidden>
+                  <span className="flex-1 text-base font-medium text-ink">
+                    {t.text}
+                    {suffix(t.href)}
+                  </span>
+                  <span className="text-pine transition group-hover:translate-x-0.5 rtl:-scale-x-100" aria-hidden>
                     →
                   </span>
                 </Link>
@@ -980,13 +1055,13 @@ export default function MyZakatHub({
       ) : null}
 
       {my.history.length ? (
-        <Card id="record" title="Your record">
+        <Card id="record" title={w.record}>
           <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {[...my.history].reverse().map((h) => (
               <li key={h.hijriYear} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="font-medium text-ink nums">{h.hijriYear} AH</span>
+                <span className="font-medium text-ink nums">{fmt(w.year, { year: h.hijriYear })}</span>
                 <span className="text-sage nums">
-                  {formatMoney(h.given, h.currency, INTL)} given of {formatMoney(h.due, h.currency, INTL)}
+                  {fmt(w.recordLine, { given: formatMoney(h.given, h.currency, intl), due: formatMoney(h.due, h.currency, intl) })}
                 </span>
                 {h.given >= h.due ? <IconCheckCircle className="h-5 w-5 text-pine" /> : <span className="w-5" />}
               </li>
@@ -997,20 +1072,23 @@ export default function MyZakatHub({
 
       <section aria-labelledby="also-title">
         <h2 id="also-title" className="font-serif text-2xl text-ink">
-          Everything else
+          {w.everythingElse}
         </h2>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {also.map(({ key, Icon, title, status, href }) => (
             <li key={key}>
-              <Link href={href} className="card group flex h-full items-center gap-3 px-4 py-3 transition hover:border-pine">
+              <Link href={linkTo(href)} className="card group flex h-full items-center gap-3 px-4 py-3 transition hover:border-pine">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-medium text-ink">{title}</span>
+                  <span className="block text-base font-medium text-ink">
+                    {title}
+                    {suffix(href)}
+                  </span>
                   <span className="block text-sm text-sage nums">{status}</span>
                 </span>
-                <span className="text-pine transition group-hover:translate-x-0.5" aria-hidden>
+                <span className="text-pine transition group-hover:translate-x-0.5 rtl:-scale-x-100" aria-hidden>
                   →
                 </span>
               </Link>
@@ -1021,7 +1099,7 @@ export default function MyZakatHub({
 
       {/* Once there is a day to come back for, keep the way back one tap away. */}
       {my.zakatDay ? (
-        <InstallHint pitch="Keep My zakat one tap away: your zakat day, what is left, and what to do next open from your home screen like an app. No app store, and it works without the internet." />
+        <InstallHint pitch={w.install.pitch} words={w.install} locale={locale} />
       ) : null}
 
       {/* The one way in for a copy, whether or not anything is kept yet. */}
@@ -1030,7 +1108,7 @@ export default function MyZakatHub({
         type="file"
         accept="application/json,.json"
         className="hidden"
-        aria-label="Choose a Mizan copy to restore"
+        aria-label={w.keep.choose}
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) restore(file);

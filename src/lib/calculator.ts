@@ -311,6 +311,8 @@ export interface CalcLine {
   key: CalcFieldKey;
   /** For a registered account's line: which account. */
   account?: AccountKey;
+  /** For money in another currency: which currency. */
+  currency?: string;
   category: CategoryKey;
   label: string;
   amount: number;
@@ -416,6 +418,7 @@ export function draftLines(draft: CalcDraft): CalcLine[] {
     if (!(amount > 0) || !(rate > 0) || f.currency === draft.currency) continue;
     lines.push({
       key: "foreign",
+      currency: f.currency,
       category: "cash",
       label: `Money in ${f.currency}`,
       amount: toCents(amount * rate),

@@ -304,7 +304,7 @@ test("close to the zakat day, the figure says so and leads back to the answers",
   await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
   await page.goto("/my");
   const year = page.getByRole("region", { name: "This year’s zakat" });
-  await expect(year.getByRole("link", { name: "Your zakat day is in 9 days: update your figures →" })).toHaveAttribute(
+  await expect(year.getByRole("link", { name: "Your zakat day is in 9 days: update your figures" })).toHaveAttribute(
     "href",
     "/guide?change",
   );

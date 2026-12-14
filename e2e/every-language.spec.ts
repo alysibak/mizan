@@ -4,7 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 // sentence squeezed into a column a word wide, no unfilled placeholder or
 // "NaN" on the page, and the home page kept light for slow phones.
 const LOCALES = ["", "/ar", "/ur", "/bn", "/id", "/ms", "/tr", "/fr"];
-const PAGES = ["/", "/guide", "/calculator", "/who-can-receive", "/what-counts", "/zakat-al-fitr", "/missed-years", "/ask", "/nisab", "/worksheet", "/sources"];
+const PAGES = ["/", "/guide", "/calculator", "/who-can-receive", "/what-counts", "/zakat-al-fitr", "/missed-years", "/ask", "/nisab", "/worksheet", "/sources", "/my"];
 
 const PRICES = { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, asOf: "2026-12-01T12:00:00.000Z", source: "test prices" };
 
@@ -51,6 +51,46 @@ for (const locale of LOCALES) {
     expect(found).toEqual([]);
   });
 }
+
+// Many phones are 360 wide. Once this phone keeps something, "My zakat"
+// joins the top bar, and the row must still fit in every language; on a
+// phone it takes the place of "Sign in", which is then in the Menu.
+test("the top bar fits a small phone in every language, before and after something is kept", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  const found: string[] = [];
+  for (const kept of [false, true]) {
+    if (kept) {
+      await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
+    }
+    for (const locale of LOCALES) {
+      await page.goto(locale || "/");
+      const header = page.getByRole("banner");
+      const chip = header.locator('a[href$="/my"]').filter({ visible: true });
+      if (kept) await expect(chip).toBeVisible();
+      else await expect(header.locator('a[href="/login"]').filter({ visible: true })).toBeVisible();
+      const outside = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const out = [...document.querySelectorAll("header a, header summary, header button")]
+          .map((e) => ({ e, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.width > 0 && (r.right > vw + 0.5 || r.left < -0.5))
+          .map(({ e }) => (e.textContent ?? "").trim());
+        if (document.documentElement.scrollWidth > vw + 1) out.push(`page ${document.documentElement.scrollWidth}px wide`);
+        return out;
+      });
+      for (const o of outside) found.push(`${locale || "/en"}${kept ? ", kept" : ""}: ${o}`);
+    }
+  }
+  expect(found).toEqual([]);
+
+  // "Sign in" is a tap away in the Menu.
+  await page.goto("/");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Sign in" }).click();
+  await page.waitForURL("**/login");
+});
 
 test("the home page stays light for slow phones", async ({ page }) => {
   let script = 0;

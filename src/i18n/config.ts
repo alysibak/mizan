@@ -66,6 +66,7 @@ export function isLocalizedPath(path: string): boolean {
     path === "/worksheet" ||
     path === "/poster" ||
     path === "/phone" ||
+    path === "/my" ||
     path === "/calculator" ||
     path === "/nisab" ||
     /^\/nisab\/[a-z]{3}$/.test(path)
@@ -78,6 +79,24 @@ export function languageAlternates(path: string): Record<string, string> {
   for (const l of LOCALES) out[l] = localePath(l, path);
   out["x-default"] = path;
   return out;
+}
+
+/** A counted line: "one" and "other", and the forms some languages add (Arabic has six). */
+export type Counted = { one: string; other: string } & Partial<Record<"zero" | "two" | "few" | "many", string>>;
+
+/** The form of a counted line the language uses for `count`, with {count} filled in. */
+export function counted(forms: Counted, count: number, intl: string): string {
+  const rule = new Intl.PluralRules(intl).select(count);
+  return (forms[rule] ?? forms.other).replace("{count}", new Intl.NumberFormat(intl).format(count));
+}
+
+/** "1 day", "12 days", as the language says it. */
+export function daysText(n: number, intl: string): string {
+  try {
+    return new Intl.NumberFormat(intl, { style: "unit", unit: "day", unitDisplay: "long" }).format(n);
+  } catch {
+    return String(n);
+  }
 }
 
 /**

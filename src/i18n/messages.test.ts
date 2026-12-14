@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   LOCALES,
+  counted,
   fmt,
   isLocalizedPath,
   languageAlternates,
@@ -9,6 +10,9 @@ import {
 } from "./config";
 import { messagesFor } from "./messages";
 import en from "./messages/en";
+import { HIJRI_MONTHS } from "@/lib/hijri";
+import { SUMMARY_WORDS, TODO_WORDS, YEAR_WORDS } from "@/lib/my-zakat";
+import { PHONE_WORDS } from "@/lib/phone-features";
 
 /** Every string in a message tree, by its path. */
 function strings(node: unknown, path = ""): [string, string][] {
@@ -61,6 +65,38 @@ describe("translations", () => {
       expect(m.fitr.faq, locale).toHaveLength(en.fitr.faq.length);
     }
   });
+
+  it("keeps My zakat's lists whole in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).my;
+      expect(m.months, locale).toHaveLength(12);
+      expect(m.faq, locale).toHaveLength(en.my.faq.length);
+      expect(m.give.toChoices, locale).toHaveLength(en.my.give.toChoices.length);
+    }
+  });
+
+  it("gives My zakat's code the same English words it falls back to", () => {
+    expect(en.my.months).toEqual(HIJRI_MONTHS);
+    expect(en.my.todo).toEqual(TODO_WORDS);
+    expect(en.my.summary).toEqual(SUMMARY_WORDS);
+    expect(en.my.islamicYear).toEqual(YEAR_WORDS);
+    expect(en.my.lines).toEqual(PHONE_WORDS);
+  });
+});
+
+describe("counts", () => {
+  it("take each language's plural form", () => {
+    const ar = messagesFor("ar").my.lines.fasts.left;
+    const intl = "ar-u-nu-latn";
+    expect(counted(ar, 1, intl)).toBe("يوم واحد للقضاء");
+    expect(counted(ar, 2, intl)).toBe("يومان للقضاء");
+    expect(counted(ar, 5, intl)).toBe("5 أيام للقضاء");
+    expect(counted(ar, 11, intl)).toBe("11 يومًا للقضاء");
+    expect(counted(ar, 100, intl)).toBe("100 يوم للقضاء");
+    // Indonesian has one form, with the number in it.
+    expect(counted(messagesFor("id").my.lines.fasts.left, 1, "id-ID")).toBe("1 puasa harus diganti");
+    expect(counted(en.my.lines.fasts.left, 1200, "en-CA")).toBe("1,200 fasts to make up");
+  });
 });
 
 describe("locale paths", () => {
@@ -78,7 +114,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

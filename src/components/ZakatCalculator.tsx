@@ -42,7 +42,7 @@ import { readStoredValue, setStoredValue, useHydrated } from "@/lib/client-store
 import { GUIDE_KEY } from "@/lib/guide-state";
 import { track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
-import { LOCALE_INFO, fmt, type Locale } from "@/i18n/config";
+import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { useSignedIn } from "@/components/useSignedIn";
 import { AmountWords, MoneyInput } from "@/components/MoneyInput";
@@ -76,18 +76,21 @@ export default function ZakatCalculator({
   m,
   explain = null,
   locale = "en",
+  myLink,
 }: {
   m: CalcMessages;
   explain?: Explanations | null;
   locale?: Locale;
+  /** The link to My zakat once zakat is due. */
+  myLink?: string;
 }) {
-  const empty = <Calculator key="server" initial={emptyDraft()} live={false} m={m} locale={locale} />;
+  const empty = <Calculator key="server" initial={emptyDraft()} live={false} m={m} locale={locale} myLink={myLink} />;
   // Reading the query string opts out of static rendering below this
   // boundary, so the server still sends the empty calculator.
   return (
     <ExplainContext.Provider value={explain}>
       <Suspense fallback={empty}>
-        <LiveCalculator m={m} locale={locale} empty={empty} />
+        <LiveCalculator m={m} locale={locale} empty={empty} myLink={myLink} />
       </Suspense>
     </ExplainContext.Provider>
   );
@@ -97,10 +100,12 @@ function LiveCalculator({
   m,
   locale,
   empty,
+  myLink,
 }: {
   m: CalcMessages;
   locale: Locale;
   empty: ReactNode;
+  myLink?: string;
 }) {
   const hydrated = useHydrated();
   // A link may name the currency (?currency=PKR), as the nisab pages do.
@@ -126,6 +131,7 @@ function LiveCalculator({
       live
       m={m}
       locale={locale}
+      myLink={myLink}
     />
   );
 }
@@ -158,11 +164,13 @@ function Calculator({
   live,
   m,
   locale,
+  myLink,
 }: {
   initial: CalcDraft;
   live: boolean;
   m: CalcMessages;
   locale: Locale;
+  myLink?: string;
 }) {
   const intl = LOCALE_INFO[locale].intl;
   const explain = useContext(ExplainContext);
@@ -683,17 +691,19 @@ function Calculator({
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
-                {/* The giving guide is in English only so far. */}
-                {locale === "en" ? (
-                  <div className="mt-2 flex flex-col gap-1">
-                    <Link href="/my" className="text-sm font-medium text-pine hover:underline">
-                      Saved in My zakat: note what you give, and get a reminder every year →
+                <div className="mt-2 flex flex-col gap-1">
+                  {myLink ? (
+                    <Link href={localePath(locale, "/my")} className="text-sm font-medium text-pine hover:underline">
+                      {myLink} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
                     </Link>
+                  ) : null}
+                  {/* The giving guide is in English only so far. */}
+                  {locale === "en" ? (
                     <Link href="/give" className="text-sm font-medium text-pine hover:underline">
                       Where to give it, and how to choose a charity →
                     </Link>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
                 <GivenTracker
                   id="calc-given"
                   due={result.zakatDue}

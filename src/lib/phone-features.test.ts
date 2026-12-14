@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BACKUP_KEYS } from "./my-zakat";
+import { messagesFor } from "@/i18n/messages";
 import { PHONE_KEYS, phoneDues, phoneLines, type PhoneContext } from "./phone-features";
 
 const ctx: PhoneContext = {
@@ -61,6 +62,23 @@ describe("the phone registry", () => {
       href: "/debts",
     });
     expect(phoneDues(reader(store), ctx).repaymentsDue).toBe(1);
+
+    // Only borrowed: the line starts with a capital.
+    const borrowed = {
+      "mizan-debts-v1": JSON.stringify({
+        notes: [{ id: "b", kind: "borrowed", who: "Sara", amount: "80", paid: "", due: "", made: "2026-10-01", status: "open" }],
+      }),
+    };
+    expect(phoneLines(reader(borrowed), ctx)[0].status).toBe("You owe US$80.00");
+  });
+
+  it("says the lines in the page's language", () => {
+    const fr = messagesFor("fr").my.lines;
+    const store = { "mizan-fasts-v1": JSON.stringify({ owed: "10", madeUp: 3, fidyaDays: "", perDay: "", kaffarah: "" }) };
+    expect(phoneLines(reader(store), { ...ctx, intl: "fr-FR" }, fr)[0]).toMatchObject({
+      title: "Jeûnes manqués",
+      status: "7 jeûnes à rattraper",
+    });
   });
 
   it("counts interest already given away as nothing owed", () => {

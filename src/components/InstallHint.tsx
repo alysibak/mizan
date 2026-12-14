@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { isStandalone, thisDevice } from "@/lib/device";
 import { getInstallPrompt, promptInstall, subscribeInstallPrompt } from "@/lib/install-prompt";
-import { localePath } from "@/i18n/config";
+import { localePath, type Locale } from "@/i18n/config";
 import { useAppText, withParts } from "@/components/AppText";
 
 const INSTALL_KEY = "mizan-install-dismissed";
@@ -30,13 +30,39 @@ export function useInstallHint() {
   };
 }
 
+/** The hint's words, for a public page, which has no account words to draw on. */
+export interface InstallWords {
+  title: string;
+  install: string;
+  ios: string;
+  browser: string;
+  share: string;
+  addHome: string;
+  installWord: string;
+  showMe: string;
+  dismiss: string;
+}
+
 /**
  * "On your home screen": the browser's own install button where there is
- * one, and the steps for Safari and the rest where there is not.
+ * one, and the steps for Safari and the rest where there is not. In the
+ * account's words, or in those a public page gives.
  */
-export default function InstallHint({ pitch, className = "" }: { pitch: string; className?: string }) {
+export default function InstallHint({
+  pitch,
+  className = "",
+  words,
+  locale: pageLocale,
+}: {
+  pitch: string;
+  className?: string;
+  words?: InstallWords;
+  locale?: Locale;
+}) {
   const hint = useInstallHint();
-  const { locale, t } = useAppText();
+  const app = useAppText();
+  const locale = pageLocale ?? app.locale;
+  const t = words ?? { ...app.t.install, dismiss: app.t.common.dismiss };
   if (!hint.show) return null;
   const button = (name: string) => <span className="text-ink">{name}</span>;
   return (
@@ -44,20 +70,20 @@ export default function InstallHint({ pitch, className = "" }: { pitch: string; 
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="install-title" className="eyebrow">
-            {t.install.title}
+            {t.title}
           </h2>
           <p className="mt-1 text-sm text-sage">{pitch}</p>
           {hint.event ? (
             <button type="button" className="btn-primary mt-3" onClick={() => void hint.install()}>
-              {t.install.install}
+              {t.install}
             </button>
           ) : hint.ios ? (
             <p className="mt-2 text-sm text-sage">
-              {withParts(t.install.ios, { share: button(t.install.share), add: button(t.install.addHome) })}
+              {withParts(t.ios, { share: button(t.share), add: button(t.addHome) })}
             </p>
           ) : (
             <p className="mt-2 text-sm text-sage">
-              {withParts(t.install.browser, { install: button(t.install.installWord), add: button(t.install.addHome) })}
+              {withParts(t.browser, { install: button(t.installWord), add: button(t.addHome) })}
             </p>
           )}
           {hint.event ? null : (
@@ -65,12 +91,12 @@ export default function InstallHint({ pitch, className = "" }: { pitch: string; 
               href={localePath(locale, "/phone")}
               className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-pine hover:underline"
             >
-              {t.install.showMe}
+              {t.showMe}
             </Link>
           )}
         </div>
         <button type="button" className="shrink-0 text-xs text-sage hover:text-ink" onClick={hint.dismiss}>
-          {t.common.dismiss}
+          {t.dismiss}
         </button>
       </div>
     </section>

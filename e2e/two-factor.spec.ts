@@ -84,6 +84,7 @@ test("two-step sign-in: set up, required at sign-in, not skipped by email, off b
     await page.getByRole("button", { name: "Send a confirmation link" }).click();
     await expect(page.getByText("Sent. Open the link")).toBeVisible();
     await page.goto(linkInEmail(email, "Confirm your email for Mizan")!);
+    await page.getByRole("button", { name: "Confirm my email" }).click();
     await expect(page.getByText("Your email is confirmed.")).toBeVisible();
 
     await page.context().clearCookies();

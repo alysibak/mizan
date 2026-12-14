@@ -29,7 +29,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
   const only = (items: DirectoryItem[]) => (en ? items : []);
   // With an account, the record kept on this phone alone (My zakat, and moving
   // it to a new phone) is not theirs to keep: the account keeps it.
-  const phoneOnly = (items: DirectoryItem[]) => (account ? [] : only(items));
+  const phoneOnly = (items: DirectoryItem[]) => (account ? [] : items);
   // Needs near you, once real partners are shown (English for now).
   const neighbours = readNeighboursMode(process.env.NEIGHBOURS) === "on";
   return [
@@ -38,7 +38,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
       title: menu.work,
       items: [
         { href: to("/guide"), label: choose.start, icon: "start" },
-        ...phoneOnly([{ href: "/my", label: "My zakat", icon: "my" }]),
+        ...phoneOnly([{ href: to("/my"), label: all.my.nav, icon: "my" }]),
         ...only([
           { href: "/family", label: "Zakat for my family", icon: "family" },
           { href: "/shop", label: "Zakat on my shop", icon: "shop" },
@@ -48,7 +48,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
         ...only([{ href: "/debts", label: "Money I lent or borrowed", icon: "debts" }]),
         { href: to("/nisab"), label: choose.nisab, icon: "nisab" },
         { href: to("/phone"), label: all.phone.nav, icon: "phone" },
-        ...phoneOnly([{ href: "/my#move", label: "Move to a new phone", icon: "move" }]),
+        ...phoneOnly([{ href: `${to("/my")}#move`, label: all.my.move.move, icon: "move" }]),
       ],
     },
     {

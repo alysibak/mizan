@@ -24,7 +24,8 @@ function suggestionTexts(): SuggestionTexts {
  * Header for the public pages: the name, the Menu, the language and the
  * account, on one row. Everything else Mizan does is in the Menu, so a
  * phone shows no second row of links. "My zakat" joins the row once this
- * phone has kept something.
+ * phone has kept something; on a phone it takes the place of "Sign in",
+ * which is then in the Menu, and the language is its globe.
  */
 export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
   const all = messagesFor(locale);
@@ -34,7 +35,7 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
       <LanguageSuggestion locale={locale} texts={suggestionTexts()} />
       {/* Other languages are remembered by their layout; signing in then stays in English. */}
       {locale === "en" ? <RememberLanguage locale="en" onlyTranslated /> : null}
-      {locale === "en" ? <ZakatDayNotice /> : null}
+      <ZakatDayNotice locale={locale} words={all.my.notice} />
       {/* The top bar stays in view while reading, so the menu is always one tap away. */}
       <header className="sticky top-0 z-30 border-b border-mist/70 bg-porcelain/90 backdrop-blur print:hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-2 md:px-10 md:py-3">
@@ -45,7 +46,7 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
             Mizan
           </Link>
           <div className="flex min-w-0 items-center gap-2 text-sm sm:gap-4">
-            {locale === "en" ? <MyZakatChip /> : null}
+            <MyZakatChip href={localePath(locale, "/my")} label={all.my.nav} />
             {/* Everything Mizan does, one tap away on every page. */}
             <SiteMenu
               labels={{ open: menu.open, close: menu.close }}
@@ -58,6 +59,7 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
               }}
               largerText={largerText}
               report={{ href: localePath(locale, "/report"), label: all.common.report.nav }}
+              account={{ signIn: nav.signIn, register: nav.openLedger }}
             />
             <LanguageMenu locale={locale} label={language} />
             <AccountLinks

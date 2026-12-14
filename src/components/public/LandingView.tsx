@@ -140,6 +140,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
                   stillToGive: all.calc.stillToGive,
                   allGiven: all.calc.allGiven,
                   missed: m.choose.missed,
+                  seeAll: all.my.seeAll,
                 }}
               />
             </div>

@@ -7,6 +7,7 @@ import { IconMenu, IconQuestion, IconSearch, IconSpeech } from "@/components/ico
 import { PAGE_ICONS as ICONS } from "@/components/pageIcons";
 import type { DirectoryGroup } from "@/lib/site-directory";
 import TextSizeToggle from "@/components/TextSizeToggle";
+import { useSignedIn } from "@/components/useSignedIn";
 
 /**
  * "Menu" at the top of every page: everything Mizan does, grouped by what
@@ -22,10 +23,13 @@ export interface MenuProps {
   largerText?: string;
   /** "Report a problem", in the page's language: told which page it came from. */
   report?: { href: string; label: string };
+  /** "Sign in" and "Make an account", after the tools on a phone, whose top bar may have no room for them. */
+  account?: { signIn: string; register: string };
 }
 
-export default function SiteMenu({ labels, groups, search, largerText, report }: MenuProps) {
+export default function SiteMenu({ labels, groups, search, largerText, report, account }: MenuProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const signedIn = useSignedIn();
   // Signed in, the app has a Menu in its sidebar and in its phone header.
   const id = useId();
   const pathname = usePathname();
@@ -119,6 +123,17 @@ export default function SiteMenu({ labels, groups, search, largerText, report }:
               </ul>
             </section>
           ))}
+          {/* The Menu starts with working out zakat; the account comes after the tools. */}
+          {account && !signedIn ? (
+            <div className="grid grid-cols-2 gap-2 sm:hidden">
+              <Link href="/login" onClick={close} className="btn-ghost">
+                {account.signIn}
+              </Link>
+              <Link href="/register" onClick={close} className="btn-primary">
+                {account.register}
+              </Link>
+            </div>
+          ) : null}
           {largerText ? <TextSizeToggle label={largerText} withLabel /> : null}
           {report ? (
             <Link
