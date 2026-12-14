@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { usePlatform } from "@/components/CalendarButton";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
+import { googleSubscribeUrl } from "@/lib/google-calendar";
 
 /** A private calendar subscription for the hawl day, with a reminder. */
 export default function CalendarFeed({ enabled }: { enabled: boolean }) {
   const { t } = useAppText();
   const c = t.settings.calendar;
+  const platform = usePlatform();
   const [on, setOn] = useState(enabled);
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,6 +52,13 @@ export default function CalendarFeed({ enabled }: { enabled: boolean }) {
             <a href={webcal} className="btn-primary">
               {c.subscribe}
             </a>
+            {/* Google Calendar adds a calendar from its link only in a
+                browser on a computer, not in its phone apps. */}
+            {platform === "computer" ? (
+              <a href={googleSubscribeUrl(url)} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                {c.google}
+              </a>
+            ) : null}
             <button
               type="button"
               className="btn-ghost"
@@ -57,6 +67,9 @@ export default function CalendarFeed({ enabled }: { enabled: boolean }) {
               {c.copy}
             </button>
           </div>
+          {platform === "android" ? (
+            <p className="text-sm text-sage">{c.androidHow}</p>
+          ) : null}
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">

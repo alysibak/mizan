@@ -13,6 +13,7 @@ export function MoneyInput({
   intl,
   decimal,
   currencyButton,
+  big = false,
 }: {
   id: string;
   label: string;
@@ -25,6 +26,11 @@ export function MoneyInput({
   decimal?: CalcDraft["decimal"];
   /** Makes the currency in the box a button that changes it. */
   currencyButton?: { label: string; open: boolean; onClick: () => void };
+  /**
+   * One large box, the whole of a question about an amount: the question
+   * above it names it, so its label is only for screen readers.
+   */
+  big?: boolean;
 }) {
   const mark = decimal ?? decimalMarkFor(intl);
   const words = intl ? amountInWords(parseAmount(value, mark), intl, currency) : null;
@@ -33,7 +39,7 @@ export function MoneyInput({
   const describedBy = [words ? `${id}-words` : null, voice.message ? `${id}-heard` : null].filter(Boolean).join(" ");
   return (
     <div>
-      <label id={`${id}-label`} className="label mb-1.5" htmlFor={id}>
+      <label id={`${id}-label`} className={big ? "sr-only" : "label mb-1.5"} htmlFor={id}>
         {label}
       </label>
       <div className="relative">
@@ -49,7 +55,12 @@ export function MoneyInput({
             <span aria-hidden>▾</span>
           </button>
         ) : (
-          <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-xs text-sage">
+          <span
+            className={
+              "pointer-events-none absolute inset-y-0 flex items-center text-sage " +
+              (big ? "start-4 text-lg font-medium" : "start-3 text-xs")
+            }
+          >
             {currency}
           </span>
         )}
@@ -59,24 +70,33 @@ export function MoneyInput({
           inputMode="decimal"
           autoComplete="off"
           placeholder="0"
-          className={"field nums " + (currencyButton ? "ps-[5.25rem]" : "ps-12") + (voice.supported ? " pe-12" : "")}
+          className={
+            "field nums " +
+            (big
+              ? "h-[4.5rem] ps-[4.75rem] text-4xl font-medium tracking-tight"
+              : currencyButton
+                ? "ps-[5.25rem]"
+                : "ps-12") +
+            // Room at the end for the microphone, where there is one.
+            (voice.supported ? " pe-12" : "")
+          }
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={describedBy || undefined}
         />
         <SpeakButton voice={voice} labelId={`${id}-label`} />
       </div>
-      <AmountWords id={`${id}-words`} words={words} />
+      <AmountWords id={`${id}-words`} words={words} big={big} />
       <SpeakStatus voice={voice} id={`${id}-heard`} />
     </div>
   );
 }
 
 /** "= 25 lakh" under a money box, to catch a slipped zero. */
-export function AmountWords({ id, words }: { id: string; words: string | null }) {
+export function AmountWords({ id, words, big = false }: { id: string; words: string | null; big?: boolean }) {
   if (!words) return null;
   return (
-    <p id={id} className="mt-1 text-sm text-pine nums">
+    <p id={id} className={(big ? "mt-2 text-base" : "mt-1 text-sm") + " text-pine nums"}>
       {words.startsWith("≈") ? words : `= ${words}`}
     </p>
   );

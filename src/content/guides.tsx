@@ -12,6 +12,7 @@ export interface Guide extends ToolPageCopy {
 }
 
 const UPDATED = "2026-10-06";
+const NEW_GUIDES = "2026-12-07";
 
 const calc = (text = "the zakat calculator") => (
   <Link href="/calculator" className="text-pine hover:underline">
@@ -69,6 +70,29 @@ export const GUIDES: Guide[] = [
             <p>
               Value it at today’s price per gram of pure metal, not what you paid and not a
               jeweller’s retail price with making charges. Stones and settings are not gold.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Reading the stamp",
+        body: (
+          <>
+            <p>
+              Most gold is stamped with its purity, often on the clasp, inside a ring or on a tag. The number
+              is the share of pure gold in a thousand parts:
+            </p>
+            <ul className="list-disc space-y-1 ps-5">
+              <li>999 or 24K: pure gold</li>
+              <li>916 or 22K: 91.6% gold, common in South Asia and the Gulf</li>
+              <li>875 or 21K: 87.5% gold, common in the Gulf and Egypt</li>
+              <li>750 or 18K: 75% gold</li>
+              <li>585 or 14K: 58.5% gold</li>
+              <li>925: sterling silver, 92.5% silver</li>
+            </ul>
+            <p>
+              No stamp? A jeweller can test it, or use a guess and check it later. Mizan asks for the karat
+              and works out the pure gold for you.
             </p>
           </>
         ),
@@ -471,6 +495,365 @@ export const GUIDES: Guide[] = [
       {
         q: "Do I pay zakat on rent as soon as I receive it?",
         a: "No separate year is needed for it: rent you still hold on your zakat day is counted with your other cash.",
+      },
+    ],
+  },
+  {
+    slug: "zakat-for-women",
+    short: "Mahr, wedding gold and jewellery",
+    path: "/guides/zakat-for-women",
+    kind: "guide",
+    updated: NEW_GUIDES,
+    metaTitle: "Zakat on mahr, wedding gold and jewellery: questions women ask",
+    metaDescription:
+      "Is mahr zakatable? Whose zakat is the wedding gold? Does jewellery you wear count, and can your husband pay your zakat? Plain answers and where scholars differ.",
+    appName: "Zakat on mahr, wedding gold and jewellery",
+    eyebrow: "Guide",
+    title: "Mahr, wedding gold and jewellery",
+    lede: "Zakat is paid by whoever owns the wealth. A wife’s mahr, her gold and her savings are hers, so the zakat on them is hers too, and her husband’s wealth is his. Most questions come down to who owns what, and when.",
+    sections: [
+      {
+        heading: "Mahr",
+        body: (
+          <>
+            <p>
+              Mahr you have received is yours, like any other savings. It joins your wealth from the day
+              you received it and is counted on your zakat day.
+            </p>
+            <p>
+              Mahr not yet paid to you (deferred mahr) is money owed to you. Most scholars say no zakat is
+              due on it until you receive it. For the husband, deferred mahr is a debt he owes; scholars
+              differ on whether he may take it off his zakatable wealth. Mizan takes off only debts due now.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Wedding gold",
+        body: (
+          <>
+            <p>
+              Gold given to the bride outright is hers. Where the custom is that the family keeps the gold
+              or only lends it for the wedding, it belongs to whoever owns it, and they pay its zakat. If you
+              are not sure who owns it, ask the family plainly: it decides who pays.
+            </p>
+            <p>
+              Whether gold you wear counts at all is where the schools differ: the Hanafi school counts it,
+              the Maliki, Shafi‘i and Hanbali schools do not count jewellery worn in the usual way. See{" "}
+              <Link href="/guides/zakat-on-gold" className="text-pine hover:underline">
+                zakat on gold and silver
+              </Link>
+              .
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Your own money, and who pays",
+        body: (
+          <>
+            <p>
+              Your savings, income you have kept and gold you own are weighed against nisab on their own,
+              not added to your husband’s. Your husband may pay your zakat for you, from his money, if you
+              agree; it is then a gift to you and a payment of your zakat.
+            </p>
+            <p>
+              Scholars differ on whether a wife may give her zakat to a husband in need. See{" "}
+              <Link href="/who-can-receive#husband" className="text-pine hover:underline">
+                can I give zakat to my husband or wife?
+              </Link>
+            </p>
+          </>
+        ),
+      },
+    ],
+    faq: [
+      {
+        q: "My mother-in-law keeps my wedding gold. Who pays its zakat?",
+        a: "Whoever owns it. If it was given to you, it is yours, wherever it is kept. If the family only lent it, it is theirs.",
+      },
+      {
+        q: "I have no income of my own. Do I still owe zakat on my gold?",
+        a: "If the gold is yours and counts in the view you follow, yes, once your wealth reaches nisab. You can sell a little, use savings, or your husband can pay it for you with your agreement.",
+      },
+      {
+        q: "Is the mahr I will receive later zakatable now?",
+        a: "Most scholars say no: it is counted once you receive it.",
+      },
+    ],
+  },
+  {
+    slug: "first-zakat",
+    short: "Your first zakat, as a new Muslim",
+    path: "/guides/first-zakat",
+    kind: "guide",
+    updated: NEW_GUIDES,
+    metaTitle: "Your first zakat as a new Muslim: where to start",
+    metaDescription:
+      "New to Islam? Zakat starts from when you became Muslim, never for the years before. When your first zakat falls, what counts, and where to give it.",
+    appName: "Your first zakat",
+    eyebrow: "Guide",
+    title: "Your first zakat, as a new Muslim",
+    lede: "Zakat begins from the day you became Muslim. Nothing is owed for the years before: Islam wipes away what came before it. Your first zakat is due once you have held nisab for one Islamic year.",
+    sections: [
+      {
+        heading: "When your first zakat falls",
+        body: (
+          <>
+            <p>
+              If you already had savings at or above{" "}
+              <Link href="/nisab" className="text-pine hover:underline">
+                nisab
+              </Link>{" "}
+              when you became Muslim, your zakat year starts then, and your first zakat is due one Islamic
+              year (about 354 days) later. If you reached nisab later, it starts from that day.
+            </p>
+            <p>
+              Many people find it easier to choose one day and keep it every year, such as the day they
+              took their shahada or 1 Ramadan.{" "}
+              <Link href="/my" className="text-pine hover:underline">
+                My zakat
+              </Link>{" "}
+              keeps the day and reminds you.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "What counts, in short",
+        body: (
+          <p>
+            Cash, bank savings, gold and silver, shares, crypto and business stock count. Your home, car,
+            furniture and clothes do not. Debts due now are taken off. If what is left reaches nisab, 2.5%
+            of it is your zakat. {calc("The step-by-step guide on the calculator")} asks one question at a time.
+          </p>
+        ),
+      },
+      {
+        heading: "Family who are not Muslim",
+        body: (
+          <p>
+            Zakat is owed only by Muslims, so your family owes none. You can always give them gifts and
+            charity (sadaqah). Whether zakat itself may go to someone who is not Muslim is a question
+            scholars differ on: see{" "}
+            <Link href="/who-can-receive#nonMuslim" className="text-pine hover:underline">
+              can I give zakat to someone not Muslim?
+            </Link>
+          </p>
+        ),
+      },
+    ],
+    faq: [
+      {
+        q: "Do I owe zakat for the years before I became Muslim?",
+        a: "No. Zakat is owed from the day you became Muslim.",
+      },
+      {
+        q: "What if I am not sure I have enough to pay?",
+        a: "If your savings are below nisab, nothing is due. If they are above it, zakat is 2.5% of what you have, so it is always a small part of it.",
+      },
+    ],
+  },
+  {
+    slug: "irregular-income",
+    short: "Freelance, gig or seasonal income",
+    path: "/guides/irregular-income",
+    kind: "guide",
+    updated: NEW_GUIDES,
+    metaTitle: "Zakat when your income goes up and down: freelancers and gig workers",
+    metaDescription:
+      "Zakat for freelancers, gig workers and seasonal workers: what counts on your zakat day, what happens if you drop below nisab, and tax you owe.",
+    appName: "Zakat on irregular income",
+    eyebrow: "Guide",
+    title: "When your income goes up and down",
+    lede: "Zakat is not paid on each payment you earn. On your zakat day, you count what you still have, with your other savings. The questions are what happens in a lean month, and what to do about tax.",
+    sections: [
+      {
+        heading: "What you count",
+        body: (
+          <p>
+            On your zakat day, add the money you hold (bank, cash, payment apps, money clients owe you that
+            you expect to receive) to your other zakatable wealth. Money that came in during the year joins
+            the rest and is counted on the same day: you do not need a separate year for each payment.
+          </p>
+        ),
+      },
+      {
+        heading: "If you dropped below nisab during the year",
+        body: (
+          <>
+            <p>
+              In the Hanafi school, only the start and the end of the year matter: a lean month in between
+              changes nothing. In the other schools, if your wealth fell below nisab, the year starts again
+              from when it rose above.
+            </p>
+            <p>
+              If you keep an account,{" "}
+              <Link href="/year" className="text-pine hover:underline">
+                Zakat
+              </Link>{" "}
+              lets you restart the year after a dip.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Tax you owe",
+        body: (
+          <p>
+            Many contemporary scholars allow income tax you owe and must pay soon to be taken off as a debt
+            due now. Put it in the debts box as an estimate, and check it against what you actually pay.
+          </p>
+        ),
+      },
+    ],
+    faq: [
+      {
+        q: "Should I pay zakat every month as I earn?",
+        a: "You can give in advance each month toward the zakat you expect, which many find easier. What is owed is worked out on your zakat day.",
+      },
+      {
+        q: "A client owes me money. Does it count?",
+        a: "Money you expect to be paid counts. Money you doubt you will ever see does not, until it arrives.",
+      },
+    ],
+  },
+  {
+    slug: "zakat-for-students",
+    short: "Students: scholarships, loans and savings",
+    path: "/guides/zakat-for-students",
+    kind: "guide",
+    updated: NEW_GUIDES,
+    metaTitle: "Zakat for students: scholarships, student loans and savings",
+    metaDescription:
+      "Do students pay zakat? Savings, scholarships and money from your parents, whether a student loan is taken off, and when a student can receive zakat instead.",
+    appName: "Zakat for students",
+    eyebrow: "Guide",
+    title: "Zakat for students",
+    lede: "Students pay zakat like anyone else, on what they hold, once it reaches nisab. Because the silver nisab is low, many students with modest savings do owe a little.",
+    sections: [
+      {
+        heading: "What counts",
+        body: (
+          <p>
+            Savings from work, scholarship or bursary money you have received and still hold, and money
+            your parents have given you are yours, and count. Money paid straight to the university for you
+            is not in your hands, so it does not.
+          </p>
+        ),
+      },
+      {
+        heading: "Student loans",
+        body: (
+          <p>
+            A student loan is a long-term debt. As with a mortgage, most take off only the payments due now,
+            not the whole balance; some scholars take off more. Mizan takes off debts due now, so enter what
+            you must repay in the coming months.
+          </p>
+        ),
+      },
+      {
+        heading: "When a student can receive zakat",
+        body: (
+          <p>
+            A student in genuine need can receive zakat. See{" "}
+            <Link href="/who-can-receive#student" className="text-pine hover:underline">
+              can I give zakat to a student?
+            </Link>{" "}
+            In Canada, an RESP has its own line in {calc("the calculator")}.
+          </p>
+        ),
+      },
+    ],
+    faq: [
+      {
+        q: "I only have a little in savings. Do I owe zakat?",
+        a: "Only if it reaches nisab, which you can check on the nisab page. Below it, nothing is due.",
+      },
+      {
+        q: "My parents pay my rent. Is that money mine?",
+        a: "Money they pay to your landlord is not in your hands. Money they give you to hold is yours.",
+      },
+    ],
+  },
+  {
+    slug: "zakat-to-family-abroad",
+    short: "Family abroad, and savings back home",
+    path: "/guides/zakat-to-family-abroad",
+    kind: "guide",
+    updated: NEW_GUIDES,
+    metaTitle: "Giving zakat to family abroad, and savings back home",
+    metaDescription:
+      "Which relatives abroad can receive your zakat, sending it in another currency, who pays the transfer fee, and counting savings and gold you keep back home.",
+    appName: "Zakat to family abroad",
+    eyebrow: "Guide",
+    title: "Family abroad, and savings back home",
+    lede: "Many people give their zakat to family in the country they come from, and keep savings or gold there too. Both are counted and given the same way, with a little care over currency and fees.",
+    sections: [
+      {
+        heading: "Which relatives can receive it",
+        body: (
+          <>
+            <p>
+              Relatives in need can receive your zakat, and giving to them has a double reward: the Prophet ﷺ
+              said that charity to a relative is both charity and keeping family ties (Tirmidhi, Nasa’i). The
+              exceptions are those you are already bound to support: your parents and grandparents, your
+              children and grandchildren, and your husband or wife.
+            </p>
+            <p>
+              Brothers and sisters, aunts and uncles, cousins and in-laws in need can receive it. See{" "}
+              <Link href="/who-can-receive" className="text-pine hover:underline">
+                who can receive zakat
+              </Link>
+              .
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Sending it",
+        body: (
+          <>
+            <p>
+              Scholars have long preferred zakat to be given where it was earned, and most allow sending it
+              to relatives or to a place of greater need. Work out your zakat in the currency you live in,
+              then send it at the day’s rate.
+            </p>
+            <p>
+              Pay the transfer fee from your own money, on top of the zakat, so the full amount reaches them.
+              You do not need to tell them it is zakat.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Savings and gold back home",
+        body: (
+          <>
+            <p>
+              Money and gold you keep in another country are counted with everything else, at today’s rate
+              of exchange. Property there counts only if you bought it to sell; see{" "}
+              <Link href="/guides/zakat-on-property" className="text-pine hover:underline">
+                zakat on property
+              </Link>
+              .
+            </p>
+            <p>
+              If a bank in Pakistan deducted zakat from your account there on 1 Ramadan, many scholars count
+              it as zakat paid on that money.
+            </p>
+          </>
+        ),
+      },
+    ],
+    faq: [
+      {
+        q: "Can I give zakat to my mother back home?",
+        a: "Not zakat: you are already bound to support your parents. Your help to them is rewarded, but it is not zakat.",
+      },
+      {
+        q: "Which exchange rate do I use?",
+        a: "The rate on your zakat day for counting your wealth, and the rate on the day you send it for the amount you give.",
       },
     ],
   },

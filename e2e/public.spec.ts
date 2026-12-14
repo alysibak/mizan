@@ -20,7 +20,7 @@ const PRICES = {
   source: "test prices",
 };
 
-test("the home page answers from one number, then leads to the guide", async ({ page }) => {
+test("the home page has one way in: Start, what to have ready, then the guide", async ({ page }) => {
   const errors = watchConsole(page);
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/");
@@ -28,24 +28,24 @@ test("the home page answers from one number, then leads to the guide", async ({ 
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
   await expectNoHorizontalScroll(page);
   await expectUniqueIds(page);
-  // Nothing below the question but the footer: no feature lists, no second sign-up pitch.
-  await expect(page.getByRole("main").getByRole("heading")).toHaveCount(1);
+  // The question and the "Other questions" below it: no feature lists, no second sign-up pitch.
+  await expect(page.getByRole("main").getByRole("heading")).toHaveCount(2);
   await expect(page.getByRole("main").getByRole("link", { name: "Make a free account" })).toHaveCount(0);
-  // Thirty seconds: one number, and the answer appears as it is typed.
-  await page.getByRole("button", { name: /^Money:/ }).click();
-  await page.locator("#quick-currency").selectOption("USD");
-  await expect(page.getByText(/Zakat starts at \S*714,/)).toBeVisible();
-  await page.fill("#quick-amount", "500");
-  await expect(page.getByText(/No zakat to pay/)).toBeVisible();
-  await page.fill("#quick-amount", "20000");
-  await expect(page.getByText("Your zakat: about US$500")).toBeVisible();
-  await page.getByRole("link", { name: "Get the exact answer, step by step" }).click();
-  await page.waitForURL("**/guide");
-  // The guide starts from that number: it is already under cash.
-  await expect(page.getByText("Your US$20,000 from the first page is filled in under cash.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cash in hand" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator("#guide-cash")).toHaveValue("20000");
+  // One door: Start, with what to have ready, then one question at a time;
+  // under it, the guide playing itself for anyone who would rather watch.
+  await untilInteractive(page, 'main button[aria-haspopup="dialog"]');
+  await page.getByRole("button", { name: /Watch how it works/ }).click();
+  const film = page.getByRole("dialog", { name: "How it works" });
+  await expect(film.locator("p[aria-live]")).toHaveText("Tap what you have: cash, money in the bank, gold.");
+  await film.getByRole("button", { name: "Close" }).click();
+  await expect(film).toBeHidden();
+  await page.getByRole("link", { name: /Start: work out my zakat/ }).click();
+  await page.waitForURL("**/guide?start");
+  await expect(page.getByRole("heading", { name: "Before you start, have these near you" })).toBeVisible();
+  await page.getByLabel("Your bank app or last statement").check();
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await expect(page.getByRole("heading", { name: "What do you have?" })).toBeVisible();
+  await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -268,8 +268,9 @@ test("the step-by-step guide explains each step and ends with things to do", asy
   await page.fill("#guide-debts", "1000");
   await page.getByRole("button", { name: "Show my zakat" }).click();
 
-  // 2,000 + 18,000 + 750 − 1,000 = 19,750; 2.5% = 493.75
-  await expect(page.getByRole("heading", { name: /Your zakat is \S*493\.75/ })).toBeVisible();
+  // 2,000 + 18,000 + 750 − 1,000 = 19,750; 2.5% = 493.75, large, with what it is 2.5% of.
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*493\.75/ })).toBeVisible();
+  await expect(page.getByText(/^2\.5% of \S*19,750$/)).toBeVisible();
   // The same answer as a picture, described for screen readers.
   await expect(page.getByRole("img", { name: /Everything you counted comes to .*493\.75/ })).toBeVisible();
   // The working is folded away until asked for.
@@ -304,8 +305,11 @@ test("the step-by-step guide explains each step and ends with things to do", asy
   expect(errors).toEqual([]);
 });
 
-test("the guide keeps Next in reach, moves on from the keyboard, and ends with two big buttons", async ({ page, isMobile }) => {
+test("the guide keeps Next in reach, moves on from the keyboard, and ends with three things to do", async ({ page, isMobile }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  // A site without phone reminders set up, so the line under "Remind me"
+  // says what the calendar gets (phone-reminders.spec has the phone's line).
+  await page.route("**/api/push", (route) => route.fulfill({ json: { key: null } }));
   await page.goto("/guide");
   const next = page.getByRole("button", { name: "Next" });
   // However many pictures, Next stays on a phone's screen.
@@ -321,18 +325,26 @@ test("the guide keeps Next in reach, moves on from the keyboard, and ends with t
   await page.locator("#guide-cash").press("Enter");
   await expect(page.getByRole("heading", { name: "How much is in your bank accounts?" })).toBeFocused();
 
-  // "I don’t have this" sits by the box with "I’m not sure", and empties it.
+  // Something they said they have is not offered "I don’t have this"…
+  await expect(page.getByRole("button", { name: "I don’t have this" })).toHaveCount(0);
   await page.fill("#guide-bank", "500");
-  await page.getByRole("button", { name: "I don’t have this" }).click();
-  await expect(page.getByRole("heading", { name: "Do you owe money that is due now?" })).toBeFocused();
-  await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.locator("#guide-bank")).toHaveValue("");
   await next.click();
+  // …but debts are, beside "I’m not sure", and it empties the box.
+  await expect(page.getByRole("heading", { name: "Do you owe money that is due now?" })).toBeFocused();
+  await page.fill("#guide-debts", "300");
+  await page.getByRole("button", { name: "I don’t have this" }).click();
+  await page.getByRole("button", { name: "Change my answers" }).click();
+  await expect(page.getByRole("heading", { name: "How much cash do you have?" })).toBeFocused();
+  await next.click();
+  await next.click();
+  await expect(page.locator("#guide-debts")).toHaveValue("");
   await page.getByRole("button", { name: "Show my zakat" }).click();
 
-  // The answer, then two big buttons: who to give it to, and a reminder.
-  // The working and giving in parts are folded away below them.
-  await expect(page.getByRole("heading", { name: /Your zakat is \S*50\b/ })).toBeVisible();
+  // The answer, large, then three things to do, numbered: give it (who to
+  // give it to), remember next year (a reminder), and keep it on this phone.
+  // The working and giving in parts are folded away.
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*62\.50\b/ })).toBeVisible();
+  await expect(page.locator("ol > li h3")).toHaveText(["Give it", "Remember next year", "Keep it on this phone"]);
   const who = page.getByRole("link", { name: "Who can receive zakat?" });
   await expect(who).toHaveCount(1);
   await expect(who).toBeVisible();
@@ -341,6 +353,21 @@ test("the guide keeps Next in reach, moves on from the keyboard, and ends with t
   await expect(page.locator("#guide-given")).toBeHidden();
   await expect(page.getByText("Giving it in parts?")).toBeVisible();
   await expect(page.getByRole("region", { name: "What you can do now" })).toHaveCount(0);
+
+  // The day to remember is today until another is picked; the one picked is
+  // the zakat day My zakat keeps, and the reminder follows it.
+  const days = page.getByRole("group", { name: "Remember next year" });
+  await expect(days.getByRole("button", { pressed: true })).toHaveText(/^Today/);
+  await expect(page.getByText(/to your calendar: one Islamic year from today\./)).toBeVisible();
+  const ramadan = days.getByRole("button", { name: /^1 Ramadan/ });
+  // (On 1 Ramadan itself, today is that day, and there is one button.)
+  if (await ramadan.count()) {
+    await ramadan.click();
+    await expect(ramadan).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/to your calendar: your zakat day\./)).toBeVisible();
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("mizan-my-v1") ?? "{}"));
+    expect(kept.zakatDay).toEqual({ month: 9, day: 1 });
+  }
 });
 
 test("who can receive zakat: each person answered, the reason a tap away", async ({ page }) => {
@@ -379,9 +406,8 @@ test("larger text applies everywhere and survives a reload", async ({ page }) =>
   await page.goto("/guide");
   const html = page.locator("html");
   await expect(html).not.toHaveClass(/text-large/);
-  // It lives at the end of the Menu.
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Larger text" }).click();
+  // In the guide it sits in the top bar; elsewhere at the end of the Menu.
+  await page.getByRole("button", { name: "Larger text" }).click();
   await expect(html).toHaveClass(/text-large/);
   await page.goto("/calculator");
   await expect(html).toHaveClass(/text-large/);
@@ -594,6 +620,54 @@ test("someone who does not know their gold's weight picks pieces instead", async
   await expect(page.locator("#guide-gold-grams")).toHaveValue("28");
 });
 
+test("gold jewellery worn is asked about first, and never left out of the answer unsaid", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  await page.goto("/guide");
+  await page.getByRole("button", { name: "Money in the bank" }).click();
+  await page.getByRole("button", { name: /Gold jewellery you wear/ }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#guide-bank").fill("10000");
+  await page.getByRole("button", { name: "Next" }).click();
+
+  // Whether it counts comes before any weighing.
+  await expect(page.getByRole("heading", { name: "Do you wear gold jewellery?" })).toBeVisible();
+  const question = page.getByRole("group", { name: "Is it counted for you?" });
+  await expect(question.getByLabel("Not counted (Maliki, Shafi‘i, Hanbali)")).toBeChecked();
+  await expect(page.getByText("Not sure which you follow? Counting it is the cautious choice.")).toBeVisible();
+  const order = await page.evaluate(() => {
+    const legend = [...document.querySelectorAll("legend")].find((l) => l.textContent === "Is it counted for you?");
+    const grams = document.getElementById("guide-jewellery-grams");
+    return legend && grams ? legend.compareDocumentPosition(grams) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+  });
+  expect(order).toBeTruthy();
+  await page.locator("#guide-jewellery-grams").fill("20");
+  const show = page.getByRole("button", { name: "Show my zakat" });
+  while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
+  await show.click();
+
+  // The answer counts the bank only, and says so, with the other view's figure.
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*250/ })).toBeVisible();
+  const note = page.getByText(/^Your gold jewellery \(\S+\) is not counted here: the Maliki, Shafi‘i and Hanbali view\./);
+  await expect(note).toBeVisible();
+  const would = (await note.innerText()).match(/your zakat would be (\S+)\.$/)?.[1];
+  expect(would).toBeTruthy();
+  const choice = page.getByRole("group", { name: "Is it counted for you?" });
+  await expect(choice.getByRole("button", { name: "Not counted (Maliki, Shafi‘i, Hanbali)" })).toHaveAttribute("aria-pressed", "true");
+
+  // One tap to the Hanafi view: the figure it named is now the answer.
+  await choice.getByRole("button", { name: "Counted (Hanafi)" }).click();
+  await expect(page.getByRole("heading", { name: `Your zakat this year ${would}` })).toBeVisible();
+  await expect(page.getByText(/^Your gold jewellery \(\S+\) is counted here: the Hanafi view\.$/)).toBeVisible();
+
+  // Back again; My zakat says so beside the figure, and names it in the workings.
+  await choice.getByRole("button", { name: "Not counted (Maliki, Shafi‘i, Hanbali)" }).click();
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*250/ })).toBeVisible();
+  await page.goto("/my");
+  await expect(page.getByText(`Counted, as in the Hanafi view, your zakat would be ${would}.`, { exact: false })).toBeVisible();
+  await page.getByText("How it was worked out").click();
+  await expect(page.getByText(/· not counted$/)).toBeVisible();
+});
+
 test("a large amount is also said in words, so a slipped zero shows", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/calculator");
@@ -616,18 +690,35 @@ test("a large amount is also said in words, so a slipped zero shows", async ({ p
   await expect(page.locator("#guide-cash-words")).toHaveText("= 2.5 لاکھ");
 });
 
-test("not knowing an amount is fine: a tip, a guess, and the answer says so", async ({ page }) => {
+test("not knowing an amount is fine: a round amount to tap, a tip, and the answer says so", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/guide");
+  await page.click("#guide-change-currency");
+  await page.locator("#guide-currency").selectOption("USD");
   await page.getByRole("button", { name: "Money in the bank" }).click();
+  await page.getByRole("button", { name: "Gold you keep as savings" }).click();
   await page.getByRole("button", { name: "Next" }).click();
-  // The bank step: not sure, so a tip, and the amount is kept as a guess.
-  await page.getByRole("button", { name: "I’m not sure" }).click();
-  await expect(page.getByText("Look at your bank app")).toBeVisible();
+
+  // The bank step: round amounts to tap, in dollars here. A tap fills the
+  // box, is kept as a guess, and says where the real figure is.
+  const rough = page.getByRole("group", { name: "Not sure? Tap the closest:" });
+  await expect(rough.getByRole("button")).toHaveText(["US$1,000", "US$5,000", "US$20,000", "US$50,000"]);
+  await expect(page.getByRole("button", { name: "I’m not sure" })).toHaveCount(0);
+  await rough.getByRole("button", { name: "US$20,000" }).click();
+  await expect(page.locator("#guide-bank")).toHaveValue("20000");
+  await expect(rough.getByRole("button", { name: "US$20,000" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("✓ Marked as a guess")).toBeVisible();
-  await page.fill("#guide-bank", "30000");
+  await expect(page.getByText("Look at your bank app")).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+
+  // Gold has no amounts to tap: "I’m not sure" gives a tip, and a guess is typed.
+  await expect(rough).toHaveCount(0);
+  await page.getByRole("button", { name: "I’m not sure" }).click();
+  await expect(page.getByText("Don’t know the weight? Pick your pieces")).toBeVisible();
+  await expect(page.getByText("✓ Marked as a guess")).toBeVisible();
+  await page.fill("#guide-gold-grams", "20");
   const show = page.getByRole("button", { name: "Show my zakat" });
   while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
   await show.click();
-  await expect(page.getByText("Some amounts are guesses: Money in the bank.")).toBeVisible();
+  await expect(page.getByText("Some amounts are guesses: Money in the bank, Gold you keep as savings.")).toBeVisible();
 });

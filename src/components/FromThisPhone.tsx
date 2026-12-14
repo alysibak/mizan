@@ -13,6 +13,7 @@ import {
   parseDraft,
   type LedgerLabels,
 } from "@/lib/calculator";
+import { GUIDE_KEY } from "@/lib/guide-state";
 import { MY_KEY, parseMy } from "@/lib/my-zakat";
 import { formatMoney } from "@/lib/money";
 import { fmt, localePath } from "@/i18n/config";
@@ -167,6 +168,7 @@ export default function FromThisPhone({
       }
       // The ledger keeps them now; the zakat day and past years stay on the phone.
       setStoredValue(CALC_STORAGE_KEY, null);
+      setStoredValue(GUIDE_KEY, null);
       if (payments.length) {
         setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(localStorage.getItem(MY_KEY)), payments: [] }));
       }
@@ -181,6 +183,7 @@ export default function FromThisPhone({
   function forget() {
     if (!window.confirm(f.removeConfirm)) return;
     setStoredValue(CALC_STORAGE_KEY, null);
+    setStoredValue(GUIDE_KEY, null);
     if (payments.length) {
       setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(localStorage.getItem(MY_KEY)), payments: [] }));
     }

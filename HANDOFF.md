@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 520 unit tests
+npm run lint && npm run typecheck && npm test   # 613 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -144,8 +144,14 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   `src/lib/web-push-crypto.ts` follows RFC 8291 and 8292 and reproduces the
   RFC's worked example in its test). Every "Remind me" button (the guide's
   answer, the Ramadan countdown, My zakat, the dashboard and Year pages) asks
-  the phone first and falls back to the calendar file as before when it says
-  no, cannot, or reminders are not set up (`ReminderButton`). No account:
+  the phone first and falls back to the calendar when it says no, cannot, or
+  reminders are not set up (`ReminderButton`). The calendar way is
+  `CalendarButton`: the file, or on Android, where Google Calendar cannot
+  open one, Google's add-event link with the file second. On Android a
+  phone that says no gets no file it cannot open; Google's link takes the
+  button's place. The two Google words are `common.reminders.google` and
+  `.file`. `e2e/android-calendar.spec.ts` answers the push key with none, so
+  it tests the calendar way; its last test keeps the key. No account:
   a push address, language, time zone and Hijri day (`push_subscriptions`).
   `/api/cron/push` runs at 06:17 and 18:17 UTC and sends only between 8 am and
   9 pm on the phone's clock: on the zakat day (up to two days late if runs
@@ -161,14 +167,17 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   setengah, demi). The browser's speech service hears the sound; Mizan gets
   only the words, in the browser. A new spoken form that fails: add it to the
   language's table and a line to `spoken-amount.test.ts`.
-- "Watch how it works" on the home page (`WatchHow.tsx`): the guide's own
+- "Watch how it works" on the home page (`WatchHow.tsx`, in the Start card's
+  lower half; it took the place of a strip of five captioned pictures, so
+  there is one way to watch, not two): the guide's own
   screens, drawn with the guide's words, played by a clock in about thirty
   seconds (four parts, timings at the top of the file). The picture is
   hidden from screen readers; the line under it (`landing.watch.captions`)
   is a live region and says the same. Sound reads each line where the device
   has a voice for the language. Less motion: four still pictures. The
   example is in US dollars in every language, like the home page's sample,
-  so it is above the nisab everywhere.
+  so it is above the nisab everywhere. Its "Start now" goes where Start
+  goes (`/guide?start`: what to have ready, then the first question).
 - The account in the reader's language (`src/i18n/app`: one file per
   language, typed against English and checked by `app-messages.test.ts`).
   An account made from a page in another language keeps it
@@ -211,12 +220,17 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    are set to English), the guide's "What to count", the phone-reminder
    lines (`common.reminders`), the microphone's (`common.voice`), the home
    page's "Watch how it works" lines (`landing.watch`), the signed-in
-   account's words (`src/i18n/app`), and the number words in
+   account's words (`src/i18n/app`; the calendar feed's Android line,
+   `settings.calendar.androidHow`, names Google Calendar's own menu items,
+   which should match what Google shows in that language), and the number
+   words in
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
 2. **Translate the rest of the signed-in app and the free tools.** The
    statement, the tools page and the mosque desk come next, then Settings'
-   sign-in and security panel (`AccountPanel`, still in `InEnglish`). A page
+   sign-in and security panel (`AccountPanel`, still in `InEnglish`), and the
+   words of the account's zakat-day calendar file and its Google Calendar
+   event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account are English only; footer links
    say so in each language, and the Menu lists them on English pages only.
@@ -256,6 +270,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
     confirm an address for whoever asked for the link. A page with a button
     (POST) would close that; Google sign-in relies on "confirmed" meaning the
     owner of the address said yes.
+13. **A picture guide for each browser on "Put Mizan on your phone".**
+    Paused part-way: see `docs/INSTALL-GUIDE-PLAN.md` for the look, the
+    steps for each browser (with sources), and what is left.
 
 ## Conventions
 

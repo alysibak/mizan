@@ -343,6 +343,8 @@ const app: AppMessages = {
       on: "Peringatan dihidupkan. Pautan baharu menghentikan pautan lama.",
       couldNotMake: "Pautan tidak dapat dibuat",
       couldNotTurnOff: "Tidak dapat dimatikan",
+      google: "Tambah ke Kalendar Google",
+      androidHow: "Kalendar Google hanya boleh menambah kalendar daripada pautan pada komputer. Salin pautan itu, buka Kalendar Google pada komputer, klik + di sebelah “Kalendar lain” dan pilih “Daripada URL”. Selepas itu ia dipaparkan pada telefon ini juga.",
     },
     backup: {
       title: "Bawa angka anda bersama",

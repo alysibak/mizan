@@ -77,11 +77,11 @@ test("the header switches language in two taps, and the choice is offered back",
   await page.waitForURL("**/ur/nisab");
 
   // "Not now" puts it away.
-  await page.goto("/guide");
+  await page.goto("/what-counts");
   await page.getByRole("button", { name: "ابھی نہیں" }).click();
   await expect(page.getByRole("link", { name: "یہ صفحہ اردو میں پڑھیں" })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Let’s work out your zakat together");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Do I pay zakat on…?");
   await expect(page.getByRole("link", { name: "یہ صفحہ اردو میں پڑھیں" })).toHaveCount(0);
 });
 

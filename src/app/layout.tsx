@@ -5,6 +5,7 @@ import PwaSetup from "@/components/PwaSetup";
 import Analytics from "@/components/Analytics";
 import CrashReporter from "@/components/CrashReporter";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
+import { RETURNING_SCRIPT } from "@/lib/guide-state";
 
 const literata = Literata({
   subsets: ["latin"],
@@ -83,7 +84,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    // The text-size choice is applied before the first paint, so the class
+    // The text-size choice, and whether this is someone coming back (see
+    // lib/guide-state), are applied before the first paint, so the classes
     // on <html> can differ from the server's.
     <html
       lang="en"
@@ -92,6 +94,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: RETURNING_SCRIPT }} />
       </head>
       <body>
         {children}

@@ -165,7 +165,7 @@ export default function MovePhone() {
       ) : null}
 
       <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" className="btn-primary px-5 py-3 text-base" onClick={() => void send()} disabled={busy}>
+        <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={() => void send()} disabled={busy}>
           {sent ? "Make a new code" : "Move to a new phone"}
         </button>
         {typing ? null : (

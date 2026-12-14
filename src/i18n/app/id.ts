@@ -342,6 +342,8 @@ const app: AppMessages = {
       on: "Pengingat menyala. Tautan baru membuat tautan lama berhenti bekerja.",
       couldNotMake: "Tautan tidak dapat dibuat",
       couldNotTurnOff: "Tidak dapat dimatikan",
+      google: "Tambahkan ke Google Kalender",
+      androidHow: "Google Kalender hanya bisa menambahkan kalender dari tautan di komputer. Salin tautannya, buka Google Kalender di komputer, klik + di samping “Kalender lain”, lalu pilih “Dari URL”. Setelah itu kalender ini juga muncul di ponsel ini.",
     },
     backup: {
       title: "Bawa angka Anda",

@@ -245,7 +245,7 @@ test("bank interest: separated from your money, given away, and left out of zaka
 test("guides answer the common questions and lead to the calculator", async ({ page }) => {
   await page.goto("/guides");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zakat on what you own");
-  await expect(page.locator("main ul").first().getByRole("link")).toHaveCount(6);
+  await expect(page.locator("main ul").first().getByRole("link")).toHaveCount(11);
   await page.getByRole("link", { name: /Zakat on gold and silver/ }).click();
   await page.waitForURL("**/guides/zakat-on-gold");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zakat on gold and silver");
@@ -324,7 +324,7 @@ test("missed fasts: the reason says what to do, the count goes down, and My zaka
 
   // My zakat counts what is left and puts it on the list.
   await page.goto("/my");
-  await expect(page.getByRole("region", { name: "What to do next" })).toContainText("Make up 3 missed fasts before Ramadan");
+  await expect(page.getByRole("region", { name: "Also to do" })).toContainText("Make up 3 missed fasts before Ramadan");
   await expect(page.getByText("3 fasts to make up · US$320 to give · 60 days of kaffarah")).toBeVisible();
 
   // And Ask finds it.

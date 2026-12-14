@@ -38,9 +38,11 @@ test("the top bar stays in view on a long page", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Menu" })).toBeInViewport();
 });
 
-test("someone coming back is offered what they started", async ({ page }) => {
+test("someone coming back is welcomed with their answer, not asked to start again", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Pick up where you left off" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeHidden();
+  await expect(page.getByRole("link", { name: /Start: work out my zakat/ })).toBeVisible();
   await page.evaluate(() => {
     localStorage.setItem(
       "mizan-calculator-v1",
@@ -66,13 +68,129 @@ test("someone coming back is offered what they started", async ({ page }) => {
     localStorage.setItem("mizan-fasts-v1", JSON.stringify({ owed: "4", madeUp: 1 }));
   });
   await page.reload();
+  // Their answer first, and no door for someone new.
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome.getByText("Your zakat this year")).toBeVisible();
+  await expect(welcome.getByText(/^US\$500(\.00)?$/)).toBeVisible();
+  await expect(welcome.getByText("Still to give: US$300")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Start: work out my zakat/ })).toBeHidden();
+  // The other things kept, in the same words as My zakat, below it.
   const back = page.getByRole("region", { name: "Pick up where you left off" });
-  await expect(back.getByText("Your zakat is US$500")).toBeVisible();
-  await expect(back.getByText("Still to give: US$300")).toBeVisible();
-  // The same words as My zakat, from the one list of what the phone keeps.
   await expect(back.getByText("3 fasts to make up")).toBeVisible();
-  await back.getByRole("link", { name: /Your zakat is/ }).click();
-  await page.waitForURL("**/my");
+  await expect(back.getByText(/Your zakat is/)).toHaveCount(0);
+  // One tap to the answer itself, with nothing to fill in again.
+  await welcome.getByRole("link", { name: /See my answer/ }).click();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/guide$/);
+});
+
+test("the guide keeps someone's place: the logo mid-way, then Carry on, opens the same question", async ({
+  page,
+}) => {
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({ json: { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, source: "test" } }),
+  );
+  await page.goto("/guide");
+  await page.getByRole("button", { name: "Cash in hand" }).click();
+  await page.getByRole("button", { name: "Money in the bank" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#guide-cash").fill("2000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#guide-bank")).toBeVisible();
+
+  // Off to the home page by the logo, part way through.
+  await page.getByRole("link", { name: "Mizan", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome.getByText("You stopped at step 3 of 4.")).toBeVisible();
+  await expect(welcome.getByText("How much is in your bank accounts?")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Start: work out my zakat/ })).toBeHidden();
+  await welcome.getByRole("link", { name: /Carry on/ }).click();
+
+  // The same question, the earlier answer kept behind it.
+  await expect(page.getByRole("heading", { name: "How much is in your bank accounts?" })).toBeVisible();
+  await expect(page.getByText("Step 3 of 4")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator("#guide-cash")).toHaveValue("2000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#guide-bank").fill("18000");
+  const show = page.getByRole("button", { name: "Show my zakat" });
+  while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
+  await show.click();
+  await expect(page.getByRole("heading", { name: /Your zakat this year \S*500/ })).toBeVisible();
+
+  // Home again: the answer, a tap away; a reload of the guide opens it too.
+  await page.getByRole("link", { name: "Mizan", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(welcome.getByText(/^US\$500(\.00)?$/)).toBeVisible();
+  await welcome.getByRole("link", { name: "Change my answers" }).click();
+  await expect(page.locator("#guide-cash")).toHaveValue("2000");
+  await page.reload();
+  await expect(page.locator("#guide-cash")).toHaveValue("2000");
+});
+
+test("not you? start again: on a shared phone, the next person starts from the beginning", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "mizan-calculator-v1",
+      JSON.stringify({
+        v: 1,
+        currency: "GBP",
+        decimal: ".",
+        goldPrice: "80",
+        silverPrice: "1",
+        pricesAsOf: "2026-10-19T10:00:00.000Z",
+        amounts: { cash: "9000" },
+        byWeight: {},
+        grams: {},
+        purity: {},
+        portions: {},
+        debts: "",
+        standard: "silver",
+        basis: "lunar",
+        jewelleryCounted: false,
+        given: "50",
+      }),
+    );
+    localStorage.setItem(
+      "mizan-guide-v1",
+      JSON.stringify({ at: "result", n: 4, total: 3, have: ["cash"], also: [], guessed: [] }),
+    );
+  });
+  await page.reload();
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  const again = welcome.getByRole("button", { name: "Not you? Start again" });
+
+  // Asked first: saying no keeps everything.
+  page.once("dialog", (dialog) => void dialog.dismiss());
+  await again.click();
+  await expect(welcome.getByText("Your zakat this year")).toBeVisible();
+
+  page.once("dialog", (dialog) => {
+    expect(dialog.message()).toBe("Clear everything you entered?");
+    void dialog.accept();
+  });
+  await again.click();
+  await page.waitForURL("**/guide?start");
+  await expect(page.getByRole("heading", { name: "Before you start, have these near you" })).toBeVisible();
+  const kept = await page.evaluate(() => ({
+    draft: JSON.parse(localStorage.getItem("mizan-calculator-v1") ?? "null"),
+    guide: JSON.parse(localStorage.getItem("mizan-guide-v1") ?? "null"),
+  }));
+  // The figures and what was given go; the money and today's prices stay.
+  expect(kept.draft.amounts).toEqual({});
+  expect(kept.draft.given).toBe("");
+  expect(kept.draft.currency).toBe("GBP");
+  expect(kept.draft.goldPrice).toBe("80");
+  expect(kept.guide === null || kept.guide.at === "have").toBe(true);
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await expect(page.getByRole("heading", { name: "What do you have?" })).toBeVisible();
+
+  // Home is for someone new again.
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Start: work out my zakat/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeHidden();
 });
 
 test("the guide asks what they have, and points to the pages for the rest", async ({ page }) => {
@@ -88,7 +206,7 @@ test("the guide asks what they have, and points to the pages for the rest", asyn
   await page.fill("#guide-bank", "10000");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Show my zakat" }).click();
-  await expect(page.getByRole("heading", { name: /Your zakat is/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
   await page.getByRole("link", { name: /Catch up on the years you did not pay/ }).click();
   await page.waitForURL("**/missed-years");
 });
@@ -114,7 +232,7 @@ test("the menu's search box leads straight to the answers", async ({ page }) => 
 
 test("a near zakat day is announced on every page until dismissed", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2027-02-01T10:00:00"));
-  await page.goto("/guide");
+  await page.goto("/what-counts");
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
   await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
   await page.reload();
@@ -122,26 +240,38 @@ test("a near zakat day is announced on every page until dismissed", async ({ pag
   await page.getByRole("link", { name: "Open My zakat" }).click();
   await page.waitForURL("**/my");
   await expect(page.getByText("Your zakat day is in 7 days.")).toHaveCount(0);
-  await page.goto("/guide");
+  await page.goto("/what-counts");
   await page.getByRole("button", { name: "Hide until next year" }).click();
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
   await page.reload();
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
 });
 
-test("signed in, the Mizan logo leads home to all of Mizan, and back to the account", async ({ page }) => {
+test("signed in, Mizan knows you: the logo keeps you in your account, and the home page greets you", async ({ page }) => {
   // Google is off on this server: no button that could not work.
   await page.goto("/register");
   await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveCount(0);
 
   await registerAndSetUp(page, { email: uniqueEmail("logo"), hawlStart: daysAgo(30), amount: "1000" });
-  await page.goto("/dashboard");
+  // In the account, the logo is the account's home.
+  await page.goto("/giving");
   await page.getByRole("link", { name: "Mizan", exact: true }).filter({ visible: true }).first().click();
-  await page.waitForURL((url) => url.pathname === "/");
-  const account = page.getByRole("banner").getByRole("link", { name: "My account" });
-  await expect(account).toBeVisible();
-  await account.click();
   await page.waitForURL("**/dashboard");
+
+  // The home page greets them, with their account as the big button instead
+  // of the door for someone new; the guide is still offered.
+  await page.goto("/");
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome.getByRole("link", { name: "Start: work out my zakat" })).toBeVisible();
+  await expect(page.locator(".first-visit").first()).toBeHidden();
+  await welcome.getByRole("link", { name: "My account" }).click();
+  await page.waitForURL("**/dashboard");
+
+  // From a public page, the logo leads to that greeting.
+  await page.goto("/guide");
+  await page.getByRole("banner").getByRole("link", { name: "Mizan", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(page.getByRole("region", { name: "Welcome back" }).getByRole("link", { name: "My account" })).toBeVisible();
 });
 
 test("the menu starts with working out zakat; signed in, it leaves out the record kept on a phone alone", async ({ page }) => {

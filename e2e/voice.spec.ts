@@ -45,14 +45,16 @@ test("an amount can be said instead of typed, in the page's language, and what w
   page,
 }) => {
   await fakeSpeech(page);
-  await page.goto("/ur");
-  await untilInteractive(page, "#quick-amount");
+  await page.goto("/ur/guide");
+  await page.getByRole("button", { name: ur.calc.fields.cash.label }).click();
+  await page.getByRole("button", { name: ur.guide.next }).click();
+  await untilInteractive(page, "#guide-cash");
   const mic = page.getByRole("button", { name: ur.common.voice.speak });
   await expect(mic).toBeVisible();
 
   await say(page, "ڈیڑھ لاکھ");
   await mic.click();
-  await expect(page.locator("#quick-amount")).toHaveValue("150000");
+  await expect(page.locator("#guide-cash")).toHaveValue("150000");
   await expect(page.getByText("سنا: «ڈیڑھ لاکھ»")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).__speechLang)).toBe("ur-PK");
 
@@ -60,7 +62,7 @@ test("an amount can be said instead of typed, in the page's language, and what w
   await say(page, null);
   await mic.click();
   await expect(page.getByText(ur.common.voice.notHeard)).toBeVisible();
-  await expect(page.locator("#quick-amount")).toHaveValue("150000");
+  await expect(page.locator("#guide-cash")).toHaveValue("150000");
 });
 
 test("in the guide, a lakh said in English goes in the box, said back in words", async ({ page }) => {
@@ -94,7 +96,9 @@ test("without speech recognition there is no microphone", async ({ page }) => {
     delete w.SpeechRecognition;
     delete w.webkitSpeechRecognition;
   });
-  await page.goto("/");
-  await untilInteractive(page, "#quick-amount");
+  await page.goto("/guide");
+  await page.getByRole("button", { name: en.calc.fields.cash.label }).click();
+  await page.getByRole("button", { name: en.guide.next }).click();
+  await untilInteractive(page, "#guide-cash");
   await expect(page.getByRole("button", { name: en.common.voice.speak })).toHaveCount(0);
 });

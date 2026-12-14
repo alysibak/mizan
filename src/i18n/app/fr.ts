@@ -347,6 +347,8 @@ const app: AppMessages = {
       on: "Les rappels sont activés. Un nouveau lien rend l’ancien inutilisable.",
       couldNotMake: "Impossible de créer le lien",
       couldNotTurnOff: "Impossible de les désactiver",
+      google: "Ajouter à Google Agenda",
+      androidHow: "Google Agenda n’ajoute un agenda à partir d’un lien que sur un ordinateur. Copiez le lien, ouvrez Google Agenda sur un ordinateur, cliquez sur + à côté de « Autres agendas » et choisissez « À partir de l’URL ». Il s’affiche ensuite aussi sur ce téléphone.",
     },
     backup: {
       title: "Emportez vos chiffres",

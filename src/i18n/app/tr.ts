@@ -342,6 +342,8 @@ const app: AppMessages = {
       on: "Hatırlatmalar açık. Yeni bir bağlantı eskisini geçersiz kılar.",
       couldNotMake: "Bağlantı oluşturulamadı",
       couldNotTurnOff: "Kapatılamadı",
+      google: "Google Takvim’e ekle",
+      androidHow: "Google Takvim, bağlantıdan takvim eklemeyi yalnızca bilgisayarda yapar. Bağlantıyı kopyalayın, bilgisayarda Google Takvim’i açın, “Diğer takvimler”in yanındaki +’ya tıklayın ve “URL’den”i seçin. Ardından bu telefonda da görünür.",
     },
     backup: {
       title: "Rakamlarınızı yanınıza alın",

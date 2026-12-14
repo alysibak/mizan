@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
 import type { Settings } from "@/db/schema";
@@ -26,6 +26,7 @@ import {
   type LedgerCarryOver,
   type LedgerLabels,
 } from "@/lib/calculator";
+import { GUIDE_KEY } from "@/lib/guide-state";
 import { MY_KEY, lastZakatDay, parseMy, paymentsTotal } from "@/lib/my-zakat";
 import { IconBank, IconCash, IconCoins, IconGoldBar, IconOwed, IconQuestion } from "@/components/icons";
 
@@ -83,6 +84,14 @@ function Wizard({
   const [step, setStep] = useState(resumeStep);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The message sits above the step, so on a short phone it can be out of
+  // view of the button that caused it: bring it into view each time.
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    errorRef.current?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+  }, [error]);
 
   // Starter placeholders are not real prices, so the fields start empty, or
   // with what the visitor already used in the public calculator.
@@ -244,10 +253,12 @@ function Wizard({
         }
         setAssetSaved(true);
         setStoredValue(CALC_STORAGE_KEY, null);
+        setStoredValue(GUIDE_KEY, null);
       } else if (withAsset === true && !assetSaved) {
         const amount = parseFloat(assetAmount);
         if (!(amount >= 0)) {
           setError(t.begin.enterHowMuch);
+          document.getElementById("aamount")?.focus({ preventScroll: true });
           setBusy(false);
           return;
         }
@@ -308,7 +319,7 @@ function Wizard({
       </ol>
 
       {error && (
-        <p className="text-base text-danger" role="alert">
+        <p ref={errorRef} className="text-base text-danger" role="alert">
           {error}
         </p>
       )}

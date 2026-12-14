@@ -52,6 +52,9 @@ const en = {
       installFirst: "For a reminder that pops up, put Mizan on your phone.",
       stop: "Stop",
       stopped: "Reminders on this phone are off.",
+      /** On Android, where Google Calendar cannot open a calendar file: its own link first, the file second. */
+      google: "Add to Google Calendar",
+      file: "Or download the calendar file",
     },
     /** A microphone in an amount box: say the amount instead of typing it. */
     voice: {
@@ -127,6 +130,22 @@ const en = {
     ctaLedger: "Make a free account",
     /** The home page's heading: the question people arrive with. */
     question: "How much zakat do I owe?",
+    start: {
+      button: "Start: work out my zakat",
+      time: "About 3 minutes. One question at a time.",
+      promises: ["Free", "No sign-up", "Stays on your phone"],
+      other: "Other questions",
+    },
+    /** The home page for someone coming back (WelcomeBack). */
+    back: {
+      welcome: "Welcome back",
+      stopped: "You stopped at step {n} of {total}.",
+      carryOn: "Carry on",
+      see: "See my answer",
+      saved: "Your figures are saved.",
+      day: "Your zakat day: {day}. Next: {date}.",
+      fresh: "Not you? Start again",
+    },
     quick: {
       label: "Your savings, cash and gold, all together",
       nisab: "Zakat starts at {nisab}, today’s minimum (nisab).",
@@ -356,6 +375,17 @@ const en = {
     purity: "{label}, purity",
     countedShare: "Counted share",
     karat: "{k}k ({fineness})",
+    foreign: {
+      title: "Money in another currency",
+      body: "Savings or cash you keep in another country or currency. It counts like your other money, at today's exchange rate.",
+      add: "Add money in another currency",
+      currency: "Currency",
+      amount: "Amount",
+      rate: "Rate: 1 {from} = ? {to}",
+      rateHint: "Filled in with today's rate where it can be. Change it if your bank gives a different one.",
+      remove: "Remove",
+      failed: "Today's rate could not be loaded. Type the rate yourself.",
+    },
     fineSilver: "Fine (999)",
     sterling: "Sterling (925)",
     fields: {
@@ -404,6 +434,10 @@ const en = {
       account: {
         label: "Retirement or registered account",
         hint: "An RRSP, 401(k), pension or the like, on its own line below.",
+      },
+      foreign: {
+        label: "Money in another currency",
+        hint: "Savings back home or in a second account, converted at your rate.",
       },
     },
   },
@@ -520,11 +554,20 @@ const en = {
     title: "Let’s work out your zakat together",
     lede: "One question at a time. Each step says what to count and why. If you don’t have something, skip it.",
     stepOf: "Step {n} of {total}",
+    leave: "Leave for now: your answers are kept",
+    ready: {
+      title: "Before you start, have these near you",
+      items: ["Your bank app or last statement", "The cash in your wallet and at home", "Your gold and silver, or just count the pieces", "Money someone owes you", "Bills you must pay this month"],
+      guess: "Don’t have something? Guess. You can change it later.",
+      go: "I’m ready",
+    },
     next: "Next",
     back: "Back",
     skip: "I don’t have this",
     /** For someone who does not know an amount: a tip, and the amount marked as a guess. */
     notSure: "I’m not sure",
+    /** Above round amounts to tap, for someone who does not know the figure. */
+    rough: "Not sure? Tap the closest:",
     guess: { tip: "A round guess is fine. Put your best guess above: it is marked as a guess, and you can change it later.", marked: "Marked as a guess", undo: "Undo" },
     unsure: {
       cash: "Count the notes in your wallet and at home. If you can’t count it all now, think of what you usually keep, and round it.",
@@ -556,6 +599,7 @@ const en = {
     tolaWeight: "Weight in tola",
     tolaHint: "1 tola is about 11.66 grams.",
     karat: "Purity (karat)",
+    karatHint: "Look for a stamp on the clasp or inside a ring: 916 is 22 karat, 875 is 21, 750 is 18.",
     value: "What it’s worth today",
     amount: "Amount",
     worth: "Worth about {amount} at today’s price.",
@@ -609,6 +653,7 @@ const en = {
         title: "Do you wear gold jewellery?",
         body: "Rings, bangles, necklaces, and other gold jewellery you wear. Not sure whether yours counts? Counting it is the cautious choice.",
         question: "Is it counted for you?",
+        notSure: "Not sure which you follow? Counting it is the cautious choice.",
         difference:
           "Scholars differ here. The Hanafi school counts jewellery you wear. The Maliki, Shafi‘i, and Hanbali schools do not count jewellery worn in the normal way. If you are not sure which you follow, counting it is the cautious choice, and you can ask your imam.",
       },
@@ -640,6 +685,21 @@ const en = {
       guessed: "Some amounts are guesses: {items}. The answer is close, not exact. Check them before you give.",
       due: "Your zakat is {amount}",
       none: "No zakat is due",
+      /** Above the zakat itself, in large type; then the share, and of what. */
+      yours: "Your zakat this year",
+      of: "{rate} of {net}",
+      /** The answer's three things to do: give it, remember next year, keep it. */
+      giveTitle: "Give it",
+      dayTitle: "Remember next year",
+      dayBody: "Zakat comes round once every Islamic year. Pick the day you will work it out each year:",
+      dayToday: "Today",
+      keepTitle: "Keep it on this phone",
+      keepBody: "Your answers stay on this phone and nowhere else. Come back any time to see or change them.",
+      /** Gold jewellery worn, entered: whether it is counted, and the other view. */
+      jewelleryOut: "Your gold jewellery ({amount}) is not counted here: the Maliki, Shafi‘i and Hanbali view.",
+      jewelleryIf: "Counted, as in the Hanafi view, your zakat would be {zakat}.",
+      jewelleryIfNone: "Counted, as in the Hanafi view, no zakat would be due either.",
+      jewelleryIn: "Your gold jewellery ({amount}) is counted here: the Hanafi view.",
       total: "Everything you counted comes to {total}.",
       debts: "Taking off debts due now ({debts}) leaves {net}.",
       above: "That is above nisab ({nisab}), so zakat is due: {rate} of {net} is {zakat}.",
@@ -669,6 +729,8 @@ const en = {
     during: "It is Ramadan, day {day}. Eid al-Fitr is around {date}.",
     hint: "Many people work out and give their zakat in Ramadan. The exact day depends on the moon sighting where you live.",
     duringHint: "Give Zakat al-Fitr before the Eid prayer.",
+    /** 1–2 Shawwal: Eid where you live, or a day away. */
+    eid: "Eid Mubarak. Zakat al-Fitr is given before the Eid prayer: if you have not given it yet, give it now.",
     today: "Today is {date}.",
     remind: "Remind me a week before Ramadan",
     reminderSummary: "Ramadan is coming: time to work out your zakat",

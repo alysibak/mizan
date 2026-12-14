@@ -34,10 +34,12 @@ import {
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { accountKind, type AccountDraft, type AccountKey } from "@/lib/accounts";
 import AccountLines from "@/components/AccountLines";
+import ForeignHoldings from "@/components/ForeignHoldings";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
 import { readStoredValue, setStoredValue, useHydrated } from "@/lib/client-store";
+import { GUIDE_KEY } from "@/lib/guide-state";
 import { track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
 import { LOCALE_INFO, fmt, type Locale } from "@/i18n/config";
@@ -296,6 +298,8 @@ function Calculator({
 
   function clearAll() {
     if (!window.confirm(m.clearConfirm)) return;
+    // The guide starts again too, not part way through figures that are gone.
+    setStoredValue(GUIDE_KEY, null);
     setDraft({
       ...emptyDraft(draft.currency, draft.decimal),
       goldPrice: draft.goldPrice,
@@ -471,6 +475,15 @@ function Calculator({
               title={m.accountsTitle}
               note={m.accountsNote}
               intl={intl}
+            />
+            <ForeignHoldings
+              rows={draft.foreign ?? []}
+              onChange={(change) => setDraft((d) => ({ ...d, foreign: change(d.foreign ?? []) }))}
+              currency={c}
+              decimal={draft.decimal}
+              locale={locale}
+              intl={intl}
+              m={m.foreign}
             />
           </details>
         </section>
@@ -827,7 +840,7 @@ export function WeightUnitSwitch({
   className?: string;
 }) {
   return (
-    <div className={"flex items-center gap-1.5 text-xs " + className} role="group" aria-label={m.weighIn}>
+    <div className={"flex items-center gap-1.5 text-sm " + className} role="group" aria-label={m.weighIn}>
       <span className="text-sage">{m.weighIn}</span>
       {(
         [
@@ -841,7 +854,7 @@ export function WeightUnitSwitch({
           aria-pressed={unit === value}
           onClick={() => onUnit(value)}
           className={
-            "min-h-[32px] border px-2.5 transition " +
+            "min-h-[44px] min-w-[44px] border px-3 transition " +
             (unit === value ? "border-pine bg-pine/10 font-medium text-pine" : "border-mist text-ink hover:border-sage")
           }
         >

@@ -9,6 +9,7 @@ import {
   DEFAULT_PORTION_PERCENT,
   VISITOR_CURRENCY_KEY,
   computeDraft,
+  draftIsEmpty,
   emptyDraft,
   parseAmount,
   type CalcDraft,
@@ -20,7 +21,18 @@ import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { accountKind } from "@/lib/accounts";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
-import { MY_KEY, comingZakatDay, parseMy, zakatDayOf } from "@/lib/my-zakat";
+import { MY_KEY, comingZakatDay, nextZakatDay, parseMy, zakatDayOf, type ZakatDay } from "@/lib/my-zakat";
+import { isRoughStep, perDollarFrom, roughAmounts } from "@/lib/quick-amounts";
+import {
+  GUIDE_ASSETS,
+  GUIDE_KEY,
+  GUIDE_STEPS,
+  parseGuideState,
+  type GuideAlso,
+  type GuideAsset,
+  type GuideStep,
+  type GuideUnsure,
+} from "@/lib/guide-state";
 import { hawlCalendar } from "@/lib/ics";
 import { countStep, track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
@@ -28,7 +40,7 @@ import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import ReadAloud from "@/components/ReadAloud";
 import EasyCheck from "@/components/EasyCheck";
 import ReminderButton from "@/components/ReminderButton";
-import { ResultPicture } from "@/components/public/Visuals";
+import { BalanceScale } from "@/components/public/BalanceScale";
 import GoldPicker from "@/components/public/GoldPicker";
 import PhoneLink from "@/components/public/PhoneLink";
 import {
@@ -42,6 +54,7 @@ import {
   IconHeart,
   IconReceipt,
   IconNecklace,
+  IconOpenHand,
   IconShop,
   IconUsers,
   IconWheat,
@@ -65,19 +78,8 @@ type EasyLabels = Messages["common"]["easy"];
 
 // The currency is not a question: it is guessed from the phone and shown
 // above every step, with "Change" beside it.
-const STEPS = [
-  "have",
-  "cash",
-  "bank",
-  "gold",
-  "jewellery",
-  "silver",
-  "more",
-  "debts",
-  "nisab",
-  "result",
-] as const;
-type Step = (typeof STEPS)[number];
+const STEPS = GUIDE_STEPS;
+type Step = GuideStep;
 
 /** A picture for each question, so it is recognised before it is read. */
 const STEP_ICON: Record<Step, (p: { className?: string }) => React.ReactNode> = {
@@ -97,10 +99,10 @@ const STEP_ICON: Record<Step, (p: { className?: string }) => React.ReactNode> = 
 type Speech = { listen: string; stop: string };
 
 /** The kinds of wealth asked about one step each, picked first as pictures. */
-const ASSET_STEPS = ["cash", "bank", "gold", "jewellery", "silver", "more"] as const;
-type AssetStep = (typeof ASSET_STEPS)[number];
+const ASSET_STEPS = GUIDE_ASSETS;
+type AssetStep = GuideAsset;
 /** The steps that ask for an amount someone may not know. */
-type Unsure = AssetStep | "debts";
+type Unsure = GuideUnsure;
 const isUnsure = (step: string): step is Unsure => step === "debts" || (ASSET_STEPS as readonly string[]).includes(step);
 const isAssetStep = (s: Step): s is AssetStep => (ASSET_STEPS as readonly string[]).includes(s);
 
@@ -108,7 +110,7 @@ const isAssetStep = (s: Step): s is AssetStep => (ASSET_STEPS as readonly string
  * The rest of what someone may have, which other pages answer better (in
  * English so far): picked here too, so the answer can point to them.
  */
-type Also = "shop" | "farm" | "family" | "interest" | "missed";
+type Also = GuideAlso;
 const ALSO: {
   key: Also;
   label: string;
@@ -118,8 +120,8 @@ const ALSO: {
 }[] = [
   { key: "shop", label: "A shop", Icon: IconShop, href: "/shop", next: "Your shop: stock, the till, and money owed to you" },
   { key: "farm", label: "Crops or farm animals", Icon: IconWheat, href: "/farm", next: "Your harvest and animals, counted on their own" },
-  { key: "family", label: "My family’s money too", Icon: IconUsers, href: "/family", next: "Each person’s zakat, one at a time" },
-  { key: "interest", label: "Interest from a bank", Icon: IconBank, href: "/interest", next: "Bank interest: set it aside and give it away" },
+  { key: "family", label: "Zakat for others in my family", Icon: IconUsers, href: "/family", next: "Each person’s zakat, one at a time" },
+  { key: "interest", label: "Interest from a bank", Icon: IconOpenHand, href: "/interest", next: "Bank interest: set it aside and give it away" },
   { key: "missed", label: "Years I did not pay", Icon: IconYear, href: "/missed-years", next: "Catch up on the years you did not pay" },
 ];
 
@@ -237,7 +239,22 @@ function Guide({
 }) {
   const intl = LOCALE_INFO[locale].intl;
   const [draft, setDraft] = useState<CalcDraft>(initial);
-  const [index, setIndex] = useState(0);
+  // Where they were last time, and what they tapped: kept in this browser,
+  // so coming back opens the same question, or the answer itself.
+  const [kept] = useState(() => (live ? parseGuideState(readStoredValue(GUIDE_KEY)) : null));
+  // The step they are on, by name, so a step appearing or going (the nisab
+  // question once prices arrive) never moves them.
+  const [current, setCurrent] = useState<Step>(() => {
+    if (!live) return "have";
+    const hasFigures = !draftIsEmpty(initial);
+    const asked = new URLSearchParams(window.location.search);
+    // From the home page: "See my answer", or "Change my answers".
+    if (asked.has("answer") && hasFigures) return "result";
+    if (asked.has("change")) return "cash";
+    if (!kept) return "have";
+    // An answer with no figures left behind it is no answer: start again.
+    return kept.at === "result" && !hasFigures ? "have" : kept.at;
+  });
   const typedPrices = Boolean(initial.goldPrice || initial.silverPrice) && !initial.pricesAsOf;
   const autoFetch = live && !typedPrices;
   const [prices, setPrices] = useState<"idle" | "loading" | "ok" | "error">(
@@ -249,12 +266,23 @@ function Guide({
   const moved = useRef(false);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
   // What they said they have; nothing picked asks about everything.
-  const [have, setHave] = useState<Set<AssetStep>>(() => new Set(ASSET_STEPS.filter((k) => holds(initial, k))));
-  const [also, setAlso] = useState<Set<Also>>(() => new Set());
+  // Kept from last time, with anything their figures hold since (added in
+  // the calculator, say), so no figure is skipped over. Nothing picked still
+  // means "ask about everything".
+  const [have, setHave] = useState<Set<AssetStep>>(() => {
+    const held = ASSET_STEPS.filter((k) => holds(initial, k));
+    if (!kept) return new Set(held);
+    return new Set(kept.have.length ? [...kept.have, ...held] : []);
+  });
+  const [also, setAlso] = useState<Set<Also>>(() => new Set(kept?.also));
   const [pickCurrency, setPickCurrency] = useState(false);
   // Amounts they said they were not sure of: kept as guesses, and named in the answer.
-  const [guessed, setGuessed] = useState<Set<Unsure>>(() => new Set());
+  const [guessed, setGuessed] = useState<Set<Unsure>>(() => new Set(kept?.guessed));
   const [unsureOpen, setUnsureOpen] = useState<Unsure | null>(null);
+  // One US dollar in their money, from today's prices: sizes the rough amounts.
+  const [perDollar, setPerDollar] = useState<number | null>(null);
+  // The question whose "What to count" is open, if any.
+  const [helpFor, setHelpFor] = useState<Step | null>(null);
   // Arrived from the home page's box: its number is already under cash.
   const [fromHome] = useState(() => {
     if (!live) return false;
@@ -281,10 +309,12 @@ function Guide({
   const steps = STEPS.filter((s) =>
     isAssetStep(s) ? have.size === 0 || have.has(s) : s === "nisab" ? !pricesKnown : true,
   );
-  // The list can shrink under the visitor (prices arrive, a picture is
-  // untapped), so the place in it is kept in range.
-  const at = Math.min(index, steps.length - 1);
-  const step: Step = steps[at];
+  // The list can change under the visitor (prices arrive, a picture is
+  // untapped): a step no longer in it gives way to the next one that is.
+  const step: Step = steps.includes(current)
+    ? current
+    : (STEPS.slice(STEPS.indexOf(current)).find((s) => steps.includes(s)) ?? "result");
+  const at = steps.indexOf(step);
   const c = draft.currency;
   const money = (n: number) => formatMoney(n, c, intl);
 
@@ -306,6 +336,7 @@ function Guide({
     const data = (await res?.json().catch(() => null)) as {
       goldPricePerGram?: number;
       silverPricePerGram?: number;
+      perDollar?: number;
       asOf?: string;
     } | null;
     if (requested.current !== currency) return;
@@ -323,6 +354,7 @@ function Guide({
           }
         : d,
     );
+    setPerDollar(typeof data.perDollar === "number" && data.perDollar > 0 ? data.perDollar : null);
     setPrices("ok");
   }
 
@@ -343,6 +375,40 @@ function Guide({
     }
   }, [draft, live]);
 
+  // Where they are and what they tapped, so the guide (and the home page)
+  // can pick up here next time.
+  const shownTotal = steps.length - 1;
+  useEffect(() => {
+    if (!live) return;
+    try {
+      localStorage.setItem(
+        GUIDE_KEY,
+        JSON.stringify({
+          at: step,
+          n: at + 1,
+          total: shownTotal,
+          have: [...have],
+          also: [...also],
+          guessed: [...guessed],
+        }),
+      );
+    } catch {
+      /* private mode or storage full: the guide still works */
+    }
+  }, [live, step, at, shownTotal, have, also, guessed]);
+
+  // Arrived with "?answer" or "?change" from the home page: done with it, so
+  // a reload later opens wherever they have got to.
+  useEffect(() => {
+    if (!live || !window.location.search) return;
+    const asked = new URLSearchParams(window.location.search);
+    if (!asked.has("answer") && !asked.has("change")) return;
+    asked.delete("answer");
+    asked.delete("change");
+    const rest = asked.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }, [live]);
+
   // Each new step is announced by moving focus to its question, and brought
   // to the top of the screen so the question and its buttons are in view
   // rather than the page's introduction.
@@ -350,11 +416,12 @@ function Guide({
     if (!moved.current) return;
     heading.current?.focus({ preventScroll: true });
     card.current?.scrollIntoView({ block: "start" });
-  }, [index]);
+  }, [current]);
 
+  // Counted when reached by answering, not when coming back to see it.
   const reached = useRef(false);
   useEffect(() => {
-    if (step !== "result" || reached.current) return;
+    if (step !== "result" || reached.current || !moved.current) return;
     reached.current = true;
     track("Guided");
     countStep("answer");
@@ -362,7 +429,7 @@ function Guide({
 
   function go(to: number) {
     moved.current = true;
-    setIndex(Math.max(0, Math.min(steps.length - 1, to)));
+    setCurrent(steps[Math.max(0, Math.min(steps.length - 1, to))]);
   }
 
   function toggle<T>(set: Set<T>, key: T): Set<T> {
@@ -374,6 +441,7 @@ function Guide({
 
   function changeCurrency(currency: string) {
     update({ currency, goldPrice: "", silverPrice: "", pricesAsOf: null });
+    setPerDollar(null);
     setPrices("loading");
     void loadPrices(currency);
     setStoredValue(VISITOR_CURRENCY_KEY, currency);
@@ -411,8 +479,24 @@ function Guide({
   const counted = outcome.lines.reduce((sum, l) => sum + l.amount * l.zakatablePortion, 0);
   const lineValue = (key: CalcFieldKey) =>
     outcome.lines.find((l) => l.key === key)?.amount ?? 0;
+  // "I don't have this" only where they have not just said they do: a kind
+  // of wealth they tapped on "What do you have?" is not offered a way out.
   const skippable = ["cash", "bank", "gold", "jewellery", "silver", "more", "debts"].includes(step);
+  const offerSkip = skippable && !(isAssetStep(step) && have.has(step));
   const total = steps.length - 1;
+  // Round amounts to tap on the money questions, sized to their currency.
+  const rough = isRoughStep(step) ? roughAmounts(step, perDollarFrom(perDollar, goldPerGram)) : [];
+  const whole = (n: number) => formatMoney(n, c, intl, { whole: true });
+
+  /** A rough amount tapped: it fills the box, and is kept as a guess. */
+  function pickRough(n: number) {
+    if (step === "debts") update({ debts: String(n) });
+    else if (step === "cash" || step === "bank") updateIn("amounts", { [step]: String(n) });
+    if (isUnsure(step)) {
+      setGuessed(new Set(guessed).add(step));
+      setUnsureOpen(step);
+    }
+  }
 
   function weighable(key: WeighableKey) {
     const byWeight = draft.byWeight[key] ?? !draft.amounts[key];
@@ -489,6 +573,7 @@ function Guide({
                   </option>
                 ))}
               </select>
+              {key !== "silver" ? <p className="mt-1 text-sm text-sage">{m.karatHint}</p> : null}
             </div>
             {key !== "silver" ? (
               <div className="sm:col-span-2">
@@ -577,17 +662,19 @@ function Guide({
       body = m.steps[step].body;
       difference = step === "bank" ? m.steps.bank.difference : null;
       fields = (
-        <div className="mt-5 max-w-xs">
-          <MoneyInput
-            id={`guide-${step}`}
-            label={m.amount}
-            currency={c}
-            intl={intl}
-            decimal={draft.decimal}
-            value={draft.amounts[step] ?? ""}
-            onChange={(v) => updateIn("amounts", { [step]: v })}
-          />
-        </div>
+        <BigAmount
+          id={`guide-${step}`}
+          label={title}
+          currency={c}
+          intl={intl}
+          decimal={draft.decimal}
+          value={draft.amounts[step] ?? ""}
+          onChange={(v) => updateIn("amounts", { [step]: v })}
+          rough={rough}
+          roughLabel={m.rough}
+          money={whole}
+          onRough={pickRough}
+        />
       );
       break;
     case "gold":
@@ -601,11 +688,12 @@ function Guide({
       title = m.steps.jewellery.title;
       body = m.steps.jewellery.body;
       difference = m.steps.jewellery.difference;
+      // Whether it counts comes first: it decides what the weight is for,
+      // and below the weighing it went unseen.
       fields = (
         <>
-          {weighable("jewellery")}
-          <fieldset className="mt-6">
-            <legend className="text-sm font-medium text-ink">{m.steps.jewellery.question}</legend>
+          <fieldset>
+            <legend className="text-base font-medium text-ink">{m.steps.jewellery.question}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <Choice
                 name="guide-jewellery"
@@ -622,7 +710,9 @@ function Guide({
                 detail=""
               />
             </div>
+            <p className="mt-2 text-sm text-sage">{m.steps.jewellery.notSure}</p>
           </fieldset>
+          <div className="mt-6">{weighable("jewellery")}</div>
         </>
       );
       break;
@@ -637,17 +727,19 @@ function Guide({
       body = m.steps.debts.body;
       difference = m.steps.debts.difference;
       fields = (
-        <div className="mt-5 max-w-xs">
-          <MoneyInput
-            id="guide-debts"
-            label={calc.debtsDueNow}
-            currency={c}
-            intl={intl}
-            decimal={draft.decimal}
-            value={draft.debts}
-            onChange={(v) => update({ debts: v })}
-          />
-        </div>
+        <BigAmount
+          id="guide-debts"
+          label={title}
+          currency={c}
+          intl={intl}
+          decimal={draft.decimal}
+          value={draft.debts}
+          onChange={(v) => update({ debts: v })}
+          rough={rough}
+          roughLabel={m.rough}
+          money={whole}
+          onRough={pickRough}
+        />
       );
       break;
     case "nisab":
@@ -721,8 +813,12 @@ function Guide({
           : m.result.none;
       fields = outcome.needsPrices ? null : (
         <Result
+          headingRef={heading}
+          speech={speech}
+          sentence={title}
           also={locale === "en" ? also : null}
           onStandard={(standard) => update({ standard })}
+          onJewellery={(jewelleryCounted) => update({ jewelleryCounted })}
           m={m}
           calc={calc}
           locale={locale}
@@ -750,19 +846,28 @@ function Guide({
     step === "result"
       ? [title, ...(outcome.result.isDue && !outcome.needsPrices ? calc.nextSteps : [])].join(". ")
       : [title, typeof body === "string" ? body : ""].filter(Boolean).join(". ");
+  // A question about an amount shows only the question and its box; what to
+  // count, and the differences scholars or banks make, are one tap away (and
+  // read out by Listen).
+  const folded = isUnsure(step) && Boolean(body || difference);
+  const helpOpen = folded && helpFor === step;
+  // Not knowing an amount is common: a tip for this kind of wealth, and the
+  // amount kept as a guess, named again in the answer.
+  const guessNote = isUnsure(step) && (unsureOpen === step || guessed.has(step));
+  const answered = step === "result" && !outcome.needsPrices;
 
   return (
     <section ref={card} aria-labelledby="guide-step" className="card p-5 sm:p-8">
       {step !== "result" ? (
         <div>
           <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <p className="sr-only">{fmt(m.stepOf, { n: at + 1, total })}</p>
-            {/* Dots, not "1 of 9": where they are, without counting what is left. */}
-            <ol className="flex gap-1.5" aria-hidden>
-              {Array.from({ length: total }, (_, i) => (
-                <li key={i} className={"h-2 w-2 rounded-full " + (i <= at ? "bg-pine" : "bg-mist")} />
-              ))}
-            </ol>
+            {/* Where they are, said plainly, and a bar that fills as they go. */}
+            <div className="min-w-[8rem]">
+              <p className="text-base font-medium text-pine">{fmt(m.stepOf, { n: at + 1, total })}</p>
+              <div className="mt-1 h-2 w-32 overflow-hidden rounded-full bg-mist" aria-hidden>
+                <div className="h-full bg-pine transition-all" style={{ width: `${Math.round(((at + 1) / total) * 100)}%` }} />
+              </div>
+            </div>
             <p className="text-sm text-sage">
               {fmt(m.amountsIn, { currency: c })} ·{" "}
               <button
@@ -803,51 +908,72 @@ function Guide({
         </div>
       ) : null}
 
-      <div className={"flex items-start gap-4 " + (step === "result" ? "" : "mt-6")}>
-        <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-          aria-hidden
-        >
-          <Icon className="h-7 w-7" />
-        </span>
-        <h2
-          id="guide-step"
-          ref={heading}
-          tabIndex={-1}
-          className={
-            "min-w-0 flex-1 pt-1 font-serif leading-snug text-ink outline-none " +
-            (step === "result" ? "text-3xl text-pine sm:text-4xl" : "text-2xl sm:text-3xl")
-          }
-        >
-          {title}
-        </h2>
-        <ReadAloud className="mt-1" text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} />
-      </div>
-      {/* A question about an amount shows only the question and its box; what
-          to count, and the differences scholars or banks make, are one tap
-          away (and read out by Listen). */}
-      {isUnsure(step) && (body || difference) ? (
-        <details className="mt-2">
-          <summary className="cursor-pointer py-2 text-base font-medium text-pine">{m.help}</summary>
-          <div className="mt-1 space-y-3 border-s-2 border-brass/60 ps-3 text-base leading-relaxed text-sage">
-            {body ? <p>{body}</p> : null}
-            {difference ? <p>{difference}</p> : null}
-          </div>
-        </details>
+      {answered ? (
+        // The answer draws its own heading: the zakat itself, large.
+        fields
       ) : (
         <>
-          {body ? <p className="mt-3 text-base leading-relaxed text-sage">{body}</p> : null}
-          {difference ? (
-            <details className="mt-4 border-s-2 border-brass/60 ps-3">
-              <summary className="cursor-pointer text-sm font-medium text-pine">{m.difference}</summary>
-              <p className="mt-2 text-base leading-relaxed text-sage">{difference}</p>
-            </details>
+          {/* Each question as a screen of its own: its picture, large, then the question. */}
+          <div className={"text-center " + (step === "result" ? "" : "mt-6")}>
+            <span
+              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-pine/10 text-pine"
+              aria-hidden
+            >
+              <Icon className="h-11 w-11" />
+            </span>
+            <h2
+              id="guide-step"
+              ref={heading}
+              tabIndex={-1}
+              className="mt-4 font-serif text-[1.75rem] leading-tight text-ink outline-none sm:text-4xl"
+            >
+              {title}
+            </h2>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5">
+              {folded ? (
+                <button
+                  type="button"
+                  aria-expanded={helpOpen}
+                  onClick={() => setHelpFor(helpOpen ? null : step)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-base font-medium text-pine"
+                >
+                  {m.help}
+                  <span aria-hidden className={"inline-block transition-transform " + (helpOpen ? "rotate-180" : "")}>
+                    ▾
+                  </span>
+                </button>
+              ) : null}
+              <ReadAloud text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} />
+            </div>
+          </div>
+          {helpOpen ? (
+            <div className="mt-2 space-y-3 border-s-2 border-brass/60 ps-3 text-base leading-relaxed text-sage">
+              {body ? <p>{body}</p> : null}
+              {difference ? <p>{difference}</p> : null}
+            </div>
+          ) : !folded ? (
+            <>
+              {body ? <p className="mt-3 text-center text-base leading-relaxed text-sage">{body}</p> : null}
+              {difference ? (
+                <details className="mt-4 border-s-2 border-brass/60 ps-3">
+                  <summary className="cursor-pointer text-sm font-medium text-pine">{m.difference}</summary>
+                  <p className="mt-2 text-base leading-relaxed text-sage">{difference}</p>
+                </details>
+              ) : null}
+            </>
           ) : null}
         </>
       )}
 
       {step === "result" ? (
-        fields
+        // Without the prices, there is no answer yet: back to where they are asked.
+        outcome.needsPrices ? (
+          <div className="mt-6 text-center">
+            <button type="button" className="btn-primary px-8 py-3 text-base" onClick={() => go(at - 1)}>
+              {m.back}
+            </button>
+          </div>
+        ) : null
       ) : (
         // A form, so the keyboard's own Go key does what Next does.
         <form
@@ -860,12 +986,8 @@ function Guide({
         >
           {fields}
 
-          {/* Not knowing an amount is common: a tip for this kind of wealth, and the
-              amount kept as a guess, named again in the answer. */}
-          {isUnsure(step) && (unsureOpen === step || guessed.has(step)) ? (
+          {guessNote ? (
             <div className="mt-5 space-y-2 border-s-4 border-brass bg-brass/5 px-4 py-3" role="note">
-              <p className="text-base leading-relaxed text-ink">{m.unsure[step]}</p>
-              <p className="text-base leading-relaxed text-sage">{m.guess.tip}</p>
               <p className="flex flex-wrap items-center gap-x-3 text-base">
                 <span className="font-medium text-brassDeep">✓ {m.guess.marked}</span>
                 <button
@@ -881,16 +1003,20 @@ function Guide({
                   {m.guess.undo}
                 </button>
               </p>
+              <p className="text-base leading-relaxed text-ink">{m.unsure[step]}</p>
+              {/* With amounts to tap, the tap was the guess; without them, a guess is typed. */}
+              {rough.length ? null : <p className="text-base leading-relaxed text-sage">{m.guess.tip}</p>}
             </div>
           ) : null}
 
-          {/* The two other answers to the question, beside it: not sure, or none. */}
+          {/* The other answers to the question: not sure (where there are no
+              amounts to tap), or none. */}
           {skippable ? (
-            <div className="mt-4 flex flex-wrap items-center gap-x-6">
-              {isUnsure(step) && !(unsureOpen === step || guessed.has(step)) ? (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8">
+              {isUnsure(step) && !rough.length && !guessNote ? (
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center gap-2 text-base font-medium text-pine underline-offset-2 hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-base font-medium text-pine underline-offset-4 hover:underline"
                   onClick={() => {
                     setGuessed(new Set(guessed).add(step));
                     setUnsureOpen(step);
@@ -902,13 +1028,15 @@ function Guide({
                   {m.notSure}
                 </button>
               ) : null}
-              <button
-                type="button"
-                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
-                onClick={skip}
-              >
-                {m.skip}
-              </button>
+              {offerSkip ? (
+                <button
+                  type="button"
+                  className="inline-flex min-h-[44px] items-center text-base font-medium text-pine underline underline-offset-4"
+                  onClick={skip}
+                >
+                  {m.skip}
+                </button>
+              ) : null}
             </div>
           ) : null}
 
@@ -986,6 +1114,70 @@ function PickTile({
         ) : null}
       </button>
     </li>
+  );
+}
+
+/**
+ * A question about an amount of money: one large box, and round amounts to
+ * tap for anyone who does not know the figure. A tapped amount is a guess.
+ */
+function BigAmount({
+  id,
+  label,
+  currency,
+  intl,
+  decimal,
+  value,
+  onChange,
+  rough,
+  roughLabel,
+  money,
+  onRough,
+}: {
+  id: string;
+  /** The question itself, which names the box for screen readers. */
+  label: string;
+  currency: string;
+  intl: string;
+  decimal: CalcDraft["decimal"];
+  value: string;
+  onChange: (v: string) => void;
+  rough: number[];
+  roughLabel: string;
+  money: (n: number) => string;
+  onRough: (n: number) => void;
+}) {
+  const typed = parseAmount(value, decimal);
+  return (
+    <div className="mt-6">
+      <MoneyInput big id={id} label={label} currency={currency} intl={intl} decimal={decimal} value={value} onChange={onChange} />
+      {rough.length ? (
+        <div className="mt-5" role="group" aria-labelledby={`${id}-rough`}>
+          <p id={`${id}-rough`} className="text-base font-medium text-ink">
+            {roughLabel}
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {rough.map((n) => {
+              const on = typed === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onRough(n)}
+                  className={
+                    "min-h-[3.5rem] border-2 px-2 text-lg font-medium nums transition " +
+                    (on ? "border-pine bg-pine/10 text-pine" : "border-mist bg-surface text-ink hover:border-sage")
+                  }
+                >
+                  {money(n)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -1075,7 +1267,45 @@ function MoreKinds({
   );
 }
 
+/** Big enough to be the screen, small enough to fit a phone, whatever the currency. */
+function bigFigure(text: string): string {
+  if (text.length <= 8) return "text-6xl";
+  if (text.length <= 11) return "text-5xl";
+  if (text.length <= 14) return "text-4xl";
+  return "text-3xl";
+}
+
+/** One of the answer's numbered things to do. */
+function ToDo({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <li className="border-2 border-mist bg-surface p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine text-lg font-semibold text-porcelain nums"
+          aria-hidden
+        >
+          {n}
+        </span>
+        <h3 className="font-serif text-2xl leading-tight text-ink">{title}</h3>
+      </div>
+      <div className="mt-3 space-y-3">{children}</div>
+    </li>
+  );
+}
+
+const RAMADAN_DAY: ZakatDay = { month: 9, day: 1 };
+const sameDay = (a: ZakatDay, b: ZakatDay) => a.month === b.month && a.day === b.day;
+
+/**
+ * The answer, as a screen of its own: the scale tips, the zakat in large
+ * type, then what to do, numbered: give it, remember next year, keep it on
+ * this phone. The zakat day chosen here is the one My zakat keeps, so the
+ * guide and My zakat end the same way. The sums and the rest come after.
+ */
 function Result({
+  headingRef,
+  speech,
+  sentence,
   m,
   calc,
   locale,
@@ -1086,6 +1316,7 @@ function Result({
   onChange,
   onGiven,
   onStandard,
+  onJewellery,
   also,
   share,
   easy,
@@ -1093,6 +1324,11 @@ function Result({
   neighbours,
   guessed,
 }: {
+  /** The heading focus moves to when the answer appears. */
+  headingRef: React.RefObject<HTMLHeadingElement | null>;
+  speech: Speech;
+  /** The answer as one sentence, read out by Listen. */
+  sentence: string;
   m: GuideMessages;
   calc: CalcMessages;
   locale: Locale;
@@ -1103,6 +1339,8 @@ function Result({
   onChange: () => void;
   onGiven: (v: string) => void;
   onStandard: (standard: "silver" | "gold") => void;
+  /** Count gold jewellery worn (the Hanafi view), or not. */
+  onJewellery: (counted: boolean) => void;
   /** What else they said they have, where those pages exist (English). */
   also: Set<Also> | null;
   share: ShareLabels;
@@ -1115,24 +1353,76 @@ function Result({
 }) {
   const signedIn = useSignedIn();
   const myRaw = useStoredValue(MY_KEY);
+  // Gold jewellery worn that they entered, and the answer were it counted.
+  const worn = outcome.lines.find((l) => l.key === "jewellery" && l.amount > 0) ?? null;
+  const ifCounted = useMemo(
+    () => (worn && !draft.jewelleryCounted ? computeDraft({ ...draft, jewelleryCounted: true }).result : null),
+    [worn, draft],
+  );
   const intl = LOCALE_INFO[locale].intl;
   const { result } = outcome;
   const rate = formatPercent(result.rate, draft.basis === "solar" ? 3 : 1, intl);
   const weights = nisabGrams(draft.currency);
   const silverNisab = weights.silver * parseAmount(draft.silverPrice, draft.decimal);
   const goldNisab = weights.gold * parseAmount(draft.goldPrice, draft.decimal);
-  // The guide's reminder and My zakat keep one zakat day: the one already
-  // chosen, or today, chosen by asking to be reminded.
+  // The scale arrives level, then tips: the answer is seen being weighed.
+  const [weighed, setWeighed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setWeighed(true), 250);
+    return () => clearTimeout(t);
+  }, []);
+
+  // The guide and My zakat keep one zakat day: the one already chosen, or
+  // today until another is picked.
+  const now = new Date();
   const zakatDay = parseMy(myRaw).zakatDay;
-  const nextYear = comingZakatDay(zakatDay ?? zakatDayOf(new Date()), new Date());
+  const todayDay = zakatDayOf(now);
+  const nextYear = comingZakatDay(zakatDay ?? todayDay, now);
   const nextYearText = nextYear.toLocaleDateString(intl, { dateStyle: "long", timeZone: "UTC" });
+  // Islamic dates in the page's language ("27 Jumada II" in English).
+  const hijri = (d: Date) => {
+    try {
+      return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : intl, {
+        calendar: "islamic-umalqura",
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      }).format(d);
+    } catch {
+      return "";
+    }
+  };
+  const todayUtc = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const days: { zd: ZakatDay; label: string; detail: string }[] = [
+    { zd: todayDay, label: m.result.dayToday, detail: hijri(todayUtc) },
+  ];
+  if (!sameDay(todayDay, RAMADAN_DAY)) {
+    const ramadan = nextZakatDay(RAMADAN_DAY, now);
+    days.push({
+      zd: RAMADAN_DAY,
+      label: hijri(ramadan),
+      detail: ramadan.toLocaleDateString(intl, { dateStyle: "medium", timeZone: "UTC" }),
+    });
+  }
+  // A day chosen before, in My zakat, stays a choice.
+  if (zakatDay && !days.some((d) => sameDay(d.zd, zakatDay))) {
+    const next = nextZakatDay(zakatDay, now);
+    days.unshift({
+      zd: zakatDay,
+      label: hijri(next),
+      detail: next.toLocaleDateString(intl, { dateStyle: "medium", timeZone: "UTC" }),
+    });
+  }
+  const chosen = zakatDay ?? todayDay;
   const alsoNext = also ? ALSO.filter((a) => also.has(a.key)) : [];
 
-  // Asking to be reminded makes today the zakat day, unless one is chosen.
-  function remember(via: "phone" | "calendar") {
-    if (!zakatDay) {
-      setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(readStoredValue(MY_KEY)), zakatDay: zakatDayOf(new Date()) }));
-    }
+  function keepDay(zd: ZakatDay) {
+    setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(readStoredValue(MY_KEY)), zakatDay: zd }));
+  }
+
+  // Asked to be reminded, either way: today becomes the zakat day, unless one is chosen.
+  function reminded(via: "phone" | "calendar") {
+    if (!zakatDay) keepDay(todayDay);
     track("Reminder", { via });
     countStep("reminder");
   }
@@ -1156,26 +1446,8 @@ function Result({
   }
 
   // Counting again next year: on the phone where it can, else in the
-  // calendar, with the date under the button.
+  // calendar (on Android, through Google Calendar's link), the date under it.
   const onPhone = fmt(phone.reminders.phoneDay, { date: nextYearText });
-  const reminder = (big: boolean) => (
-    <ReminderButton
-      want={{ zakatDay: zakatDay ?? zakatDayOf(new Date()) }}
-      locale={locale}
-      labels={phone.reminders}
-      calendar={calendarFile}
-      onText={onPhone}
-      hint={{
-        phone: onPhone,
-        calendar: fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText }),
-      }}
-      onRemind={remember}
-      className={(big ? "btn-primary" : "btn-ghost") + " w-full gap-3 py-3 text-base"}
-    >
-      <IconYear className="h-5 w-5" />
-      {m.result.reminder}
-    </ReminderButton>
-  );
 
   const verdict = result.isDue
     ? fmt(m.result.above, {
@@ -1191,71 +1463,68 @@ function Result({
       ? fmt(m.result.debts, { debts: money(outcome.debts), net: money(result.netZakatable) })
       : null,
   ].filter((s): s is string => s !== null);
+  const figure = money(result.zakatDue);
+  const spoken = [sentence, ...(result.isDue ? calc.nextSteps : [])].join(". ");
+  const link = "flex min-h-[44px] items-center text-base font-medium text-pine hover:underline";
 
-  return (
-    <div className="mt-4 space-y-6">
-      {/* The answer as a picture; the sums behind it are a tap away. */}
-      <ResultPicture
-        debts={outcome.debts}
-        net={result.netZakatable}
-        nisab={result.nisab}
-        money={money}
-        summary={[...working, verdict].join(" ")}
-        labels={{
-          own: calc.ownTitle,
-          net: calc.netWealth,
-          nisab: draft.standard === "gold" ? calc.nisabGold : calc.nisabSilver,
-        }}
-      />
-      {guessed.length ? (
-        <p className="border-s-4 border-brass bg-brass/5 px-4 py-3 text-base leading-relaxed text-ink">
-          {fmt(m.result.guessed, { items: guessed.join(", ") })}
-        </p>
-      ) : null}
+  // Remember next year: the day, then the calendar.
+  const remember = (
+    <>
+      <p className="text-base leading-relaxed text-ink">{m.result.dayBody}</p>
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={m.result.dayTitle}>
+        {days.map((d) => {
+          const on = sameDay(d.zd, chosen);
+          return (
+            <button
+              key={`${d.zd.month}-${d.zd.day}`}
+              type="button"
+              aria-pressed={on}
+              onClick={() => keepDay(d.zd)}
+              className={
+                "flex min-h-[3.75rem] flex-col items-center justify-center border-2 px-2 py-2 text-center transition " +
+                (on ? "border-pine bg-pine/10" : "border-mist bg-paper hover:border-sage")
+              }
+            >
+              <span className={"text-base font-medium leading-snug " + (on ? "text-pine" : "text-ink")}>{d.label}</span>
+              <span className="text-sm leading-snug text-sage nums">{d.detail}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div>
+        <ReminderButton
+          want={{ zakatDay: chosen }}
+          locale={locale}
+          labels={phone.reminders}
+          calendar={calendarFile}
+          google={{
+            event: () => ({
+              title: m.result.reminderSummary,
+              day: nextYear.toISOString().slice(0, 10),
+              details: `${m.result.reminderBody} ${new URL(localePath(locale, "/guide"), window.location.origin)}`,
+            }),
+            icon: <IconYear className="h-5 w-5" />,
+          }}
+          onText={onPhone}
+          hint={{
+            phone: onPhone,
+            calendar: fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText }),
+          }}
+          onRemind={reminded}
+          className="btn-primary w-full gap-3 py-3 text-base"
+        >
+          <IconYear className="h-5 w-5" />
+          {m.result.reminder}
+        </ReminderButton>
+      </div>
+    </>
+  );
 
-      {/* One line of advice, then the things to tap: who it can go to, and a
-          reminder for next year. */}
-      {result.isDue ? (
-        <div className="space-y-3">
-          <p className="text-base leading-relaxed text-ink">{calc.nextSteps[1]}</p>
-          <Link href={localePath(locale, "/who-can-receive")} className="btn-primary w-full gap-3 py-3 text-base">
-            <IconHeart className="h-5 w-5" />
-            {m.result.who}
-          </Link>
-          {reminder(false)}
-          {/* The giving guide, needs near you and My zakat are in English only so far. */}
-          {locale === "en" ? (
-            <ul>
-              <li>
-                <Link href="/give" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
-                  Where to give it →
-                </Link>
-              </li>
-              {neighbours ? (
-                <li>
-                  <Link href="/neighbours?zakat=1" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
-                    Give it to a family near you →
-                  </Link>
-                </li>
-              ) : null}
-              {signedIn ? null : (
-                <li>
-                  <Link href="/my" className="flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
-                    Note what you give →
-                  </Link>
-                </li>
-              )}
-            </ul>
-          ) : null}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-base leading-relaxed text-sage">{calc.belowNext}</p>
-          {reminder(true)}
-        </div>
-      )}
-
-      {/* Signed in, the figures can join the account. */}
+  // Keep it: on this phone, and in the account for those signed in.
+  const keep = (
+    <>
+      <p className="text-base leading-relaxed text-ink">{m.result.keepBody}</p>
+      <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
       {signedIn ? (
         <div className="border border-pine/40 bg-pine/5 p-4">
           <Link href="/assets#from-phone" className="btn-ghost w-full sm:w-auto">
@@ -1263,10 +1532,153 @@ function Result({
           </Link>
           <p className="mt-2 text-sm text-sage">{calc.keepMineBody}</p>
         </div>
+      ) : locale === "en" ? (
+        // My zakat is in English only so far.
+        <Link href="/my" className={link}>
+          My zakat: your zakat day, what you gave, and what is next →
+        </Link>
       ) : null}
+    </>
+  );
+
+  return (
+    <div>
+      {/* The answer, large: the scale tips, then the zakat itself. */}
+      <div className="text-center">
+        <figure role="img" aria-label={[...working, verdict].join(" ")}>
+          <BalanceScale
+            net={result.netZakatable}
+            nisab={result.nisab}
+            money={money}
+            labels={{
+              you: outcome.debts > 0 ? calc.netWealth : calc.ownTitle,
+              nisab: draft.standard === "gold" ? calc.nisabGold : calc.nisabSilver,
+            }}
+            width="max-w-[14rem] sm:max-w-xs"
+            level={!weighed}
+          />
+        </figure>
+        <h2 id="guide-step" ref={headingRef} tabIndex={-1} className="mt-5 outline-none">
+          {result.isDue ? (
+            <>
+              <span className="block text-sm font-semibold uppercase tracking-wide text-sage">{m.result.yours}</span>{" "}
+              <span
+                className={
+                  "animate-fade-up mt-1 block font-serif leading-none text-pine nums [overflow-wrap:anywhere] " +
+                  bigFigure(figure)
+                }
+              >
+                {figure}
+              </span>
+            </>
+          ) : (
+            <span className="block font-serif text-4xl leading-tight text-pine">{m.result.none}</span>
+          )}
+        </h2>
+        <p className="mt-3 text-base text-sage nums">
+          {result.isDue ? fmt(m.result.of, { rate, net: money(result.netZakatable) }) : verdict}
+        </p>
+        <div className="mt-1 flex justify-center">
+          <ReadAloud text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} />
+        </div>
+      </div>
+
+      {guessed.length ? (
+        <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3 text-base leading-relaxed text-ink">
+          {fmt(m.result.guessed, { items: guessed.join(", ") })}
+        </p>
+      ) : null}
+      {worn ? (
+        // Gold jewellery they entered is never left out unsaid: whether it is
+        // counted, what the other view gives, and the choice to change it.
+        <div className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3">
+          <p className="text-base leading-relaxed text-ink nums">
+            {draft.jewelleryCounted
+              ? fmt(m.result.jewelleryIn, { amount: money(worn.amount) })
+              : `${fmt(m.result.jewelleryOut, { amount: money(worn.amount) })} ${
+                  ifCounted?.isDue
+                    ? fmt(m.result.jewelleryIf, { zakat: money(ifCounted.zakatDue) })
+                    : m.result.jewelleryIfNone
+                }`}
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={m.steps.jewellery.question}>
+            {(
+              [
+                [true, calc.jewelleryYes],
+                [false, calc.jewelleryNo],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={draft.jewelleryCounted === value}
+                onClick={() => onJewellery(value)}
+                className={
+                  "min-h-[48px] border px-3 py-2 text-start text-sm font-medium transition " +
+                  (draft.jewelleryCounted === value
+                    ? "border-pine bg-pine/10 text-ink"
+                    : "border-mist bg-surface text-ink hover:border-pine")
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {result.isDue ? null : <p className="mt-4 text-base leading-relaxed text-sage">{calc.belowNext}</p>}
+
+      {/* What to do now, numbered. */}
+      <ol className="mt-6 space-y-4">
+        {result.isDue ? (
+          <ToDo n={1} title={m.result.giveTitle}>
+            <p className="text-base leading-relaxed text-ink">{calc.nextSteps[0]}</p>
+            <p className="text-sm leading-relaxed text-sage">{calc.nextSteps[1]}</p>
+            <Link href={localePath(locale, "/who-can-receive")} className="btn-primary w-full gap-3 py-3 text-base">
+              <IconHeart className="h-5 w-5" />
+              {m.result.who}
+            </Link>
+            {/* The giving guide and needs near you are in English only so far. */}
+            {locale === "en" ? (
+              <ul>
+                <li>
+                  <Link href="/give" className={link}>
+                    Where to give it →
+                  </Link>
+                </li>
+                {neighbours ? (
+                  <li>
+                    <Link href="/neighbours?zakat=1" className={link}>
+                      Give it to a family near you →
+                    </Link>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+            <GivenTracker
+              id="guide-given"
+              due={result.zakatDue}
+              value={draft.given}
+              decimal={draft.decimal}
+              currency={draft.currency}
+              money={money}
+              onChange={onGiven}
+              m={calc}
+              intl={intl}
+              className="border-t border-mist pt-2"
+            />
+          </ToDo>
+        ) : null}
+        <ToDo n={result.isDue ? 2 : 1} title={m.result.dayTitle}>
+          {remember}
+        </ToDo>
+        <ToDo n={result.isDue ? 3 : 2} title={m.result.keepTitle}>
+          {keep}
+        </ToDo>
+      </ol>
 
       {alsoNext.length ? (
-        <div>
+        <div className="mt-6">
           <h3 className="font-serif text-xl text-ink">Also for you</h3>
           <ul className="mt-2 space-y-1.5">
             {alsoNext.map((a) => (
@@ -1280,8 +1692,8 @@ function Result({
         </div>
       ) : null}
 
-      {/* Folded: the sums, and paying in parts. */}
-      <div className="divide-y divide-mist border-y border-mist">
+      {/* Folded: the sums, and the nisab to use. */}
+      <div className="mt-6 border-y border-mist">
         <details>
           <summary className="cursor-pointer py-3 text-base font-medium text-pine">{m.howWorked}</summary>
           <div className="mb-4 mt-1 space-y-4">
@@ -1355,23 +1767,9 @@ function Result({
             </fieldset>
           </div>
         </details>
-        {result.isDue ? (
-          <GivenTracker
-            id="guide-given"
-            due={result.zakatDue}
-            value={draft.given}
-            decimal={draft.decimal}
-            currency={draft.currency}
-            money={money}
-            onChange={onGiven}
-            m={calc}
-            intl={intl}
-            className="py-3"
-          />
-        ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 text-base">
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 text-base">
         <button type="button" className="inline-flex min-h-[44px] items-center text-pine hover:underline" onClick={onChange}>
           {m.result.change}
         </button>
@@ -1380,9 +1778,7 @@ function Result({
         </button>
       </div>
 
-      <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
-
-      <div className="border-t border-mist pt-4">
+      <div className="mt-4 border-t border-mist pt-4">
         <ShareButton
           label={m.result.share}
           text={m.result.shareText}
@@ -1391,7 +1787,9 @@ function Result({
         />
       </div>
 
-      <EasyCheck page="guide" locale={locale} m={easy} />
+      <div className="mt-6">
+        <EasyCheck page="guide" locale={locale} m={easy} />
+      </div>
     </div>
   );
 }

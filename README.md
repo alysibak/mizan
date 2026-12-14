@@ -37,11 +37,35 @@ work.
 
 **For everyone, no account**
 
-- **An answer in thirty seconds.** The home page has one box: savings, cash
-  and gold together. As it is typed, the answer appears against today's
-  silver nisab (your zakat, or "no zakat to pay"), in the reader's language
-  and currency. One button leads to the exact answer, step by step. A
-  returning visitor sees what they worked out last time.
+- **One way in.** The home page has one big Start button (about three
+  minutes, one question at a time; free, no sign-up, stays on the phone) and,
+  under it, "Watch how it works": the guide playing itself in thirty seconds
+  (below). Start first shows what to have near (the bank app, cash, gold,
+  money owed, bills due), then the guide, full screen with nothing else on it.
+- **It remembers you.** Someone coming back (by the logo, a reload, or days
+  later) is greeted with "Welcome back" instead of the Start button: their
+  zakat in large type, what is still to give, their zakat day, and "See my
+  answer" (one tap to the answer) or "Change my answers". Someone who
+  stopped part way sees which question ("You stopped at step 3 of 4", with
+  its picture) and "Carry on", which opens that same question. The guide
+  keeps its place, what was tapped and which amounts were guesses in the
+  browser (`mizan-guide-v1`, saved and moved with everything else); a
+  script in the root layout decides before the first paint, so the Start
+  button never flashes up for someone coming back. Clearing the figures
+  clears the place too. "Not you? Start again" on the welcome card (after a
+  yes to "Clear everything you entered?") clears the figures and the place,
+  keeping the currency and today's prices, for a phone shared in a family.
+  Signed in, Mizan knows it: the logo inside the account leads to the
+  account's home, and the home page greets them with "Welcome back" and "My
+  account" as the big button (beside whatever this phone holds) instead of
+  the Start button, with the guide still offered.
+- **Gold jewellery is never left out unsaid.** The guide's jewellery
+  question asks "Is it counted for you?" first, before any weighing, with
+  "Not sure which you follow? Counting it is the cautious choice." When
+  jewellery entered is not counted, the answer says so with its value and
+  what the zakat would be in the Hanafi view, and the choice is one tap
+  away there; My zakat says the same beside the figure, and lists it as
+  "not counted" rather than $0.
 - **Money lent and borrowed** (`/debts`, English). Written down as the
   Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
   part payments, a reminder on the pay-back day, "forgive it" (2:280), and a
@@ -55,14 +79,23 @@ work.
   missed years), then asks only about what was tapped, one question a
   screen, each saying what to count and why. With today's prices known,
   silver sets the minimum and the gold-or-silver choice waits, folded, in
-  the answer. The answer is a picture and one sentence; how it was worked
-  out is a tap away. It ends with what to do, a calendar reminder, and the
-  pages for anything else they have. The old `/start` page redirects here,
+  the answer. Each question is a screen of its own: its picture, large, the
+  question, and one big box. The answer is a screen of its own too: the
+  scale tips, the zakat appears in large type, then three things to do,
+  numbered: give it (who can receive it, and what has been given so far),
+  remember next year (today or 1 Ramadan as the zakat day, the same day My
+  zakat keeps, and a calendar reminder), and keep it on this phone. How it
+  was worked out is a tap away, then the pages for anything else they have. The old `/start` page redirects here,
   in every language.
-- **"I'm not sure."** Every amount the guide asks for has it: a tip for that
-  kind of wealth (the bank app or an ATM slip, pieces of gold by picture, only
-  the debts due now), and the amount is kept as a guess, named again in the
-  answer so no one gives on a guess without checking. In every language.
+- **Not sure of an amount?** The money questions (cash, the bank, debts)
+  offer four round amounts to tap, sized to the visitor's currency from the
+  dollar rate that comes with today's prices ($100 · $500 · $2,000 · $10,000;
+  Rs 20,000 · 100,000 · 500,000 · 2,000,000), so no one has to type. A tap
+  fills the box. The other amounts have "I'm not sure": a tip for that kind
+  of wealth (pieces of gold by picture, a jeweller to weigh them). Either
+  way the amount is kept as a guess, with where to find the real figure, and
+  named again in the answer so no one gives on a guess without checking. In
+  every language.
 - **Report a problem** (`/report`), from the Menu and footer of every page,
   in every language: what kind, what happened, and the page it came from;
   read on `/admin/feedback`. When a page breaks in someone's browser, it
@@ -219,7 +252,16 @@ work.
   figures, with personal savings added because the nisab is the owner's,
   suppliers taken off, and the answer on a balance scale.
 - **My zakat** (`/my`, English): one person's zakat year in one place,
-  fed by every page and kept on the phone. Choose a zakat day (1 Ramadan,
+  fed by every page and kept on the phone, laid out as the guide's answer
+  is: this year's zakat in large type, then three numbered steps (Give it,
+  Your zakat day, Keep it safe), each ticked once done. "I gave all" notes
+  what is left in one tap; "I gave part of it" opens the form for an
+  amount, who and when. How it was worked out, the monthly plan and the
+  other day choices are folded until tapped. A first visit sees two steps:
+  work it out, then choose a zakat day. "Change my answers" opens the
+  guide on its first question (the calculator when there are registered
+  accounts or other currencies, which the guide does not ask about).
+  Choose a zakat day (1 Ramadan,
   today, or any Hijri date) and get a countdown and a calendar file with a
   reminder a week before and on the morning, for the next five years. This
   year's zakat comes from the same figures as the calculator, the guide,
@@ -227,8 +269,10 @@ work.
   has been given; once all is given, the year closes into a record kept
   year after year. Past years, crops and animals, bank interest to give
   away, the family, Zakat al-Fitr, missed fasts and Ramadan all
-  show with a link back, and a short "What to do next" list puts the most
-  pressing first (a zakat day two weeks away, what is left to give). A
+  show with a link back; what else is waiting (bank interest to give away,
+  fasts to make up, a repayment due) is listed under "Also to do", and a
+  zakat day two weeks away or prices that have moved are said beside the
+  figure. A
   copy can be saved as a file and restored on another phone. Two weeks
   before the zakat day, a line at the top of every page says how many days
   are left and links here (dismissed until the next year).
@@ -238,11 +282,33 @@ work.
   closed is never spread: My zakat asks for it now.
   This year's figures can be sent, by the visitor's choice, to family or
   an imam to check (the phone's share sheet, or WhatsApp and copy). The
-  guide's "Remind me next year" uses the same zakat day, and makes today
-  the zakat day if none is chosen.
+  guide's answer offers the same zakat day (today or 1 Ramadan, or the one
+  already chosen), and its "Remind me next year" makes today the zakat day
+  if none is chosen.
   Once a zakat day is chosen, My zakat offers a place on the home screen
   (the browser's install button, or the steps for Safari), the same hint
   the dashboard shows; dismissing one dismisses both.
+- **Reminders that reach the phone.** "Remind me" on the guide's answer, My
+  zakat, the Ramadan countdown and the account's zakat day sets a reminder
+  that pops up on the phone (a week before Ramadan, or on the zakat day, in
+  the phone's language) wherever the phone can have one and the site has
+  reminder keys (`VAPID_*`, below). Where it cannot (no keys, an iPhone
+  before Mizan is on its home screen, or a phone that said no), the calendar
+  does it: the calendar file on iPhones and computers, as before, and on
+  Android, where Google Calendar cannot open a file (Google imports files
+  only on a computer), Google's own add-event link in a new tab, with "Or
+  download the calendar file" kept below it. The calendar-only reminders (a
+  debt's pay-back day, the monthly plan, the last ten nights, fasts to make
+  up) use the same link on Android. A link holds one event, so the guide's
+  answer, the Ramadan countdown and a debt's pay-back day add their one day; My zakat adds the next zakat day (it comes about 11
+  days earlier each year, so the note asks to come back for the next one)
+  and the next day of the Islamic year, with the rest listed in its note;
+  the monthly plan repeats each month from the next share; the last ten
+  nights repeat each evening, with each night's amount in the note; fasts to
+  make up repeat on Mondays and Thursdays until Ramadan. The private
+  calendar feed gets "Add to Google Calendar" on a computer, and on Android
+  a line on adding it from a computer, the only place Google subscribes by
+  link.
 - **Fasts I missed** (`/fasts`, English): tap why the fasts were missed
   (illness or travel, a period or childbirth, pregnancy or breastfeeding,
   too old or ill to ever fast, broken on purpose, a broken oath) and see
@@ -280,9 +346,8 @@ work.
     header and sidebar, and Home lists everything else (what the phone's
     tools are keeping, then the tools not used yet), so signing in never
     hides the rest of Mizan. The footer keeps a few doors only.
-  - **Pick up where you left off**: a returning visitor sees, at the top of
-    the home page, the zakat they worked out and what is still to give,
-    their catch-up plan, their missed fasts, and their family's cards,
+  - **Pick up where you left off**: under the welcome, a returning visitor
+    sees their catch-up plan, their missed fasts, and their family's cards,
     each with one Continue button. Read from the browser only.
   - **Questions** (`/ask`) open as a few folded topics (common questions,
     what counts, who can receive, Zakat al-Fitr, missed years, words);
@@ -382,7 +447,7 @@ work.
   School-profile defaults for disputed items. CSV import.
 - **Hawl on the Hijri calendar.** Tabular or Umm al-Qura. Restart after a dip
   below nisab, and a private calendar feed so your own calendar app reminds you
-  of the reckoning day.
+  of the reckoning day (on a computer, one link adds it to Google Calendar).
 - **Closing the year, step by step.** Setup wizard, then three steps on the
   zakat day (anything forgotten, give your zakat, close the year). Closing
   keeps a copy of the year, with a note to next year if wanted, and starts
@@ -548,6 +613,7 @@ src/
     my-zakat.ts        zakat day, payments, record, to-dos, monthly plan,
                        backup (pure)
     phone-features.ts  the registry of tools that remember something (pure)
+    guide-state.ts     where someone is in the guide, and "coming back?" (pure)
     move.ts            codes and sealing for moving to a new phone
     client-store.ts    browser storage as React state, kept in step
     nisab.ts · hijri.ts · giving-window.ts · madhhab.ts
@@ -676,7 +742,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 390 unit tests
+npm run lint && npm run typecheck && npm test   # 613 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 

@@ -14,7 +14,6 @@ import {
 import { signOut } from "./SignOutButton";
 import SiteMenu, { type MenuProps } from "./SiteMenu";
 import { useAppText } from "./AppText";
-import { localePath } from "@/i18n/config";
 
 /** The account's four places, in the sidebar and the phone's tab bar. */
 export const PLACES = [
@@ -45,11 +44,8 @@ export default function Nav({
   return (
     <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-e border-mist bg-paper/80 px-3 py-6 md:flex">
       <div className="mb-10 px-3">
-        {/* The logo leads to all of Mizan, not only the account. */}
-        <Link
-          href={localePath(locale, "/")}
-          className="inline-flex min-h-[44px] items-center font-serif text-2xl tracking-tight text-ink"
-        >
+        {/* Signed in, the logo is the account's home; all of Mizan is in the Menu. */}
+        <Link href="/dashboard" className="inline-flex min-h-[44px] items-center font-serif text-2xl tracking-tight text-ink">
           Mizan
         </Link>
         <p className="mt-1 text-xs text-sage">{name}</p>

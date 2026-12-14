@@ -182,6 +182,8 @@ test("My zakat's yearly reminder goes to the phone when it can, and turning it o
 
   // A new day: the reminder waits to be turned on for it, and then moves.
   await day.getByRole("button", { name: "Change the day" }).click();
+  // A day other than the two offered is folded under "Or another day".
+  await page.getByRole("region", { name: "Choose your zakat day" }).getByText("Or another day").click();
   await page.locator("#zd-month").selectOption("1");
   await page.locator("#zd-day").selectOption("1");
   await page.getByRole("button", { name: "Use this day" }).click();

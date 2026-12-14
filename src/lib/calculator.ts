@@ -30,7 +30,9 @@ export type CalcFieldKey =
   | "pension"
   | "other"
   /** A registered account (RRSP, 401(k), SIPP…): its own line, never a typed field. */
-  | "account";
+  | "account"
+  /** Money kept in another currency, converted at the reader's rate. */
+  | "foreign";
 
 export type WeighableKey = "gold" | "silver" | "jewellery";
 export type PortionKey = "longterm" | "pension";
@@ -166,7 +168,22 @@ export interface CalcDraft {
   weightUnit: WeightUnit | null;
   /** Registered accounts, where the currency has them (CAD, USD, GBP). */
   accounts?: Partial<Record<AccountKey, AccountDraft>>;
+  /**
+   * Savings kept in another currency (money back home, a second account),
+   * each with the rate to this draft's currency, as typed.
+   */
+  foreign?: ForeignHolding[];
 }
+
+export interface ForeignHolding {
+  currency: string;
+  amount: string;
+  /** Units of the draft's currency for one unit of `currency`. */
+  rate: string;
+}
+
+/** At most this many foreign holdings are kept in a draft. */
+export const MAX_FOREIGN = 6;
 
 export type WeightUnit = "g" | "tola";
 
@@ -392,6 +409,22 @@ export function draftLines(draft: CalcDraft): CalcLine[] {
       metal: null,
     });
   }
+  // Money in other currencies counts like cash, at the reader's rate.
+  for (const f of draft.foreign ?? []) {
+    const amount = parseAmount(f.amount, draft.decimal);
+    const rate = parseAmount(f.rate, draft.decimal);
+    if (!(amount > 0) || !(rate > 0) || f.currency === draft.currency) continue;
+    lines.push({
+      key: "foreign",
+      category: "cash",
+      label: `Money in ${f.currency}`,
+      amount: toCents(amount * rate),
+      zakatablePortion: 1,
+      grams: null,
+      purity: null,
+      metal: null,
+    });
+  }
   return lines;
 }
 
@@ -456,6 +489,14 @@ const PORTION_KEYS: readonly PortionKey[] = ["longterm", "pension"];
 const ACCOUNT_METHODS: readonly AccountMethod[] = ["accessible", "full", "locked", "fund", "contributions"];
 
 /** Registered accounts as stored: known accounts and methods only, every figure a short string. */
+function parseForeign(raw: unknown): ForeignHolding[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, MAX_FOREIGN)
+    .filter((f): f is Record<string, unknown> => Boolean(f) && typeof f === "object")
+    .map((f) => ({ currency: /^[A-Z]{3}$/.test(String(f.currency)) ? String(f.currency) : "USD", amount: str(f.amount), rate: str(f.rate) }));
+}
+
 function parseAccounts(raw: unknown): Partial<Record<AccountKey, AccountDraft>> {
   const out: Partial<Record<AccountKey, AccountDraft>> = {};
   if (!raw || typeof raw !== "object") return out;
@@ -512,6 +553,7 @@ export function parseDraft(raw: string | null | undefined): CalcDraft | null {
           ? null
           : "g",
     accounts: parseAccounts(data.accounts),
+    ...(Array.isArray(data.foreign) && data.foreign.length ? { foreign: parseForeign(data.foreign) } : {}),
   };
 }
 

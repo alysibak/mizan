@@ -1,14 +1,24 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { PROBLEM_KINDS, PROBLEM_NOTE_MAX, type ProblemKind } from "@/lib/problems";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 
+const noSubscribe = () => () => {};
+
+function askedKind(): ProblemKind | null {
+  const asked = new URLSearchParams(window.location.search).get("kind");
+  return (PROBLEM_KINDS as readonly string[]).includes(asked ?? "") ? (asked as ProblemKind) : null;
+}
+
 /** The form: what kind, what happened, and a way to reply only if they want one. */
 export default function ReportProblem({ m, locale }: { m: Messages["common"]["report"]; locale: Locale }) {
-  const [kind, setKind] = useState<ProblemKind | null>(null);
+  // "?kind=wrong" (from "Found a mistake?") opens with that kind chosen.
+  const asked = useSyncExternalStore(noSubscribe, askedKind, () => null);
+  const [chosen, setKind] = useState<ProblemKind | null>(null);
+  const kind = chosen ?? asked;
   const [note, setNote] = useState("");
   const [contact, setContact] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");

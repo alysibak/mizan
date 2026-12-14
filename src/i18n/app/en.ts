@@ -362,6 +362,10 @@ const app = {
       on: "Reminders are on. A new link stops the old one working.",
       couldNotMake: "Could not make a link",
       couldNotTurnOff: "Could not turn it off",
+      /** On a computer: Google Calendar adds the feed from its link. */
+      google: "Add to Google Calendar",
+      /** On Android, where Google Calendar's app cannot add it. */
+      androidHow: "Google Calendar adds a calendar from a link only on a computer. Copy the link, open Google Calendar on a computer, click + beside “Other calendars” and choose “From URL”. It then shows on this phone too.",
     },
     backup: {
       title: "Take your figures with you",

@@ -22,7 +22,8 @@ export type JourneyStep = (typeof JOURNEY_STEPS)[number];
 
 export const JOURNEY_LABELS: Record<JourneyStep, string> = {
   home: "Opened the home page",
-  typed: "Typed a number there",
+  // Stored as "typed" since the home page asked for a number; now Start.
+  typed: "Pressed Start",
   guide: "Opened the guide",
   answer: "Saw their answer",
   reminder: "Asked for a reminder",

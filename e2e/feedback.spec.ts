@@ -22,15 +22,18 @@ test("testers say whether it was easy, and the admin page shows what they said a
   await asNewVisitor(page);
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
 
-  // The main journey: a number on the home page, then the guide to its answer.
+  // The main journey: Start on the home page, then the guide to its answer.
   await page.goto("/");
-  await page.fill("#quick-amount", "20000");
-  await page.getByRole("link", { name: "Get the exact answer, step by step" }).click();
-  await page.waitForURL("**/guide");
+  await page.getByRole("link", { name: /Start: work out my zakat/ }).click();
+  await page.waitForURL("**/guide?start");
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await page.getByRole("button", { name: "Cash in hand" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#guide-cash").fill("20000");
   const show = page.getByRole("button", { name: "Show my zakat" });
   while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
   await show.click();
-  await expect(page.getByRole("heading", { name: /Your zakat is/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
 
   // Two faces to tap, then a line if they want.
   const ask = page.getByRole("region", { name: "Was this easy?" });
@@ -39,11 +42,9 @@ test("testers say whether it was easy, and the admin page shows what they said a
   await ask.getByRole("button", { name: "Send" }).click();
   await expect(ask.getByText("Thank you. It helps make Mizan easier for everyone.")).toBeVisible();
 
-  // Asked once: the answer again does not ask again.
+  // Asked once: the answer again (straight back to it on a reload) does not ask again.
   await page.reload();
-  while (!(await show.isVisible())) await page.getByRole("button", { name: "Next" }).click();
-  await show.click();
-  await expect(page.getByRole("heading", { name: /Your zakat is/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your zakat this year/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Was this easy?" })).toHaveCount(0);
 
   // Home in an account asks too, separately.

@@ -4,12 +4,12 @@ import ReminderButton from "@/components/ReminderButton";
 import { useAppText } from "@/components/AppText";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { hawlCalendar } from "@/lib/ics";
+import { hawlCalendar, hawlWords } from "@/lib/ics";
 import type { ZakatDay } from "@/lib/my-zakat";
 
 /**
  * A reminder on the zakat day: one that pops up on this phone where it can,
- * and the calendar file where it cannot.
+ * and the calendar where it cannot (on Android, Google Calendar's link).
  */
 export default function HawlCalendarLink({
   dueDate,
@@ -42,12 +42,19 @@ export default function HawlCalendarLink({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // One day: on Android, the same event through Google Calendar's link.
+  function event() {
+    const words = hawlWords("lunar");
+    return { title: words.summary, day: dueDate, details: `${words.description} ${window.location.origin}/year` };
+  }
+
   return (
     <ReminderButton
       want={{ zakatDay }}
       locale={locale}
       labels={labels}
       calendar={download}
+      google={{ event }}
       onText={fmt(labels.phoneDay, { date: next })}
       className="btn-ghost text-sm"
     >

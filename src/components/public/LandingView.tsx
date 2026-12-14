@@ -9,12 +9,12 @@ import JsonLd from "@/components/JsonLd";
 import PhoneLink from "@/components/public/PhoneLink";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import ResumeCard from "@/components/public/ResumeCard";
-import QuickAnswer from "@/components/public/QuickAnswer";
+import StartCard from "@/components/public/StartCard";
 import WatchHow from "@/components/public/WatchHow";
+import WelcomeBack from "@/components/public/WelcomeBack";
 import { BalanceScale } from "@/components/public/Visuals";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
-import { formatMoney } from "@/lib/money";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 
 export function landingMetadata(locale: Locale): Metadata {
@@ -40,7 +40,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
   const all = messagesFor(locale);
   const m = all.landing;
   const intl = LOCALE_INFO[locale].intl;
-  const money = (n: number) => formatMoney(n, "USD", intl);
+  // The example beside the question is plain numbers: this page is the same
+  // for everyone, so it cannot know the visitor's currency, and a fixed one
+  // (with a fixed nisab) read as a wrong answer next to their own.
+  const plain = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 2 }).format(n);
   // Needs near you, once real partners are listed (English for now).
   const neighbours = locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on";
   // The main button opens the one-question-at-a-time guide: someone new is
@@ -49,10 +52,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
   const guide = localePath(locale, "/guide");
 
   const rows: [string, string, boolean][] = [
-    [m.sample.cash, money(18400), false],
-    [m.sample.gold, money(4890), false],
-    [fmt(m.sample.funds, { amount: money(12000) }), money(3000), false],
-    [m.sample.debts, `−${money(1800)}`, true],
+    [m.sample.cash, plain(18400), false],
+    [m.sample.gold, plain(6450), false],
+    [fmt(m.sample.funds, { amount: plain(12000) }), plain(3000), false],
+    [m.sample.debts, `−${plain(1800)}`, true],
   ];
 
   // A worked example, on a wide screen beside the question.
@@ -68,14 +71,14 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 </p>
                 {/* The balance that gives Mizan its name, on the example's figures. */}
                 <BalanceScale
-                  net={24490}
-                  nisab={714}
-                  money={money}
+                  net={26050}
+                  nisab={1725}
+                  money={plain}
                   labels={{ you: all.calc.netWealth, nisab: all.calc.nisabSilver }}
                 />
                 <p className="eyebrow mt-2 text-pine">{m.sample.due}</p>
-                <p className="mt-1 font-serif text-4xl text-pine nums">{money(612.25)}</p>
-                <p className="mt-1 text-xs text-sage">{fmt(m.sample.summary, { net: money(24490) })}</p>
+                <p className="mt-1 font-serif text-4xl text-pine nums">{plain(651.25)}</p>
+                <p className="mt-1 text-xs text-sage">{fmt(m.sample.summary, { net: plain(26050) })}</p>
                 <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
                   {rows.map(([label, value, debt]) => (
                     <div key={label} className="flex justify-between gap-3">
@@ -100,49 +103,93 @@ export default function LandingView({ locale }: { locale: Locale }) {
             <h1 className="animate-fade-up font-serif text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-6xl">
               {m.question}
             </h1>
+            {/* Someone coming back: their answer, or the question they
+                stopped at, instead of the door for someone new. */}
+            <div className="returning-only animate-fade-up mt-6 max-w-xl">
+              <WelcomeBack
+                locale={locale}
+                labels={{
+                  ...m.back,
+                  account: all.common.nav.yourLedger,
+                  start: m.start.button,
+                  clearConfirm: all.calc.clearConfirm,
+                  change: all.guide.result.change,
+                  yours: all.guide.result.yours,
+                  none: all.guide.result.none,
+                  stillToGive: all.calc.stillToGive,
+                  allGiven: all.calc.allGiven,
+                  questions: {
+                    cash: all.guide.steps.cash.title,
+                    bank: all.guide.steps.bank.title,
+                    gold: all.guide.steps.gold.title,
+                    jewellery: all.guide.steps.jewellery.title,
+                    silver: all.guide.steps.silver.title,
+                    more: all.guide.steps.more.title,
+                    debts: all.guide.steps.debts.title,
+                    nisab: all.guide.steps.nisab.title,
+                  },
+                }}
+              />
+            </div>
             <div className="mt-6 max-w-xl empty:hidden">
               <ResumeCard
                 locale={locale}
                 labels={{
                   title: all.common.resume.title,
                   continue: all.common.resume.continue,
-                  zakatIs: all.guide.result.due,
                   stillToGive: all.calc.stillToGive,
                   allGiven: all.calc.allGiven,
                   missed: m.choose.missed,
                 }}
               />
             </div>
-            {/* The first thirty seconds: type one number, see the answer. */}
-            <div className="animate-fade-up mt-6 max-w-xl" style={{ animationDelay: "80ms" }}>
-              <QuickAnswer m={m.quick} locale={locale} guideHref={guide} />
-            </div>
-            <p className="mt-3 text-sm text-sage">{m.trustLine}</p>
-            {/* Thirty seconds of the guide playing itself, for someone who would rather watch than read. */}
-            <WatchHow
-              className="mt-5"
-              locale={locale}
-              intl={intl}
-              guideHref={guide}
-              labels={{
-                ...m.watch,
-                captions: m.watch.captions.map((line) => fmt(line, { next: all.guide.next, see: all.guide.seeResult })),
-                listen: all.common.listen,
-                stop: all.common.stopListening,
-                stage: {
-                  have: all.guide.have.title,
-                  kinds: [all.calc.fields.cash.label, all.calc.fields.bank.label, all.calc.fields.gold.label],
-                  cash: all.guide.steps.cash.title,
-                  bank: all.guide.steps.bank.title,
-                  next: all.guide.next,
-                  see: all.guide.seeResult,
-                  due: all.guide.result.due,
-                  dueHint: m.quick.dueHint,
-                },
-              }}
+            {/* The balance that gives Mizan its name, on a phone too: what you
+                own on one side, the nisab on the other. A picture, no numbers. */}
+            <BalanceScale
+              net={26050}
+              nisab={1725}
+              money={plain}
+              labels={{ you: "", nisab: "" }}
+              bare
+              width="max-w-[13rem]"
+              className="first-visit animate-fade-up mt-4 lg:hidden"
             />
-            {/* Three more answers, as pictures to tap. */}
-            <nav aria-label={m.chooseTitle} className="animate-fade-up mt-8 max-w-xl" style={{ animationDelay: "140ms" }}>
+            {/* One door for someone new: Start, which opens with what to have
+                ready and then one question at a time. Everything else waits. */}
+            <div className="first-visit animate-fade-up mt-6 max-w-xl" style={{ animationDelay: "80ms" }}>
+              <StartCard
+                m={m.start}
+                href={`${guide}?start`}
+                watch={
+                  // Thirty seconds of the guide playing itself, for someone who would rather watch than read.
+                  <WatchHow
+                    className="mx-auto"
+                    locale={locale}
+                    intl={intl}
+                    guideHref={`${guide}?start`}
+                    labels={{
+                      ...m.watch,
+                      captions: m.watch.captions.map((line) => fmt(line, { next: all.guide.next, see: all.guide.seeResult })),
+                      listen: all.common.listen,
+                      stop: all.common.stopListening,
+                      stage: {
+                        have: all.guide.have.title,
+                        kinds: [all.calc.fields.cash.label, all.calc.fields.bank.label, all.calc.fields.gold.label],
+                        cash: all.guide.steps.cash.title,
+                        bank: all.guide.steps.bank.title,
+                        next: all.guide.next,
+                        see: all.guide.seeResult,
+                        due: all.guide.result.due,
+                        dueHint: m.quick.dueHint,
+                      },
+                    }}
+                  />
+                }
+              />
+            </div>
+            {/* Other answers, as pictures to tap, below the one way in. */}
+            <h2 className="mt-10 text-sm font-semibold uppercase tracking-wide text-sage">{m.start.other}</h2>
+            <nav aria-label={m.chooseTitle} className="animate-fade-up mt-3 max-w-xl" style={{ animationDelay: "140ms" }}>
               <ul className={"grid gap-2 " + (neighbours ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
                 {(
                   [

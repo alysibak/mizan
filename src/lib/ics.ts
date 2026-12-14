@@ -15,6 +15,14 @@ function nextDay(day: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** The zakat day's own title and note, where no others are given. */
+export function hawlWords(calendarLabel: string): { summary: string; description: string } {
+  return {
+    summary: "Mizan — your zakat day",
+    description: `One ${calendarLabel} year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.`,
+  };
+}
+
 export function hawlCalendar(opts: {
   /** YYYY-MM-DD hawl due day; null gives an empty calendar. */
   dueDay: string | null;
@@ -42,17 +50,15 @@ export function hawlCalendar(opts: {
     lines.push(`X-WR-CALNAME:${opts.name}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H");
   }
   if (opts.dueDay) {
+    const words = hawlWords(opts.calendarLabel);
     lines.push(
       "BEGIN:VEVENT",
       `UID:${opts.uid ?? `hawl-${icsDay(opts.dueDay)}`}@mizan.app`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${icsDay(opts.dueDay)}`,
       `DTEND;VALUE=DATE:${icsDay(nextDay(opts.dueDay))}`,
-      `SUMMARY:${icsText(opts.summary ?? "Mizan — your zakat day")}`,
-      `DESCRIPTION:${icsText(
-        opts.description ??
-          `One ${opts.calendarLabel} year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.`,
-      )}`,
+      `SUMMARY:${icsText(opts.summary ?? words.summary)}`,
+      `DESCRIPTION:${icsText(opts.description ?? words.description)}`,
       "TRANSP:TRANSPARENT",
     );
     if (opts.alarm) {
