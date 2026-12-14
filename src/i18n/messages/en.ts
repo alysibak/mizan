@@ -1624,6 +1624,60 @@ const en = {
       { q: "Can I pay it early?", a: "Yes, most scholars allow paying before your zakat day, for example to help someone in need now. Paying late, once it is due, is not allowed without a reason." },
     ],
   },
+  /** The Ramadan giving page (/ramadan): zakat, the last ten nights, and Zakat al-Fitr. */
+  ramadanPage: {
+    /** In the Menu. */
+    nav: "Ramadan: the last ten nights",
+    metaTitle: "Ramadan giving: zakat, fitrana, and a last-ten-nights plan",
+    metaDescription: "Everything you give in Ramadan in one place: work out your zakat, your household's Zakat al-Fitr, and spread a gift over the last ten nights with a reminder each evening. Free, no sign-up.",
+    appName: "Mizan Ramadan giving planner",
+    eyebrow: "Ramadan",
+    title: "Your Ramadan giving, in one place",
+    lede: "Three things, in the order they come: your zakat, a gift spread over the last ten nights, and Zakat al-Fitr before the Eid prayer.",
+    /** The three steps across the top; the first and last are also links under the page. */
+    steps: { zakat: "Work out my zakat", nights: "Plan the last ten nights", fitr: "Zakat al-Fitr for my family" },
+    fasts: "Fasts I missed last year",
+    /** {link} is `link`, a link to the step-by-step guide (or, for `fitr`, to Zakat al-Fitr). */
+    zakat: { title: "Before or early in Ramadan: your zakat", body: "Many people keep Ramadan as their zakat day, so they work it out once a year at the same time. {link}. Zakat that is already due should not be held back to wait for Ramadan or the last ten nights.", link: "Work it out step by step" },
+    nights: { title: "The last ten nights", body: "Laylat al-Qadr, the Night of Decree, is better than a thousand months, and it is sought in the odd nights of the last ten. No one knows which night it is, so many people give something every night to be sure they give on it." },
+    fitr: { title: "Before the Eid prayer: Zakat al-Fitr", body: "A set amount for each person in your household, so the poor can celebrate too. {link}.", link: "Work out your household’s fitrana" },
+    planOnly: { title: "A plan, not a payment", body: "Mizan never takes or passes on money. It makes the plan and the reminders; you give through your mosque, a charity you trust, or directly to people in need. Many charities also let you schedule a gift for each of the last ten nights." },
+    planner: {
+      title: "Your last-ten-nights plan",
+      lede: "Choose an amount. Mizan spreads it over the nights and gives you a reminder for each evening. You give through your mosque or a charity you trust; nothing is paid here.",
+      currency: "Currency",
+      amount: "Amount to give in total",
+      spread: "How to spread it",
+      odd: "Twice as much on the odd nights",
+      oddDetail: "When Laylat al-Qadr is most hoped for: the 21st, 23rd, 25th, 27th, and 29th.",
+      same: "The same every night",
+      list: "Your plan, night by night",
+      /** {n} is the night of Ramadan, 21 to 30. */
+      night: "Night {n}",
+      oddNight: "(an odd night)",
+      /** The night begins at sunset the evening before: {date} is that evening, e.g. “Tue, Mar 9”. */
+      evening: "Evening of {date}",
+      remind: "Add a reminder for each night",
+      google: "Add each night to Google Calendar",
+      file: "Or download the calendar file",
+      dates: "Dates follow the Umm al-Qura calendar and may move a day with your local moon sighting.",
+      passed: "The last ten nights of this Ramadan have passed. May Allah accept your giving.",
+      /** In the calendar: each night's reminder, and its note. */
+      eventOne: "Night {n} of Ramadan: give {amount}",
+      eventNote: "Your last-ten-nights plan from Mizan. Laylat al-Qadr is sought in the odd nights. The date follows the Umm al-Qura calendar; check your local moon sighting.",
+      /** In Google Calendar: one reminder repeated each evening, with the whole plan in its note. */
+      eventEach: "The last ten nights: give tonight’s share",
+      eventList: "Your last-ten-nights plan from Mizan:",
+      eventLine: "Night {n} ({date}): {amount}",
+      eventEnd: "Laylat al-Qadr is sought in the odd nights. The dates follow the Umm al-Qura calendar; check your local moon sighting.",
+    },
+    faq: [
+      { q: "Which night is Laylat al-Qadr?", a: "No one knows for certain. The Prophet ﷺ told us to seek it in the odd nights of the last ten, and many hope for the 27th. Giving every night makes sure you give on it." },
+      { q: "Can my zakat be part of the plan?", a: "If your zakat falls due during Ramadan, you can give it over these nights, as long as it reaches people who may receive zakat. Do not hold back zakat that is already due to wait for them. Many people keep zakat and voluntary charity apart so they know which is which." },
+      { q: "Does Mizan take the money?", a: "No. Mizan only makes the plan and the calendar reminders, in your browser. Nothing you type is stored or sent." },
+      { q: "What if Ramadan has 29 days?", a: "Then there are nine nights from the 21st. The plan follows the Umm al-Qura calendar; if your local moon sighting moves Ramadan by a day, the nights move with it." },
+    ],
+  },
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

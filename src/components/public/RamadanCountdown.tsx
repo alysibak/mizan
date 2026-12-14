@@ -43,7 +43,6 @@ export default function RamadanCountdown({
   locale,
   className = "",
   planLink = true,
-  inEnglish = "",
   compact = false,
 }: {
   m: Messages["ramadan"];
@@ -53,8 +52,6 @@ export default function RamadanCountdown({
   className?: string;
   /** Link to the Ramadan giving page (not on that page itself). */
   planLink?: boolean;
-  /** Marks that link as English on pages in other languages. */
-  inEnglish?: string;
   /** One line and one button, as on the home page. */
   compact?: boolean;
 }) {
@@ -150,9 +147,8 @@ export default function RamadanCountdown({
           remind("inline-flex min-h-[44px] items-center font-medium text-pine underline-offset-2 hover:underline")
         ) : null}
         {planLink ? (
-          <Link href="/ramadan" className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
+          <Link href={localePath(locale, "/ramadan")} className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
             {m.plan}
-            {inEnglish}
           </Link>
         ) : null}
       </div>

@@ -59,8 +59,8 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
         { href: to("/who-can-receive"), label: choose.who, icon: "who" },
         { href: to("/give"), label: all.give.nav, icon: "give" },
         { href: to("/zakat-al-fitr"), label: choose.fitr, icon: "fitr" },
+        { href: to("/ramadan"), label: all.ramadanPage.nav, icon: "ramadan" },
         ...only([
-          { href: "/ramadan", label: "Ramadan: the last ten nights", icon: "ramadan" },
           { href: "/interest", label: "My bank paid me interest", icon: "interest" },
           { href: "/fasts", label: "Fasts I missed", icon: "fasts" },
           { href: "/sadaqah", label: "Charity without money", icon: "sadaqah" },

@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -187,4 +187,31 @@ test("where to give it is in Urdu, from the calculator's answer, and the six que
   for (const question of await questions.all()) await question.check();
   await expect(page.getByText("چھ کے چھ سوالوں کے اچھے جواب: آپ اطمینان سے دے سکتے ہیں۔")).toBeVisible();
   await expectNoHorizontalScroll(page);
+});
+
+test("the Ramadan page is in Arabic: the plan night by night, and its calendar file in Arabic", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-11T10:00:00"));
+  await page.goto("/ar/ramadan");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("عطاؤك في رمضان، في مكان واحد");
+  await untilInteractive(page, "#nights-amount");
+  await page.locator("#tool-currency").selectOption("USD");
+  await page.locator("#nights-amount").fill("140");
+  // Nights 21 to 29 of Ramadan 1448, twice as much on the five odd ones.
+  const plan = page.getByRole("list", { name: "خطتك، ليلة بليلة" });
+  await expect(plan.getByRole("listitem")).toHaveCount(9);
+  await expect(plan.getByRole("listitem").first()).toContainText("ليلة 21");
+  await expect(plan.getByRole("listitem").first()).toContainText("20");
+  await expect(plan.getByRole("listitem").first()).toContainText("مساء");
+  await expectNoHorizontalScroll(page);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "أضف تذكيرًا لكل ليلة" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("last-ten-nights.ics");
+  const ics = Buffer.concat(await (await file.createReadStream()).toArray()).toString("utf8");
+  expect(ics).toContain("SUMMARY:ليلة 21 من رمضان: أعطِ");
+  expect(ics).toContain("DESCRIPTION:خطتك للعشر الأواخر من ميزان.");
+  // The next steps stay in Arabic, apart from missed fasts, marked as English.
+  await expect(page.getByRole("link", { name: "زكاة الفطر عن أهلي" }).last()).toHaveAttribute("href", "/ar/zakat-al-fitr");
+  await expect(page.getByRole("link", { name: "ما فاتني من الصيام العام الماضي (بالإنجليزية)" })).toHaveAttribute("href", "/fasts");
 });

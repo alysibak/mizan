@@ -231,7 +231,6 @@ export default function LandingView({ locale }: { locale: Locale }) {
               m={all.ramadan}
               reminders={all.common.reminders}
               locale={locale}
-              inEnglish={all.common.inEnglish}
               planLink={false}
               compact
               className="mt-6 max-w-xl"

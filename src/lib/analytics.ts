@@ -25,6 +25,7 @@ export const PUBLIC_PATHS = [
   "/phone",
   "/my",
   "/give",
+  "/ramadan",
   ...ENGLISH_TOOL_PATHS,
   "/guides",
   "/method",

@@ -87,6 +87,23 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the Ramadan page's links and blanks in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).ramadanPage;
+      expect(m.zakat.body, locale).toContain("{link}");
+      expect(m.fitr.body, locale).toContain("{link}");
+      expect(m.faq, locale).toHaveLength(en.ramadanPage.faq.length);
+      const p = m.planner;
+      expect(p.night, locale).toContain("{n}");
+      expect(p.evening, locale).toContain("{date}");
+      for (const line of [p.eventOne, p.eventLine]) {
+        expect(line, locale).toContain("{n}");
+        expect(line, locale).toContain("{amount}");
+      }
+      expect(p.eventLine, locale).toContain("{date}");
+    }
+  });
+
   it("gives My zakat's code the same English words it falls back to", () => {
     expect(en.my.months).toEqual(HIJRI_MONTHS);
     expect(en.my.todo).toEqual(TODO_WORDS);
@@ -126,7 +143,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

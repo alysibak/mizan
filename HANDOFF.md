@@ -124,6 +124,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   `GiveView`). `ToolPage` takes a `locale`; the evidence under each part
   stays in English and says so. The calculator's and the guide's answers
   link to it in every language, and so does the Menu.
+- Ramadan giving (`/ramadan`) is in all eight languages too
+  (`messages.ramadanPage`, `RamadanView`): the last-ten-nights plan, its
+  calendar file and its Google Calendar note are in the page's language, and
+  the Ramadan countdown's "Plan your Ramadan giving" link stays in it. Only
+  its link to missed fasts is still English, and says so.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -247,7 +252,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    lines (`common.reminders`), the microphone's (`common.voice`), the home
    page's "Watch how it works" lines (`landing.watch`), My zakat
    (`messages.my`: its counted lines, calendar notes and the move-phone
-   steps), where to give it (`messages.give`), the signed-in
+   steps), where to give it (`messages.give`), Ramadan giving
+   (`messages.ramadanPage`, with the calendar notes), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language), and the number
@@ -261,7 +267,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
-   My zakat and where to give it, are English only; footer links say so in
+   My zakat, where to give it and Ramadan giving, are English only; footer links say so in
    each language, and the Menu lists them on English pages only. To
    translate one, give its words a section in `src/i18n/messages`, pass
    `locale` to `ToolPage` (as `GiveView` does), add its path to
