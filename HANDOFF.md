@@ -151,7 +151,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   phone that says no gets no file it cannot open; Google's link takes the
   button's place. The two Google words are `common.reminders.google` and
   `.file`. `e2e/android-calendar.spec.ts` answers the push key with none, so
-  it tests the calendar way; its last test keeps the key. No account:
+  it tests the calendar way; its last test keeps the key. CI runs Chrome's
+  headless shell, where `Notification.permission` is "denied" whatever a
+  test grants, so `fakePushService` in `e2e/phone-reminders.spec.ts` makes
+  up the phone's yes as well as its push service. No account:
   a push address, language, time zone and Hijri day (`push_subscriptions`).
   `/api/cron/push` runs at 06:17 and 18:17 UTC and sends only between 8 am and
   9 pm on the phone's clock: on the zakat day (up to two days late if runs

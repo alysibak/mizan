@@ -23,6 +23,10 @@ async function fakePushService(page: Page, endpoint: string) {
   await page.context().grantPermissions(["notifications"]);
   await page.addInitScript(
     ({ endpoint, keys }) => {
+      // Chrome's headless shell, which CI runs, answers "denied" whatever
+      // was granted, so the phone's yes is made up too.
+      Object.defineProperty(Notification, "permission", { get: () => "granted", configurable: true });
+      Notification.requestPermission = async () => "granted";
       const fake = {
         endpoint,
         expirationTime: null,
