@@ -38,6 +38,8 @@ const fr: Messages = {
     language: "Langue",
     readHere: "Lire cette page en français",
     notNow: "Pas maintenant",
+    questions: "Questions",
+    whatNext: "Et ensuite ?",
     reminders: {
       on: "Rappel activé",
       phoneDay: "Votre téléphone vous le rappellera le {date}.",
@@ -1445,6 +1447,62 @@ const fr: Messages = {
     },
   },
 
+  give: {
+    nav: "Où la donner et à quelle association",
+    metaTitle: "Où donner votre zakat : à qui d’abord et comment choisir une association",
+    metaDescription: "D’abord les proches dans le besoin, puis les voisins, votre ville, et là où le besoin est plus grand. Six questions à poser à une association avant de lui confier votre zakat, et pourquoi donner discrètement et sans tarder. Avec les preuves.",
+    appName: "Guide Mizan : où donner la zakat",
+    eyebrow: "Bien donner",
+    title: "Où donner votre zakat",
+    lede: "Vous savez ce que vous devez. Maintenant : à qui la donner d’abord, comment choisir une association, et comment la donner.",
+    fromCalc: "Où la donner et comment choisir une association",
+    near: {
+      title: "À qui d’abord : commencez près de vous, puis élargissez",
+      lede: "Pas à vos parents, vos enfants ou votre épouse : vous subvenez déjà à leurs besoins, elle doit donc aller à d’autres.",
+      steps: [
+        { title: "Les proches dans le besoin", detail: "Un frère, une sœur, une tante, un cousin : double récompense." },
+        { title: "Les voisins et les gens que vous connaissez", detail: "Quelqu’un dont vous avez vu le besoin." },
+        { title: "Les gens de votre ville", detail: "Par votre mosquée ou une association locale." },
+        { title: "Là où le besoin est plus grand", detail: "Famine, guerre ou catastrophe ailleurs." },
+      ],
+    },
+    charity: {
+      title: "Six questions à poser à une association",
+      lede: "Une bonne association est heureuse de répondre. Cochez chaque question à laquelle elle répond clairement.",
+      questions: [
+        "Tenez-vous la zakat à part des autres dons ?",
+        "La zakat va-t-elle uniquement aux huit catégories de personnes nommées par le Coran ?",
+        "En combien de temps est-elle distribuée ? (En semaines, pas en années.)",
+        "Prélevez-vous des frais de fonctionnement sur la zakat, et combien ?",
+        "Êtes-vous déclarés, et vos comptes sont-ils publics ?",
+        "Pouvez-vous me dire où est allée ma zakat ?",
+      ],
+      allGood: "De bonnes réponses aux six : vous pouvez donner en toute confiance.",
+      count: "{ticked} sur {total} bien répondues. Cochez chaque question à laquelle l’association répond clairement.",
+    },
+    quietly: { title: "Donnez-la discrètement", body: "Cacher son aumône vaut mieux que la montrer, et rappeler à quelqu’un ce qu’on lui a donné en annule la récompense. Donnez d’une manière qui préserve sa dignité." },
+    soon: { title: "Donnez-la sans tarder", body: "Une fois la zakat due, ne la gardez pas : ceux à qui elle revient attendent. Vous pouvez la donner en avance, mais pas en retard." },
+    eight: {
+      title: "Seulement aux huit catégories",
+      body: "La zakat ne peut aller qu’aux huit catégories de personnes nommées par le Coran : les pauvres, les nécessiteux, ceux qui la collectent, ceux dont on gagne les cœurs, l’affranchissement des captifs, les endettés, la cause d’Allah, et le voyageur en détresse.",
+      check: "Un doute sur une personne ? Vérifiez sur {link}",
+    },
+    law: {
+      title: "Là où la loi a son mot à dire",
+      places: [
+        { name: "Malaisie", text: "La zakat versée à l’organisme de zakat de votre État (Lembaga Zakat Selangor, PPZ-MAIWP et les autres) est déduite de votre impôt sur le revenu, jusqu’à concurrence de l’impôt dû. Donnée ailleurs, vous perdez cette déduction." },
+        { name: "Indonésie", text: "BAZNAS et les organismes de zakat agréés (LAZ) collectent la zakat sur le revenu à 2,5 % par mois. C’est en donnant par leur intermédiaire qu’elle est déclarée." },
+        { name: "Pakistan", text: "Ce que votre banque prélève le 1er Ramadan est une zakat déjà donnée sur cet argent : déduisez-le de ce que vous devez, et donnez le reste vous-même." },
+        { name: "Canada", text: "Seuls les organismes de bienfaisance enregistrés peuvent vous remettre un reçu fiscal, et un don destiné à une famille précise ne peut généralement pas donner lieu à un reçu. Donner directement à une personne reste de la zakat, sans reçu." },
+      ],
+    },
+    next: { who: "Vérifier une personne avant de donner", sadaqah: "La charité sans argent" },
+    faq: [
+      { q: "Dois-je dire à la personne que c’est de la zakat ?", a: "Non. Tant qu’elle fait partie de ceux qui peuvent la recevoir, vous pouvez simplement la donner. Beaucoup de savants préfèrent ne pas le dire, pour préserver sa dignité." },
+      { q: "Puis-je donner toute ma zakat à une seule personne ?", a: "Les écoles hanafite, malikite et hanbalite le permettent, tant qu’elle peut la recevoir, et beaucoup préfèrent donner assez pour vraiment relever une famille plutôt qu’un peu à beaucoup. L’école chafiite demande qu’elle soit répartie entre les catégories que l’on trouve." },
+      { q: "Puis-je la verser en avance ?", a: "Oui, la plupart des savants permettent de la verser avant votre jour de zakat, par exemple pour aider maintenant quelqu’un dans le besoin. La verser en retard, une fois due, n’est pas permis sans raison." },
+    ],
+  },
   nisabPage: {
     indexMetaTitle: "Le nisab aujourd’hui : nisab de l’or et de l’argent dans votre monnaie",
     indexMetaDescription:

@@ -7,6 +7,8 @@ import { FaqList } from "@/components/public/LandingView";
 import { faqJsonLd, type Faq } from "@/lib/faq";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { SITE_NAME, siteUrl } from "@/lib/site";
+import { LOCALE_INFO, isLocalizedPath, languageAlternates, localePath, type Locale } from "@/i18n/config";
+import { messagesFor } from "@/i18n/messages";
 
 export interface ToolPageCopy {
   path: string;
@@ -30,15 +32,19 @@ export interface ToolPageCopy {
   next?: { href: string; label: string; icon: string }[];
 }
 
-export function toolMetadata(copy: ToolPageCopy): Metadata {
+/** A page in every language names the others; one in English only does not. */
+export function toolMetadata(copy: ToolPageCopy, locale: Locale = "en"): Metadata {
+  const url = localePath(locale, copy.path);
+  const translated = isLocalizedPath(copy.path);
   return {
     title: copy.metaTitle,
     description: copy.metaDescription,
-    alternates: { canonical: copy.path },
+    alternates: translated ? { canonical: url, languages: languageAlternates(copy.path) } : { canonical: url },
     openGraph: {
       title: copy.metaTitle,
       description: copy.metaDescription,
-      url: copy.path,
+      url,
+      ...(translated ? { locale: LOCALE_INFO[locale].og } : {}),
     },
     twitter: { title: copy.metaTitle, description: copy.metaDescription },
   };
@@ -53,16 +59,20 @@ export default function ToolPage({
   copy,
   children,
   after,
+  locale = "en",
 }: {
   copy: ToolPageCopy;
   children: React.ReactNode;
   /** Shown after the FAQ, before the other tools (e.g. related guides). */
   after?: React.ReactNode;
+  /** The page's language; most tools are in English only so far. */
+  locale?: Locale;
 }) {
-  const url = new URL(copy.path, siteUrl()).toString();
+  const { common } = messagesFor(locale);
+  const url = new URL(localePath(locale, copy.path), siteUrl()).toString();
   return (
     <div className="min-h-screen">
-      <SiteHeader />
+      <SiteHeader locale={locale} />
       <main className="mx-auto max-w-3xl px-5 pb-16 pt-6 md:px-10">
         <header className="max-w-2xl">
           <p className="eyebrow">{copy.eyebrow}</p>
@@ -76,7 +86,7 @@ export default function ToolPage({
 
         <div className="mt-10">{children}</div>
 
-        {copy.next?.length ? <NextSteps steps={copy.next} /> : null}
+        {copy.next?.length ? <NextSteps steps={copy.next} title={common.whatNext} /> : null}
 
         {copy.kind === "guide" ? (
           <div className="mt-16 space-y-10 print:hidden">
@@ -108,14 +118,14 @@ export default function ToolPage({
 
         <section className="mt-12 print:hidden" aria-labelledby="faq-title">
           <h2 id="faq-title" className="font-serif text-3xl text-ink">
-            Questions
+            {common.questions}
           </h2>
           <FaqList items={copy.faq} />
         </section>
 
         {after}
       </main>
-      <SiteFooter />
+      <SiteFooter locale={locale} path={isLocalizedPath(copy.path) ? copy.path : "/"} />
       <JsonLd data={faqJsonLd(copy.faq)} />
       <JsonLd
         data={
@@ -126,7 +136,7 @@ export default function ToolPage({
                 headline: copy.title,
                 description: copy.metaDescription,
                 url,
-                inLanguage: "en",
+                inLanguage: locale,
                 dateModified: copy.updated,
                 publisher: { "@type": "Organization", name: SITE_NAME },
               }
@@ -135,7 +145,7 @@ export default function ToolPage({
                 "@type": "WebApplication",
                 name: copy.appName,
                 url,
-                inLanguage: "en",
+                inLanguage: locale,
                 applicationCategory: "FinanceApplication",
                 operatingSystem: "Any",
                 offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -148,11 +158,17 @@ export default function ToolPage({
 }
 
 /** "What next?": the obvious next pages, as big picture buttons. */
-export function NextSteps({ steps }: { steps: { href: string; label: string; icon: string }[] }) {
+export function NextSteps({
+  steps,
+  title = "What next?",
+}: {
+  steps: { href: string; label: string; icon: string }[];
+  title?: string;
+}) {
   return (
     <nav className="mt-10 print:hidden" aria-labelledby="next-steps">
       <h2 id="next-steps" className="font-serif text-2xl text-ink">
-        What next?
+        {title}
       </h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {steps.map((step) => {
@@ -170,7 +186,7 @@ export function NextSteps({ steps }: { steps: { href: string; label: string; ico
                   {Icon ? <Icon className="h-6 w-6" /> : null}
                 </span>
                 <span className="flex-1 text-base font-medium text-ink">{step.label}</span>
-                <span className="text-xl text-pine transition group-hover:translate-x-1" aria-hidden>
+                <span className="text-xl text-pine transition group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden>
                   →
                 </span>
               </Link>

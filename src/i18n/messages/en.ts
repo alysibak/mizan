@@ -45,6 +45,9 @@ const en = {
     /** Offered, in this language, to visitors whose browser prefers it. */
     readHere: "Read this page in English",
     notNow: "Not now",
+    /** A free tool's questions and what to do next, under the tool. */
+    questions: "Questions",
+    whatNext: "What next?",
     /** Reminders that pop up on the phone, with a calendar file where they cannot. */
     reminders: {
       on: "Reminder is on",
@@ -1563,6 +1566,64 @@ const en = {
     },
   },
 
+  /** Where to give zakat (/give): who first, six questions for a charity, give quietly and soon. */
+  give: {
+    nav: "Where to give, and which charity",
+    metaTitle: "Where to give your zakat: who first, and how to choose a charity",
+    metaDescription: "Relatives in need first, then neighbours, your town, and where need is greater. Six questions to ask a charity before you give it your zakat, and why to give quietly and soon. With the evidence.",
+    appName: "Mizan where-to-give guide",
+    eyebrow: "Giving well",
+    title: "Where to give your zakat",
+    lede: "You have worked out what you owe. Now: who should it go to first, how to choose a charity, and how to give it.",
+    /** The calculator's link here, once zakat is due. */
+    fromCalc: "Where to give it, and how to choose a charity",
+    near: {
+      title: "Who first: start close, then go outwards",
+      lede: "Not your parents, children, or wife: you already provide for them, so it must go to others.",
+      steps: [
+        { title: "Relatives in need", detail: "A brother, sister, aunt, cousin: twice the reward." },
+        { title: "Neighbours and people you know", detail: "Someone whose need you have seen." },
+        { title: "People in your own town", detail: "Through your mosque or a local charity." },
+        { title: "Where the need is greater", detail: "Famine, war, or disaster elsewhere." },
+      ],
+    },
+    charity: {
+      title: "Six questions to ask a charity",
+      lede: "A good charity is glad to answer. Tick each one it answers clearly.",
+      questions: [
+        "Do you keep zakat apart from other donations?",
+        "Does zakat go only to the eight kinds of people the Quran names?",
+        "How soon is it given out? (Within weeks, not years.)",
+        "Do you take running costs from zakat, and how much?",
+        "Are you registered, and are your accounts public?",
+        "Can you tell me where my zakat went?",
+      ],
+      allGood: "Good answers to all six: you can give with confidence.",
+      count: "{ticked} of {total} answered well. Tick each one the charity answers clearly.",
+    },
+    quietly: { title: "Give it quietly", body: "Hiding your charity is better than showing it, and reminding someone of what you gave cancels its reward. Give in a way that keeps their dignity." },
+    soon: { title: "Give it soon", body: "Once zakat is due, do not hold on to it: the people it belongs to are waiting. You may give it early, but not late." },
+    eight: {
+      title: "Only to the eight",
+      body: "Zakat may go only to the eight kinds of people the Quran names: the poor, the needy, those who collect it, those whose hearts are being won, freeing captives, people in debt, in the way of Allah, and the stranded traveller.",
+      check: "Check a person you are unsure about on {link}",
+    },
+    law: {
+      title: "Where the law has a say",
+      places: [
+        { name: "Malaysia", text: "Zakat paid to your state’s zakat body (Lembaga Zakat Selangor, PPZ-MAIWP and the others) is rebated against your income tax, up to the tax you owe. Given anywhere else, you lose the rebate." },
+        { name: "Indonesia", text: "BAZNAS and the licensed zakat bodies (LAZ) collect zakat on income at 2.5% a month. Giving through them is how it is reported." },
+        { name: "Pakistan", text: "What your bank deducts on 1 Ramadan is zakat already given on that money: take it off what you owe, and give the rest yourself." },
+        { name: "Canada", text: "Only registered charities can give you a tax receipt, and a gift directed to a named family generally cannot be receipted. Giving to a person directly is still zakat, without a receipt." },
+      ],
+    },
+    next: { who: "Check a person before giving", sadaqah: "Charity without money" },
+    faq: [
+      { q: "Do I have to tell the person it is zakat?", a: "No. As long as they are someone who may receive it, you can simply give it. Many scholars prefer not to say, to spare their dignity." },
+      { q: "Can I give all my zakat to one person?", a: "The Hanafi, Maliki, and Hanbali schools allow it, as long as they may receive it, and many prefer giving enough to truly lift one family over a little to many. The Shafi‘i school asks that it be shared among the groups that can be found." },
+      { q: "Can I pay it early?", a: "Yes, most scholars allow paying before your zakat day, for example to help someone in need now. Paying late, once it is due, is not allowed without a reason." },
+    ],
+  },
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

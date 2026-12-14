@@ -7,7 +7,6 @@ export const ENGLISH_TOOL_PATHS = [
   "/ramadan",
   "/fasts",
   "/debts",
-  "/give",
   "/interest",
   "/sadaqah",
   "/quiz",

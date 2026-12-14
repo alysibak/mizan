@@ -38,6 +38,8 @@ const tr: Messages = {
     language: "Dil",
     readHere: "Bu sayfayı Türkçe okuyun",
     notNow: "Şimdi değil",
+    questions: "Sorular",
+    whatNext: "Sırada ne var?",
     reminders: {
       on: "Hatırlatıcı açık",
       phoneDay: "Telefonunuz size {date} tarihinde hatırlatacak.",
@@ -1449,6 +1451,62 @@ const tr: Messages = {
     },
   },
 
+  give: {
+    nav: "Nereye verilir, hangi kuruma",
+    metaTitle: "Zekâtınızı nereye vermelisiniz: önce kime ve bir kurum nasıl seçilir",
+    metaDescription: "Önce ihtiyaç sahibi akrabalar, sonra komşular, kendi şehriniz ve ihtiyacın daha büyük olduğu yerler. Zekâtınızı bir kuruma vermeden önce soracağınız altı soru ve neden gizlice, geciktirmeden verilmesi gerektiği. Delilleriyle.",
+    appName: "Mizan: zekât nereye verilir rehberi",
+    eyebrow: "Güzelce vermek",
+    title: "Zekâtınızı nereye vermelisiniz",
+    lede: "Ne kadar vereceğinizi hesapladınız. Şimdi: önce kime vereceğiniz, bir kurumu nasıl seçeceğiniz ve nasıl vereceğiniz.",
+    fromCalc: "Nereye verilir ve bir kurum nasıl seçilir",
+    near: {
+      title: "Önce kime: yakından başlayın, sonra uzağa",
+      lede: "Anne babanıza, çocuklarınıza veya hanımınıza değil: onların geçimini zaten siz sağlıyorsunuz, bu yüzden zekât başkalarına gitmeli.",
+      steps: [
+        { title: "İhtiyaç sahibi akrabalar", detail: "Kardeş, hala, teyze, kuzen: iki kat sevap." },
+        { title: "Komşular ve tanıdıklar", detail: "İhtiyacını kendi gözünüzle gördüğünüz biri." },
+        { title: "Kendi şehrinizdeki insanlar", detail: "Caminiz ya da yerel bir kurum aracılığıyla." },
+        { title: "İhtiyacın daha büyük olduğu yerler", detail: "Başka yerlerde kıtlık, savaş ya da afet." },
+      ],
+    },
+    charity: {
+      title: "Bir kuruma soracağınız altı soru",
+      lede: "İyi bir kurum memnuniyetle cevap verir. Açıkça cevapladığı her soruyu işaretleyin.",
+      questions: [
+        "Zekâtı diğer bağışlardan ayrı tutuyor musunuz?",
+        "Zekât yalnızca Kur'an'ın saydığı sekiz sınıfa mı gidiyor?",
+        "Ne kadar sürede dağıtılıyor? (Yıllar içinde değil, haftalar içinde.)",
+        "İşletme giderlerini zekâttan karşılıyor musunuz, ne kadar?",
+        "Resmî olarak kayıtlı mısınız, hesaplarınız kamuya açık mı?",
+        "Zekâtımın nereye gittiğini bana söyleyebilir misiniz?",
+      ],
+      allGood: "Altısına da iyi cevap: gönül rahatlığıyla verebilirsiniz.",
+      count: "{total} sorudan {ticked} tanesi iyi cevaplandı. Kurumun açıkça cevapladığı her soruyu işaretleyin.",
+    },
+    quietly: { title: "Gizlice verin", body: "Sadakayı gizlemek göstermekten daha hayırlıdır, verdiğini başa kakmak ise sevabını yok eder. Alanın onurunu koruyacak şekilde verin." },
+    soon: { title: "Geciktirmeden verin", body: "Zekât farz olunca onu bekletmeyin: hak sahipleri bekliyor. Erken verilebilir, ama geç verilmez." },
+    eight: {
+      title: "Yalnızca sekiz sınıfa",
+      body: "Zekât yalnızca Kur'an'ın saydığı sekiz sınıf insana verilebilir: fakirler, düşkünler, zekât toplayan görevliler, kalpleri İslam'a ısındırılacak olanlar, esirlerin özgürlüğü, borçlular, Allah yolunda olanlar ve yolda kalmışlar.",
+      check: "Emin olmadığınız biri mi var? {link} sayfasından bakın",
+    },
+    law: {
+      title: "Yasanın da söz sahibi olduğu yerler",
+      places: [
+        { name: "Malezya", text: "Eyaletinizin zekât kurumuna (Lembaga Zakat Selangor, PPZ-MAIWP ve diğerleri) ödenen zekât, ödeyeceğiniz vergi kadarına kadar gelir vergisinden düşülür. Başka bir yere verirseniz bu indirimi kaybedersiniz." },
+        { name: "Endonezya", text: "BAZNAS ve lisanslı zekât kurumları (LAZ) gelirden ayda %2,5 zekât toplar. Onlar aracılığıyla vermek, zekâtın kayda geçme yoludur." },
+        { name: "Pakistan", text: "Bankanızın 1 Ramazan'da kestiği tutar, o paranın zaten ödenmiş zekâtıdır: bunu borcunuzdan düşün, kalanını kendiniz verin." },
+        { name: "Kanada", text: "Vergi makbuzunu yalnızca kayıtlı hayır kurumları verebilir ve belirli bir aileye yönlendirilen bağış için genellikle makbuz verilemez. Doğrudan birine vermek de zekâttır, sadece makbuzsuz." },
+      ],
+    },
+    next: { who: "Vermeden önce birini kontrol edin", sadaqah: "Parasız sadaka" },
+    faq: [
+      { q: "Alan kişiye bunun zekât olduğunu söylemem gerekir mi?", a: "Hayır. Zekât alabilecek biri olduğu sürece vermeniz yeterlidir. Pek çok âlim, onurunu korumak için söylememeyi tercih eder." },
+      { q: "Zekâtımın tamamını tek bir kişiye verebilir miyim?", a: "Hanefî, Mâlikî ve Hanbelî mezhepleri, zekât alabilecek biri olduğu sürece buna izin verir; pek çokları da birçok kişiye azar azar vermek yerine bir aileyi gerçekten ayağa kaldıracak kadar vermeyi tercih eder. Şâfiî mezhebi ise bulunan sınıflar arasında paylaştırılmasını ister." },
+      { q: "Erken ödeyebilir miyim?", a: "Evet, âlimlerin çoğu zekât gününüzden önce ödemeye izin verir; örneğin şu an ihtiyacı olan birine yardım etmek için. Farz olduktan sonra mazeretsiz geciktirmek ise caiz değildir." },
+    ],
+  },
   nisabPage: {
     indexMetaTitle: "Bugünkü nisap: para biriminizde altın ve gümüş nisabı",
     indexMetaDescription:

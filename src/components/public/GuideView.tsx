@@ -72,6 +72,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
               body: all.phone.benefits.join(" · "),
               reminders: all.common.reminders,
               my: all.my.fromGuide,
+              give: all.my.give.where,
             }}
             neighbours={locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on"}
             locale={locale}

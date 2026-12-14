@@ -38,6 +38,8 @@ const ms: Messages = {
     language: "Bahasa",
     readHere: "Baca halaman ini dalam Bahasa Melayu",
     notNow: "Bukan sekarang",
+    questions: "Soalan",
+    whatNext: "Seterusnya?",
     reminders: {
       on: "Peringatan dihidupkan",
       phoneDay: "Telefon anda akan mengingatkan anda pada {date}.",
@@ -1448,6 +1450,62 @@ const ms: Messages = {
     },
   },
 
+  give: {
+    nav: "Ke mana hendak diberi dan badan mana",
+    metaTitle: "Ke mana hendak memberi zakat anda: siapa dahulu dan cara memilih badan kebajikan",
+    metaDescription: "Saudara-mara yang memerlukan dahulu, kemudian jiran, bandar anda, dan tempat yang lebih memerlukan. Enam soalan untuk badan kebajikan sebelum anda memberi zakat, dan mengapa memberi secara diam-diam dan segera. Bersama dalilnya.",
+    appName: "Panduan Mizan: ke mana memberi zakat",
+    eyebrow: "Memberi dengan baik",
+    title: "Ke mana hendak memberi zakat anda",
+    lede: "Anda sudah mengira zakat anda. Sekarang: kepada siapa dahulu, cara memilih badan kebajikan, dan cara memberinya.",
+    fromCalc: "Ke mana hendak memberinya dan cara memilih badan kebajikan",
+    near: {
+      title: "Siapa dahulu: mulakan yang dekat, kemudian lebih jauh",
+      lede: "Bukan ibu bapa, anak, atau isteri anda: mereka sudah di bawah tanggungan anda, jadi zakat mesti untuk orang lain.",
+      steps: [
+        { title: "Saudara-mara yang memerlukan", detail: "Abang, kakak, makcik, sepupu: pahala berganda." },
+        { title: "Jiran dan orang yang anda kenali", detail: "Seseorang yang anda sendiri lihat keperluannya." },
+        { title: "Orang di bandar anda sendiri", detail: "Melalui masjid anda atau badan kebajikan tempatan." },
+        { title: "Tempat yang lebih memerlukan", detail: "Kebuluran, perang, atau bencana di tempat lain." },
+      ],
+    },
+    charity: {
+      title: "Enam soalan untuk badan kebajikan",
+      lede: "Badan kebajikan yang baik gembira menjawab. Tandakan setiap soalan yang dijawabnya dengan jelas.",
+      questions: [
+        "Adakah zakat diasingkan daripada derma lain?",
+        "Adakah zakat hanya diberi kepada lapan golongan yang disebut dalam al-Quran?",
+        "Berapa cepat ia diagihkan? (Dalam beberapa minggu, bukan bertahun-tahun.)",
+        "Adakah kos pengurusan diambil daripada zakat, dan berapa banyak?",
+        "Adakah anda berdaftar, dan adakah akaun anda terbuka kepada umum?",
+        "Bolehkah anda beritahu ke mana zakat saya pergi?",
+      ],
+      allGood: "Jawapan yang baik untuk keenam-enamnya: anda boleh memberi dengan yakin.",
+      count: "{ticked} daripada {total} dijawab dengan baik. Tandakan setiap soalan yang dijawab badan itu dengan jelas.",
+    },
+    quietly: { title: "Berilah secara diam-diam", body: "Menyembunyikan sedekah lebih baik daripada menunjukkannya, dan mengungkit pemberian menghapuskan pahalanya. Berilah dengan cara yang menjaga maruah penerimanya." },
+    soon: { title: "Berilah segera", body: "Apabila zakat sudah wajib, jangan ditahan: orang yang berhak sedang menunggu. Boleh dibayar lebih awal, tetapi bukan lewat." },
+    eight: {
+      title: "Hanya kepada lapan golongan",
+      body: "Zakat hanya boleh diberi kepada lapan golongan yang disebut dalam al-Quran: fakir, miskin, amil, muallaf, hamba yang hendak dimerdekakan, orang yang berhutang, fisabilillah, dan ibnu sabil.",
+      check: "Tidak pasti tentang seseorang? Semak di {link}",
+    },
+    law: {
+      title: "Apabila undang-undang turut berperanan",
+      places: [
+        { name: "Malaysia", text: "Zakat yang dibayar kepada badan zakat negeri anda (Lembaga Zakat Selangor, PPZ-MAIWP dan lain-lain) diberi rebat cukai pendapatan, sehingga jumlah cukai yang perlu anda bayar. Jika diberi di tempat lain, anda hilang rebat itu." },
+        { name: "Indonesia", text: "BAZNAS dan badan zakat berlesen (LAZ) memungut zakat pendapatan 2.5% sebulan. Memberi melalui mereka ialah cara ia direkodkan." },
+        { name: "Pakistan", text: "Apa yang dipotong bank anda pada 1 Ramadan ialah zakat yang sudah dibayar atas wang itu: tolakkan daripada zakat anda, dan bayar bakinya sendiri." },
+        { name: "Kanada", text: "Hanya badan kebajikan berdaftar boleh memberi resit cukai, dan sumbangan yang ditujukan kepada keluarga tertentu biasanya tidak boleh diberi resit. Memberi terus kepada seseorang tetap zakat, cuma tanpa resit." },
+      ],
+    },
+    next: { who: "Semak seseorang sebelum memberi", sadaqah: "Sedekah tanpa wang" },
+    faq: [
+      { q: "Perlukah saya beritahu penerima bahawa ini zakat?", a: "Tidak. Selagi dia layak menerimanya, anda boleh terus memberi. Ramai ulama lebih suka tidak memberitahu, untuk menjaga maruahnya." },
+      { q: "Bolehkah saya beri semua zakat saya kepada seorang sahaja?", a: "Mazhab Hanafi, Maliki dan Hanbali membenarkannya, selagi dia layak menerima, dan ramai lebih suka memberi secukupnya untuk benar-benar mengangkat satu keluarga daripada sedikit-sedikit kepada ramai. Mazhab Syafi'i meminta ia dibahagikan antara golongan yang ada." },
+      { q: "Bolehkah saya membayarnya lebih awal?", a: "Ya, kebanyakan ulama membenarkan bayaran sebelum hari zakat anda, contohnya untuk membantu orang yang memerlukan sekarang. Melewatkannya selepas wajib tidak dibenarkan tanpa sebab." },
+    ],
+  },
   nisabPage: {
     indexMetaTitle: "Nisab hari ini: nisab emas dan perak dalam mata wang anda",
     indexMetaDescription:

@@ -120,6 +120,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   takes the place of "Sign in", which is then in the Menu, after the tools,
   with "Make an account" (`useKeptOnPhone`, the Menu's `account`). Signed in, a
   phone shows "My account" alone. A test checks the row in all eight.
+- Where to give it (`/give`) is in all eight languages (`messages.give`,
+  `GiveView`). `ToolPage` takes a `locale`; the evidence under each part
+  stays in English and says so. The calculator's and the guide's answers
+  link to it in every language, and so does the Menu.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -243,7 +247,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    lines (`common.reminders`), the microphone's (`common.voice`), the home
    page's "Watch how it works" lines (`landing.watch`), My zakat
    (`messages.my`: its counted lines, calendar notes and the move-phone
-   steps), the signed-in
+   steps), where to give it (`messages.give`), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language), and the number
@@ -257,8 +261,12 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
-   My zakat, are English only; footer links say so in each language, and the
-   Menu lists them on English pages only.
+   My zakat and where to give it, are English only; footer links say so in
+   each language, and the Menu lists them on English pages only. To
+   translate one, give its words a section in `src/i18n/messages`, pass
+   `locale` to `ToolPage` (as `GiveView` does), add its path to
+   `isLocalizedPath` and the sitemap's list, take it out of
+   `ENGLISH_TOOL_PATHS`, and add `src/app/[locale]/<tool>/page.tsx`.
    So are the account lines, the mosque kit, `/independence` and `/donate`.
 3. **Every year.** The local notes carry yearly figures: Pakistan's bank
    deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and

@@ -77,20 +77,23 @@ export default function ZakatCalculator({
   explain = null,
   locale = "en",
   myLink,
+  giveLink,
 }: {
   m: CalcMessages;
   explain?: Explanations | null;
   locale?: Locale;
   /** The link to My zakat once zakat is due. */
   myLink?: string;
+  /** The link to where to give it, once zakat is due. */
+  giveLink?: string;
 }) {
-  const empty = <Calculator key="server" initial={emptyDraft()} live={false} m={m} locale={locale} myLink={myLink} />;
+  const empty = <Calculator key="server" initial={emptyDraft()} live={false} m={m} locale={locale} myLink={myLink} giveLink={giveLink} />;
   // Reading the query string opts out of static rendering below this
   // boundary, so the server still sends the empty calculator.
   return (
     <ExplainContext.Provider value={explain}>
       <Suspense fallback={empty}>
-        <LiveCalculator m={m} locale={locale} empty={empty} myLink={myLink} />
+        <LiveCalculator m={m} locale={locale} empty={empty} myLink={myLink} giveLink={giveLink} />
       </Suspense>
     </ExplainContext.Provider>
   );
@@ -101,11 +104,14 @@ function LiveCalculator({
   locale,
   empty,
   myLink,
+  giveLink,
 }: {
   m: CalcMessages;
   locale: Locale;
   empty: ReactNode;
   myLink?: string;
+  /** The link to where to give it, once zakat is due. */
+  giveLink?: string;
 }) {
   const hydrated = useHydrated();
   // A link may name the currency (?currency=PKR), as the nisab pages do.
@@ -131,7 +137,7 @@ function LiveCalculator({
       live
       m={m}
       locale={locale}
-      myLink={myLink}
+      myLink={myLink} giveLink={giveLink}
     />
   );
 }
@@ -165,12 +171,15 @@ function Calculator({
   m,
   locale,
   myLink,
+  giveLink,
 }: {
   initial: CalcDraft;
   live: boolean;
   m: CalcMessages;
   locale: Locale;
   myLink?: string;
+  /** The link to where to give it, once zakat is due. */
+  giveLink?: string;
 }) {
   const intl = LOCALE_INFO[locale].intl;
   const explain = useContext(ExplainContext);
@@ -697,10 +706,9 @@ function Calculator({
                       {myLink} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
                     </Link>
                   ) : null}
-                  {/* The giving guide is in English only so far. */}
-                  {locale === "en" ? (
-                    <Link href="/give" className="text-sm font-medium text-pine hover:underline">
-                      Where to give it, and how to choose a charity →
+                  {giveLink ? (
+                    <Link href={localePath(locale, "/give")} className="text-sm font-medium text-pine hover:underline">
+                      {giveLink} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
                     </Link>
                   ) : null}
                 </div>

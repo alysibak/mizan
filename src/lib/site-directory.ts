@@ -57,7 +57,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
       items: [
         ...only(neighbours ? [{ href: "/neighbours", label: "Help a family near you", icon: "neighbours" }] : []),
         { href: to("/who-can-receive"), label: choose.who, icon: "who" },
-        ...only([{ href: "/give", label: "Where to give, and which charity", icon: "give" }]),
+        { href: to("/give"), label: all.give.nav, icon: "give" },
         { href: to("/zakat-al-fitr"), label: choose.fitr, icon: "fitr" },
         ...only([
           { href: "/ramadan", label: "Ramadan: the last ten nights", icon: "ramadan" },

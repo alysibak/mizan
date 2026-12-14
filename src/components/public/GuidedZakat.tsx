@@ -151,6 +151,8 @@ export interface PhoneLabels {
   reminders: Messages["common"]["reminders"];
   /** The link to My zakat, for those not signed in. */
   my: string;
+  /** The link to where to give it. */
+  give: string;
 }
 
 /**
@@ -1639,23 +1641,21 @@ function Result({
               <IconHeart className="h-5 w-5" />
               {m.result.who}
             </Link>
-            {/* The giving guide and needs near you are in English only so far. */}
-            {locale === "en" ? (
-              <ul>
+            <ul>
+              <li>
+                <Link href={localePath(locale, "/give")} className={link}>
+                  {phone.give} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
+                </Link>
+              </li>
+              {/* Needs near you are in English only so far. */}
+              {neighbours ? (
                 <li>
-                  <Link href="/give" className={link}>
-                    Where to give it →
+                  <Link href="/neighbours?zakat=1" className={link}>
+                    Give it to a family near you →
                   </Link>
                 </li>
-                {neighbours ? (
-                  <li>
-                    <Link href="/neighbours?zakat=1" className={link}>
-                      Give it to a family near you →
-                    </Link>
-                  </li>
-                ) : null}
-              </ul>
-            ) : null}
+              ) : null}
+            </ul>
             <GivenTracker
               id="guide-given"
               due={result.zakatDue}

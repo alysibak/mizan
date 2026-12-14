@@ -75,6 +75,18 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the giving guide's lists whole in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).give;
+      // One picture for each step outwards, and the title says six questions.
+      expect(m.near.steps, locale).toHaveLength(4);
+      expect(m.charity.questions, locale).toHaveLength(6);
+      expect(m.law.places, locale).toHaveLength(en.give.law.places.length);
+      expect(m.faq, locale).toHaveLength(en.give.faq.length);
+      expect(m.eight.check, locale).toContain("{link}");
+    }
+  });
+
   it("gives My zakat's code the same English words it falls back to", () => {
     expect(en.my.months).toEqual(HIJRI_MONTHS);
     expect(en.my.todo).toEqual(TODO_WORDS);
@@ -114,7 +126,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

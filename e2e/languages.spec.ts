@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { expectNoHorizontalScroll, expectUniqueIds, watchConsole } from "./helpers";
+import { expectNoHorizontalScroll, expectUniqueIds, untilInteractive, watchConsole } from "./helpers";
 
 const PRICES = {
   currency: "SAR",
@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -170,4 +170,21 @@ test("Bengali readers get the beginner's pages in Bengali, with gold in bhori", 
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await page.goto("/bn/worksheet");
   await expect(page.getByRole("article")).toContainText("1 ভরি = 11.66 গ্রাম।");
+});
+
+test("where to give it is in Urdu, from the calculator's answer, and the six questions tick off", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  await page.goto("/ur/calculator");
+  await untilInteractive(page, "#calc-currency");
+  await page.selectOption("#calc-currency", "SAR");
+  await page.fill("#calc-cash", "40000");
+  await page.getByRole("link", { name: "یہ کہاں دیں، اور ادارہ کیسے چنیں" }).click();
+  await page.waitForURL("**/ur/give");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("اپنی زکوٰۃ کہاں دیں");
+  const questions = page.getByRole("checkbox");
+  await expect(questions).toHaveCount(6);
+  await expect(page.getByText("6 میں سے 0 کے اچھے جواب ملے۔", { exact: false })).toBeVisible();
+  for (const question of await questions.all()) await question.check();
+  await expect(page.getByText("چھ کے چھ سوالوں کے اچھے جواب: آپ اطمینان سے دے سکتے ہیں۔")).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });

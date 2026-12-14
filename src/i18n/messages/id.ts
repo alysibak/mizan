@@ -38,6 +38,8 @@ const id: Messages = {
     language: "Bahasa",
     readHere: "Baca halaman ini dalam Bahasa Indonesia",
     notNow: "Nanti saja",
+    questions: "Pertanyaan",
+    whatNext: "Selanjutnya?",
     reminders: {
       on: "Pengingat aktif",
       phoneDay: "Ponsel Anda akan mengingatkan pada {date}.",
@@ -1448,6 +1450,62 @@ const id: Messages = {
     },
   },
 
+  give: {
+    nav: "Ke mana menyalurkan dan lembaga mana",
+    metaTitle: "Ke mana menyalurkan zakat Anda: siapa dulu dan cara memilih lembaga",
+    metaDescription: "Kerabat yang membutuhkan lebih dulu, lalu tetangga, kota Anda, dan tempat yang kebutuhannya lebih besar. Enam pertanyaan untuk lembaga sebelum Anda menyerahkan zakat, dan mengapa memberi diam-diam dan segera. Dengan dalilnya.",
+    appName: "Panduan Mizan: ke mana menyalurkan zakat",
+    eyebrow: "Memberi dengan baik",
+    title: "Ke mana menyalurkan zakat Anda",
+    lede: "Anda sudah menghitung zakat Anda. Sekarang: kepada siapa dulu, cara memilih lembaga, dan cara menyerahkannya.",
+    fromCalc: "Ke mana menyalurkannya dan cara memilih lembaga",
+    near: {
+      title: "Siapa dulu: mulai dari yang dekat, lalu meluas",
+      lede: "Bukan orang tua, anak, atau istri Anda: mereka sudah Anda nafkahi, jadi zakat harus untuk orang lain.",
+      steps: [
+        { title: "Kerabat yang membutuhkan", detail: "Saudara, saudari, bibi, sepupu: pahalanya dua kali lipat." },
+        { title: "Tetangga dan orang yang Anda kenal", detail: "Seseorang yang kebutuhannya Anda lihat sendiri." },
+        { title: "Orang di kota Anda sendiri", detail: "Melalui masjid Anda atau lembaga setempat." },
+        { title: "Tempat yang kebutuhannya lebih besar", detail: "Kelaparan, perang, atau bencana di tempat lain." },
+      ],
+    },
+    charity: {
+      title: "Enam pertanyaan untuk lembaga zakat",
+      lede: "Lembaga yang baik senang menjawab. Centang setiap pertanyaan yang dijawabnya dengan jelas.",
+      questions: [
+        "Apakah zakat dipisahkan dari donasi lain?",
+        "Apakah zakat hanya disalurkan kepada delapan golongan yang disebut Al-Qur'an?",
+        "Seberapa cepat disalurkan? (Dalam hitungan minggu, bukan tahun.)",
+        "Apakah biaya operasional diambil dari zakat, dan berapa banyak?",
+        "Apakah lembaga Anda terdaftar, dan apakah laporan keuangannya terbuka?",
+        "Bisakah Anda memberi tahu ke mana zakat saya disalurkan?",
+      ],
+      allGood: "Jawaban yang baik untuk keenamnya: Anda bisa memberi dengan tenang.",
+      count: "{ticked} dari {total} dijawab dengan baik. Centang setiap pertanyaan yang dijawab lembaga dengan jelas.",
+    },
+    quietly: { title: "Berikan diam-diam", body: "Menyembunyikan sedekah lebih baik daripada menampakkannya, dan mengungkit-ungkit pemberian menghapus pahalanya. Berikan dengan cara yang menjaga martabat penerimanya." },
+    soon: { title: "Berikan segera", body: "Begitu zakat wajib, jangan ditahan: orang-orang yang berhak sedang menunggu. Boleh dibayar lebih awal, tetapi tidak boleh terlambat." },
+    eight: {
+      title: "Hanya untuk delapan golongan",
+      body: "Zakat hanya boleh diberikan kepada delapan golongan yang disebut Al-Qur'an: fakir, miskin, amil zakat, mualaf yang dilunakkan hatinya, memerdekakan budak, orang yang berutang, fi sabilillah, dan ibnu sabil.",
+      check: "Ragu tentang seseorang? Periksa di {link}",
+    },
+    law: {
+      title: "Jika hukum ikut mengatur",
+      places: [
+        { name: "Malaysia", text: "Zakat yang dibayar kepada badan zakat negeri Anda (Lembaga Zakat Selangor, PPZ-MAIWP, dan lainnya) mengurangi pajak penghasilan Anda, hingga sebesar pajak terutang. Jika diberikan di tempat lain, potongan itu hilang." },
+        { name: "Indonesia", text: "BAZNAS dan lembaga amil zakat berizin (LAZ) memungut zakat penghasilan 2,5% sebulan. Menyalurkan lewat mereka adalah cara zakat itu tercatat." },
+        { name: "Pakistan", text: "Potongan bank Anda pada 1 Ramadan adalah zakat yang sudah dibayarkan atas uang itu: kurangi dari zakat yang Anda tanggung, dan bayarkan sisanya sendiri." },
+        { name: "Kanada", text: "Hanya lembaga amal terdaftar yang dapat memberi tanda terima pajak, dan sumbangan yang ditujukan untuk keluarga tertentu umumnya tidak bisa diberi tanda terima. Memberi langsung kepada seseorang tetap zakat, hanya tanpa tanda terima." },
+      ],
+    },
+    next: { who: "Periksa seseorang sebelum memberi", sadaqah: "Sedekah tanpa uang" },
+    faq: [
+      { q: "Haruskah saya memberi tahu penerima bahwa ini zakat?", a: "Tidak. Selama ia termasuk yang berhak menerima, cukup berikan saja. Banyak ulama lebih suka tidak memberitahukannya, demi menjaga martabatnya." },
+      { q: "Bolehkah seluruh zakat saya diberikan kepada satu orang?", a: "Mazhab Hanafi, Maliki, dan Hanbali membolehkannya, selama ia berhak menerima, dan banyak yang lebih suka memberi cukup untuk benar-benar mengangkat satu keluarga daripada sedikit-sedikit kepada banyak orang. Mazhab Syafi'i meminta agar dibagi kepada golongan-golongan yang ada." },
+      { q: "Bolehkah saya membayarnya lebih awal?", a: "Ya, sebagian besar ulama membolehkan membayar sebelum hari zakat Anda, misalnya untuk menolong orang yang membutuhkan sekarang. Menunda setelah wajib tidak dibolehkan tanpa alasan." },
+    ],
+  },
   nisabPage: {
     indexMetaTitle: "Nisab hari ini: nisab emas dan perak dalam mata uang Anda",
     indexMetaDescription:
