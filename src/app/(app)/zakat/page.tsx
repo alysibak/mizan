@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
-import { categoryMeta } from "@/lib/categories";
+import { accountText } from "@/lib/account-locale";
 import { formatMoney, formatPercent } from "@/lib/money";
-import { nisabWeightLabel } from "@/lib/nisab";
+import { TOLA_NISAB_TOLAS, gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
+import type { DuePhase } from "@/lib/giving-window";
+import { fmt, localePath } from "@/i18n/config";
+import type { AppMessages } from "@/i18n/app/en";
+import { categoryWords, plural, withParts } from "@/i18n/app/formats";
 import EstimateBanner from "@/components/EstimateBanner";
 import CycleActions from "@/components/CycleActions";
-import { duePhaseLabel } from "@/lib/giving-window";
 
 function Row({
   label,
@@ -22,7 +25,7 @@ function Row({
   return (
   <div className="flex items-baseline justify-between gap-4 py-2.5">
     <div>
-      <p className="text-sm text-ink">{label}</p>
+      <p className="text-sm text-ink" dir="auto">{label}</p>
       {sub && <p className="text-xs text-sage">{sub}</p>}
     </div>
     <p
@@ -43,6 +46,20 @@ function Row({
 );
 }
 
+/** The nisab weight in the account's words: "85 g", or "7.5 tola, 87.48 g" for rupees and taka. */
+function nisabWeight(t: AppMessages, metal: "gold" | "silver", currency: string, intl: string): string {
+  const grams = gramsText(nisabGrams(currency)[metal], intl);
+  return usesTolaNisab(currency)
+    ? fmt(t.zakat.tolas, { tolas: gramsText(TOLA_NISAB_TOLAS[metal], intl), grams })
+    : fmt(t.zakat.grams, { grams });
+}
+
+/** Where the year stands, as a sentence (duePhaseLabel's words, in the account's language). */
+function phaseSentence(t: AppMessages, phase: DuePhase, hasZakatDay: boolean): string {
+  if (phase === "indicative") return hasZakatDay ? t.zakat.phase.notYet : t.zakat.phase.noDay;
+  return t.zakat.phase[phase];
+}
+
 export default async function ZakatPage() {
   const user = (await getCurrentUser())!;
   const {
@@ -55,76 +72,83 @@ export default async function ZakatPage() {
     latestFreeze,
     frozenThisCycle,
   } = await loadReckoning(user.id);
+  const { locale, t, intl } = await accountText(settings.locale);
+  const z = t.zakat;
   const c = settings.currency;
+  const money = (amount: number) => formatMoney(amount, c, intl);
+  const standard = settings.nisabStandard === "silver" ? "silver" : "gold";
+  const intro = z.intro[`${standard}${settings.calendarBasis === "solar" ? "Solar" : "Lunar"}`];
+  // The method page is English; other languages get the translated page of sources.
+  const methodHref = locale === "en" ? "/method" : localePath(locale, "/sources");
 
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-3xl text-ink">How your zakat is worked out</h1>
+        <h1 className="font-serif text-3xl text-ink">{z.title}</h1>
         <p className="mt-2 text-sm text-sage">
-          The minimum (nisab) is set by {settings.nisabStandard}, and the year is
-          counted by the {settings.calendarBasis === "solar" ? "solar" : "lunar"} calendar. You can change
-          both in{" "}
-          <Link href="/settings#how-counted" className="text-pine hover:underline">
-            Settings
-          </Link>
-          .
+          {withParts(intro, {
+            settings: (
+              <Link href="/settings#how-counted" className="text-pine hover:underline">
+                {t.nav.settings}
+              </Link>
+            ),
+          })}
         </p>
       </header>
 
       {assetRows.length === 0 ? (
         <div className="card border-dashed p-6 text-center">
-          <p className="text-sm text-sage">Add what you own first, and the working shows here.</p>
+          <p className="text-sm text-sage">{z.emptyBody}</p>
           <Link href="/assets" className="btn-primary mt-3">
-            Add what I own
+            {z.emptyButton}
           </Link>
         </div>
       ) : (
         <>
           {/* Asset lines */}
           <section className="card p-5">
-            <h2 className="font-serif text-lg text-ink">1. What counts for zakat</h2>
+            <h2 className="font-serif text-lg text-ink">{z.step1}</h2>
             <div className="mt-2 divide-y divide-mist">
               {r.lines.map((line, i) => (
                 <Row
                   key={i}
                   label={line.label}
                   sub={
-                    categoryMeta(line.category).label +
+                    categoryWords(t, line.category).label +
                     (line.zakatablePortion < 1
-                      ? ` · ${formatPercent(line.zakatablePortion, 0)} of ${formatMoney(line.amount, c)}`
+                      ? ` · ${fmt(z.portionOf, {
+                          percent: formatPercent(line.zakatablePortion, 0, intl),
+                          amount: money(line.amount),
+                        })}`
                       : "")
                   }
-                  value={formatMoney(line.zakatableAmount, c)}
+                  value={money(line.zakatableAmount)}
                 />
               ))}
             </div>
             <div className="mt-2 border-t border-ink/10 pt-2">
-              <Row label="All that counts" value={formatMoney(r.grossZakatable, c)} />
+              <Row label={z.allCounts} value={money(r.grossZakatable)} />
             </div>
           </section>
 
           {/* Deductions and net */}
           <section className="card p-5">
-            <h2 className="font-serif text-lg text-ink">2. Take off debts you owe</h2>
+            <h2 className="font-serif text-lg text-ink">{z.step2}</h2>
             {r.deductibleLiabilities > 0 ? (
               <div className="mt-2 divide-y divide-mist">
                 <Row
-                  label="Debts taken off"
-                  value={"−" + formatMoney(r.deductibleLiabilities, c)}
+                  label={z.debtsTakenOff}
+                  value={"−" + money(r.deductibleLiabilities)}
                   accent="danger"
                 />
-                <Row
-                  label="What counts, after debts"
-                  value={formatMoney(r.netZakatable, c)}
-                />
+                <Row label={z.afterDebts} value={money(r.netZakatable)} />
               </div>
             ) : (
               // Nothing to take off: no line of zeros.
               <p className="mt-2 text-base text-sage">
-                None added, so nothing is taken off.{" "}
+                {z.noDebts}{" "}
                 <Link href="/assets#debts" className="text-pine underline underline-offset-2">
-                  Add a debt
+                  {z.addDebt}
                 </Link>
               </p>
             )}
@@ -132,19 +156,19 @@ export default async function ZakatPage() {
 
           {/* Nisab comparison */}
           <section className="card p-5">
-            <h2 className="font-serif text-lg text-ink">3. Is it more than the minimum (nisab)?</h2>
+            <h2 className="font-serif text-lg text-ink">{z.step3}</h2>
             <div className="mt-2 divide-y divide-mist">
               <Row
-                label={`Minimum by gold (${nisabWeightLabel("gold", c)})`}
-                value={formatMoney(r.goldNisab, c)}
+                label={fmt(z.byGold, { weight: nisabWeight(t, "gold", c, intl) })}
+                value={money(r.goldNisab)}
                 accent={settings.nisabStandard === "gold" ? "brass" : undefined}
-                sub={settings.nisabStandard === "gold" ? "The one you use" : undefined}
+                sub={settings.nisabStandard === "gold" ? z.theOneYouUse : undefined}
               />
               <Row
-                label={`Minimum by silver (${nisabWeightLabel("silver", c)})`}
-                value={formatMoney(r.silverNisab, c)}
+                label={fmt(z.bySilver, { weight: nisabWeight(t, "silver", c, intl) })}
+                value={money(r.silverNisab)}
                 accent={settings.nisabStandard === "silver" ? "brass" : undefined}
-                sub={settings.nisabStandard === "silver" ? "The one you use" : undefined}
+                sub={settings.nisabStandard === "silver" ? z.theOneYouUse : undefined}
               />
             </div>
           </section>
@@ -158,23 +182,22 @@ export default async function ZakatPage() {
           >
             {r.isDue ? (
               <>
-                <p className="eyebrow text-pine">
-                  {phase === "payable" ? "4. Zakat due" : "4. Your zakat, so far"}
-                </p>
-                <p className="mt-1 font-serif text-4xl text-pine nums">
-                  {formatMoney(r.zakatDue, c)}
-                </p>
+                <p className="eyebrow text-pine">{phase === "payable" ? z.due : z.soFar}</p>
+                <p className="mt-1 font-serif text-4xl text-pine nums">{money(r.zakatDue)}</p>
                 <p className="mt-2 text-sm text-sage">
-                  {formatMoney(r.netZakatable, c)} ×{" "}
-                  {formatPercent(r.rate, r.basis === "solar" ? 3 : 1)} (
-                  {r.basis === "solar" ? "solar" : "lunar"} year).{" "}
-                  {duePhaseLabel(phase, Boolean(settings.hawlStartDate))}.
-                  {phase === "indicative" && hawl
-                    ? ` Your zakat day is ${hawl.remainingDays} days away.`
-                    : ""}
-                  {phase === "payable" && outstanding > 0
-                    ? ` ${formatMoney(outstanding, c)} still to give this year.`
-                    : ""}
+                  {[
+                    fmt(z.formula[r.basis === "solar" ? "solar" : "lunar"], {
+                      net: money(r.netZakatable),
+                      rate: formatPercent(r.rate, r.basis === "solar" ? 3 : 1, intl),
+                    }),
+                    phaseSentence(t, phase, Boolean(settings.hawlStartDate)),
+                    phase === "indicative" && hawl ? plural(z.daysAway, hawl.remainingDays, intl) : null,
+                    phase === "payable" && outstanding > 0
+                      ? fmt(z.stillToGive, { amount: money(outstanding) })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                 </p>
                 <CycleActions
                   currency={c}
@@ -186,26 +209,23 @@ export default async function ZakatPage() {
               </>
             ) : (
               <>
-                <p className="eyebrow text-sage">No zakat due</p>
-                <p className="mt-1 font-serif text-2xl text-ink">
-                  Below the minimum (nisab)
-                </p>
+                <p className="eyebrow text-sage">{z.noneDue}</p>
+                <p className="mt-1 font-serif text-2xl text-ink">{z.belowTitle}</p>
                 <p className="mt-2 text-sm text-sage">
-                  What counts is{" "}
-                  {formatMoney(Math.abs(r.marginToNisab), c)} short of the
-                  minimum by {settings.nisabStandard}.
+                  {fmt(z.short[standard], { amount: money(Math.abs(r.marginToNisab)) })}
                 </p>
               </>
             )}
           </section>
 
           <p className="text-xs leading-relaxed text-sage">
-            This is an estimate to help you plan. Rulings differ on long-term
-            investments, retirement funds, and debt.{" "}
-            <Link href="/method" className="text-pine hover:underline">
-              How it works
-            </Link>
-            . For your specific situation, consult a qualified scholar.
+            {withParts(z.estimate, {
+              link: (
+                <Link href={methodHref} className="text-pine hover:underline">
+                  {z.methodLink}
+                </Link>
+              ),
+            })}
           </p>
         </>
       )}

@@ -1,3 +1,4 @@
+import { Fragment, createElement, type ReactNode } from "react";
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
 import type { CategoryKey } from "@/lib/categories";
 import type { Madhhab } from "@/lib/madhhab";
@@ -38,4 +39,16 @@ export function categoryWords(
     label: t.assets.categories[k],
     note: k === "jewellery" ? t.assets.jewellery[madhhab] : t.assets.notes[k],
   };
+}
+
+/**
+ * A line with links or emphasis inside it: each `{name}` in the template is
+ * replaced by the node given for it, so each language keeps its own order.
+ * For server pages and client components alike.
+ */
+export function withParts(template: string, parts: Record<string, ReactNode>): ReactNode {
+  return template.split(/(\{\w+\})/).map((piece, i) => {
+    const name = /^\{(\w+)\}$/.exec(piece)?.[1];
+    return createElement(Fragment, { key: i }, name && name in parts ? parts[name] : piece);
+  });
 }

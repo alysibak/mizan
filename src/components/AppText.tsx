@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment, createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import appEn, { type AppMessages } from "@/i18n/app/en";
-import { appFormats, plural } from "@/i18n/app/formats";
+import { appFormats, plural, withParts } from "@/i18n/app/formats";
 import { setErrorWords } from "@/lib/client-fetch";
 
 interface AppTextValue {
@@ -36,19 +36,8 @@ export function useAppText(): AppTextValue {
   return useContext(AppTextContext);
 }
 
-/**
- * A line with links or emphasis inside it: each `{name}` in the template is
- * replaced by the node given for it, so each language keeps its own order.
- */
-export function withParts(template: string, parts: Record<string, ReactNode>): ReactNode {
-  return template.split(/(\{\w+\})/).map((piece, i) => {
-    const name = /^\{(\w+)\}$/.exec(piece)?.[1];
-    return <Fragment key={i}>{name && name in parts ? parts[name] : piece}</Fragment>;
-  });
-}
-
-/** For client components; server pages import it from `@/i18n/app/formats`. */
-export { plural };
+/** For client components; server pages import these from `@/i18n/app/formats`. */
+export { plural, withParts };
 
 /**
  * A part of the account not translated yet: English, laid out left to right,

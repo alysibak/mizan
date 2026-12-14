@@ -539,6 +539,61 @@ const app = {
     },
   },
 
+  /** Zakat: how the zakat is worked out, step by step. */
+  zakat: {
+    title: "How your zakat is worked out",
+    /** {settings} is a link to Settings. One line for each way of counting. */
+    intro: {
+      goldLunar: "The minimum (nisab) is set by gold, and the year is counted by the lunar calendar. You can change both in {settings}.",
+      goldSolar: "The minimum (nisab) is set by gold, and the year is counted by the solar calendar. You can change both in {settings}.",
+      silverLunar: "The minimum (nisab) is set by silver, and the year is counted by the lunar calendar. You can change both in {settings}.",
+      silverSolar: "The minimum (nisab) is set by silver, and the year is counted by the solar calendar. You can change both in {settings}.",
+    },
+    emptyBody: "Add what you own first, and the working shows here.",
+    emptyButton: "Add what I own",
+    step1: "1. What counts for zakat",
+    portionOf: "{percent} of {amount}",
+    allCounts: "All that counts",
+    step2: "2. Take off debts you owe",
+    debtsTakenOff: "Debts taken off",
+    afterDebts: "What counts, after debts",
+    noDebts: "None added, so nothing is taken off.",
+    addDebt: "Add a debt",
+    step3: "3. Is it more than the minimum (nisab)?",
+    byGold: "Minimum by gold ({weight})",
+    bySilver: "Minimum by silver ({weight})",
+    grams: "{grams} g",
+    /** Where nisab is reckoned by the tola (rupees and taka). */
+    tolas: "{tolas} tola, {grams} g",
+    theOneYouUse: "The one you use",
+    due: "4. Zakat due",
+    soFar: "4. Your zakat, so far",
+    /** The working: what counts × the rate. */
+    formula: {
+      lunar: "{net} × {rate} (lunar year).",
+      solar: "{net} × {rate} (solar year).",
+    },
+    phase: {
+      unverified: "Check today’s gold and silver prices first.",
+      below_nisab: "Below the minimum (nisab).",
+      payable: "Due now.",
+      noDay: "An estimate: set your zakat day to know when it is due.",
+      notYet: "An estimate: not due until your zakat day.",
+    },
+    daysAway: { one: "Your zakat day is {count} day away.", other: "Your zakat day is {count} days away." } as Plural,
+    stillToGive: "{amount} still to give this year.",
+    noneDue: "No zakat due",
+    belowTitle: "Below the minimum (nisab)",
+    short: {
+      gold: "What counts is {amount} short of the minimum by gold.",
+      silver: "What counts is {amount} short of the minimum by silver.",
+    },
+    /** {link} is methodLink, a link. */
+    estimate: "This is an estimate to help you plan. Rulings differ on long-term investments, retirement funds, and debt. {link}. For your specific situation, consult a qualified scholar.",
+    /** In English this opens How it works (/method). The other languages open the translated Where this comes from page (/sources), so name that page. */
+    methodLink: "How it works",
+  },
+
   /** The months of the Islamic year, as they are said in this language. */
   hijriMonths: [
     "Muharram",

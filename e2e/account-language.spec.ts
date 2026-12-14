@@ -112,6 +112,13 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.getByText(ur.common.englishOnly)).toBeVisible();
   await expect(page.locator(".in-english").first()).toHaveAttribute("dir", "ltr");
 
+  // How the zakat is worked out, in Urdu: with nothing added, the first step.
+  await page.goto("/zakat");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.zakat.title);
+  await expect(page.getByRole("link", { name: ur.zakat.emptyButton })).toHaveAttribute("href", "/assets");
+  await expect(page.locator('a[href="/settings#how-counted"]')).toHaveText(ur.nav.settings);
+  await expect(page.locator(".in-english")).toHaveCount(0);
+
   // Settings: the language, found by its own name, changed with one tap.
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.settings.title);
