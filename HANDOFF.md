@@ -119,8 +119,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - `src/lib/api.ts` guards every route: `signedInUser`, `writableUser` (refuses
   the demo), `confirmPassword` (shares the sign-in lockout), `overRowLimit`,
   `readJson` (size-capped). The proxy refuses oversized bodies.
-- Migrations through 0012 (one-time tokens, email and reminder columns,
-  two-step sign-in).
+- Migrations through 0018: one-time tokens, email and reminder columns and
+  two-step sign-in (to 0012), then phone moves, Google sign-in, tester
+  feedback, Neighbours, phone reminders (0017) and the account's language
+  (0018).
 - Seven languages on the public pages (`src/i18n`): the message files are
   typed against English, and a unit test checks placeholders and gaps. Pages
   under `[locale]` and `nisab/[currency]` use `dynamicParams = false`;
