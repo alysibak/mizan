@@ -22,7 +22,7 @@ const MORE = [
 ];
 
 /** The tiles whose pages read in every language. */
-const TRANSLATED = ["fitr", "missed", "who", "ask"] as const;
+const TRANSLATED = ["fitr", "missed", "who", "fasts", "ask"] as const;
 
 /**
  * Signed in, the rest of Mizan is still here: what the phone's tools are

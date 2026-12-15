@@ -169,6 +169,8 @@ export function weeklyCalendar(opts: {
   days: string[];
   summary: string;
   description: string;
+  /** The alarm the evening before, in the page's language. */
+  alarm?: string;
   uid: string;
   now?: Date;
 }): string {
@@ -190,7 +192,7 @@ export function weeklyCalendar(opts: {
     "TRANSP:TRANSPARENT",
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${icsText(`Tomorrow: ${opts.summary}`)}`,
+    `DESCRIPTION:${icsText(opts.alarm ?? `Tomorrow: ${opts.summary}`)}`,
     // The evening before: time to eat suhoor and make the intention.
     "TRIGGER:-PT4H",
     "END:VALARM",

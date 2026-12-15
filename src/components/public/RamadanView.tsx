@@ -3,26 +3,12 @@ import Link from "next/link";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import TenNightsPlanner from "@/components/public/TenNightsPlanner";
 import EvidenceFor from "@/components/public/Evidence";
-import ToolPage, { toolMetadata, type ToolPageCopy } from "@/components/public/ToolPage";
+import ToolPage, { LinkedText, toolMetadata, type ToolPageCopy } from "@/components/public/ToolPage";
 import { IconBowl, IconCoins, IconYear } from "@/components/icons";
 import { localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
 
 const PATH = "/ramadan";
-
-/** A paragraph with one link in it, where its words have {link}. */
-function withLink(text: string, href: string, label: string) {
-  const [before, after = ""] = text.split("{link}");
-  return (
-    <p>
-      {before}
-      <Link href={href} className="text-pine hover:underline">
-        {label}
-      </Link>
-      {after}
-    </p>
-  );
-}
 
 /** The page's words, folded sections and questions, in one language. */
 function ramadanCopy(locale: Locale): ToolPageCopy {
@@ -38,16 +24,15 @@ function ramadanCopy(locale: Locale): ToolPageCopy {
     title: m.title,
     lede: m.lede,
     sections: [
-      { heading: m.zakat.title, body: withLink(m.zakat.body, to("/guide"), m.zakat.link) },
+      { heading: m.zakat.title, body: <LinkedText text={m.zakat.body} href={to("/guide")} label={m.zakat.link} /> },
       { heading: m.nights.title, body: <p>{m.nights.body}</p> },
-      { heading: m.fitr.title, body: withLink(m.fitr.body, to("/zakat-al-fitr"), m.fitr.link) },
+      { heading: m.fitr.title, body: <LinkedText text={m.fitr.body} href={to("/zakat-al-fitr")} label={m.fitr.link} /> },
       { heading: m.planOnly.title, body: <p>{m.planOnly.body}</p> },
     ],
     next: [
       { href: to("/guide"), label: m.steps.zakat, icon: "guide" },
       { href: to("/zakat-al-fitr"), label: m.steps.fitr, icon: "fitr" },
-      // Missed fasts are in English only so far.
-      { href: "/fasts", label: m.fasts + all.common.inEnglish, icon: "fasts" },
+      { href: to("/fasts"), label: m.fasts, icon: "fasts" },
     ],
     faq: m.faq,
   };

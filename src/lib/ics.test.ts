@@ -98,6 +98,22 @@ describe("weeklyCalendar", () => {
     expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=20270207");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261022");
     expect(ics).toContain("TRIGGER:-PT4H");
+    expect(ics).toContain("DESCRIPTION:Tomorrow: Make up a fast");
     expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT")).toHaveLength(1);
+  });
+
+  it("says the alarm in the page's language when given it", async () => {
+    const { weeklyCalendar } = await import("./ics");
+    const ics = weeklyCalendar({
+      start: "2026-10-22",
+      until: "2027-02-07",
+      days: ["MO", "TH"],
+      summary: "Bir oruç kaza edin",
+      description: "Mizan'dan.",
+      alarm: "Yarın: Bir oruç kaza edin",
+      uid: "fasts",
+    });
+    expect(ics).toContain("DESCRIPTION:Yarın: Bir oruç kaza edin");
+    expect(ics).not.toContain("Tomorrow");
   });
 });

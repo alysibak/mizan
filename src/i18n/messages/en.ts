@@ -1678,6 +1678,83 @@ const en = {
       { q: "What if Ramadan has 29 days?", a: "Then there are nine nights from the 21st. The plan follows the Umm al-Qura calendar; if your local moon sighting moves Ramadan by a day, the nights move with it." },
     ],
   },
+  /** The missed fasts page (/fasts): why they were missed, a count to make up, fidya and kaffarah. */
+  fastsPage: {
+    /** In the Menu. */
+    nav: "Fasts I missed",
+    metaTitle: "Missed fasts: making them up, fidya and kaffarah",
+    metaDescription: "Missed Ramadan fasts? See what to do for your reason: make them up, pay fidya if you never can, or kaffarah for a fast broken on purpose. Count what is left, work out the amount, and get a reminder.",
+    appName: "Mizan missed fasts helper",
+    eyebrow: "Fasting",
+    title: "Fasts I missed",
+    lede: "Whatever the reason, it can be put right. Tap why you missed them, count what is left, and tick them off as you go.",
+    when: { title: "When to make them up", body: "Any day outside Ramadan and the two Eids, one day for each day missed. They do not have to be in a row. Try to finish before the next Ramadan; ‘A’ishah would make hers up in Sha‘ban. Mondays and Thursdays are good days: the Prophet ﷺ liked to fast them." },
+    /** {link} is `link`, a link to the missed years page. */
+    years: { title: "Years of missed fasts?", body: "Count your best estimate and start, a few each week. Allah does not ask more of a soul than it can bear. If you also left zakat for years, the {link} works out what is owed.", link: "catch-up page" },
+    next: { ramadan: "Get ready for Ramadan", my: "Keep track in My zakat" },
+    /** Over the evidence, which is in English. */
+    why: { title: "Why", makeUp: "Making them up", fidya: "Fidya", kaffarah: "Kaffarah", oath: "Broken oaths" },
+    faq: [
+      { q: "I delayed making them up until the next Ramadan came. What now?", a: "Make them up after this Ramadan. Most scholars (the Maliki, Shafi‘i and Hanbali schools) add a fidya for each day if the delay had no good reason; the Hanafi school asks only that you make them up." },
+      { q: "Can I pay fidya instead of making up fasts because fasting is hard for me?", a: "No. Fidya is only for someone who cannot fast now and is not expected to be able to, such as the very old or someone with a lasting illness. If you may be able to fast later, make the days up then." },
+      { q: "Who receives fidya and kaffarah?", a: "Poor and needy people, as food or its value. Many mosques and charities collect fidya in Ramadan and turn it into meals." },
+      { q: "I ate by mistake, having forgotten I was fasting.", a: "Your fast is still sound: carry on fasting. The Prophet ﷺ said, “Whoever forgets while fasting and eats or drinks, let him complete his fast, for it was Allah who fed him and gave him drink” (Bukhari and Muslim)." },
+    ],
+    /** Why they were missed, as buttons, and what follows from each. */
+    reasons: {
+      ill: { label: "I was ill or travelling", answer: "Make up each day you missed, one for one, before next Ramadan if you can. No money is due." },
+      period: { label: "My period, or after childbirth", answer: "Make up each day you missed. The prayers missed in those days are not made up." },
+      baby: { label: "I was pregnant or breastfeeding", answer: "Make up each day when you are able. Scholars differ on more: some add fidya for each day if you feared only for the baby. Ask a scholar you trust." },
+      old: { label: "I am too old or ill to ever fast", answer: "You do not make them up. Instead, feed one poor person for each day: this is fidya. Put the days under “Fidya” below." },
+      broke: { label: "I broke a fast on purpose", answer: "Make that day up, turn to Allah in repentance, and pay kaffarah: fast 60 days in a row. Only if you truly cannot, feed 60 poor people. Scholars differ on whether eating on purpose needs kaffarah or only intercourse does." },
+      oath: { label: "I swore an oath and broke it", answer: "Feed or clothe ten poor people. Only if you cannot, fast three days. Put it under “Broken oaths” below." },
+    },
+    helper: {
+      whyTitle: "Why did you miss them?",
+      makeUpTitle: "Fasts to make up",
+      howMany: "How many days did you miss?",
+      notSure: "Not sure? Count your best guess. Allah knows your effort.",
+      /** Shown together: “3 fasts left · 2 made up”. */
+      left: { one: "1 fast left", other: "{count} fasts left" } as Counted,
+      madeUp: { one: "1 made up", other: "{count} made up" } as Counted,
+      allDone: "All made up. May Allah accept them.",
+      madeOne: "I made up a fast",
+      undo: "Undo one",
+      remind: "Remind me on Mondays and Thursdays",
+      google: "Add Mondays and Thursdays to Google Calendar",
+      file: "Or download the calendar file",
+      eventTitle: "Make up a fast",
+      eventNote: "A day to make up one of the fasts you missed, from Mizan. Eat suhoor before dawn and make the intention. When you have fasted it, tap “I made up a fast” in Mizan.",
+      /** The alarm the evening before; {title} is eventTitle. */
+      eventAlarm: "Tomorrow: {title}",
+      foodTitle: "Giving instead",
+      foodLede: "Counted in meals: feeding one poor person for a day. Many mosques announce what that costs each Ramadan.",
+      currency: "Currency",
+      perDay: "Feeding one person for a day costs",
+      useFitr: "Use my Zakat al-Fitr amount ({amount})",
+      fidyaTitle: "Fidya",
+      fidyaDays: "Days you will never be able to fast",
+      fidyaTotal: { one: "Fidya: {amount} (1 meal)", other: "Fidya: {amount} ({count} meals)" } as Counted,
+      given: "I have given it",
+      kaffarahTitle: "Kaffarah for a fast broken on purpose",
+      kaffarahDays: "Ramadan fasts broken on purpose",
+      /** **…** is bold. {days} is “60 days” as the language says it; {each} is a number. */
+      kaffarahFast: "Fast **{days} in a row** ({each} for each).",
+      kaffarahFeed: "Only if you truly cannot: feed {people}.",
+      kaffarahFeedCost: "Only if you truly cannot: feed {people}, {amount}.",
+      done: "Done",
+      oathsTitle: "Broken oaths",
+      oaths: "Oaths you broke",
+      oathFeed: "Feed or clothe **{people}** ({each} for each).",
+      oathFeedCost: "Feed or clothe **{people}** ({each} for each): {amount}.",
+      oathFast: "Only if you cannot: fast {days} ({each} for each).",
+      /** {people} above: how many poor people to feed. */
+      people: { one: "1 poor person", other: "{count} poor people" } as Counted,
+      giveTo: "Give it to people in need, or to a mosque or charity that will feed them.",
+      whereToGive: "Where to give",
+      otherReasons: "Too old or ill to fast, broke a fast on purpose, or broke an oath? Tap that reason above and Mizan works out what to give.",
+    },
+  },
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

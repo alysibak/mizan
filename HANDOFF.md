@@ -127,8 +127,13 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - Ramadan giving (`/ramadan`) is in all eight languages too
   (`messages.ramadanPage`, `RamadanView`): the last-ten-nights plan, its
   calendar file and its Google Calendar note are in the page's language, and
-  the Ramadan countdown's "Plan your Ramadan giving" link stays in it. Only
-  its link to missed fasts is still English, and says so.
+  the Ramadan countdown's "Plan your Ramadan giving" link stays in it.
+- Missed fasts (`/fasts`) is in all eight languages (`messages.fastsPage`,
+  `FastsView`): the reasons and what follows from each, the count of days
+  made up, fidya, kaffarah and broken oaths, and the Monday and Thursday
+  reminder file (its alarm too, `weeklyCalendar`'s `alarm`). Bold parts of a
+  line are marked `**…**`. Signed in, its tile on Home shows in every
+  language (`EverythingElse`'s `TRANSLATED`).
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -253,7 +258,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    page's "Watch how it works" lines (`landing.watch`), My zakat
    (`messages.my`: its counted lines, calendar notes and the move-phone
    steps), where to give it (`messages.give`), Ramadan giving
-   (`messages.ramadanPage`, with the calendar notes), the signed-in
+   (`messages.ramadanPage`, with the calendar notes), missed fasts
+   (`messages.fastsPage`: fidya, kaffarah and oath wording above all), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language), and the number
@@ -267,7 +273,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
-   My zakat, where to give it and Ramadan giving, are English only; footer links say so in
+   My zakat, where to give it, Ramadan giving and missed fasts, are English only; footer links say so in
    each language, and the Menu lists them on English pages only. To
    translate one, give its words a section in `src/i18n/messages`, pass
    `locale` to `ToolPage` (as `GiveView` does), add its path to

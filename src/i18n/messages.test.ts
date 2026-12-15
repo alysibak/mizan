@@ -104,6 +104,33 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the missed fasts page's links and blanks in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).fastsPage;
+      expect(m.years.body, locale).toContain("{link}");
+      expect(m.faq, locale).toHaveLength(en.fastsPage.faq.length);
+      expect(Object.keys(m.reasons), locale).toEqual(Object.keys(en.fastsPage.reasons));
+      const h = m.helper;
+      expect(h.useFitr, locale).toContain("{amount}");
+      expect(h.eventAlarm, locale).toContain("{title}");
+      expect(h.fidyaTotal.other, locale).toContain("{amount}");
+      expect(h.fidyaTotal.other, locale).toContain("{count}");
+      for (const line of [h.kaffarahFast, h.oathFast]) {
+        expect(line, locale).toContain("{days}");
+        expect(line, locale).toContain("{each}");
+      }
+      for (const line of [h.kaffarahFeed, h.kaffarahFeedCost, h.oathFeed, h.oathFeedCost]) {
+        expect(line, locale).toContain("{people}");
+      }
+      for (const line of [h.kaffarahFeedCost, h.oathFeedCost]) expect(line, locale).toContain("{amount}");
+      for (const line of [h.oathFeed, h.oathFeedCost]) expect(line, locale).toContain("{each}");
+      // Bold marks come in pairs, so nothing is left half bold.
+      for (const line of [h.kaffarahFast, h.oathFeed, h.oathFeedCost]) {
+        expect(line.split("**").length % 2, locale).toBe(1);
+      }
+    }
+  });
+
   it("gives My zakat's code the same English words it falls back to", () => {
     expect(en.my.months).toEqual(HIJRI_MONTHS);
     expect(en.my.todo).toEqual(TODO_WORDS);
@@ -143,7 +170,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

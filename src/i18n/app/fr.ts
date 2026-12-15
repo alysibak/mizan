@@ -422,6 +422,7 @@ const app: AppMessages = {
       fitr: "Zakat al-Fitr",
       missed: "Les années non payées",
       who: "Qui peut recevoir la zakat",
+      fasts: "Mes jeûnes manqués",
       ask: "Poser une question",
     },
   },

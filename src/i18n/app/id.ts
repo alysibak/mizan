@@ -417,6 +417,7 @@ const app: AppMessages = {
       fitr: "Zakat fitrah",
       missed: "Tahun yang belum saya bayar",
       who: "Siapa yang berhak menerima zakat",
+      fasts: "Puasa yang saya tinggalkan",
       ask: "Ajukan pertanyaan",
     },
   },

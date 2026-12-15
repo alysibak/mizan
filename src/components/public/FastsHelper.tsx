@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import CalendarButton from "@/components/CalendarButton";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
@@ -22,48 +22,20 @@ import { ramadanStatus } from "@/lib/hijri";
 import { weeklyCalendar } from "@/lib/ics";
 import { addDays, type GoogleEvent } from "@/lib/google-calendar";
 import { formatMoney } from "@/lib/money";
+import { LOCALE_INFO, counted, daysText, fmt, localePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages/en";
 
-const INTL = "en-CA";
+/** Why a fast was missed, in the order the buttons show them. */
+const REASONS = ["ill", "period", "baby", "old", "broke", "oath"] as const;
 
-/** Why a fast was missed, and what follows from it. */
-const REASONS = [
-  {
-    key: "ill",
-    label: "I was ill or travelling",
-    answer: "Make up each day you missed, one for one, before next Ramadan if you can. No money is due.",
-  },
-  {
-    key: "period",
-    label: "My period, or after childbirth",
-    answer: "Make up each day you missed. The prayers missed in those days are not made up.",
-  },
-  {
-    key: "baby",
-    label: "I was pregnant or breastfeeding",
-    answer:
-      "Make up each day when you are able. Scholars differ on more: some add fidya for each day if you feared only for the baby. Ask a scholar you trust.",
-  },
-  {
-    key: "old",
-    label: "I am too old or ill to ever fast",
-    answer:
-      "You do not make them up. Instead, feed one poor person for each day: this is fidya. Put the days under “Fidya” below.",
-  },
-  {
-    key: "broke",
-    label: "I broke a fast on purpose",
-    answer:
-      "Make that day up, turn to Allah in repentance, and pay kaffarah: fast 60 days in a row. Only if you truly cannot, feed 60 poor people. Scholars differ on whether eating on purpose needs kaffarah or only intercourse does.",
-  },
-  {
-    key: "oath",
-    label: "I swore an oath and broke it",
-    answer: "Feed or clothe ten poor people. Only if you cannot, fast three days. Put it under “Broken oaths” below.",
-  },
-] as const;
-
-const MAKE_UP_NOTE =
-  "A day to make up one of the fasts you missed, from Mizan. Eat suhoor before dawn and make the intention. When you have fasted it, tap “I made up a fast” in Mizan.";
+/** Words with **…** in them, the starred part in bold. */
+function Bold({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>))}
+    </>
+  );
+}
 
 function download(name: string, body: string) {
   const url = URL.createObjectURL(new Blob([body], { type: "text/calendar;charset=utf-8" }));
@@ -120,17 +92,19 @@ function Done({ checked, onChange, label }: { checked: boolean; onChange: (v: bo
  * count of days made up, and fidya and kaffarah worked out from what feeding
  * one person costs. Kept on this phone; My zakat reminds until it is done.
  */
-export default function FastsHelper() {
+export default function FastsHelper({ locale, words }: { locale: Locale; words: Messages["fastsPage"] }) {
+  const w = words.helper;
+  const intl = LOCALE_INFO[locale].intl;
   const [currency, setCurrency] = useVisitorCurrency();
   const [kept, save] = useStoredState(FASTS_KEY, parseFasts);
   const fitr = parseFitr(useStoredValue(FITR_KEY));
-  const [reason, setReason] = useState<string | null>(null);
-  const money = (n: number) => formatMoney(n, currency, INTL);
+  const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null);
+  const money = (n: number) => formatMoney(n, currency, intl);
   const perDay = parseAmount(kept.perDay, ".");
   const owed = fastsOwed(kept, perDay);
   const total = count(kept.owed);
   const set = (patch: Partial<typeof kept>) => save({ ...kept, ...patch });
-  const chosen = REASONS.find((r) => r.key === reason);
+  const chosen = reason ? words.reasons[reason] : null;
   // Ask only for what the reason calls for, plus anything already kept: someone
   // who was ill for a week sees one box, not five.
   const showMakeUp = (reason !== "old" && reason !== "oath") || count(kept.owed) > 0;
@@ -155,8 +129,9 @@ export default function FastsHelper() {
         start,
         until,
         days: ["MO", "TH"],
-        summary: "Make up a fast",
-        description: MAKE_UP_NOTE,
+        summary: w.eventTitle,
+        description: w.eventNote,
+        alarm: fmt(w.eventAlarm, { title: w.eventTitle }),
         uid: "mizan-make-up-fasts",
       }),
     );
@@ -169,10 +144,10 @@ export default function FastsHelper() {
     let day = start;
     while (![1, 4].includes(new Date(`${day}T00:00:00Z`).getUTCDay())) day = addDays(day, 1);
     return {
-      title: "Make up a fast",
+      title: w.eventTitle,
       day,
       repeat: `FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=${until.replace(/-/g, "")}`,
-      details: `${MAKE_UP_NOTE} ${window.location.origin}/fasts`,
+      details: `${w.eventNote} ${window.location.origin}${localePath(locale, "/fasts")}`,
     };
   }
 
@@ -180,21 +155,21 @@ export default function FastsHelper() {
     <div className="space-y-6">
       <section className="card p-5 sm:p-6" aria-labelledby="why-title">
         <h2 id="why-title" className="font-serif text-2xl text-ink">
-          Why did you miss them?
+          {w.whyTitle}
         </h2>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {REASONS.map((r) => (
+          {REASONS.map((key) => (
             <button
-              key={r.key}
+              key={key}
               type="button"
-              aria-pressed={reason === r.key}
-              onClick={() => setReason(reason === r.key ? null : r.key)}
+              aria-pressed={reason === key}
+              onClick={() => setReason(reason === key ? null : key)}
               className={
                 "min-h-[52px] border px-4 py-3 text-start text-base font-medium transition " +
-                (reason === r.key ? "border-pine bg-pine text-surface" : "border-mist bg-surface text-ink hover:border-pine")
+                (reason === key ? "border-pine bg-pine text-surface" : "border-mist bg-surface text-ink hover:border-pine")
               }
             >
-              {r.label}
+              {words.reasons[key].label}
             </button>
           ))}
         </div>
@@ -208,11 +183,11 @@ export default function FastsHelper() {
       {showMakeUp ? (
         <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="make-up-title">
           <h2 id="make-up-title" className="font-serif text-2xl text-ink">
-            Fasts to make up
+            {w.makeUpTitle}
           </h2>
           <div className="sm:max-w-xs">
-            <DaysInput id="fasts-owed" label="How many days did you miss?" value={kept.owed} onChange={(v) => set({ owed: v })} />
-            <p className="mt-1 text-xs text-sage">Not sure? Count your best guess. Allah knows your effort.</p>
+            <DaysInput id="fasts-owed" label={w.howMany} value={kept.owed} onChange={(v) => set({ owed: v })} />
+            <p className="mt-1 text-xs text-sage">{w.notSure}</p>
           </div>
           {total > 0 ? (
             <div className="space-y-3 border-t border-mist pt-4">
@@ -221,27 +196,28 @@ export default function FastsHelper() {
               </div>
               <p className="text-lg font-medium text-ink nums" aria-live="polite">
                 {owed.left > 0
-                  ? `${owed.left} ${owed.left === 1 ? "fast" : "fasts"} left · ${Math.min(kept.madeUp, total)} made up`
-                  : "All made up. May Allah accept them."}
+                  ? `${counted(w.left, owed.left, intl)} · ${counted(w.madeUp, Math.min(kept.madeUp, total), intl)}`
+                  : w.allDone}
               </p>
               <div className="flex flex-wrap gap-3">
                 {owed.left > 0 ? (
                   <button type="button" className="btn-primary px-5 py-3 text-base" onClick={() => set({ madeUp: kept.madeUp + 1 })}>
-                    I made up a fast
+                    {w.madeOne}
                   </button>
                 ) : null}
                 {kept.madeUp > 0 ? (
                   <button type="button" className="btn-ghost px-4 py-3 text-base" onClick={() => set({ madeUp: kept.madeUp - 1 })}>
-                    Undo one
+                    {w.undo}
                   </button>
                 ) : null}
                 {owed.left > 0 ? (
                   <CalendarButton
                     className="btn-ghost px-5 py-3 text-base"
-                    label="Remind me on Mondays and Thursdays"
+                    label={w.remind}
                     onDownload={remind}
                     event={makeUpEvent}
-                    googleLabel="Add Mondays and Thursdays to Google Calendar"
+                    googleLabel={w.google}
+                    fileLabel={w.file}
                   />
                 ) : null}
               </div>
@@ -253,36 +229,34 @@ export default function FastsHelper() {
       {showFood ? (
         <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="food-title">
           <h2 id="food-title" className="font-serif text-2xl text-ink">
-            Giving instead
+            {w.foodTitle}
           </h2>
-          <p className="text-base text-sage">
-            Counted in meals: feeding one poor person for a day. Many mosques announce what that costs each Ramadan.
-          </p>
+          <p className="text-base text-sage">{w.foodLede}</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <CurrencySelect value={currency} onChange={setCurrency} label="Currency" />
+            <CurrencySelect value={currency} onChange={setCurrency} label={w.currency} locale={locale} />
             <MoneyInput
               id="fasts-per-day"
-              label="Feeding one person for a day costs"
+              label={w.perDay}
               currency={currency}
               value={kept.perDay}
               onChange={(v) => set({ perDay: v })}
-              intl={INTL}
+              intl={intl}
               decimal="."
             />
           </div>
           {!kept.perDay && fitr.perPerson ? (
             <button type="button" className="text-sm font-medium text-pine hover:underline" onClick={() => set({ perDay: fitr.perPerson })}>
-              Use my Zakat al-Fitr amount ({money(parseAmount(fitr.perPerson, "."))})
+              {fmt(w.useFitr, { amount: money(parseAmount(fitr.perPerson, ".")) })}
             </button>
           ) : null}
 
           {showFidya ? (
           <div className="space-y-3 border-t border-mist pt-4">
-            <h3 className="font-serif text-xl text-ink">Fidya</h3>
+            <h3 className="font-serif text-xl text-ink">{w.fidyaTitle}</h3>
             <div className="sm:max-w-xs">
               <DaysInput
                 id="fasts-fidya-days"
-                label="Days you will never be able to fast"
+                label={w.fidyaDays}
                 value={kept.fidyaDays}
                 onChange={(v) => set({ fidyaDays: v, fidyaGiven: false })}
               />
@@ -290,9 +264,9 @@ export default function FastsHelper() {
             {owed.fidya > 0 ? (
               <>
                 <p className="text-lg font-medium text-ink nums">
-                  Fidya: {money(owed.fidya)} ({count(kept.fidyaDays)} {count(kept.fidyaDays) === 1 ? "meal" : "meals"})
+                  {fmt(counted(w.fidyaTotal, count(kept.fidyaDays), intl), { amount: money(owed.fidya) })}
                 </p>
-                <Done checked={kept.fidyaGiven} onChange={(v) => set({ fidyaGiven: v })} label="I have given it" />
+                <Done checked={kept.fidyaGiven} onChange={(v) => set({ fidyaGiven: v })} label={w.given} />
               </>
             ) : null}
           </div>
@@ -301,11 +275,11 @@ export default function FastsHelper() {
 
           {showKaffarah ? (
           <div className="space-y-3 border-t border-mist pt-4">
-            <h3 className="font-serif text-xl text-ink">Kaffarah for a fast broken on purpose</h3>
+            <h3 className="font-serif text-xl text-ink">{w.kaffarahTitle}</h3>
             <div className="sm:max-w-xs">
               <DaysInput
                 id="fasts-kaffarah"
-                label="Ramadan fasts broken on purpose"
+                label={w.kaffarahDays}
                 value={kept.kaffarah}
                 onChange={(v) => set({ kaffarah: v, kaffarahDone: false })}
               />
@@ -313,11 +287,13 @@ export default function FastsHelper() {
             {owed.kaffarahDays > 0 ? (
               <>
                 <p className="text-base text-ink nums">
-                  Fast <strong>{owed.kaffarahDays} days in a row</strong> ({KAFFARAH_FAST_DAYS} for each). Only if you
-                  truly cannot: feed {count(kept.kaffarah) * KAFFARAH_PEOPLE} people
-                  {owed.kaffarahFood > 0 ? `, ${money(owed.kaffarahFood)}` : ""}.
+                  <Bold text={fmt(w.kaffarahFast, { days: daysText(owed.kaffarahDays, intl), each: KAFFARAH_FAST_DAYS })} />{" "}
+                  {fmt(owed.kaffarahFood > 0 ? w.kaffarahFeedCost : w.kaffarahFeed, {
+                    people: counted(w.people, count(kept.kaffarah) * KAFFARAH_PEOPLE, intl),
+                    amount: money(owed.kaffarahFood),
+                  })}
                 </p>
-                <Done checked={kept.kaffarahDone} onChange={(v) => set({ kaffarahDone: v })} label="Done" />
+                <Done checked={kept.kaffarahDone} onChange={(v) => set({ kaffarahDone: v })} label={w.done} />
               </>
             ) : null}
           </div>
@@ -326,34 +302,36 @@ export default function FastsHelper() {
 
           {showOaths ? (
           <div className="space-y-3 border-t border-mist pt-4">
-            <h3 className="font-serif text-xl text-ink">Broken oaths</h3>
+            <h3 className="font-serif text-xl text-ink">{w.oathsTitle}</h3>
             <div className="sm:max-w-xs">
-              <DaysInput id="fasts-oaths" label="Oaths you broke" value={kept.oaths} onChange={(v) => set({ oaths: v, oathsDone: false })} />
+              <DaysInput id="fasts-oaths" label={w.oaths} value={kept.oaths} onChange={(v) => set({ oaths: v, oathsDone: false })} />
             </div>
             {owed.oathDays > 0 ? (
               <>
                 <p className="text-base text-ink nums">
-                  Feed or clothe <strong>{count(kept.oaths) * OATH_PEOPLE} poor people</strong> ({OATH_PEOPLE} for each)
-                  {owed.oathFood > 0 ? `: ${money(owed.oathFood)}` : ""}. Only if you cannot: fast {owed.oathDays} days (
-                  {OATH_FAST_DAYS} for each).
+                  <Bold
+                    text={fmt(owed.oathFood > 0 ? w.oathFeedCost : w.oathFeed, {
+                      people: counted(w.people, count(kept.oaths) * OATH_PEOPLE, intl),
+                      each: OATH_PEOPLE,
+                      amount: money(owed.oathFood),
+                    })}
+                  />{" "}
+                  {fmt(w.oathFast, { days: daysText(owed.oathDays, intl), each: OATH_FAST_DAYS })}
                 </p>
-                <Done checked={kept.oathsDone} onChange={(v) => set({ oathsDone: v })} label="Done" />
+                <Done checked={kept.oathsDone} onChange={(v) => set({ oathsDone: v })} label={w.done} />
               </>
             ) : null}
           </div>
           ) : null}
           <p className="text-sm text-sage">
-            Give it to people in need, or to a mosque or charity that will feed them.{" "}
-            <Link href="/give" className="font-medium text-pine hover:underline">
-              Where to give
+            {w.giveTo}{" "}
+            <Link href={localePath(locale, "/give")} className="font-medium text-pine hover:underline">
+              {w.whereToGive}
             </Link>
           </p>
         </section>
       ) : (
-        <p className="text-sm text-sage">
-          Too old or ill to fast, broke a fast on purpose, or broke an oath? Tap that reason above and Mizan works out
-          what to give.
-        </p>
+        <p className="text-sm text-sage">{w.otherReasons}</p>
       )}
     </div>
   );

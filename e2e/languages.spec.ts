@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -211,7 +211,35 @@ test("the Ramadan page is in Arabic: the plan night by night, and its calendar f
   const ics = Buffer.concat(await (await file.createReadStream()).toArray()).toString("utf8");
   expect(ics).toContain("SUMMARY:ليلة 21 من رمضان: أعطِ");
   expect(ics).toContain("DESCRIPTION:خطتك للعشر الأواخر من ميزان.");
-  // The next steps stay in Arabic, apart from missed fasts, marked as English.
+  // The next steps stay in Arabic.
   await expect(page.getByRole("link", { name: "زكاة الفطر عن أهلي" }).last()).toHaveAttribute("href", "/ar/zakat-al-fitr");
-  await expect(page.getByRole("link", { name: "ما فاتني من الصيام العام الماضي (بالإنجليزية)" })).toHaveAttribute("href", "/fasts");
+  await expect(page.getByRole("link", { name: "ما فاتني من الصيام العام الماضي" })).toHaveAttribute("href", "/ar/fasts");
+});
+
+test("missed fasts are in Urdu: the count, the reminder file and the kaffarah", async ({ page }) => {
+  await page.goto("/ur/fasts");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("میرے چھوٹے ہوئے روزے");
+  await untilInteractive(page, "#fasts-owed");
+  await page.getByRole("button", { name: "میں بیمار تھا یا سفر میں تھا" }).click();
+  await expect(page.getByRole("status")).toContainText("ہر چھوٹے ہوئے دن کی قضا کریں");
+  await page.locator("#fasts-owed").fill("5");
+  await page.getByRole("button", { name: "میں نے ایک روزہ قضا کیا" }).click();
+  await page.getByRole("button", { name: "میں نے ایک روزہ قضا کیا" }).click();
+  await expect(page.getByText("3 روزے باقی · 2 قضا ہو گئے")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  // The reminder file speaks Urdu, alarm and all.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "پیر اور جمعرات کو یاد دلائیں" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("make-up-fasts.ics");
+  const ics = Buffer.concat(await (await file.createReadStream()).toArray()).toString("utf8");
+  expect(ics).toContain("SUMMARY:ایک قضا روزہ رکھیں");
+  expect(ics).toContain("DESCRIPTION:کل: ایک قضا روزہ رکھیں");
+  expect(ics).not.toContain("Tomorrow");
+  // Kaffarah: the days and the people counted the way Urdu says them.
+  await page.getByRole("button", { name: "میں نے جان بوجھ کر روزہ توڑا" }).click();
+  await page.locator("#fasts-kaffarah").fill("1");
+  await expect(page.getByText(/لگاتار 60 دن روزے رکھیں/)).toContainText("نہ رکھ سکیں: 60 مسکینوں کو کھانا کھلائیں");
+  await expect(page.getByRole("link", { name: "کہاں دیں" })).toHaveAttribute("href", "/ur/give");
 });

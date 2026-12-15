@@ -33,6 +33,20 @@ export interface ToolPageCopy {
 }
 
 /** A page in every language names the others; one in English only does not. */
+/** A paragraph with one link in it, where its words have {link}. */
+export function LinkedText({ text, href, label }: { text: string; href: string; label: string }) {
+  const [before, after = ""] = text.split("{link}");
+  return (
+    <p>
+      {before}
+      <Link href={href} className="text-pine hover:underline">
+        {label}
+      </Link>
+      {after}
+    </p>
+  );
+}
+
 export function toolMetadata(copy: ToolPageCopy, locale: Locale = "en"): Metadata {
   const url = localePath(locale, copy.path);
   const translated = isLocalizedPath(copy.path);

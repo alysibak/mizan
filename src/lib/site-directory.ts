@@ -60,9 +60,9 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
         { href: to("/give"), label: all.give.nav, icon: "give" },
         { href: to("/zakat-al-fitr"), label: choose.fitr, icon: "fitr" },
         { href: to("/ramadan"), label: all.ramadanPage.nav, icon: "ramadan" },
+        { href: to("/fasts"), label: all.fastsPage.nav, icon: "fasts" },
         ...only([
           { href: "/interest", label: "My bank paid me interest", icon: "interest" },
-          { href: "/fasts", label: "Fasts I missed", icon: "fasts" },
           { href: "/sadaqah", label: "Charity without money", icon: "sadaqah" },
         ]),
       ],
