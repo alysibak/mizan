@@ -22,6 +22,7 @@ import {
   IconJar,
   IconKey,
   IconLand,
+  IconMoon,
   IconOwed,
   IconQuestion,
   IconReceipt,
@@ -80,7 +81,9 @@ export const ANSWER_ICONS: Record<string, ComponentType<{ className?: string }>>
   missed: IconYear,
   fitr: IconBowl,
   word: IconBook,
-  // English pages found by the English search.
+  // The pages in every language, found by every search; and Ramadan's own picture.
+  ramadan: IconMoon,
+  // Pages found by the English search, and pictures shared with the translated pages.
   crops: IconWheat,
   livestock: IconGoat,
   household: IconUsers,

@@ -149,6 +149,12 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   counted is named with the calculator's words, as on My zakat, and nisab
   shows the tola where it is reckoned by the tola. The family page's link
   says it is in English until that page is translated.
+- "Ask a question" (`AskView`) searches, in every language, the questions
+  on the tool pages that are translated (where to give, Ramadan, missed
+  fasts, sadaqah, bank interest, the shop), each leading to its page. The
+  English search also has short answers for the pages still in English
+  (`src/content/english-answers.ts`). Add a page's `faq` to `tools` in
+  `answerGroups` when it is translated.
 - The guide's first question offers the rest of what someone may have (a
   shop, a farm, family, bank interest, missed years) in every language
   (`messages.guide.have.also`; the answer's links in `guide.result.also`).

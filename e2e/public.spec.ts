@@ -577,6 +577,12 @@ test("the answer search understands Urdu as people type it", async ({ page }) =>
   await page.goto("/ur/ask");
   await page.locator("#ask-q").fill("سونا");
   await expect(page.getByRole("main").locator("details").first().locator(":scope > summary")).toContainText("سون");
+
+  // The questions on pages now in Urdu are found too, each leading to its page.
+  await page.locator("#ask-q").fill("سود");
+  const interest = page.getByRole("main").locator("details", { hasText: "کیا میں سود بینک ہی میں چھوڑ سکتا ہوں؟" }).last();
+  await interest.locator(":scope > summary").click();
+  await expect(interest.getByRole("link", { name: "بینک نے مجھے سود دیا" })).toHaveAttribute("href", "/ur/interest");
 });
 
 

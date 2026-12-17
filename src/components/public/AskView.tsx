@@ -73,6 +73,23 @@ function answerGroups(locale: Locale): AnswerGroup[] {
       items: all.missed.faq.map((f, i) => ({ key: `missed-${i}`, label: f.q, answer: f.a, page: missed, icon: "missed" })),
     },
   ];
+  // The questions on the tool pages that are in every language, each leading to its page.
+  const tools = [
+    { key: "give", path: "/give", nav: all.give.nav, faq: all.give.faq, icon: "giveWhere" },
+    { key: "ramadan", path: "/ramadan", nav: all.ramadanPage.nav, faq: all.ramadanPage.faq, icon: "ramadan" },
+    { key: "fasts", path: "/fasts", nav: all.fastsPage.nav, faq: all.fastsPage.faq, icon: "missedFasts" },
+    { key: "sadaqah", path: "/sadaqah", nav: all.sadaqahPage.nav, faq: all.sadaqahPage.faq, icon: "sadaqah" },
+    { key: "interest", path: "/interest", nav: all.interestPage.nav, faq: all.interestPage.faq, icon: "interest" },
+    { key: "shop", path: "/shop", nav: all.shopPage.nav, faq: all.shopPage.faq, icon: "shopkeeper" },
+  ];
+  for (const tool of tools) {
+    const to = page(tool.path, tool.nav);
+    groups.push({
+      key: tool.key,
+      title: tool.nav,
+      items: tool.faq.map((f, i) => ({ key: `${tool.key}-${i}`, label: f.q, answer: f.a, page: to, icon: tool.icon })),
+    });
+  }
   // Pages in English only so far are found by the English search.
   if (locale === "en") {
     groups.push({
