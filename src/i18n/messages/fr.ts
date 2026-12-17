@@ -1852,6 +1852,50 @@ const fr: Messages = {
     },
   },
 
+  quizPage: {
+    nav: "La zakat en dix questions",
+    metaTitle: "Quiz sur la zakat : les bases en deux minutes",
+    metaDescription:
+      "Dix questions en images : payez-vous la zakat sur votre maison, votre or, votre épargne pour le hajj ? Votre zakat peut-elle aller à vos parents, à votre frère, à une personne endettée ? Touchez oui ou non et voyez pourquoi.",
+    appName: "Quiz Mizan sur la zakat",
+    eyebrow: "Apprendre en jouant",
+    title: "La zakat en dix questions",
+    lede: "Regardez l’image, touchez Oui ou Non, et voyez tout de suite pourquoi. Cela prend deux minutes.",
+    source: { title: "D’où viennent les réponses", body: "Chaque réponse est celle de « {applies} » et de « {who} », avec le Coran et les hadiths derrière elle, à un geste de là. Là où les savants divergent, le quiz ne demande que ce sur quoi la plupart s’accordent." },
+    next: "Savoir si je dois payer",
+    faq: [
+      {
+        q: "Mon score est-il enregistré ?",
+        a: "Non. Rien n’est enregistré ni envoyé. Jouez autant que vous voulez.",
+      },
+    ],
+    ask: { q: "Apprendre vite les bases de la zakat", a: "Dix questions en images, chacune avec sa réponse et la raison, tout de suite. Cela prend deux minutes." },
+    game: {
+      applies: "La zakat est-elle due sur…",
+      who: "Puis-je donner ma zakat à…",
+      missedApplies: "{label} : la zakat est-elle due ?",
+      missedWho: "Puis-je donner ma zakat à {label} ?",
+      question: "Question {n} sur {total}",
+      yes: "Oui",
+      no: "Non",
+      right: "Juste",
+      notQuite: "Pas tout à fait",
+      next: "Suivant",
+      seeScore: "Voir mon score",
+      yourScore: "Votre score",
+      score: "{score} sur {total}",
+      praise: {
+        all: "Tout juste. Vous connaissez bien le sujet.",
+        most: "Très bien. Relisez la ou les deux questions manquées, et c’est acquis.",
+        half: "Un bon début. Les réponses ci-dessous expliquent le reste.",
+        start: "Tout le monde commence quelque part. Lisez les réponses ci-dessous, puis réessayez.",
+      },
+      readWhy: "{verdict} : lire pourquoi",
+      again: "Rejouer",
+      workOut: "Calculer ma zakat",
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Le nisab aujourd’hui : nisab de l’or et de l’argent dans votre monnaie",
     indexMetaDescription:

@@ -202,6 +202,22 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the quiz's links and blanks in every language, with Yes and No told apart", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).quizPage;
+      const g = m.game;
+      expect(m.source.body, locale).toContain("{applies}");
+      expect(m.source.body, locale).toContain("{who}");
+      expect(m.faq, locale).toHaveLength(en.quizPage.faq.length);
+      for (const key of ["missedApplies", "missedWho"] as const) expect(g[key], `${locale} ${key}`).toContain("{label}");
+      expect(g.question, locale).toMatch(/\{n\}.*\{total\}|\{total\}.*\{n\}/);
+      expect(g.score, locale).toMatch(/\{score\}.*\{total\}|\{total\}.*\{score\}/);
+      expect(g.readWhy, locale).toContain("{verdict}");
+      expect(g.yes, locale).not.toBe(g.no);
+      expect(g.right, locale).not.toBe(g.notQuite);
+    }
+  });
+
   it("keeps the bank interest page's links, blanks and bold marks in every language", () => {
     for (const locale of LOCALES) {
       const m = messagesFor(locale).interestPage;
@@ -258,7 +274,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

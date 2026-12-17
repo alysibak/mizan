@@ -1856,6 +1856,50 @@ const tr: Messages = {
     },
   },
 
+  quizPage: {
+    nav: "On soruda zekât",
+    metaTitle: "Zekât testi: temel bilgileri iki dakikada öğrenin",
+    metaDescription:
+      "On resimli soru: evinizin, altınınızın, hac birikiminizin zekâtı verilir mi? Zekâtınızı anne babanıza, kardeşinize, borçlu birine verebilir misiniz? Evet ya da Hayır’a dokunun ve nedenini görün.",
+    appName: "Mizan zekât testi",
+    eyebrow: "Oynayarak öğrenin",
+    title: "On soruda zekât",
+    lede: "Resme bakın, Evet ya da Hayır’a dokunun ve nedenini hemen görün. İki dakika sürer.",
+    source: { title: "Cevaplar nereden geliyor", body: "Her cevap “{applies}” ve “{who}” sayfalarındaki cevabın aynısıdır; arkasındaki Kur’an ve hadis orada bir dokunuş uzaklıktadır. Âlimlerin farklı görüşte olduğu yerlerde test yalnızca çoğunun üzerinde birleştiği şeyi sorar." },
+    next: "Zekât vermem gerekiyor mu, öğrenin",
+    faq: [
+      {
+        q: "Puanım kaydediliyor mu?",
+        a: "Hayır. Hiçbir şey saklanmaz ya da gönderilmez. İstediğiniz kadar oynayın.",
+      },
+    ],
+    ask: { q: "Zekâtın temel bilgilerini hızlıca öğrenin", a: "On resimli soru; her birinin cevabı nedeniyle birlikte hemen gelir. İki dakika sürer." },
+    game: {
+      applies: "Bunun zekâtı verilir mi?",
+      who: "Zekâtımı ona verebilir miyim?",
+      missedApplies: "{label}: zekâtı verilir mi?",
+      missedWho: "{label}: zekâtımı verebilir miyim?",
+      question: "{total} sorudan {n}. soru",
+      yes: "Evet",
+      no: "Hayır",
+      right: "Doğru",
+      notQuite: "Doğru değil",
+      next: "Sonraki",
+      seeScore: "Puanımı göster",
+      yourScore: "Puanınız",
+      score: "{total} üzerinden {score}",
+      praise: {
+        all: "Hepsi doğru. Bu konuyu iyi biliyorsunuz.",
+        most: "Çok iyi. Kaçırdığınız bir iki soruyu okuyun, tamamdır.",
+        half: "İyi bir başlangıç. Aşağıdaki cevaplar gerisini açıklıyor.",
+        start: "Herkes bir yerden başlar. Aşağıdaki cevapları okuyun, sonra yeniden deneyin.",
+      },
+      readWhy: "{verdict}: nedenini okuyun",
+      again: "Yeniden oyna",
+      workOut: "Zekâtımı hesapla",
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Bugünkü nisap: para biriminizde altın ve gümüş nisabı",
     indexMetaDescription:

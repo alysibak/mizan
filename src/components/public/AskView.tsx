@@ -82,6 +82,8 @@ function answerGroups(locale: Locale): AnswerGroup[] {
     { key: "interest", path: "/interest", nav: all.interestPage.nav, faq: all.interestPage.faq, icon: "interest" },
     { key: "shop", path: "/shop", nav: all.shopPage.nav, faq: all.shopPage.faq, icon: "shopkeeper" },
     { key: "family", path: "/family", nav: all.familyPage.nav, faq: all.familyPage.faq, icon: "household" },
+    // The quiz is also offered to someone who asks how to learn the basics.
+    { key: "quiz", path: "/quiz", nav: all.quizPage.nav, faq: [all.quizPage.ask, ...all.quizPage.faq], icon: "quiz" },
   ];
   for (const tool of tools) {
     const to = page(tool.path, tool.nav);

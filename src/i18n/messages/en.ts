@@ -2042,6 +2042,57 @@ const en = {
     },
   },
 
+  quizPage: {
+    nav: "Zakat in ten questions",
+    metaTitle: "Zakat quiz: learn the basics in two minutes",
+    metaDescription:
+      "Ten picture questions: do you pay zakat on your house, your gold, your Hajj savings? Can your zakat go to your parents, your brother, someone in debt? Tap yes or no and see why.",
+    appName: "Mizan zakat quiz",
+    eyebrow: "Learn by playing",
+    title: "Zakat in ten questions",
+    lede: "Look at the picture, tap Yes or No, and see at once why. It takes two minutes.",
+    /** {applies} and {who} become the titles of the two pages the answers come from, each a link. */
+    source: { title: "Where the answers come from", body: "Every answer is the one on “{applies}” and “{who}”, with the Quran and hadith behind it a tap away there. Where scholars differ, the quiz asks only what most of them agree on." },
+    next: "Find out if I have to pay",
+    faq: [
+      {
+        q: "Is my score saved?",
+        a: "No. Nothing is stored or sent. Play as often as you like.",
+      },
+    ],
+    /** For Ask's search: a way in for someone who has not heard of the quiz. */
+    ask: { q: "Learn the basics of zakat quickly", a: "Ten picture questions, each answered at once with the reason. It takes two minutes." },
+    /** The game: a picture, a question, Yes or No, and a score. */
+    game: {
+      /** Above each picture's name: a question from “Do I pay zakat on…?”, then one from “Can I give zakat to…?”. End with “…” where the name completes it. */
+      applies: "Do I pay zakat on…",
+      who: "Can I give zakat to…",
+      /** A missed question, asked again with the score; {label} is the picture's name, its first letter made small unless {label} comes first. */
+      missedApplies: "Do I pay zakat on {label}?",
+      missedWho: "Can I give zakat to {label}?",
+      question: "Question {n} of {total}",
+      yes: "Yes",
+      no: "No",
+      right: "Right",
+      notQuite: "Not quite",
+      next: "Next",
+      seeScore: "See my score",
+      yourScore: "Your score",
+      score: "{score} of {total}",
+      /** By score: all ten; 8 or more; 5 or more; fewer. */
+      praise: {
+        all: "Every one right. You know this well.",
+        most: "Very good. Read the one or two you missed, and you have it.",
+        half: "A good start. The answers below explain the rest.",
+        start: "Everyone starts somewhere. Read the answers below, then try again.",
+      },
+      /** {verdict} is the answer's first word, such as “No”. */
+      readWhy: "{verdict}: read why",
+      again: "Play again",
+      workOut: "Work out my zakat",
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

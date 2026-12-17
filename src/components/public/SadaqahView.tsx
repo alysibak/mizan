@@ -24,8 +24,7 @@ function sadaqahCopy(locale: Locale): ToolPageCopy {
     sections: [{ heading: m.zakat.title, body: <LinkedText text={m.zakat.body} href={to("/guide")} label={m.zakat.link} /> }],
     next: [
       { href: to("/guide"), label: m.next.guide, icon: "start" },
-      // The quiz is in English only so far.
-      { href: "/quiz", label: m.next.quiz + all.common.inEnglish, icon: "quiz" },
+      { href: to("/quiz"), label: m.next.quiz, icon: "quiz" },
     ],
     faq: m.faq,
   };

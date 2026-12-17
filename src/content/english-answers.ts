@@ -109,11 +109,4 @@ export const ENGLISH_ANSWERS: EnglishAnswer[] = [
     page: "Fasts I missed",
     evidence: "oath",
   },
-  {
-    key: "quiz",
-    label: "Learn the basics of zakat quickly",
-    answer: "Ten picture questions, each answered at once with the reason. It takes two minutes.",
-    href: "/quiz",
-    page: "Zakat quiz",
-  },
 ];

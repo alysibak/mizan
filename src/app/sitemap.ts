@@ -34,6 +34,7 @@ const TRANSLATED: { path: string; priority: number; changeFrequency: Freq }[] =
     { path: "/interest", priority: 0.8, changeFrequency: "monthly" },
     { path: "/shop", priority: 0.8, changeFrequency: "monthly" },
     { path: "/family", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/quiz", priority: 0.8, changeFrequency: "monthly" },
     { path: "/nisab", priority: 0.8, changeFrequency: "hourly" },
     ...CALC_CURRENCIES.map((c) => ({
       path: `/nisab/${c.toLowerCase()}`,

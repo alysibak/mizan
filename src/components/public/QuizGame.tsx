@@ -4,11 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ANSWER_ICONS } from "@/components/public/answerIcons";
 import { IconCheckCircle } from "@/components/icons";
+import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages/en";
+
+export type QuizWords = Messages["quizPage"]["game"];
 
 export interface QuizRound {
   key: string;
-  /** "Do I pay zakat on…" or "Can I give zakat to…". */
+  /** "Do I pay zakat on…" or "Can I give zakat to…", above the picture's name. */
   prompt: string;
+  /** The question asked again with the score: "Do I pay zakat on {label}?". */
+  missed: string;
   label: string;
   /** Whether "Yes" is the right answer. */
   yes: boolean;
@@ -18,19 +24,32 @@ export interface QuizRound {
   href: string;
 }
 
-const PRAISE: { from: number; text: string }[] = [
-  { from: 10, text: "Every one right. You know this well." },
-  { from: 8, text: "Very good. Read the one or two you missed, and you have it." },
-  { from: 5, text: "A good start. The answers below explain the rest." },
-  { from: 0, text: "Everyone starts somewhere. Read the answers below, then try again." },
+/** The praise for a score, from the best. */
+const PRAISE: { from: number; key: keyof QuizWords["praise"] }[] = [
+  { from: 10, key: "all" },
+  { from: 8, key: "most" },
+  { from: 5, key: "half" },
+  { from: 0, key: "start" },
 ];
+
+/**
+ * Whether the answer already opens with its verdict's yes or no ("Yes, if
+ * they are in need." under "Yes, if they are in need"), so it need not be
+ * said twice. The verdict's own wording can differ a little ("if he is" and
+ * "if they are"), so only its first word is compared.
+ */
+function opensWithVerdict(answer: string, verdict: string): boolean {
+  const lead = verdict.split(/[,،:]/)[0].trim();
+  return lead !== "" && answer.startsWith(lead) && /^([\s.,،۔:;!?]|$)/.test(answer.slice(lead.length));
+}
 
 /**
  * Ten picture questions, one at a time: tap Yes or No, see at once whether
  * it was right and why, and a score at the end. The questions and answers
- * are the ones on "Do I pay zakat on…?" and "Can I give zakat to…?".
+ * are the ones on "Do I pay zakat on…?" and "Can I give zakat to…?", in the
+ * page's language.
  */
-export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
+export default function QuizGame({ locale, rounds, words: w }: { locale: Locale; rounds: QuizRound[]; words: QuizWords }) {
   const [at, setAt] = useState(0);
   const [picks, setPicks] = useState<boolean[]>([]);
   const next = useRef<HTMLButtonElement>(null);
@@ -38,6 +57,7 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
   const round = rounds[Math.min(at, rounds.length - 1)];
   const picked = picks.length > at ? picks[at] : null;
   const score = picks.filter((p, i) => p === rounds[i].yes).length;
+  const intl = LOCALE_INFO[locale].intl;
 
   // Keyboard and screen-reader users land on "Next" once they have answered.
   useEffect(() => {
@@ -45,13 +65,18 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
   }, [picked]);
 
   if (done) {
-    const praise = PRAISE.find((p) => score >= p.from)!.text;
+    const praise = w.praise[PRAISE.find((p) => score >= p.from)!.key];
     const missed = rounds.filter((r, i) => picks[i] !== r.yes);
+    // The name's first letter is made small where it comes after other words.
+    const askAgain = (r: QuizRound) =>
+      fmt(r.missed, {
+        label: r.missed.startsWith("{label}") ? r.label : r.label.charAt(0).toLocaleLowerCase(intl) + r.label.slice(1),
+      });
     return (
       <section className="card space-y-5 p-5 text-center sm:p-8" aria-labelledby="quiz-score">
-        <p className="eyebrow">Your score</p>
+        <p className="eyebrow">{w.yourScore}</p>
         <h2 id="quiz-score" className="font-serif text-5xl text-pine nums">
-          {score} of {rounds.length}
+          {fmt(w.score, { score, total: rounds.length })}
         </h2>
         <p className="flex justify-center gap-1" aria-hidden>
           {rounds.map((r, i) => (
@@ -66,11 +91,9 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
           <ul className="space-y-2 text-start">
             {missed.map((r) => (
               <li key={r.key} className="border-s-2 border-brass ps-3 text-sm">
-                <span className="block text-sage">
-                  {r.prompt} {r.label.charAt(0).toLowerCase() + r.label.slice(1)}?
-                </span>
+                <span className="block text-sage">{askAgain(r)}</span>
                 <Link href={r.href} className="font-medium text-pine hover:underline">
-                  {r.verdict}: read why
+                  {fmt(w.readWhy, { verdict: r.verdict })}
                 </Link>
               </li>
             ))}
@@ -85,10 +108,10 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
               setAt(0);
             }}
           >
-            Play again
+            {w.again}
           </button>
-          <Link href="/guide" className="btn-ghost px-5 py-3 text-base">
-            Work out my zakat
+          <Link href={localePath(locale, "/guide")} className="btn-ghost px-5 py-3 text-base">
+            {w.workOut}
           </Link>
         </div>
       </section>
@@ -99,7 +122,7 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
   const right = picked !== null && picked === round.yes;
   return (
     <section className="card p-5 sm:p-8" aria-labelledby="quiz-question">
-      <ol className="flex justify-center gap-1.5" aria-label={`Question ${at + 1} of ${rounds.length}`}>
+      <ol className="flex justify-center gap-1.5" aria-label={fmt(w.question, { n: at + 1, total: rounds.length })}>
         {rounds.map((r, i) => (
           <li
             key={r.key}
@@ -114,7 +137,7 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
         <span className="flex h-24 w-24 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
           {Icon ? <Icon className="h-12 w-12" /> : null}
         </span>
-        <p className="mt-4 text-sm text-sage">{round.prompt}…</p>
+        <p className="mt-4 text-sm text-sage">{round.prompt}</p>
         <h2 id="quiz-question" className="mt-1 font-serif text-3xl leading-tight text-ink">
           {round.label}
         </h2>
@@ -141,7 +164,7 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
                       : "border-mist text-sage")
               }
             >
-              {value ? "Yes" : "No"}
+              {value ? w.yes : w.no}
             </button>
           );
         })}
@@ -151,13 +174,12 @@ export default function QuizGame({ rounds }: { rounds: QuizRound[] }) {
           <div className="mx-auto mt-6 max-w-md text-center">
             <p className={"flex items-center justify-center gap-2 text-lg font-medium " + (right ? "text-pine" : "text-brassDeep")}>
               {right ? <IconCheckCircle className="h-6 w-6" /> : null}
-              {right ? "Right" : "Not quite"}
+              {right ? w.right : w.notQuite}
             </p>
-            {/* Most answers open with their verdict; say it only where they do not. */}
-            {round.answer.startsWith(round.verdict) ? null : <p className="mt-2 font-medium text-ink">{round.verdict}</p>}
+            {opensWithVerdict(round.answer, round.verdict) ? null : <p className="mt-2 font-medium text-ink">{round.verdict}</p>}
             <p className="mt-1 text-sm leading-relaxed text-sage">{round.answer}</p>
             <button ref={next} type="button" className="btn-primary mt-5 px-6 py-3 text-base" onClick={() => setAt((a) => a + 1)}>
-              {at + 1 < rounds.length ? "Next" : "See my score"}
+              {at + 1 < rounds.length ? w.next : w.seeScore}
             </button>
           </div>
         ) : null}

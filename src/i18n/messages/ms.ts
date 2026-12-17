@@ -1855,6 +1855,50 @@ const ms: Messages = {
     },
   },
 
+  quizPage: {
+    nav: "Zakat dalam sepuluh soalan",
+    metaTitle: "Kuiz zakat: pelajari asasnya dalam dua minit",
+    metaDescription:
+      "Sepuluh soalan bergambar: adakah rumah, emas atau simpanan haji anda wajib dizakatkan? Bolehkah zakat anda diberikan kepada ibu bapa, saudara lelaki, atau orang yang dibebani hutang? Ketik ya atau tidak dan lihat sebabnya.",
+    appName: "Kuiz zakat Mizan",
+    eyebrow: "Belajar sambil bermain",
+    title: "Zakat dalam sepuluh soalan",
+    lede: "Lihat gambarnya, ketik Ya atau Tidak, dan terus lihat sebabnya. Hanya dua minit.",
+    source: { title: "Dari mana jawapannya", body: "Setiap jawapan sama dengan yang ada di “{applies}” dan “{who}”, dengan al-Quran dan hadis di sebaliknya, hanya sekali ketik di sana. Apabila ulama berbeza pendapat, kuiz ini hanya bertanya perkara yang dipersetujui kebanyakan ulama." },
+    next: "Ketahui sama ada saya perlu membayar",
+    faq: [
+      {
+        q: "Adakah markah saya disimpan?",
+        a: "Tidak. Tiada apa yang disimpan atau dihantar. Main sekerap mana yang anda mahu.",
+      },
+    ],
+    ask: { q: "Belajar asas zakat dengan cepat", a: "Sepuluh soalan bergambar, setiap satu terus dijawab bersama sebabnya. Hanya dua minit." },
+    game: {
+      applies: "Adakah ini wajib dizakatkan?",
+      who: "Bolehkah saya beri zakat kepada…",
+      missedApplies: "Adakah {label} wajib dizakatkan?",
+      missedWho: "Bolehkah saya beri zakat kepada {label}?",
+      question: "Soalan {n} daripada {total}",
+      yes: "Ya",
+      no: "Tidak",
+      right: "Betul",
+      notQuite: "Kurang tepat",
+      next: "Seterusnya",
+      seeScore: "Lihat markah saya",
+      yourScore: "Markah anda",
+      score: "{score} daripada {total}",
+      praise: {
+        all: "Semuanya betul. Anda tahu perkara ini dengan baik.",
+        most: "Bagus sekali. Baca satu dua yang tersilap, dan anda sudah menguasainya.",
+        half: "Permulaan yang baik. Jawapan di bawah menerangkan selebihnya.",
+        start: "Semua orang bermula di suatu tempat. Baca jawapan di bawah, kemudian cuba lagi.",
+      },
+      readWhy: "{verdict}: baca sebabnya",
+      again: "Main lagi",
+      workOut: "Kira zakat saya",
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab hari ini: nisab emas dan perak dalam mata wang anda",
     indexMetaDescription:

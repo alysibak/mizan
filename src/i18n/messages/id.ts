@@ -1855,6 +1855,50 @@ const id: Messages = {
     },
   },
 
+  quizPage: {
+    nav: "Zakat dalam sepuluh pertanyaan",
+    metaTitle: "Kuis zakat: pelajari dasarnya dalam dua menit",
+    metaDescription:
+      "Sepuluh pertanyaan bergambar: apakah rumah, emas, atau tabungan haji Anda wajib dizakati? Bolehkah zakat Anda diberikan kepada orang tua, saudara laki-laki, atau orang yang terlilit utang? Ketuk ya atau tidak dan lihat alasannya.",
+    appName: "Kuis zakat Mizan",
+    eyebrow: "Belajar sambil bermain",
+    title: "Zakat dalam sepuluh pertanyaan",
+    lede: "Lihat gambarnya, ketuk Ya atau Tidak, dan langsung lihat alasannya. Hanya dua menit.",
+    source: { title: "Dari mana jawabannya", body: "Setiap jawaban sama dengan yang ada di “{applies}” dan “{who}”, dengan Al-Qur’an dan hadis di baliknya, cukup sekali ketuk di sana. Jika ulama berbeda pendapat, kuis ini hanya menanyakan yang disepakati sebagian besar ulama." },
+    next: "Cari tahu apakah saya wajib zakat",
+    faq: [
+      {
+        q: "Apakah skor saya disimpan?",
+        a: "Tidak. Tidak ada yang disimpan atau dikirim. Mainkan sesering yang Anda mau.",
+      },
+    ],
+    ask: { q: "Pelajari dasar-dasar zakat dengan cepat", a: "Sepuluh pertanyaan bergambar, masing-masing langsung dijawab beserta alasannya. Hanya dua menit." },
+    game: {
+      applies: "Apakah ini wajib dizakati?",
+      who: "Bolehkah saya memberi zakat kepada…",
+      missedApplies: "Apakah {label} wajib dizakati?",
+      missedWho: "Bolehkah saya memberi zakat kepada {label}?",
+      question: "Pertanyaan {n} dari {total}",
+      yes: "Ya",
+      no: "Tidak",
+      right: "Benar",
+      notQuite: "Kurang tepat",
+      next: "Berikutnya",
+      seeScore: "Lihat skor saya",
+      yourScore: "Skor Anda",
+      score: "{score} dari {total}",
+      praise: {
+        all: "Semuanya benar. Anda paham betul.",
+        most: "Bagus sekali. Baca satu atau dua yang terlewat, dan Anda sudah menguasainya.",
+        half: "Awal yang baik. Jawaban di bawah menjelaskan sisanya.",
+        start: "Semua orang mulai dari suatu titik. Baca jawaban di bawah, lalu coba lagi.",
+      },
+      readWhy: "{verdict}: baca alasannya",
+      again: "Main lagi",
+      workOut: "Hitung zakat saya",
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab hari ini: nisab emas dan perak dalam mata uang Anda",
     indexMetaDescription:

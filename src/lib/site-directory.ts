@@ -69,7 +69,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
       items: [
         { href: to("/ask"), label: choose.ask, icon: "ask" },
         { href: to("/what-counts"), label: choose.counts, icon: "counts" },
-        ...only([{ href: "/quiz", label: "Zakat in ten questions", icon: "quiz" }]),
+        { href: to("/quiz"), label: all.quizPage.nav, icon: "quiz" },
         { href: to("/sources"), label: all.sources.nav, icon: "sources" },
       ],
     },

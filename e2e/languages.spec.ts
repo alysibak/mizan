@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop", "family"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop", "family", "quiz"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -362,4 +362,48 @@ test("the family page is in French: a card for each person, weighed alone, in Fr
   await page.reload();
   await expect(page.getByRole("listitem", { name: "Épouse ou mari", exact: true }).getByLabel("Espèces et épargne")).toHaveValue("400,50");
   await expect(page.getByRole("heading", { name: /^Votre famille donne 32,91\s\$US$/ })).toBeVisible();
+});
+
+test("the quiz is in Indonesian: Ya or Tidak, the reason at once, and a missed question asked again", async ({ page }) => {
+  await page.goto("/id/quiz");
+  await expect(page.getByRole("heading", { level: 1, name: "Zakat dalam sepuluh pertanyaan" })).toBeVisible();
+  await untilInteractive(page, 'section[aria-labelledby="quiz-question"] button');
+  await expect(page.getByRole("list", { name: "Pertanyaan 1 dari 10" })).toBeVisible();
+  await expect(page.getByText("Apakah ini wajib dizakati?", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rumah yang Anda tinggali" })).toBeVisible();
+
+  // A wrong answer is explained, in Indonesian.
+  await page.getByRole("button", { name: "Ya", exact: true }).click();
+  await expect(page.getByText("Kurang tepat")).toBeVisible();
+  await expect(page.getByText(/^Tidak\. Rumah untuk ditinggali sendiri tidak dihitung/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Berikutnya" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  // The rest answered right.
+  for (const [i, yes] of [true, false, false, true, true, true, false, false, true].entries()) {
+    await page.getByRole("button", { name: yes ? "Ya" : "Tidak", exact: true }).click();
+    await expect(page.getByText("Benar", { exact: true })).toBeVisible();
+    if (i === 4) {
+      // A brother or sister: the answer opens with its own "Ya, jika…", so it is not said twice.
+      await expect(page.getByText("Bolehkah saya memberi zakat kepada…", { exact: true })).toBeVisible();
+      await expect(page.getByText(/^Ya, jika mereka membutuhkan\./)).toBeVisible();
+      await expect(page.getByText("Ya, jika membutuhkan", { exact: true })).toHaveCount(0);
+    }
+    await page.getByRole("button", { name: /^(Berikutnya|Lihat skor saya)$/ }).click();
+  }
+  await expect(page.getByRole("heading", { name: "9 dari 10" })).toBeVisible();
+  await expect(page.getByText("Bagus sekali. Baca satu atau dua yang terlewat, dan Anda sudah menguasainya.")).toBeVisible();
+  // The missed question is asked again as a sentence, the name's first letter made small.
+  await expect(page.getByText("Apakah rumah yang Anda tinggali wajib dizakati?", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Tidak: baca alasannya" })).toHaveAttribute("href", "/id/what-counts#home");
+  await expect(page.getByRole("link", { name: "Hitung zakat saya" })).toHaveAttribute("href", "/id/guide");
+  await expectNoHorizontalScroll(page);
+
+  // Where the answers come from: the two pages, by their Indonesian titles.
+  await page.getByText("Dari mana jawabannya").click();
+  await expect(page.getByRole("link", { name: "Apakah … wajib dizakati?" })).toHaveAttribute("href", "/id/what-counts");
+  await expect(page.getByRole("link", { name: "Bolehkah saya memberi zakat kepada…?" })).toHaveAttribute("href", "/id/who-can-receive");
+
+  await page.getByRole("button", { name: "Main lagi" }).click();
+  await expect(page.getByRole("heading", { name: "Rumah yang Anda tinggali" })).toBeVisible();
 });
