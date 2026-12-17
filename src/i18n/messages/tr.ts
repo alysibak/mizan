@@ -550,6 +550,13 @@ const tr: Messages = {
       title: "Nelere sahipsiniz?",
       body: "Sahip olduğunuz her şeye dokunun. Emin değil misiniz? “{next}” düğmesine basın, her birini tek tek soralım.",
       more: "Başka bir şey: hisse, işletme, size olan alacaklar",
+      also: {
+        shop: "Dükkân",
+        farm: "Ekin veya çiftlik hayvanları",
+        family: "Ailemdeki başkalarının zekâtı",
+        interest: "Bankadan gelen faiz",
+        missed: "Zekât vermediğim yıllar",
+      },
     },
     howWorked: "Nasıl hesaplandı",
     difference: "Farkı ne?",
@@ -668,6 +675,14 @@ const tr: Messages = {
       who: "Zekât kimlere verilir?",
       share: "Bunu ailenizle ve arkadaşlarınızla paylaşın",
       shareText: "Zekâtınızı adım adım, sade bir dille hesaplayın. Ücretsiz ve gizli:",
+      alsoTitle: "Sizin için ayrıca",
+      also: {
+        shop: "Dükkânınız: mallar, kasa ve alacaklarınız",
+        farm: "Ürününüz ve hayvanlarınız, ayrı ayrı hesaplanır",
+        family: "Her kişinin zekâtı, tek tek",
+        interest: "Banka faizi: ayırın ve elden çıkarın",
+        missed: "Vermediğiniz yılların zekâtını telafi edin",
+      },
     },
   },
 

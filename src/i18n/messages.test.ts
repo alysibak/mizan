@@ -14,6 +14,7 @@ import { HIJRI_MONTHS } from "@/lib/hijri";
 import { SUMMARY_WORDS, TODO_WORDS, YEAR_WORDS } from "@/lib/my-zakat";
 import { PHONE_WORDS } from "@/lib/phone-features";
 import { DEED_KEYS } from "@/content/sadaqah";
+import { GUIDE_ALSO, GUIDE_ASSETS } from "@/lib/guide-state";
 
 /** Every string in a message tree, by its path. */
 function strings(node: unknown, path = ""): [string, string][] {
@@ -144,6 +145,20 @@ describe("translations", () => {
         // A grade is English only, and shown only once a scholar has checked it.
         if (locale !== "en") expect(deed.ref, `${locale} ${key}`).not.toMatch(/graded/);
       }
+    }
+  });
+
+  it("names each of the guide's extra choices, and where each leads, in every language", () => {
+    expect(Object.keys(en.guide.have.also)).toEqual([...GUIDE_ALSO]);
+    expect(Object.keys(en.guide.result.also)).toEqual([...GUIDE_ALSO]);
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale);
+      // Every tile on the first question is told apart by its words alone.
+      const tiles = [
+        ...GUIDE_ASSETS.map((k) => (k === "more" ? m.guide.have.more : m.calc.fields[k].label)),
+        ...Object.values(m.guide.have.also),
+      ];
+      expect(new Set(tiles).size, locale).toBe(tiles.length);
     }
   });
 

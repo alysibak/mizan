@@ -69,7 +69,7 @@ import {
   storedOrFresh,
   type CalcMessages,
 } from "@/components/ZakatCalculator";
-import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
+import { LOCALE_INFO, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { useSignedIn } from "@/components/useSignedIn";
 
@@ -107,22 +107,21 @@ const isUnsure = (step: string): step is Unsure => step === "debts" || (ASSET_ST
 const isAssetStep = (s: Step): s is AssetStep => (ASSET_STEPS as readonly string[]).includes(s);
 
 /**
- * The rest of what someone may have, which other pages answer better (in
- * English so far): picked here too, so the answer can point to them.
+ * The rest of what someone may have, which other pages answer better: picked
+ * here too, so the answer can point to them. Their words are in
+ * `m.have.also` and `m.result.also`.
  */
 type Also = GuideAlso;
 const ALSO: {
   key: Also;
-  label: string;
   Icon: (p: { className?: string }) => React.ReactNode;
   href: string;
-  next: string;
 }[] = [
-  { key: "shop", label: "A shop", Icon: IconShop, href: "/shop", next: "Your shop: stock, the till, and money owed to you" },
-  { key: "farm", label: "Crops or farm animals", Icon: IconWheat, href: "/farm", next: "Your harvest and animals, counted on their own" },
-  { key: "family", label: "Zakat for others in my family", Icon: IconUsers, href: "/family", next: "Each person’s zakat, one at a time" },
-  { key: "interest", label: "Interest from a bank", Icon: IconOpenHand, href: "/interest", next: "Bank interest: set it aside and give it away" },
-  { key: "missed", label: "Years I did not pay", Icon: IconYear, href: "/missed-years", next: "Catch up on the years you did not pay" },
+  { key: "shop", Icon: IconShop, href: "/shop" },
+  { key: "farm", Icon: IconWheat, href: "/farm" },
+  { key: "family", Icon: IconUsers, href: "/family" },
+  { key: "interest", Icon: IconOpenHand, href: "/interest" },
+  { key: "missed", Icon: IconYear, href: "/missed-years" },
 ];
 
 /** The rarer kinds of wealth, asked about together in one step. */
@@ -169,6 +168,7 @@ export default function GuidedZakat({
   phone,
   neighbours = false,
   locale,
+  inEnglish,
 }: {
   m: GuideMessages;
   calc: CalcMessages;
@@ -180,6 +180,8 @@ export default function GuidedZakat({
   /** Real needs near you are listed (English for now). */
   neighbours?: boolean;
   locale: Locale;
+  /** After a link to a page in English only: "" in English. */
+  inEnglish: string;
 }) {
   const hydrated = useHydrated();
   if (!hydrated) {
@@ -196,6 +198,7 @@ export default function GuidedZakat({
         phone={phone}
         neighbours={neighbours}
         locale={locale}
+        inEnglish={inEnglish}
       />
     );
   }
@@ -212,6 +215,7 @@ export default function GuidedZakat({
       phone={phone}
       neighbours={neighbours}
       locale={locale}
+      inEnglish={inEnglish}
     />
   );
 }
@@ -227,6 +231,7 @@ function Guide({
   phone,
   neighbours = false,
   locale,
+  inEnglish,
 }: {
   initial: CalcDraft;
   live: boolean;
@@ -240,6 +245,8 @@ function Guide({
   /** Real needs near you are listed (English for now). */
   neighbours?: boolean;
   locale: Locale;
+  /** After a link to a page in English only: "" in English. */
+  inEnglish: string;
 }) {
   const intl = LOCALE_INFO[locale].intl;
   const [draft, setDraft] = useState<CalcDraft>(initial);
@@ -644,18 +651,15 @@ function Guide({
                 onClick={() => setHave((h) => toggle(h, key))}
               />
             ))}
-            {/* The pages these lead to are in English only so far. */}
-            {locale === "en"
-              ? ALSO.map(({ key, label, Icon }) => (
-                  <PickTile
-                    key={key}
-                    on={also.has(key)}
-                    label={label}
-                    Icon={Icon}
-                    onClick={() => setAlso((a) => toggle(a, key))}
-                  />
-                ))
-              : null}
+            {ALSO.map(({ key, Icon }) => (
+              <PickTile
+                key={key}
+                on={also.has(key)}
+                label={m.have.also[key]}
+                Icon={Icon}
+                onClick={() => setAlso((a) => toggle(a, key))}
+              />
+            ))}
           </ul>
         </>
       );
@@ -820,7 +824,8 @@ function Guide({
           headingRef={heading}
           speech={speech}
           sentence={title}
-          also={locale === "en" ? also : null}
+          also={also}
+          inEnglish={inEnglish}
           onStandard={(standard) => update({ standard })}
           onJewellery={(jewelleryCounted) => update({ jewelleryCounted })}
           m={m}
@@ -1322,6 +1327,7 @@ function Result({
   onStandard,
   onJewellery,
   also,
+  inEnglish,
   share,
   easy,
   phone,
@@ -1345,8 +1351,10 @@ function Result({
   onStandard: (standard: "silver" | "gold") => void;
   /** Count gold jewellery worn (the Hanafi view), or not. */
   onJewellery: (counted: boolean) => void;
-  /** What else they said they have, where those pages exist (English). */
-  also: Set<Also> | null;
+  /** What else they said they have, which other pages answer. */
+  also: Set<Also>;
+  /** After a link to a page in English only: "" in English. */
+  inEnglish: string;
   share: ShareLabels;
   easy: EasyLabels;
   /** "Put Mizan on your phone", offered with the answer. */
@@ -1418,7 +1426,7 @@ function Result({
     });
   }
   const chosen = zakatDay ?? todayDay;
-  const alsoNext = also ? ALSO.filter((a) => also.has(a.key)) : [];
+  const alsoNext = ALSO.filter((a) => also.has(a.key));
 
   function keepDay(zd: ZakatDay) {
     setStoredValue(MY_KEY, JSON.stringify({ ...parseMy(readStoredValue(MY_KEY)), zakatDay: zd }));
@@ -1680,15 +1688,22 @@ function Result({
 
       {alsoNext.length ? (
         <div className="mt-6">
-          <h3 className="font-serif text-xl text-ink">Also for you</h3>
+          <h3 className="font-serif text-xl text-ink">{m.result.alsoTitle}</h3>
           <ul className="mt-2 space-y-1.5">
-            {alsoNext.map((a) => (
-              <li key={a.key}>
-                <Link href={a.href} className="text-base font-medium text-pine hover:underline">
-                  {a.next} →
-                </Link>
-              </li>
-            ))}
+            {alsoNext.map((a) => {
+              const translated = isLocalizedPath(a.href);
+              return (
+                <li key={a.key}>
+                  <Link
+                    href={translated ? localePath(locale, a.href) : a.href}
+                    className="text-base font-medium text-pine hover:underline"
+                  >
+                    {m.result.also[a.key]}
+                    {translated ? "" : inEnglish} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : null}
@@ -1710,7 +1725,7 @@ function Result({
               href={localePath(locale, "/calculator")}
               className="inline-flex min-h-[44px] items-center text-base font-medium text-pine hover:underline"
             >
-              {m.onePage} →
+              {m.onePage} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
             </Link>
             {outcome.lines.length > 0 ? (
               <dl className="space-y-1.5 border-y border-mist py-4 text-sm">

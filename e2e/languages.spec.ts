@@ -281,3 +281,23 @@ test("bank interest is in Turkish: separated, given away, and counted the Turkis
   await expect(page.getByText("Tamam. Zekâtım artık size bunu hatırlatmayacak.")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test("the guide in Bengali asks about a shop and bank interest too, and points to their pages", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
+  await page.goto("/bn/guide");
+  await page.getByRole("button", { name: "ব্যাংকে জমা" }).click();
+  await page.getByRole("button", { name: "দোকান" }).click();
+  await page.getByRole("button", { name: "ব্যাংকের সুদ" }).click();
+  await expect(page.getByRole("button", { name: "দোকান" })).toHaveAttribute("aria-pressed", "true");
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("button", { name: "পরের ধাপ" }).click();
+  await page.fill("#guide-bank", "10000");
+  await page.getByRole("button", { name: "পরের ধাপ" }).click();
+  await page.getByRole("button", { name: "আমার যাকাত দেখান" }).click();
+  await expect(page.getByRole("heading", { name: /এ বছর আপনার যাকাত/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "আপনার জন্য আরও" })).toBeVisible();
+  // The shop page is in English so far, and the link says so.
+  await expect(page.getByRole("link", { name: /^আপনার দোকান: .* \(ইংরেজিতে\)$/ })).toHaveAttribute("href", "/shop");
+  await page.getByRole("link", { name: "ব্যাংকের সুদ: আলাদা করে দিয়ে দিন" }).click();
+  await page.waitForURL("**/bn/interest");
+});

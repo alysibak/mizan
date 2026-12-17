@@ -593,6 +593,14 @@ const en = {
       title: "What do you have?",
       body: "Tap everything you have. Not sure? Press “{next}” and you will be asked about each one.",
       more: "Something else: shares, a business, money owed to you",
+      /** The rest of what someone may have, which other pages answer: picked here so the answer can point to them. */
+      also: {
+        shop: "A shop",
+        farm: "Crops or farm animals",
+        family: "Zakat for others in my family",
+        interest: "Interest from a bank",
+        missed: "Years I did not pay",
+      },
     },
     howWorked: "How it was worked out",
     difference: "What’s the difference?",
@@ -724,6 +732,15 @@ const en = {
       who: "Who can receive zakat?",
       share: "Share this with family and friends",
       shareText: "Work out your zakat step by step, in plain words. Free and private:",
+      /** Above links to the pages for the rest of what they picked, one line each. */
+      alsoTitle: "Also for you",
+      also: {
+        shop: "Your shop: stock, the till, and money owed to you",
+        farm: "Your harvest and animals, counted on their own",
+        family: "Each person’s zakat, one at a time",
+        interest: "Bank interest: set it aside and give it away",
+        missed: "Catch up on the years you did not pay",
+      },
     },
   },
 

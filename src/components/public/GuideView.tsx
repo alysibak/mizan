@@ -76,6 +76,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
             }}
             neighbours={locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on"}
             locale={locale}
+            inEnglish={all.common.inEnglish}
           />
           </GetReady>
         </div>

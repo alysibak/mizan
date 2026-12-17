@@ -548,6 +548,13 @@ const ms: Messages = {
       title: "Apa yang anda miliki?",
       body: "Ketik semua yang anda miliki. Tidak pasti? Tekan “{next}”, kami akan bertanya satu demi satu.",
       more: "Lain-lain: saham, perniagaan, wang yang orang berhutang kepada anda",
+      also: {
+        shop: "Kedai",
+        farm: "Tanaman atau ternakan",
+        family: "Zakat ahli keluarga lain",
+        interest: "Faedah daripada bank",
+        missed: "Tahun yang belum saya bayar",
+      },
     },
     howWorked: "Cara ia dikira",
     difference: "Apa bezanya?",
@@ -666,6 +673,14 @@ const ms: Messages = {
       who: "Siapa yang layak menerima zakat?",
       share: "Kongsi dengan keluarga dan kawan",
       shareText: "Kira zakat anda langkah demi langkah, dengan bahasa mudah. Percuma dan peribadi:",
+      alsoTitle: "Juga untuk anda",
+      also: {
+        shop: "Kedai anda: stok, wang di laci, dan hutang orang kepada anda",
+        farm: "Hasil tanaman dan ternakan anda, dikira berasingan",
+        family: "Zakat setiap orang, seorang demi seorang",
+        interest: "Faedah bank: asingkan dan berikan",
+        missed: "Ganti zakat tahun-tahun yang tertinggal",
+      },
     },
   },
 

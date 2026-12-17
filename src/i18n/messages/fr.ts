@@ -546,6 +546,13 @@ const fr: Messages = {
       title: "Que possédez-vous ?",
       body: "Touchez tout ce que vous avez. Pas sûr ? Appuyez sur « {next} » et nous vous demanderons chaque chose.",
       more: "Autre chose : actions, commerce, argent qu’on vous doit",
+      also: {
+        shop: "Un commerce",
+        farm: "Récoltes ou bétail",
+        family: "La zakat d’autres membres de ma famille",
+        interest: "Les intérêts de la banque",
+        missed: "Les années non payées",
+      },
     },
     howWorked: "Comment c’est calculé",
     difference: "Quelle différence ?",
@@ -664,6 +671,14 @@ const fr: Messages = {
       who: "Qui peut recevoir la zakat ?",
       share: "Partager avec la famille et les amis",
       shareText: "Calculez votre zakat pas à pas, en mots simples. Gratuit et privé :",
+      alsoTitle: "Aussi pour vous",
+      also: {
+        shop: "Votre commerce : le stock, la caisse et l’argent qu’on vous doit",
+        farm: "Vos récoltes et vos bêtes, comptées à part",
+        family: "La zakat de chacun, une personne à la fois",
+        interest: "Les intérêts bancaires : séparez-les et donnez-les",
+        missed: "Rattrapez les années non payées",
+      },
     },
   },
 

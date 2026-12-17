@@ -144,6 +144,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   deed as well as the cards; translations leave the grade out, and the key
   to the gradings (`EvidenceKey`) is in English, so a translated page shows
   `sourcesNote` instead until there are gradings.
+- The guide's first question offers the rest of what someone may have (a
+  shop, a farm, family, bank interest, missed years) in every language
+  (`messages.guide.have.also`; the answer's links in `guide.result.also`).
+  A link to a page still in English says so; once that page is translated
+  (`isLocalizedPath`), its link goes to the translation with no note.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
