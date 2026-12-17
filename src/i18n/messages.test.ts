@@ -28,6 +28,13 @@ function strings(node: unknown, path = ""): [string, string][] {
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
+/**
+ * Blanks a language may leave out, saying "they" instead: naming the person
+ * there would need the name itself to change (Urdu "آپ کے بیٹے پر", not
+ * "آپ کا بیٹا پر"), and the card it is on already names them.
+ */
+const MAY_LEAVE_OUT: Record<string, string[]> = { "familyPage.planner.theyOwe": ["name"] };
+
 describe("translations", () => {
   const english = new Map(strings(en));
 
@@ -38,7 +45,9 @@ describe("translations", () => {
         // Lists may differ in length between languages; compare by shape.
         const source = english.get(path) ?? english.get(path.replace(/\[\d+\]/g, "[0]"));
         if (source === undefined) continue;
-        if (placeholders(source).join() !== placeholders(text).join()) mismatched.push(path);
+        const has = placeholders(text);
+        const wanted = placeholders(source).filter((p) => has.includes(p) || !MAY_LEAVE_OUT[path]?.includes(p));
+        if (wanted.join() !== has.join()) mismatched.push(path);
       }
       expect(mismatched).toEqual([]);
     });
@@ -171,6 +180,28 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the family page's link, blanks, names and questions in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).familyPage;
+      const p = m.planner;
+      expect(m.paying.body, locale).toContain("{link}");
+      expect(m.faq, locale).toHaveLength(en.familyPage.faq.length);
+      for (const key of ["gives", "allYouOwn", "lessDebts"] as const) expect(p[key], `${locale} ${key}`).toContain("{amount}");
+      for (const key of ["pooledOne", "pooledMany"] as const) {
+        expect(p[key], `${locale} ${key}`).toContain("{amount}");
+        expect(p[key], `${locale} ${key}`).toContain("{names}");
+      }
+      expect(p.remove, locale).toContain("{name}");
+      expect(p.silver, locale).toContain("{weight}");
+      expect(p.gold, locale).toContain("{weight}");
+      expect(p.weightGrams, locale).toContain("{grams}");
+      expect(p.weightTola, locale).toMatch(/\{tola\}.*\{grams\}|\{grams\}.*\{tola\}/);
+      // Each card, and each button that adds one, is told apart by its words alone.
+      expect(new Set(Object.values(p.relations)).size, locale).toBe(Object.keys(en.familyPage.planner.relations).length);
+      expect(Object.keys(p.say), locale).toEqual(Object.keys(en.familyPage.planner.say));
+    }
+  });
+
   it("keeps the bank interest page's links, blanks and bold marks in every language", () => {
     for (const locale of LOCALES) {
       const m = messagesFor(locale).interestPage;
@@ -227,7 +258,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

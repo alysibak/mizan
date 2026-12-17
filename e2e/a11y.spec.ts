@@ -64,6 +64,7 @@ for (const scheme of ["light", "dark"] as const) {
         "/ramadan",
         "/farm",
         "/family",
+        "/ar/family",
         "/quiz",
         "/sadaqah",
         "/shop",

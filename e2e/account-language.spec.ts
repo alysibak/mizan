@@ -244,7 +244,7 @@ test("signing in follows the language last read, and can be changed there", asyn
   // …an English-only tool does not.
   await page.goto("/ur");
   await lastRead(page, "ur");
-  await page.goto("/family");
+  await page.goto("/farm");
   await untilInteractive(page, "header summary");
   await page.goto("/login");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.login.title);

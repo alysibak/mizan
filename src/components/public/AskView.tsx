@@ -81,6 +81,7 @@ function answerGroups(locale: Locale): AnswerGroup[] {
     { key: "sadaqah", path: "/sadaqah", nav: all.sadaqahPage.nav, faq: all.sadaqahPage.faq, icon: "sadaqah" },
     { key: "interest", path: "/interest", nav: all.interestPage.nav, faq: all.interestPage.faq, icon: "interest" },
     { key: "shop", path: "/shop", nav: all.shopPage.nav, faq: all.shopPage.faq, icon: "shopkeeper" },
+    { key: "family", path: "/family", nav: all.familyPage.nav, faq: all.familyPage.faq, icon: "household" },
   ];
   for (const tool of tools) {
     const to = page(tool.path, tool.nav);

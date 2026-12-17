@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop", "family"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -322,7 +322,44 @@ test("the shop page is in Urdu: what counts in pictures, the shop's figures, and
   // 500,000 − 100,000 = 400,000, above nisab; 2.5% is 10,000.
   await expect(page.getByRole("heading", { name: /آپ کی زکوٰۃ: Rs\s10,000/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "میری زکوٰۃ میں محفوظ: جو دیں وہ لکھتے جائیں" })).toHaveAttribute("href", "/ur/my");
-  // The family page is in English so far, and the next step says so.
-  await expect(page.getByRole("link", { name: /گھر کے باقی افراد کی زکوٰۃ \(انگریزی میں\)/ })).toHaveAttribute("href", "/family");
+  // The family page is in Urdu too.
+  await expect(page.getByRole("link", { name: "گھر کے باقی افراد کی زکوٰۃ", exact: true })).toHaveAttribute("href", "/ur/family");
   await expectNoHorizontalScroll(page);
+});
+
+test("the family page is in French: a card for each person, weighed alone, in French figures", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({ json: { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, source: "test prices" } }),
+  );
+  await page.goto("/fr/family");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La zakat de votre famille, une personne à la fois");
+  await untilInteractive(page, "#me-0-cash");
+  await page.locator("#tool-currency").selectOption("USD");
+  // Silver nisab: 595 g at 1.2 is 714 $US.
+  await expect(page.getByText("Argent (595 g)")).toBeVisible();
+
+  const me = page.getByRole("listitem", { name: "Moi", exact: true });
+  await me.getByLabel("Espèces et épargne").fill("500");
+  await page.getByRole("button", { name: "Épouse ou mari", exact: true }).click();
+  const wife = page.getByRole("listitem", { name: "Épouse ou mari", exact: true });
+  // A French decimal comma: four hundred and a half.
+  await wife.getByLabel("Espèces et épargne").fill("400,50");
+  await expect(page.getByRole("heading", { name: "Personne dans votre famille ne doit la zakat" })).toBeVisible();
+  await expect(page.getByText(/^Additionnés, les biens de votre famille font 900,50\s\$US/)).toContainText(
+    "Sous le nisab, chacun pris seul : vous et votre épouse ou votre mari.",
+  );
+
+  // 10 g of 22 carat gold is 916 more: now she owes 2.5% of 1 316,50.
+  await expect(wife.getByLabel("Carats").locator("option:checked")).toHaveText("22 carats (916)");
+  await wife.getByLabel("Or, en grammes").fill("10");
+  await expect(wife.getByText("Votre épouse ou votre mari doit cette somme, sur son propre argent.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Votre famille donne 32,91\s\$US$/ })).toBeVisible();
+  await expect(me.getByText("Rien à payer sur vos seuls biens.")).toBeVisible();
+  await expect(page.getByText(/Sous le nisab, chacun pris seul : vous\.$/)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  // Kept in this browser, and read back with the comma it was typed with.
+  await page.reload();
+  await expect(page.getByRole("listitem", { name: "Épouse ou mari", exact: true }).getByLabel("Espèces et épargne")).toHaveValue("400,50");
+  await expect(page.getByRole("heading", { name: /^Votre famille donne 32,91\s\$US$/ })).toBeVisible();
 });

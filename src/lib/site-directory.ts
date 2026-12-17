@@ -39,7 +39,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
       items: [
         { href: to("/guide"), label: choose.start, icon: "start" },
         ...phoneOnly([{ href: to("/my"), label: all.my.nav, icon: "my" }]),
-        ...only([{ href: "/family", label: "Zakat for my family", icon: "family" }]),
+        { href: to("/family"), label: all.familyPage.nav, icon: "family" },
         { href: to("/shop"), label: all.shopPage.nav, icon: "shop" },
         ...only([{ href: "/farm", label: "Crops and animals", icon: "farm" }]),
         { href: to("/missed-years"), label: choose.missed, icon: "missed" },

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ShopPlanner, { type ShopWords } from "@/components/public/ShopPlanner";
 import EvidenceFor from "@/components/public/Evidence";
 import ToolPage, { LinkedText, toolMetadata, type ToolPageCopy } from "@/components/public/ToolPage";
-import { isLocalizedPath, localePath, type Locale } from "@/i18n/config";
+import { localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
 
 const PATH = "/shop";
@@ -12,8 +12,6 @@ function shopCopy(locale: Locale): ToolPageCopy {
   const all = messagesFor(locale);
   const m = all.shopPage;
   const to = (path: string) => localePath(locale, path);
-  // The family page may still be in English; its link says so until it is not.
-  const family = isLocalizedPath("/family");
   return {
     path: PATH,
     metaTitle: m.metaTitle,
@@ -29,11 +27,7 @@ function shopCopy(locale: Locale): ToolPageCopy {
     ],
     next: [
       { href: to("/give"), label: m.next.give, icon: "give" },
-      {
-        href: family ? to("/family") : "/family",
-        label: family ? m.next.family : m.next.family + all.common.inEnglish,
-        icon: "family",
-      },
+      { href: to("/family"), label: m.next.family, icon: "family" },
     ],
     faq: m.faq,
   };

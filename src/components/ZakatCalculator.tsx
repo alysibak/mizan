@@ -792,7 +792,7 @@ function priceTime(iso: string, intl: string): string {
 
 export function purityOptionsFor(
   key: WeighableKey | null,
-  m?: CalcMessages,
+  m?: Pick<CalcMessages, "karat"> & Partial<Pick<CalcMessages, "fineSilver" | "sterling">>,
 ): { label: string; purity: number }[] {
   if (key === "silver") {
     return [

@@ -1878,7 +1878,7 @@ const en = {
     price: { title: "Which price for the stock?", body: "Most scholars say the price it would sell for on the day. Some allow the wholesale price, what it would cost to buy again, which is lower. If you are unsure, use the selling price: it is the careful choice." },
     /** {link} is `link`, a link to the step-by-step guide. */
     more: { title: "More than a shop?", body: "Gold, shares, or property you rent out have their own rules. The {link} asks about everything, one thing at a time.", link: "step-by-step guide" },
-    /** The page's two next steps; the family page is English only so far, and says so. */
+    /** The page's two next steps. */
     next: { give: "Where to give it", family: "Zakat for the rest of the family" },
     faq: [
       {
@@ -1940,6 +1940,105 @@ const en = {
       dueBody: "This is all your zakat, your shop included. Most scholars ask for it in money; the Hanafi school also allows giving goods from the shop at their value.",
       noneBody: "Count again on the same day next Islamic year.",
       saved: "Saved in My zakat: track what you give",
+    },
+  },
+
+  familyPage: {
+    nav: "Zakat for my family",
+    metaTitle: "Zakat for the whole family: each person on their own",
+    metaDescription:
+      "Is zakat counted for the whole family together? No: each person owes on what is theirs. Add your wife or husband, children, and parents, and see who owes, and how much, against today's nisab. Free, private, no sign-up.",
+    appName: "Mizan family zakat calculator",
+    eyebrow: "For the household",
+    title: "Zakat for your family, one person at a time",
+    lede: "Zakat is not counted for a household together. Each person owes on what is theirs. Add everyone, and see who owes and how much.",
+    why: { title: "Why not add it all together?", body: "Because the Quran and the Sunnah speak to each owner about their own wealth. A family that adds everything together may pay when no one owes (four people each just under the nisab), or miss the one person who does (a mother with her own gold). Each person is weighed against the nisab alone." },
+    whose: { title: "Whose is it?", body: "A wife’s jewellery, her mahr, and her own savings are hers, even if her husband bought them. Money a husband keeps for the house is his. A son who earns his own wage owns it. If you are unsure whether something was a gift or a loan, ask the person: it belongs to whoever it was given to." },
+    /** {link} is `link`, a link to the step-by-step guide. */
+    paying: { title: "Paying for someone else", body: "A husband, a father, or a grown child may pay someone’s zakat for them from their own money, as long as that person knows and agrees, since zakat needs the owner’s intention. For each person’s full picture (silver, shares, business stock), use the {link} once for each of them.", link: "step-by-step guide" },
+    next: { guide: "Work out one person in full, step by step", give: "Where to give it" },
+    faq: [
+      {
+        q: "My wife has gold but no money of her own. Who pays?",
+        a: "The zakat is hers, on her gold, if it reaches the nisab (in the Hanafi view, worn jewellery included). She can sell a little of it to pay, or her husband can pay it for her with her agreement. He is not obliged to.",
+      },
+      {
+        q: "Do I pay zakat on my children’s savings?",
+        a: "Most scholars say a child’s own wealth is zakatable, and the parent pays it from the child’s money. The Hanafi school says zakat is not due on a child’s wealth until they are grown.",
+      },
+      {
+        q: "Is anything stored?",
+        a: "The names and figures stay in this browser only, so you can come back to them. Nothing is sent to Mizan.",
+      },
+    ],
+    /** The planner: a card for each person, weighed against the nisab alone. */
+    planner: {
+      pricesTitle: "Currency and nisab",
+      currency: "Currency",
+      weighIn: "Weigh gold in",
+      grams: "grams",
+      tola: "tola",
+      nisab: "Nisab",
+      /** A nisab choice: {weight} is `weightGrams`, or `weightTola` where nisab is weighed in tola. */
+      silver: "Silver ({weight})",
+      gold: "Gold ({weight})",
+      weightGrams: "{grams} g",
+      weightTola: "{tola} tola, {grams} g",
+      priceFailed: "Today’s price could not be loaded",
+      priceLoading: "Loading today’s price…",
+      /** After the silver nisab's price, following a dot. */
+      cautious: "the lower, more cautious one",
+      intro: "Put each person’s own things on their own card: a wife’s jewellery and mahr are hers, a son’s savings are his. Count gold jewellery too if you follow the Hanafi school; most other scholars leave out jewellery that is worn.",
+      /** Each card's label, and the buttons that add one. */
+      relations: {
+        me: "Me",
+        spouse: "Wife or husband",
+        son: "Son",
+        daughter: "Daughter",
+        mother: "Mother",
+        father: "Father",
+        other: "Someone else",
+      },
+      /** How each is named inside a sentence when no name was typed. */
+      say: {
+        me: "you",
+        spouse: "your wife or husband",
+        son: "your son",
+        daughter: "your daughter",
+        mother: "your mother",
+        father: "your father",
+        other: "this person",
+      },
+      yourName: "Your name (optional)",
+      name: "Name (optional)",
+      remove: "Remove {name}",
+      fromMine: "From your own figures",
+      allYouOwn: "All you own: {amount}",
+      /** Follows `allYouOwn` when debts were taken off. */
+      lessDebts: ", less debts: {amount}",
+      change: "Change them",
+      cash: "Cash and savings",
+      goldGrams: "Gold, in grams",
+      goldTola: "Gold, in tola",
+      karat: "Karat",
+      debts: "Debts due now",
+      has: "Has",
+      youOwe: "You owe this, from your own money.",
+      /** {name} is the person's name, or how `say` names them; the sentence's first letter is made a capital. */
+      theyOwe: "{name} owes this, from their own money.",
+      under: "Under the nisab",
+      /** Under the nisab: for you, and for anyone else. */
+      nothingYou: "Nothing to pay on what is yours alone.",
+      nothingThem: "Nothing to pay on what is theirs alone.",
+      add: "Add someone",
+      /** {amount} is in large type. */
+      gives: "Your family gives {amount}",
+      noOne: "No one in your family owes zakat",
+      /** When adding everyone together would mislead: {names} lists, in `say`'s words, who is under the nisab alone. `pooledOne` is for one person who is not you; `pooledMany` for you, or for more than one. */
+      pooledOne: "Added together, your family has {amount}, over the nisab. But zakat is counted for each person on what is theirs, and on their own, {names} is under the nisab.",
+      pooledMany: "Added together, your family has {amount}, over the nisab. But zakat is counted for each person on what is theirs, and on their own, {names} are under the nisab.",
+      eachPays: "Each person pays from their own money. Someone else, a husband or a father, can pay it for them as a gift, with their knowledge.",
+      child: "A child’s own money: most scholars say zakat is due on it, paid by the parent from the child’s money. The Hanafi school says it is not due until the child is grown.",
     },
   },
 

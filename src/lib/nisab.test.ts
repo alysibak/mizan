@@ -4,7 +4,6 @@ import {
   gramsText,
   nisabGrams,
   nisabValue,
-  nisabWeightLabel,
   usesTolaNisab,
 } from "./nisab";
 import { TOLA_GRAMS } from "./metals";
@@ -52,11 +51,5 @@ describe("nisab weights", () => {
     expect(gramsText(612.36, "en-CA")).toBe("612.36");
     expect(gramsText(612.36, "fr-FR")).toBe("612,36");
     expect(gramsText(87.48, "ur-PK-u-nu-latn")).toBe("87.48");
-  });
-
-  it("labels the weight in English, in tola where nisab is reckoned by it", () => {
-    expect(nisabWeightLabel("silver", "USD")).toBe("595 g");
-    expect(nisabWeightLabel("silver", "PKR")).toBe("52.5 tola, 612.36 g");
-    expect(nisabWeightLabel("gold", "INR")).toBe("7.5 tola, 87.48 g");
   });
 });

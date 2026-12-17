@@ -147,11 +147,19 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - Zakat on a shop (`/shop`) is in all eight languages (`messages.shopPage`,
   `ShopView`; the planner's words in `shopPage.planner`). What else was
   counted is named with the calculator's words, as on My zakat, and nisab
-  shows the tola where it is reckoned by the tola. The family page's link
-  says it is in English until that page is translated.
+  shows the tola where it is reckoned by the tola.
+- Zakat for the family (`/family`) is in all eight languages
+  (`messages.familyPage`, `FamilyView`; the planner's words in
+  `familyPage.planner`). People are named inside sentences with
+  `planner.say`, and a sentence that starts with a name gets its capital
+  letter from the page's language. Where naming someone would mean changing
+  the name itself (Urdu case endings), the sentence says "they" instead;
+  `MAY_LEAVE_OUT` in `messages.test.ts` allows that one blank. Figures are
+  read with the decimal mark of the language they were typed in (`decimal`
+  in what the browser keeps; before translations, always ".").
 - "Ask a question" (`AskView`) searches, in every language, the questions
   on the tool pages that are translated (where to give, Ramadan, missed
-  fasts, sadaqah, bank interest, the shop), each leading to its page. The
+  fasts, sadaqah, bank interest, the shop, the family), each leading to its page. The
   English search also has short answers for the pages still in English
   (`src/content/english-answers.ts`). Add a page's `faq` to `tools` in
   `answerGroups` when it is translated.
@@ -289,7 +297,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    eighteen deeds of sadaqah (`messages.sadaqahPage.deeds`: each quotes a
    hadith or the Quran in translation, so a scholar should check every
    one), bank interest (`messages.interestPage`), the shop page
-   (`messages.shopPage`) and the guide's extra choices
+   (`messages.shopPage`), the family page (`messages.familyPage`: the
+   relations and the sentences that name people) and the guide's extra choices
    (`guide.have.also`, `guide.result.also`), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
@@ -304,7 +313,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
-   My zakat, where to give it, Ramadan giving, missed fasts, sadaqah, bank interest and the shop, are English only; footer links say so in
+   My zakat, where to give it, Ramadan giving, missed fasts, sadaqah, bank interest, the shop and the family, are English only; footer links say so in
    each language, and the Menu lists them on English pages only. To
    translate one, give its words a section in `src/i18n/messages`, pass
    `locale` to `ToolPage` (as `GiveView` does), add its path to

@@ -43,15 +43,6 @@ export function gramsText(grams: number, intl: string): string {
   return new Intl.NumberFormat(intl, { maximumFractionDigits: 2 }).format(grams);
 }
 
-/**
- * The weight, for the English pages: "595 g", or "52.5 tola, 612.36 g" where
- * nisab is reckoned by the tola.
- */
-export function nisabWeightLabel(metal: "silver" | "gold", currency?: string | null): string {
-  const grams = nisabGrams(currency)[metal];
-  return usesTolaNisab(currency) ? `${TOLA_NISAB_TOLAS[metal]} tola, ${grams} g` : `${grams} g`;
-}
-
 export type NisabStandard = "gold" | "silver";
 
 export interface MetalPrices {
