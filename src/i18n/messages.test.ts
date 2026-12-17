@@ -162,6 +162,15 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the shop page's link, blanks and questions in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).shopPage;
+      expect(m.more.body, locale).toContain("{link}");
+      expect(m.planner.due, locale).toContain("{amount}");
+      expect(m.faq, locale).toHaveLength(en.shopPage.faq.length);
+    }
+  });
+
   it("keeps the bank interest page's links, blanks and bold marks in every language", () => {
     for (const locale of LOCALES) {
       const m = messagesFor(locale).interestPage;
@@ -218,7 +227,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

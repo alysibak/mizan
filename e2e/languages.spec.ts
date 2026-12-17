@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -282,12 +282,12 @@ test("bank interest is in Turkish: separated, given away, and counted the Turkis
   await expectNoHorizontalScroll(page);
 });
 
-test("the guide in Bengali asks about a shop and bank interest too, and points to their pages", async ({ page }) => {
+test("the guide in Bengali asks about a shop and crops too, and points to their pages", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/bn/guide");
   await page.getByRole("button", { name: "ব্যাংকে জমা" }).click();
   await page.getByRole("button", { name: "দোকান" }).click();
-  await page.getByRole("button", { name: "ব্যাংকের সুদ" }).click();
+  await page.getByRole("button", { name: "ফসল বা গবাদিপশু" }).click();
   await expect(page.getByRole("button", { name: "দোকান" })).toHaveAttribute("aria-pressed", "true");
   await expectNoHorizontalScroll(page);
   await page.getByRole("button", { name: "পরের ধাপ" }).click();
@@ -296,8 +296,33 @@ test("the guide in Bengali asks about a shop and bank interest too, and points t
   await page.getByRole("button", { name: "আমার যাকাত দেখান" }).click();
   await expect(page.getByRole("heading", { name: /এ বছর আপনার যাকাত/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "আপনার জন্য আরও" })).toBeVisible();
-  // The shop page is in English so far, and the link says so.
-  await expect(page.getByRole("link", { name: /^আপনার দোকান: .* \(ইংরেজিতে\)$/ })).toHaveAttribute("href", "/shop");
-  await page.getByRole("link", { name: "ব্যাংকের সুদ: আলাদা করে দিয়ে দিন" }).click();
-  await page.waitForURL("**/bn/interest");
+  // The farm page is in English so far, and the link says so.
+  await expect(page.getByRole("link", { name: /^আপনার ফসল ও পশু, .* \(ইংরেজিতে\)$/ })).toHaveAttribute("href", "/farm");
+  // The shop page is in Bengali, with the bank figure the guide was given.
+  await page.getByRole("link", { name: "আপনার দোকান: মালপত্র, ক্যাশ, আর অন্যের কাছে পাওনা টাকা" }).click();
+  await page.waitForURL("**/bn/shop");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("আপনার দোকানের যাকাত");
+  await expect(page.locator("#shop-bank")).toHaveValue("10000");
+});
+
+test("the shop page is in Urdu: what counts in pictures, the shop's figures, and nisab in tola", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({ json: { currency: "PKR", goldPricePerGram: 20000, silverPricePerGram: 250, source: "test prices" } }),
+  );
+  await page.goto("/ur/shop");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("آپ کی دکان کی زکوٰۃ");
+  await expect(page.getByRole("list", { name: "شمار نہیں ہوتا" }).getByRole("listitem")).toHaveCount(5);
+  await untilInteractive(page, "#shop-business");
+  await page.locator("#tool-currency").selectOption("PKR");
+  // Nisab where mosques announce it in tola: 52.5 tola of silver.
+  await expect(page.getByText("چاندی (52.5 تولہ، 612.36 گرام)")).toBeVisible();
+  await page.locator("#shop-business").fill("500000");
+  await page.locator("#shop-debts").fill("100000");
+  // 500,000 − 100,000 = 400,000, above nisab; 2.5% is 10,000.
+  await expect(page.getByRole("heading", { name: /آپ کی زکوٰۃ: Rs\s10,000/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "میری زکوٰۃ میں محفوظ: جو دیں وہ لکھتے جائیں" })).toHaveAttribute("href", "/ur/my");
+  // The family page is in English so far, and the next step says so.
+  await expect(page.getByRole("link", { name: /گھر کے باقی افراد کی زکوٰۃ \(انگریزی میں\)/ })).toHaveAttribute("href", "/family");
+  await expectNoHorizontalScroll(page);
 });

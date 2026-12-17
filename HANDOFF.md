@@ -144,6 +144,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   deed as well as the cards; translations leave the grade out, and the key
   to the gradings (`EvidenceKey`) is in English, so a translated page shows
   `sourcesNote` instead until there are gradings.
+- Zakat on a shop (`/shop`) is in all eight languages (`messages.shopPage`,
+  `ShopView`; the planner's words in `shopPage.planner`). What else was
+  counted is named with the calculator's words, as on My zakat, and nisab
+  shows the tola where it is reckoned by the tola. The family page's link
+  says it is in English until that page is translated.
 - The guide's first question offers the rest of what someone may have (a
   shop, a farm, family, bank interest, missed years) in every language
   (`messages.guide.have.also`; the answer's links in `guide.result.also`).
@@ -277,7 +282,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    (`messages.fastsPage`: fidya, kaffarah and oath wording above all), the
    eighteen deeds of sadaqah (`messages.sadaqahPage.deeds`: each quotes a
    hadith or the Quran in translation, so a scholar should check every
-   one) and bank interest (`messages.interestPage`), the signed-in
+   one), bank interest (`messages.interestPage`), the shop page
+   (`messages.shopPage`) and the guide's extra choices
+   (`guide.have.also`, `guide.result.also`), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language), and the number
@@ -291,7 +298,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
-   My zakat, where to give it, Ramadan giving, missed fasts, sadaqah and bank interest, are English only; footer links say so in
+   My zakat, where to give it, Ramadan giving, missed fasts, sadaqah, bank interest and the shop, are English only; footer links say so in
    each language, and the Menu lists them on English pages only. To
    translate one, give its words a section in `src/i18n/messages`, pass
    `locale` to `ToolPage` (as `GiveView` does), add its path to

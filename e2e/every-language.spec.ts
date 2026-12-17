@@ -4,7 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 // sentence squeezed into a column a word wide, no unfilled placeholder or
 // "NaN" on the page, and the home page kept light for slow phones.
 const LOCALES = ["", "/ar", "/ur", "/bn", "/id", "/ms", "/tr", "/fr"];
-const PAGES = ["/", "/guide", "/calculator", "/who-can-receive", "/what-counts", "/zakat-al-fitr", "/missed-years", "/ask", "/nisab", "/worksheet", "/sources", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest"];
+const PAGES = ["/", "/guide", "/calculator", "/who-can-receive", "/what-counts", "/zakat-al-fitr", "/missed-years", "/ask", "/nisab", "/worksheet", "/sources", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop"];
 
 const PRICES = { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, asOf: "2026-12-01T12:00:00.000Z", source: "test prices" };
 

@@ -39,11 +39,9 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
       items: [
         { href: to("/guide"), label: choose.start, icon: "start" },
         ...phoneOnly([{ href: to("/my"), label: all.my.nav, icon: "my" }]),
-        ...only([
-          { href: "/family", label: "Zakat for my family", icon: "family" },
-          { href: "/shop", label: "Zakat on my shop", icon: "shop" },
-          { href: "/farm", label: "Crops and animals", icon: "farm" },
-        ]),
+        ...only([{ href: "/family", label: "Zakat for my family", icon: "family" }]),
+        { href: to("/shop"), label: all.shopPage.nav, icon: "shop" },
+        ...only([{ href: "/farm", label: "Crops and animals", icon: "farm" }]),
         { href: to("/missed-years"), label: choose.missed, icon: "missed" },
         ...only([{ href: "/debts", label: "Money I lent or borrowed", icon: "debts" }]),
         { href: to("/nisab"), label: choose.nisab, icon: "nisab" },

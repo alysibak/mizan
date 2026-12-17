@@ -1865,6 +1865,84 @@ const en = {
       my: "My zakat",
     },
   },
+  shopPage: {
+    nav: "Zakat on my shop",
+    metaTitle: "Zakat on a shop or small business: what counts, in pictures",
+    metaDescription:
+      "Zakat for shopkeepers: count the goods you sell at today's price, the cash in the till, and money customers owe; take off what you owe suppliers. The shop, shelves, fridges, and van are not counted. Free, no sign-up.",
+    appName: "Mizan shop zakat calculator",
+    eyebrow: "For shopkeepers",
+    title: "Zakat on your shop",
+    lede: "What you sell, and the money it brings in, is counted once a year. The shop and what you use to run it are not.",
+    sameDay: { title: "Count on the same day each year", body: "Pick a day (many choose a day in Ramadan) and count then, every Islamic year. Stock goes up and down during the year; only what is there on that day is counted, at what it would sell for that day." },
+    price: { title: "Which price for the stock?", body: "Most scholars say the price it would sell for on the day. Some allow the wholesale price, what it would cost to buy again, which is lower. If you are unsure, use the selling price: it is the careful choice." },
+    /** {link} is `link`, a link to the step-by-step guide. */
+    more: { title: "More than a shop?", body: "Gold, shares, or property you rent out have their own rules. The {link} asks about everything, one thing at a time.", link: "step-by-step guide" },
+    /** The page's two next steps; the family page is English only so far, and says so. */
+    next: { give: "Where to give it", family: "Zakat for the rest of the family" },
+    faq: [
+      {
+        q: "My stock is worth a lot but I have little cash. How do I pay?",
+        a: "Zakat is on the stock's value even if it is not sold yet. You can pay over the coming weeks as sales come in; the Hanafi school also allows giving goods from the shop at their value.",
+      },
+      {
+        q: "Do I count money customers owe me?",
+        a: "Yes, money you expect to be paid. Debts you may never get back are counted only when (and if) they are paid.",
+      },
+      {
+        q: "What about a business partner?",
+        a: "Each partner counts their own share of the business with their own savings.",
+      },
+    ],
+    /** Above the evidence, which is in English. */
+    why: "Why",
+    /** The planner: what counts in pictures, then the figures and the answer. */
+    planner: {
+      whatTitle: "What counts, and what does not",
+      whatBody: "What you sell, and the money it brings in, is counted. What you use to run the shop is not.",
+      counted: "Counted",
+      notCounted: "Not counted",
+      /** The pictures: counted first, then not. */
+      items: {
+        goods: "Goods for sale",
+        till: "Cash in the till and bank",
+        owed: "Money customers owe you",
+        building: "The shop itself",
+        shelves: "Shelves and counters",
+        fridges: "Fridges and machines",
+        scales: "Scales and tools",
+        van: "Your van or bike",
+      },
+      figuresTitle: "Your shop’s figures",
+      currency: "Currency",
+      fields: {
+        business: { label: "Goods on the shelves and in storage", hint: "What they would sell for today. Count once, on the same day each year." },
+        cash: { label: "Cash: in the till and at home", hint: "" },
+        bank: { label: "Bank: the shop’s account and your own", hint: "Leave out any interest the bank paid." },
+        receivables: { label: "Money customers owe you", hint: "Only what you expect to be paid. Leave out debts you may never get back." },
+        debts: { label: "What you owe now: suppliers and other debts due", hint: "Taken off." },
+      },
+      others: "Also counted, from your other answers",
+      change: "Change these in the calculator",
+      nisab: "Nisab",
+      /** A nisab choice: {weight} is `grams`, or `tola` where nisab is weighed in tola. */
+      silver: "Silver ({weight})",
+      gold: "Gold ({weight})",
+      grams: "{grams} g",
+      tola: "{tola} tola, {grams} g",
+      priceFailed: "Today’s price could not be loaded",
+      priceLoading: "Loading today’s price…",
+      /** The scale's own side, against the nisab. */
+      you: "All you own, less debts",
+      /** {amount} is in large type. */
+      due: "Your zakat: {amount}",
+      none: "Below the nisab: no zakat this year",
+      dueBody: "This is all your zakat, your shop included. Most scholars ask for it in money; the Hanafi school also allows giving goods from the shop at their value.",
+      noneBody: "Count again on the same day next Islamic year.",
+      saved: "Saved in My zakat: track what you give",
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

@@ -29,6 +29,7 @@ export const PUBLIC_PATHS = [
   "/fasts",
   "/sadaqah",
   "/interest",
+  "/shop",
   ...ENGLISH_TOOL_PATHS,
   "/guides",
   "/method",
