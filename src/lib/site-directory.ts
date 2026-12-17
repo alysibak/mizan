@@ -61,10 +61,8 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
         { href: to("/zakat-al-fitr"), label: choose.fitr, icon: "fitr" },
         { href: to("/ramadan"), label: all.ramadanPage.nav, icon: "ramadan" },
         { href: to("/fasts"), label: all.fastsPage.nav, icon: "fasts" },
-        ...only([
-          { href: "/interest", label: "My bank paid me interest", icon: "interest" },
-          { href: "/sadaqah", label: "Charity without money", icon: "sadaqah" },
-        ]),
+        { href: to("/interest"), label: all.interestPage.nav, icon: "interest" },
+        { href: to("/sadaqah"), label: all.sadaqahPage.nav, icon: "sadaqah" },
       ],
     },
     {

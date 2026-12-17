@@ -132,8 +132,18 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   `FastsView`): the reasons and what follows from each, the count of days
   made up, fidya, kaffarah and broken oaths, and the Monday and Thursday
   reminder file (its alarm too, `weeklyCalendar`'s `alarm`). Bold parts of a
-  line are marked `**…**`. Signed in, its tile on Home shows in every
-  language (`EverythingElse`'s `TRANSLATED`).
+  line are marked `**…**` (`Bold`). Signed in, its tile on Home shows in
+  every language (`EverythingElse`'s `TRANSLATED`).
+- Sadaqah without money (`/sadaqah`) and bank interest (`/interest`) are in
+  all eight languages (`messages.sadaqahPage`, `SadaqahView`;
+  `messages.interestPage`, `InterestView`). The eighteen deeds keep only
+  their keys and strengths in `src/content/sadaqah.ts`; their words, the
+  hadith quoted and its source are in the messages, in Arabic in the
+  hadith's own words. An English source's grade ("; graded hasan") shows
+  only once a scholar has checked the gradings (`withoutGrade`), on today's
+  deed as well as the cards; translations leave the grade out, and the key
+  to the gradings (`EvidenceKey`) is in English, so a translated page shows
+  `sourcesNote` instead until there are gradings.
 - The Play Store app: `/.well-known/assetlinks.json` from `ANDROID_PACKAGE` and
   `ANDROID_CERT_SHA256`; the README has the Bubblewrap steps.
 - CI runs on `master` (it used to target `main`, so it never ran on pushes).
@@ -259,7 +269,10 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    (`messages.my`: its counted lines, calendar notes and the move-phone
    steps), where to give it (`messages.give`), Ramadan giving
    (`messages.ramadanPage`, with the calendar notes), missed fasts
-   (`messages.fastsPage`: fidya, kaffarah and oath wording above all), the signed-in
+   (`messages.fastsPage`: fidya, kaffarah and oath wording above all), the
+   eighteen deeds of sadaqah (`messages.sadaqahPage.deeds`: each quotes a
+   hadith or the Quran in translation, so a scholar should check every
+   one) and bank interest (`messages.interestPage`), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language), and the number
@@ -273,7 +286,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
-   My zakat, where to give it, Ramadan giving and missed fasts, are English only; footer links say so in
+   My zakat, where to give it, Ramadan giving, missed fasts, sadaqah and bank interest, are English only; footer links say so in
    each language, and the Menu lists them on English pages only. To
    translate one, give its words a section in `src/i18n/messages`, pass
    `locale` to `ToolPage` (as `GiveView` does), add its path to

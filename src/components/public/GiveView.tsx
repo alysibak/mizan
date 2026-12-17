@@ -52,7 +52,7 @@ function giveCopy(locale: Locale): ToolPageCopy {
     next: [
       { href: to("/who-can-receive"), label: m.next.who, icon: "who" },
       // Charity without money is in English only so far.
-      { href: "/sadaqah", label: m.next.sadaqah + all.common.inEnglish, icon: "sadaqah" },
+      { href: to("/sadaqah"), label: m.next.sadaqah, icon: "sadaqah" },
     ],
     faq: m.faq,
   };

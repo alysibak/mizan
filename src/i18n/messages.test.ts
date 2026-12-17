@@ -13,6 +13,7 @@ import en from "./messages/en";
 import { HIJRI_MONTHS } from "@/lib/hijri";
 import { SUMMARY_WORDS, TODO_WORDS, YEAR_WORDS } from "@/lib/my-zakat";
 import { PHONE_WORDS } from "@/lib/phone-features";
+import { DEED_KEYS } from "@/content/sadaqah";
 
 /** Every string in a message tree, by its path. */
 function strings(node: unknown, path = ""): [string, string][] {
@@ -131,6 +132,38 @@ describe("translations", () => {
     }
   });
 
+  it("gives every deed of sadaqah its words and source in every language", () => {
+    expect(Object.keys(en.sadaqahPage.deeds)).toEqual([...DEED_KEYS]);
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).sadaqahPage;
+      expect(m.zakat.body, locale).toContain("{link}");
+      expect(m.faq, locale).toHaveLength(en.sadaqahPage.faq.length);
+      for (const key of DEED_KEYS) {
+        const deed = m.deeds[key];
+        for (const part of [deed.title, deed.text, deed.ref]) expect(part.trim(), `${locale} ${key}`).not.toBe("");
+        // A grade is English only, and shown only once a scholar has checked it.
+        if (locale !== "en") expect(deed.ref, `${locale} ${key}`).not.toMatch(/graded/);
+      }
+    }
+  });
+
+  it("keeps the bank interest page's links, blanks and bold marks in every language", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).interestPage;
+      expect(m.charges.body, locale).toContain("{link}");
+      expect(m.faq, locale).toHaveLength(en.interestPage.faq.length);
+      const h = m.helper;
+      expect(h.giveAway, locale).toContain("{amount}");
+      expect(h.given, locale).toContain("{amount}");
+      expect(h.count, locale).toContain("{yours}");
+      expect(h.count, locale).toContain("{total}");
+      for (const line of [h.done, h.remind]) expect(line, locale).toContain("{link}");
+      for (const line of [m.charges.body, h.giveAway, h.notZakat, h.count]) {
+        expect(line.split("**").length, locale).toBe(3);
+      }
+    }
+  });
+
   it("gives My zakat's code the same English words it falls back to", () => {
     expect(en.my.months).toEqual(HIJRI_MONTHS);
     expect(en.my.todo).toEqual(TODO_WORDS);
@@ -170,7 +203,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

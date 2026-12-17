@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import CalendarButton from "@/components/CalendarButton";
+import Bold from "@/components/public/Bold";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { parseAmount } from "@/lib/calculator";
@@ -27,15 +28,6 @@ import type { Messages } from "@/i18n/messages/en";
 
 /** Why a fast was missed, in the order the buttons show them. */
 const REASONS = ["ill", "period", "baby", "old", "broke", "oath"] as const;
-
-/** Words with **…** in them, the starred part in bold. */
-function Bold({ text }: { text: string }) {
-  return (
-    <>
-      {text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>))}
-    </>
-  );
-}
 
 function download(name: string, body: string) {
   const url = URL.createObjectURL(new Blob([body], { type: "text/calendar;charset=utf-8" }));

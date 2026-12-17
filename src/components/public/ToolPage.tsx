@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
+import Bold from "@/components/public/Bold";
 import { FaqList } from "@/components/public/LandingView";
 import { faqJsonLd, type Faq } from "@/lib/faq";
 import { PAGE_ICONS } from "@/components/pageIcons";
@@ -38,11 +39,11 @@ export function LinkedText({ text, href, label }: { text: string; href: string; 
   const [before, after = ""] = text.split("{link}");
   return (
     <p>
-      {before}
+      <Bold text={before} />
       <Link href={href} className="text-pine hover:underline">
         {label}
       </Link>
-      {after}
+      <Bold text={after} />
     </p>
   );
 }

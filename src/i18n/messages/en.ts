@@ -1755,6 +1755,99 @@ const en = {
       otherReasons: "Too old or ill to fast, broke a fast on purpose, or broke an oath? Tap that reason above and Mizan works out what to give.",
     },
   },
+  sadaqahPage: {
+    /** In the Menu. */
+    nav: "Charity without money",
+    metaTitle: "Sadaqah without money: 18 kinds of charity from the hadith",
+    metaDescription: "You do not need money to give charity. A smile, a kind word, moving harm off the road, water, planting a tree: the sadaqah the Prophet ﷺ named, each with its source, and one to do today.",
+    appName: "Mizan everyday sadaqah",
+    eyebrow: "Charity that costs nothing",
+    title: "Sadaqah you can give today, without money",
+    lede: "Charity is not only for people with money. The Prophet ﷺ named these, and many more. Pick one and do it today.",
+    /** {link} is `link`, a link to the step-by-step guide. */
+    zakat: { title: "Sadaqah and zakat", body: "Zakat is a set share of wealth, owed once a year by those who have enough. Sadaqah is any good you give freely, at any time, and anyone can give it. If you have no money to give, you still have these. To find out whether you owe zakat, start {link}.", link: "here" },
+    next: { guide: "Do I owe zakat as well?", quiz: "Zakat in ten questions" },
+    faq: [
+      { q: "Is a smile really charity?", a: "Yes. The Prophet ﷺ said, “Your smile in the face of your brother is sadaqah”, reported by al-Tirmidhi. He also said a good word is sadaqah, in Bukhari and Muslim." },
+      { q: "Does this replace zakat?", a: "No. Someone who owes zakat must still pay it from their wealth. These are extra good deeds, open to everyone." },
+    ],
+    /** Over today's deed; then over the next one, after “Show me another”. */
+    today: "Today’s sadaqah",
+    orThis: "Or this one",
+    another: "Show me another",
+    share: "Share this",
+    letGo: { text: "Do it, and let it go: there is nothing to write down or count. The Prophet ﷺ said, “Do not count what you give, lest Allah count what He gives you.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Asma’ bint Abi Bakr" },
+    allTitle: "All of them",
+    allLede: "Tap one to see where it comes from.",
+    /** Under “All of them”, until a scholar has checked how strong each hadith is. */
+    sourcesNote: "Each one shows where it comes from. How strong each hadith is will be shown once a scholar has checked the gradings.",
+    /**
+     * What to do, the words it comes from, and where they are found. A grade
+     * at the end of a source (“; graded hasan”) shows only once a scholar has
+     * checked the gradings; translations leave it out.
+     */
+    deeds: {
+      smile: { title: "Smile at someone", text: "“Your smile in the face of your brother is sadaqah.”", ref: "Sunan al-Tirmidhi, from Abu Dharr; graded hasan" },
+      word: { title: "Say a kind word", text: "“A good word is sadaqah.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Hurayrah" },
+      road: { title: "Move something harmful off the road", text: "“Removing something harmful from the road is sadaqah.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Hurayrah" },
+      help: { title: "Help someone carry their load", text: "“Helping a man onto his mount, or lifting his things onto it for him, is sadaqah.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Hurayrah" },
+      peace: { title: "Make peace between two people", text: "“Acting justly between two people is sadaqah.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Hurayrah" },
+      steps: { title: "Walk to the prayer", text: "“Every step you take towards the prayer is sadaqah.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Hurayrah" },
+      dhikr: { title: "Say SubhanAllah", text: "“Every tasbih is sadaqah, every takbir is sadaqah, every tahmid is sadaqah, every tahlil is sadaqah. Enjoining good is sadaqah, and forbidding evil is sadaqah.”", ref: "Sahih Muslim, from Abu Dharr" },
+      duha: { title: "Pray two rak‘ahs in the morning", text: "Every joint of your body owes a sadaqah each day, and “two rak‘ahs of Duha are enough for all of it.”", ref: "Sahih Muslim, from Abu Dharr" },
+      plant: { title: "Plant a tree or a seed", text: "“No Muslim plants a tree or sows a crop, and a bird, a person, or an animal eats from it, but it is sadaqah for him.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Anas ibn Malik" },
+      water: { title: "Give someone water", text: "“Pouring water from your bucket into your brother’s bucket is sadaqah.”", ref: "Sunan al-Tirmidhi, from Abu Dharr; graded hasan" },
+      guide: { title: "Show someone the way", text: "“Guiding a man who has lost his way is sadaqah, and seeing for someone whose sight is poor is sadaqah.”", ref: "Sunan al-Tirmidhi, from Abu Dharr; graded hasan" },
+      family: { title: "Spend on your family", text: "“When a man spends on his family, hoping for its reward, it is sadaqah for him.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Mas‘ud al-Ansari" },
+      food: { title: "Share your food at home", text: "“You will be rewarded for whatever you spend seeking Allah’s pleasure, even the morsel you put in your wife’s mouth.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Sa‘d ibn Abi Waqqas" },
+      harm: { title: "Hold back from harming anyone", text: "“Keep your harm away from people: that is a sadaqah from you to yourself.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Dharr" },
+      date: { title: "Give even half a date", text: "“Protect yourselves from the Fire, even with half a date; and whoever cannot find it, then with a good word.”", ref: "Sahih al-Bukhari and Sahih Muslim, from ‘Adi ibn Hatim" },
+      respite: { title: "Give someone more time to repay you", text: "“If the debtor is in hardship, give him time until it is easier for him; and to let it go as charity is better for you, if only you knew.”", ref: "Quran 2:280" },
+      teach: { title: "Teach something useful", text: "“When a person dies, his deeds end except for three: an ongoing charity, knowledge that benefits others, or a righteous child who prays for him.”", ref: "Sahih Muslim, from Abu Hurayrah" },
+      animal: { title: "Be kind to an animal", text: "A man gave water to a thirsty dog, and Allah forgave him. They asked, “Is there reward for us even in animals?” He said, “In every living thing there is reward.”", ref: "Sahih al-Bukhari and Sahih Muslim, from Abu Hurayrah" },
+    },
+  },
+  interestPage: {
+    /** In the Menu. */
+    nav: "My bank paid me interest",
+    metaTitle: "My bank paid me interest: what do I do with it?",
+    metaDescription: "Interest (riba) your bank paid you is not yours to keep: give it away, not as zakat, and leave it out when you count your zakat. Type the amounts and see what to do, with the evidence.",
+    appName: "Mizan bank interest helper",
+    eyebrow: "Bank interest",
+    title: "My bank paid me interest. What now?",
+    lede: "Many people find interest on their bank statement without having asked for it. It is not yours to keep, but it is easy to put right.",
+    stop: { title: "Stop it coming", body: "Ask your bank to move your money to a current account that pays no interest, or to an Islamic account. In many countries a savings account pays interest whether you want it or not; moving it is the lasting fix." },
+    /** **…** is bold. {link} is `link`, a link to the step-by-step guide. */
+    charges: { title: "What about the bank’s own charges?", body: "Interest you **pay** on a loan or a card is a separate and more serious matter: it is riba too. Clear interest-bearing debt as soon as you can, and talk to a scholar you trust about your situation. Debts due now are taken off your wealth in the {link}.", link: "step-by-step guide" },
+    next: { guide: "Work out my zakat without the interest", give: "Where to give" },
+    /** Over the evidence, which is in English. */
+    why: "Why",
+    faq: [
+      { q: "Can I leave the interest in the bank instead?", a: "Most scholars say no: take it out and give it away, so it does not stay with the bank or grow its business." },
+      { q: "Can I give it to my poor relative?", a: "Yes, many scholars allow giving it to anyone poor, relatives included, since you are not giving it as your own charity." },
+      { q: "I did not know, and kept interest for years.", a: "Scholars differ. Some, like Ibn Taymiyyah, apply the verse “whoever receives a warning from his Lord and stops may keep what is past” (2:275) to someone who did not know. Others say to give away what you can still work out. Either way, stop it now, and do not despair of Allah’s mercy." },
+    ],
+    helper: {
+      title: "Separate it from your money",
+      currency: "Currency",
+      balance: "What the account holds now",
+      paid: "Interest it has paid you",
+      statement: "On a statement it may be called “interest” or “credit interest”. Profit from a genuine Islamic account is not interest.",
+      /** Under the bar: the account less the interest, and the interest. */
+      yours: "Yours",
+      interest: "Interest",
+      /** **…** is bold. {amount} is the interest. */
+      giveAway: "Give away **{amount}**: to the poor, or to public good like a well or a road. Hope for no reward; you are getting rid of it.",
+      notZakat: "It is **not your zakat**, and does not count towards it. Your zakat comes from your own money.",
+      /** {yours} is the account less the interest; {total} is all of it. */
+      count: "When you work out your zakat, count **{yours}** from this account, not {total}.",
+      given: "I have given away {amount}",
+      /** {link} is `my`, a link to My zakat. */
+      done: "Done. {link} will not remind you about it.",
+      remind: "Until you tick it, {link} will remind you to give it away.",
+      my: "My zakat",
+    },
+  },
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -242,4 +242,42 @@ test("missed fasts are in Urdu: the count, the reminder file and the kaffarah", 
   await page.locator("#fasts-kaffarah").fill("1");
   await expect(page.getByText(/لگاتار 60 دن روزے رکھیں/)).toContainText("نہ رکھ سکیں: 60 مسکینوں کو کھانا کھلائیں");
   await expect(page.getByRole("link", { name: "کہاں دیں" })).toHaveAttribute("href", "/ur/give");
+});
+
+test("sadaqah is in Arabic: today's deed, another, and every deed with its source", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-11T10:00:00"));
+  await page.goto("/ar/sadaqah");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("صدقة تستطيع أن تقدّمها اليوم، بلا مال");
+  await expect(page.getByRole("heading", { name: "قل كلمة طيبة" })).toBeVisible();
+  await page.getByRole("button", { name: "أرني غيرها" }).click();
+  await expect(page.getByRole("heading", { name: "أمِط الأذى عن الطريق" })).toBeVisible();
+  await expect(page.getByText("أو هذه", { exact: true })).toBeVisible();
+  const cards = page.locator("main ul").first();
+  await expect(cards.getByRole("listitem")).toHaveCount(18);
+  await cards.getByText("اغرس شجرة أو ازرع بذرة").click();
+  await expect(cards.getByText("صحيح البخاري وصحيح مسلم، عن أنس بن مالك")).toBeVisible();
+  // No grades until a scholar has checked them, and no English left on the page.
+  await expect(page.getByText("لكلٍّ منها مصدره")).toBeVisible();
+  await expect(page.getByText(/graded|Tap one/)).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  await expect(page.getByRole("link", { name: "هل عليّ زكاة أيضًا؟" })).toHaveAttribute("href", "/ar/guide");
+});
+
+test("bank interest is in Turkish: separated, given away, and counted the Turkish way", async ({ page }) => {
+  await page.goto("/tr/interest");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bankam bana faiz ödedi. Şimdi ne olacak?");
+  await untilInteractive(page, "#interest-balance");
+  await page.locator("#tool-currency").selectOption("USD");
+  await page.locator("#interest-balance").fill("10000");
+  await page.locator("#interest-paid").fill("300");
+  await expect(page.getByText("$300 tutarını elden çıkarın")).toBeVisible();
+  await expect(page.getByText("zekâtınız değildir")).toBeVisible();
+  await expect(page.getByText("bu hesaptan $10.000 değil, $9.700 sayın")).toBeVisible();
+  // The top bar may show My zakat too; this is the helper's own link.
+  const helper = page.getByRole("region", { name: "Onu paranızdan ayırın" });
+  await expect(helper.getByRole("link", { name: "Zekâtım", exact: true })).toHaveAttribute("href", "/tr/my");
+  await page.getByRole("checkbox", { name: "$300 tutarını elden çıkardım" }).check();
+  await expect(page.getByText("Tamam. Zekâtım artık size bunu hatırlatmayacak.")).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });

@@ -444,6 +444,7 @@ const app = {
       fitr: "Zakat al-Fitr",
       missed: "Years I did not pay",
       who: "Who can receive zakat",
+      interest: "Interest from a bank",
       fasts: "Fasts I missed",
       ask: "Ask a question",
     },

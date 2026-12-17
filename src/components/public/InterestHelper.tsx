@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import Bold from "@/components/public/Bold";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { parseAmount } from "@/lib/calculator";
 import { formatMoney } from "@/lib/money";
 import { useStoredState } from "@/lib/client-store";
 import { INTEREST_KEY, parseInterest } from "@/lib/interest";
-
-const INTL = "en-CA";
+import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages/en";
 
 /**
  * Interest a bank paid you, separated from your own money: the savings stay
@@ -16,48 +17,48 @@ const INTL = "en-CA";
  * zakat nor counted in it. Kept in this browser, so My zakat can remind the
  * visitor until it has been given; never sent.
  */
-export default function InterestHelper() {
+export default function InterestHelper({ locale, words: w }: { locale: Locale; words: Messages["interestPage"]["helper"] }) {
+  const intl = LOCALE_INFO[locale].intl;
   const [currency, setCurrency] = useVisitorCurrency();
   const [kept, save] = useStoredState(INTEREST_KEY, parseInterest);
   const { balance, interest, given } = kept;
   const setBalance = (v: string) => save({ ...kept, balance: v });
   const setInterest = (v: string) => save({ ...kept, interest: v, given: false });
-  const money = (n: number) => formatMoney(n, currency, INTL);
+  const money = (n: number) => formatMoney(n, currency, intl);
   const total = parseAmount(balance, ".");
   const paid = Math.min(parseAmount(interest, "."), total || Infinity);
   const yours = Math.max(0, total - paid);
   const share = total > 0 ? paid / total : 0;
+  // What My zakat does next, around a link to it.
+  const [before, after = ""] = (given ? w.done : w.remind).split("{link}");
 
   return (
     <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="interest-title">
       <h2 id="interest-title" className="font-serif text-2xl text-ink">
-        Separate it from your money
+        {w.title}
       </h2>
       <div className="grid gap-4 sm:grid-cols-3">
-        <CurrencySelect value={currency} onChange={setCurrency} label="Currency" />
+        <CurrencySelect value={currency} onChange={setCurrency} label={w.currency} locale={locale} />
         <MoneyInput
           id="interest-balance"
-          label="What the account holds now"
+          label={w.balance}
           currency={currency}
           value={balance}
           onChange={setBalance}
-          intl={INTL}
+          intl={intl}
           decimal="."
         />
         <MoneyInput
           id="interest-paid"
-          label="Interest it has paid you"
+          label={w.paid}
           currency={currency}
           value={interest}
           onChange={setInterest}
-          intl={INTL}
+          intl={intl}
           decimal="."
         />
       </div>
-      <p className="text-xs text-sage">
-        On a statement it may be called “interest” or “credit interest”. Profit from a genuine Islamic account is
-        not interest.
-      </p>
+      <p className="text-xs text-sage">{w.statement}</p>
 
       {paid > 0 ? (
         <div className="space-y-4 border-t border-mist pt-4" aria-live="polite">
@@ -72,11 +73,11 @@ export default function InterestHelper() {
               </div>
               <div className="mt-2 flex justify-between gap-3 text-sm">
                 <span>
-                  <span className="block text-sage">Yours</span>
+                  <span className="block text-sage">{w.yours}</span>
                   <span className="font-medium text-pine nums">{money(yours)}</span>
                 </span>
                 <span className="text-end">
-                  <span className="block text-sage">Interest</span>
+                  <span className="block text-sage">{w.interest}</span>
                   <span className="font-medium text-danger nums">{money(paid)}</span>
                 </span>
               </div>
@@ -88,8 +89,7 @@ export default function InterestHelper() {
                 1
               </span>
               <p className="text-base text-ink">
-                Give away <strong className="font-medium nums">{money(paid)}</strong>: to the poor, or to public good
-                like a well or a road. Hope for no reward; you are getting rid of it.
+                <Bold text={fmt(w.giveAway, { amount: money(paid) })} className="font-medium nums" />
               </p>
             </li>
             <li className="flex gap-3">
@@ -97,8 +97,7 @@ export default function InterestHelper() {
                 2
               </span>
               <p className="text-base text-ink">
-                It is <strong className="font-medium">not your zakat</strong>, and does not count towards it. Your zakat
-                comes from your own money.
+                <Bold text={w.notZakat} className="font-medium" />
               </p>
             </li>
             {total > 0 ? (
@@ -107,8 +106,7 @@ export default function InterestHelper() {
                   3
                 </span>
                 <p className="text-base text-ink">
-                  When you work out your zakat, count <strong className="font-medium nums">{money(yours)}</strong> from
-                  this account, not {money(total)}.
+                  <Bold text={fmt(w.count, { yours: money(yours), total: money(total) })} className="font-medium nums" />
                 </p>
               </li>
             ) : null}
@@ -125,16 +123,14 @@ export default function InterestHelper() {
               checked={given}
               onChange={(e) => save({ ...kept, given: e.target.checked })}
             />
-            <span className="text-base font-medium text-ink">
-              I have given away <span className="nums">{money(paid)}</span>
-            </span>
+            <span className="text-base font-medium text-ink nums">{fmt(w.given, { amount: money(paid) })}</span>
           </label>
           <p className="text-sm text-sage">
-            {given ? "Done. " : "Until you tick it, "}
-            <Link href="/my" className="font-medium text-pine hover:underline">
-              My zakat
-            </Link>{" "}
-            {given ? "will not remind you about it." : "will remind you to give it away."}
+            {before}
+            <Link href={localePath(locale, "/my")} className="font-medium text-pine hover:underline">
+              {w.my}
+            </Link>
+            {after}
           </p>
         </div>
       ) : null}
