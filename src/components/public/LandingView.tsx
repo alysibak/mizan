@@ -141,6 +141,8 @@ export default function LandingView({ locale }: { locale: Locale }) {
                   allGiven: all.calc.allGiven,
                   missed: m.choose.missed,
                   seeAll: all.my.seeAll,
+                  lines: all.my.lines,
+                  inEnglish: all.common.inEnglish,
                 }}
               />
             </div>

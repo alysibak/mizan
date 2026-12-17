@@ -314,7 +314,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
    delete that file when it is. The free tools outside the account, except
    My zakat, where to give it, Ramadan giving, missed fasts, sadaqah, bank interest, the shop and the family, are English only; footer links say so in
-   each language, and the Menu lists them on English pages only. To
+   each language, and the Menu lists them on English pages only. The home
+   page's "pick up where you left off" card shows a kept one in every
+   language, its name followed by `common.inEnglish`. To
    translate one, give its words a section in `src/i18n/messages`, pass
    `locale` to `ToolPage` (as `GiveView` does), add its path to
    `isLocalizedPath` and the sitemap's list, take it out of

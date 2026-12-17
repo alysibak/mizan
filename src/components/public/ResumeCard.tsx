@@ -9,8 +9,8 @@ import { decimalMarkFor, parseAmount } from "@/lib/calculator";
 import { useHydrated, useStoredValue, useStoredValues } from "@/lib/client-store";
 import { MISSED_KEY, missedZakat, parseTally, tallyAmounts } from "@/lib/missed";
 import { formatMoney } from "@/lib/money";
-import { PHONE_KEYS, phoneLines } from "@/lib/phone-features";
-import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
+import { PHONE_KEYS, phoneLines, type PhoneWords } from "@/lib/phone-features";
+import { LOCALE_INFO, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
 
 export interface ResumeLabels {
   title: string;
@@ -21,6 +21,10 @@ export interface ResumeLabels {
   missed: string;
   /** "See all of it in My zakat". */
   seeAll: string;
+  /** What the phone's other tools keep, in My zakat's words. */
+  lines: PhoneWords;
+  /** " (in English)", after a tool whose page is in English only. */
+  inEnglish: string;
 }
 
 interface Row {
@@ -33,10 +37,10 @@ interface Row {
 
 /**
  * For someone coming back: the other tools that remember something (years
- * being caught up on, and in English the rest of the registry), each a tap
- * from where they stopped. Their zakat itself is in the welcome card above
- * (WelcomeBack). Read from this browser only; shows nothing to a first-time
- * visitor.
+ * being caught up on, and the rest of the registry), each a tap from where
+ * they stopped, in the page's language where the tool's page is. Their
+ * zakat itself is in the welcome card above (WelcomeBack). Read from this
+ * browser only; shows nothing to a first-time visitor.
  */
 export default function ResumeCard({ locale, labels }: { locale: Locale; labels: ResumeLabels }) {
   const hydrated = useHydrated();
@@ -65,14 +69,18 @@ export default function ResumeCard({ locale, labels }: { locale: Locale; labels:
     });
   }
 
-  // The other tools that remember something, from the one registry; their
-  // pages are in English only so far.
-  if (locale === "en") {
-    const ctx = { today: new Date(), money: (n: number) => formatMoney(n, currency, intl), decimal, intl };
-    for (const line of phoneLines(phone, ctx)) {
-      if (line.key === "missed") continue; // already above, in the page's words
-      rows.push({ ...line, Icon: PAGE_ICONS[line.icon] ?? IconQuestion });
-    }
+  // The other tools that remember something, from the one registry, in My
+  // zakat's words; a tool whose page is in English only says so.
+  const ctx = { today: new Date(), money: (n: number) => formatMoney(n, currency, intl), decimal, intl };
+  for (const line of phoneLines(phone, ctx, labels.lines)) {
+    if (line.key === "missed") continue; // already above, in the page's words
+    const translated = locale === "en" || isLocalizedPath(line.href);
+    rows.push({
+      ...line,
+      title: translated ? line.title : line.title + labels.inEnglish,
+      href: translated ? localePath(locale, line.href) : line.href,
+      Icon: PAGE_ICONS[line.icon] ?? IconQuestion,
+    });
   }
 
   if (!rows.length) return null;

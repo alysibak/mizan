@@ -84,6 +84,21 @@ test("someone coming back is welcomed with their answer, not asked to start agai
   await expect(page).toHaveURL(/\/guide$/);
 });
 
+test("someone coming back in Urdu finds their other kept tools in Urdu, told which page is in English", async ({ page }) => {
+  await page.goto("/ur");
+  await page.evaluate(() => {
+    localStorage.setItem("mizan-fasts-v1", JSON.stringify({ owed: "4", madeUp: 1 }));
+    localStorage.setItem("mizan-family-v1", JSON.stringify({ members: [{ id: "me-0", who: "me" }, { id: "spouse-1", who: "spouse" }] }));
+    localStorage.setItem("mizan-debts-v1", JSON.stringify({ notes: [{ id: "d1", kind: "lent", who: "Ali", amount: "500" }] }));
+  });
+  await page.reload();
+  const back = page.getByRole("region", { name: "جہاں چھوڑا تھا وہیں سے جاری رکھیں" });
+  await expect(back.getByRole("link", { name: /^چھوٹے ہوئے روزے/ })).toHaveAttribute("href", "/ur/fasts");
+  await expect(back.getByRole("link", { name: /^آپ کا گھرانہ/ })).toHaveAttribute("href", "/ur/family");
+  // The page for money lent and borrowed is in English so far, and says so.
+  await expect(back.getByRole("link", { name: /^دیا اور لیا ہوا قرض \(انگریزی میں\)/ })).toHaveAttribute("href", "/debts");
+});
+
 test("the guide keeps someone's place: the logo mid-way, then Carry on, opens the same question", async ({
   page,
 }) => {
