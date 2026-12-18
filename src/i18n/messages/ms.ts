@@ -1899,6 +1899,165 @@ const ms: Messages = {
     },
   },
 
+  farmPage: {
+    nav: "Tanaman dan ternakan",
+    metaTitle: "Zakat tanaman dan ternakan: sepersepuluh, separuh sepersepuluh, dan jadual haiwan",
+    metaDescription: "Zakat untuk petani dan penternak: berapa daripada hasil tuaian yang perlu diberikan (sepersepuluh, atau separuh sepersepuluh jika anda membayar air), dan zakat kambing, biri-biri, lembu, kerbau atau unta anda selepas setahun. Percuma, beserta dalilnya.",
+    appName: "Kalkulator zakat tanaman dan ternakan Mizan",
+    eyebrow: "Untuk petani dan penternak",
+    title: "Zakat tanaman dan ternakan",
+    lede: "Ladang berzakat dengan caranya sendiri: sebahagian hasil tuaian apabila dituai, dan seekor haiwan daripada ternakan setahun sekali. Taip apa yang anda miliki dan lihat apa yang perlu diberikan.",
+    harvest: {
+      title: "Hasil tuaian: sepersepuluh, atau separuh sepersepuluh",
+      body: "Jika tanah disiram oleh hujan, sungai atau mata air, zakatnya sepersepuluh daripada hasil tuaian. Jika anda menyiramnya dengan pam, perigi atau air yang dibeli, zakatnya separuh sepersepuluh, kerana air itu memerlukan kos. Ia diberikan apabila tanaman dituai dan dibersihkan; tidak perlu menunggu setahun. Kebanyakan ulama hanya mewajibkannya ke atas hasil tuaian sekurang-kurangnya lima wasaq, kira-kira 653 kg bijirin.",
+    },
+    animals: {
+      title: "Ternakan: setahun sekali, daripada ternakan itu sendiri",
+      body: "Kambing dan biri-biri bermula daripada empat puluh ekor, lembu dan kerbau daripada tiga puluh, dan unta daripada lima, setelah anda memilikinya selama setahun Hijrah penuh dan ia meragut di padang terbuka bagi sebahagian besar tahun itu. Yang diberikan ialah haiwan yang cukup umurnya dan sihat, bukan yang terbaik dan bukan yang terburuk daripada ternakan.",
+    },
+    notCovered: {
+      title: "Perkara yang tidak diliputi halaman ini",
+      body: "Haiwan atau tanaman yang anda simpan untuk dijual ialah barang dagangan: kira harga jualannya dalam {link}, bersama wang tunai anda. Ternakan yang dimiliki secara perkongsian, dan tanah yang anda sewakan atau sewa, mempunyai hukum tersendiri; tanyalah ulama yang anda percayai.",
+      link: "kalkulator",
+    },
+    next: {
+      guide: "Kira zakat wang dan emas anda",
+      give: "Ke mana hendak memberi",
+    },
+    faq: [
+      {
+        q: "Bolehkah saya memberi wang sebagai ganti hasil tuaian atau haiwan?",
+        a: "Mazhab Hanafi membenarkan pemberian nilainya. Mazhab Maliki, Syafie dan Hanbali meminta hasil tuaian atau haiwan itu sendiri, walaupun ramai ulamanya membenarkan nilainya apabila ia lebih bermanfaat kepada orang miskin.",
+      },
+      {
+        q: "Bolehkah saya menolak kos benih, baja atau upah pekerja?",
+        a: "Kebanyakan ulama berkata tidak: kadar yang lebih rendah bagi tanah yang diairi sudah mengambil kira kos air. Sebahagian ulama, mengikut Ibnu Abbas dan Ibnu Umar, membenarkan penolakan hutang yang diambil untuk tanaman itu. Mizan tidak menolak apa-apa.",
+      },
+      {
+        q: "Adakah anak haiwan yang lahir dalam tahun itu turut dikira?",
+        a: "Ya. Anak biri-biri, anak kambing dan anak lembu yang lahir daripada ternakan anda dalam tahun itu dikira bersama ibunya, sebagaimana Umar mengarahkan para pemungut zakatnya.",
+      },
+      {
+        q: "Bagaimana dengan buah-buahan dan sayur-sayuran?",
+        a: "Kebanyakan ulama mewajibkan zakat hanya ke atas tanaman yang dikeringkan dan disimpan, seperti bijirin, kurma dan kismis. Mazhab Hanafi mewajibkannya ke atas semua yang ditanam di tanah. Wang hasil jualan buah-buahan dan sayur-sayuran masuk ke dalam simpanan anda dan dikira dalam kalkulator.",
+      },
+      {
+        q: "Berapakah lima wasaq?",
+        a: "Lima wasaq ialah tiga ratus gantang (sa’), sukatan isipadu. Dari segi berat, ia kira-kira 653 kg gandum menurut anggaran moden yang biasa; ada yang menganggarkan kira-kira 600 hingga 700 kg, dan ia berbeza mengikut jenis tanaman.",
+      },
+    ],
+    ask: {
+      crops: {
+        q: "Hasil tuaian saya: padi, beras, bijirin, kurma",
+        a: "Sepersepuluh daripada hasil tuaian jika tanah disiram oleh hujan atau sungai, separuh sepersepuluh jika anda membayar air (pam, perigi), diberikan semasa menuai apabila mencapai kira-kira 653 kg.",
+      },
+      livestock: {
+        q: "Kambing, biri-biri, lembu, kerbau atau unta saya",
+        a: "Setahun sekali, seekor haiwan daripada ternakan: bermula daripada 40 kambing atau biri-biri, 30 lembu atau kerbau, atau 5 unta yang meragut bebas bagi sebahagian besar tahun. Haiwan yang anda beri makan, atau yang digunakan untuk bekerja, tidak dikira oleh kebanyakan ulama.",
+      },
+    },
+    why: {
+      harvest: "Dalil zakat hasil tuaian",
+      animals: "Dalil zakat ternakan",
+    },
+    planner: {
+      crops: "Hasil tuaian anda",
+      cropsHint: "Bijirin, padi, kurma, kismis: timbang selepas kering dan bersih.",
+      howMuch: "Berapakah hasil tuaian anda?",
+      weighedIn: "Unit berat",
+      kg: "kilogram (kg)",
+      maund: "maund (40 kg)",
+      watered: "Bagaimanakah tanah itu disiram?",
+      waterings: {
+        rain: {
+          title: "Hujan, sungai atau mata air",
+          detail: "Air yang tidak memerlukan kos.",
+          share: "sepersepuluh",
+          sacks: "Daripada setiap sepuluh guni, satu guni diberikan",
+        },
+        irrigated: {
+          title: "Pam, perigi atau air yang dibeli",
+          detail: "Air yang anda bayar atau usahakan sendiri.",
+          share: "separuh sepersepuluh",
+          sacks: "Daripada setiap sepuluh guni, separuh guni diberikan",
+        },
+        both: {
+          title: "Kedua-duanya, lebih kurang separuh-separuh",
+          detail: "Sebahagian musim dengan hujan, sebahagian dengan air anda sendiri.",
+          share: "tiga suku sepersepuluh",
+          sacks: "Daripada setiap sepuluh guni, tiga suku guni diberikan",
+        },
+      },
+      weightKg: "{kg} kg",
+      weightMaund: "{maund} maund ({kg} kg)",
+      give: "Berikan {what}",
+      cropDue: "Itu {share} daripada {harvest}, diberikan semasa menuai. Tidak perlu menunggu setahun. Anda boleh memberi hasil tuaian itu sendiri, atau (dalam mazhab Hanafi) nilainya.",
+      belowNisab: "Di bawah nisab",
+      cropBelow: "{harvest} kurang daripada lima wasaq, kira-kira {nisab} kg, jadi kebanyakan ulama tidak mewajibkan zakat ke atas hasil tuaian ini. Mazhab Hanafi mewajibkan {share} daripada setiap hasil tuaian, walau sedikit mana sekalipun.",
+      animals: "Ternakan anda",
+      animalsHint: "Kira yang telah anda miliki selama setahun Hijrah penuh, termasuk anak-anak yang lahir daripadanya.",
+      herds: {
+        sheep: "Kambing dan biri-biri",
+        cattle: "Lembu dan kerbau",
+        camels: "Unta",
+      },
+      together: "Dikira bersama",
+      grazing: "Bagi sebahagian besar tahun, adakah ternakan itu…",
+      grazes: {
+        title: "Meragut di padang terbuka",
+        detail: "Padang ragut yang tidak anda bayar.",
+      },
+      fed: {
+        title: "Makan makanan yang dibeli atau ditanam",
+        detail: "Atau bekerja: membajak, mengangkut, menarik.",
+      },
+      herdCount: "{herd}: {count}",
+      nothingYet: "Belum ada: zakat bermula pada {count}",
+      table: "Lihat jadual penuh",
+      range: "{from} hingga {to}",
+      andMore: "{from} dan ke atas",
+      beyond: {
+        sheep: "1 ekor bagi setiap 100",
+        cattle: "1 tabi’ bagi setiap 30, 1 musinnah bagi setiap 40",
+        camels: "1 bintu labun bagi setiap 40, 1 hiqqah bagi setiap 50",
+      },
+      fewCamels: "1 ekor kambing atau biri-biri bagi setiap 5",
+      healthy: "Berikan haiwan yang sihat dan cukup umur: bukan yang terbaik daripada ternakan, dan bukan yang tua, sakit atau cedera.",
+      fedNote: "Kebanyakan ulama tidak mewajibkan zakat ke atas haiwan yang anda beri makan bagi sebahagian besar tahun, atau yang digunakan untuk bekerja; Imam Malik tetap mengiranya. Haiwan yang anda pelihara **untuk dijual** ialah barang dagangan: kira harga jualannya dalam {link}.",
+      calculator: "kalkulator",
+      given: {
+        sheep: {
+          count: { one: "1 ekor kambing atau biri-biri", other: "{count} ekor kambing atau biri-biri" },
+          what: "sihat, berumur kira-kira setahun",
+        },
+        tabi: {
+          count: { one: "1 ekor tabi’", other: "{count} ekor tabi’" },
+          what: "anak lembu dalam tahun keduanya, jantan atau betina",
+        },
+        musinnah: {
+          count: { one: "1 ekor musinnah", other: "{count} ekor musinnah" },
+          what: "lembu betina dalam tahun ketiganya",
+        },
+        bintMakhad: {
+          count: { one: "1 ekor bintu makhad", other: "{count} ekor bintu makhad" },
+          what: "unta betina dalam tahun keduanya",
+        },
+        bintLabun: {
+          count: { one: "1 ekor bintu labun", other: "{count} ekor bintu labun" },
+          what: "unta betina dalam tahun ketiganya",
+        },
+        hiqqah: {
+          count: { one: "1 ekor hiqqah", other: "{count} ekor hiqqah" },
+          what: "unta betina dalam tahun keempatnya",
+        },
+        jadhaah: {
+          count: { one: "1 ekor jaza’ah", other: "{count} ekor jaza’ah" },
+          what: "unta betina dalam tahun kelimanya",
+        },
+      },
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab hari ini: nisab emas dan perak dalam mata wang anda",
     indexMetaDescription:

@@ -52,7 +52,7 @@ test("every language has its landing page and calculator, linked for search engi
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bu yıl zekâtınız ne kadar?");
   for (const locale of ["ar", "ur", "bn", "id", "ms", "tr", "fr"]) {
     expect((await request.get(`/${locale}/guide`)).status(), locale).toBe(200);
-    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop", "family", "quiz"]) {
+    for (const page of ["who-can-receive", "what-counts", "sources", "zakat-al-fitr", "poster", "missed-years", "ask", "worksheet", "my", "give", "ramadan", "fasts", "sadaqah", "interest", "shop", "family", "quiz", "farm"]) {
       expect((await request.get(`/${locale}/${page}`)).status(), `${locale}/${page}`).toBe(200);
     }
   }
@@ -296,8 +296,10 @@ test("the guide in Bengali asks about a shop and crops too, and points to their 
   await page.getByRole("button", { name: "আমার যাকাত দেখান" }).click();
   await expect(page.getByRole("heading", { name: /এ বছর আপনার যাকাত/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "আপনার জন্য আরও" })).toBeVisible();
-  // The farm page is in English so far, and the link says so.
-  await expect(page.getByRole("link", { name: /^আপনার ফসল ও পশু, .* \(ইংরেজিতে\)$/ })).toHaveAttribute("href", "/farm");
+  // The farm page is in Bengali too, so its link no longer says "in English".
+  const farm = page.getByRole("link", { name: /^আপনার ফসল ও পশু, / });
+  await expect(farm).toHaveAttribute("href", "/bn/farm");
+  await expect(farm).not.toContainText("ইংরেজিতে");
   // The shop page is in Bengali, with the bank figure the guide was given.
   await page.getByRole("link", { name: "আপনার দোকান: মালপত্র, ক্যাশ, আর অন্যের কাছে পাওনা টাকা" }).click();
   await page.waitForURL("**/bn/shop");
@@ -426,4 +428,47 @@ test("figures typed in English keep their value when the family page is used in 
   await page.getByRole("button", { name: "Épouse ou mari", exact: true }).click();
   await page.getByRole("listitem", { name: "Épouse ou mari", exact: true }).getByLabel("Espèces et épargne").fill("400,50");
   await expect(page.getByRole("heading", { name: /^Votre famille donne 37,50\s\$US$/ })).toBeVisible();
+});
+
+test("the farm page is in Bengali: maund and kilograms, each herd's answer, and Bengali counting", async ({ page }) => {
+  await page.goto("/bn/farm");
+  await untilInteractive(page, "#farm-harvest");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ফসল ও পশুর যাকাত");
+
+  // 30 maund is 1,200 kg: a tenth by rain, half a tenth by pump.
+  await page.locator("#farm-unit").selectOption("maund");
+  await page.locator("#farm-harvest").fill("30");
+  await expect(page.getByText("3 মণ (120 কেজি) দিন")).toBeVisible();
+  await expect(page.getByRole("img", { name: "প্রতি দশ বস্তার এক বস্তা দিতে হয়" })).toBeVisible();
+  await page.getByText("পাম্প, কূপ বা কেনা পানি", { exact: true }).click();
+  await expect(page.getByText("1.5 মণ (60 কেজি) দিন")).toBeVisible();
+  await page.locator("#farm-harvest").fill("10");
+  await expect(page.getByText("নিসাবের নিচে", { exact: true })).toBeVisible();
+
+  await page.locator("#farm-sheep").fill("150");
+  await page.locator("#farm-cattle").fill("70");
+  await page.locator("#farm-camels").fill("4");
+  await expect(page.getByText("2টি ছাগল বা ভেড়া দিন")).toBeVisible();
+  await expect(page.getByText("1টি মুসিন্নাহ এবং 1টি তাবি দিন")).toBeVisible();
+  await expect(page.getByText("এখনো কিছু নয়: যাকাত শুরু হয় 5 থেকে")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  // Fed or working animals are not counted; those kept to sell go to the calculator, in Bengali.
+  await page.getByText("কেনা বা চাষ করা খাবার খেয়েছে", { exact: true }).click();
+  await expect(page.getByText("2টি ছাগল বা ভেড়া দিন")).toHaveCount(0);
+  const animals = page.getByRole("region", { name: "আপনার পশু" });
+  await expect(animals.getByRole("link", { name: "ক্যালকুলেটরে" })).toHaveAttribute("href", "/bn/calculator");
+});
+
+test("the farm page in Arabic names two animals, and a few, as Arabic does", async ({ page }) => {
+  await page.goto("/ar/farm");
+  await untilInteractive(page, "#farm-sheep");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.locator("#farm-sheep").fill("150");
+  await page.locator("#farm-cattle").fill("70");
+  await expect(page.getByText("زكاتك: شاتان")).toBeVisible();
+  await expect(page.getByText("زكاتك: مسنّة واحدة وتبيع واحد")).toBeVisible();
+  await page.locator("#farm-sheep").fill("1000");
+  await expect(page.getByText("زكاتك: 10 شياه")).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });

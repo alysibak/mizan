@@ -163,10 +163,19 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   punctuation ("…" only where the picture's name finishes the question). A
   missed question is asked again from `missedApplies` or `missedWho`, with
   the name's first letter made small unless `{label}` comes first.
+- Crops and animals (`/farm`) is in all eight languages (`messages.farmPage`,
+  `FarmView`; the planner's words in `farmPage.planner`). The animals to give
+  are counted with `counted` (`planner.given`), so Arabic has its two, few
+  and many, and two kinds are joined with the language's own "and"
+  (`Intl.ListFormat`). Its figures keep the decimal mark they were typed
+  with, as the family page's do (`decimal` in `src/lib/farm.ts`), and so does
+  the phone's reminder. The evidence under each part stays in English and
+  says so.
 - "Ask a question" (`AskView`) searches, in every language, the questions
   on the tool pages that are translated (where to give, Ramadan, missed
-  fasts, sadaqah, bank interest, the shop, the family, the quiz), each leading to its page. The
-  English search also has short answers for the pages still in English
+  fasts, sadaqah, bank interest, the shop, the family, the quiz, crops and
+  animals), each leading to its page. The English search also has short
+  answers for the pages still in English
   (`src/content/english-answers.ts`). Add a page's `faq` to `tools` in
   `answerGroups` when it is translated.
 - The guide's first question offers the rest of what someone may have (a
@@ -305,7 +314,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    one), bank interest (`messages.interestPage`), the shop page
    (`messages.shopPage`), the family page (`messages.familyPage`: the
    relations and the sentences that name people), the quiz (`messages.quizPage`:
-   the questions asked again with the score) and the guide's extra choices
+   the questions asked again with the score), crops and animals
+   (`messages.farmPage`: the names of the animals given, and the maund) and
+   the guide's extra choices
    (`guide.have.also`, `guide.result.also`), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
@@ -319,9 +330,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    words of the account's zakat-day calendar file and its Google Calendar
    event (`hawlWords` in `src/lib/ics.ts`). A page
    not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
-   delete that file when it is. The free tools outside the account, except
-   My zakat, where to give it, Ramadan giving, missed fasts, sadaqah, bank interest, the shop, the family and the quiz, are English only; footer links say so in
-   each language, and the Menu lists them on English pages only. The home
+   delete that file when it is. Of the free tools outside the account, only
+   money lent or borrowed (`/debts`) is still English only; footer links say
+   so in each language, and the Menu lists it on English pages only. The home
    page's "pick up where you left off" card shows a kept one in every
    language, its name followed by `common.inEnglish`. To
    translate one, give its words a section in `src/i18n/messages`, pass

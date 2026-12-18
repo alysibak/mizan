@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   LOCALES,
+  LOCALE_INFO,
   counted,
   fmt,
   isLocalizedPath,
@@ -218,6 +219,24 @@ describe("translations", () => {
     }
   });
 
+  it("keeps the farm page's links, blanks and bold mark in every language, and counts its animals", () => {
+    for (const locale of LOCALES) {
+      const m = messagesFor(locale).farmPage;
+      const p = m.planner;
+      expect(m.notCovered.body, locale).toContain("{link}");
+      expect(m.faq, locale).toHaveLength(en.farmPage.faq.length);
+      expect(p.fedNote, locale).toContain("{link}");
+      expect(p.fedNote.split("**").length, locale).toBe(3);
+      expect(p.give, locale).toContain("{what}");
+      expect(p.weightMaund, locale).toMatch(/\{maund\}.*\{kg\}/);
+      for (const key of ["rain", "irrigated", "both"] as const) expect(p.waterings[key].share, `${locale} ${key}`).not.toBe("");
+      // Each animal given reads with its number, whichever plural form the language picks.
+      for (const [key, given] of Object.entries(p.given)) {
+        for (const n of [3, 25, 140]) expect(counted(given.count, n, LOCALE_INFO[locale].intl), `${locale} ${key} ${n}`).toContain(String(n));
+      }
+    }
+  });
+
   it("keeps the bank interest page's links, blanks and bold marks in every language", () => {
     for (const locale of LOCALES) {
       const m = messagesFor(locale).interestPage;
@@ -274,7 +293,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz", "/farm"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

@@ -2093,6 +2093,182 @@ const en = {
     },
   },
 
+  farmPage: {
+    nav: "Crops and animals",
+    metaTitle: "Zakat on crops and animals: a tenth, half a tenth, and the herd tables",
+    metaDescription: "Zakat for farmers: how much of your harvest to give (a tenth, or half a tenth if you paid for the water), and what your goats, sheep, cows, buffalo, or camels owe after a year. Free, with the evidence.",
+    appName: "Mizan farm zakat calculator",
+    eyebrow: "For farmers",
+    title: "Zakat on crops and animals",
+    lede: "A farm gives zakat in its own way: part of the harvest when it comes in, and an animal from a herd once a year. Type what you have and see what to give.",
+    harvest: {
+      title: "The harvest: a tenth, or half a tenth",
+      body: "When land is watered by rain, a river, or a spring, a tenth of the harvest is given. When you water it with a pump, a well, or water you buy, it is half a tenth, because the water cost you. It is given when the crop is harvested and cleaned; no year has to pass. Most scholars ask it only on a harvest of at least five awsuq, about 653 kg of grain.",
+    },
+    animals: {
+      title: "Animals: once a year, from the herd itself",
+      body: "Sheep and goats from forty, cows and buffalo from thirty, and camels from five, once you have owned them for a full Islamic year and they graze on open land for most of it. What is given is an animal of a set age, healthy, neither the best of the herd nor the worst.",
+    },
+    /** {link} is `link`, a link to the calculator. */
+    notCovered: {
+      title: "What this page does not cover",
+      body: "Animals or crops you keep to sell are trade goods: count what they would sell for in the {link}, with your cash. Herds owned in a partnership, and land you rent out or rent in, have their own rules; ask a scholar you trust.",
+      link: "calculator",
+    },
+    /** The page's two next steps. */
+    next: {
+      guide: "Work out zakat on your cash and gold",
+      give: "Where to give it",
+    },
+    faq: [
+      {
+        q: "Can I give money instead of the crop or the animal?",
+        a: "The Hanafi school allows giving the value. The Maliki, Shafi‘i, and Hanbali schools ask for the crop or the animal itself, though many allow the value where it serves the poor better.",
+      },
+      {
+        q: "Can I take off what I spent on seed, fertiliser, or labour?",
+        a: "Most scholars say no: the lower rate for irrigated land already allows for the cost of water. Some, following Ibn ‘Abbas and Ibn ‘Umar, allow taking off debts taken for the crop. Mizan does not take anything off.",
+      },
+      {
+        q: "Do I count the young born during the year?",
+        a: "Yes. Lambs, kids, and calves born to your herd during the year are counted with their mothers, as ‘Umar instructed his collectors.",
+      },
+      {
+        q: "What about fruit and vegetables?",
+        a: "Most scholars ask zakat only on crops that are dried and stored, like grain, dates, and raisins. The Hanafi school asks it on everything the land is farmed for. Money you earn from selling fruit and vegetables joins your savings, and is counted in the calculator.",
+      },
+      {
+        q: "How much is five awsuq?",
+        a: "Five awsuq is three hundred sa‘, a measure by volume. By weight it is about 653 kg of wheat by a common modern estimate; others reckon from about 600 to 700 kg, and it varies by crop.",
+      },
+    ],
+    /** The two questions people bring here, for the Ask page; each leads to this page. */
+    ask: {
+      crops: {
+        q: "My harvest: crops, grain, rice, dates",
+        a: "A tenth of the harvest if the land was watered by rain or a river, half a tenth if you paid for the water (a pump, a well), given at harvest once it reaches about 653 kg.",
+      },
+      livestock: {
+        q: "My goats, sheep, cows, buffalo, or camels",
+        a: "Once a year, an animal from the herd: from 40 sheep or goats, 30 cows or buffalo, or 5 camels that graze freely for most of the year. Animals you feed, or keep for work, are not counted by most scholars.",
+      },
+    },
+    /** Above the evidence, which is in English. */
+    why: {
+      harvest: "Why the harvest",
+      animals: "Why the animals",
+    },
+    /** The planner: the harvest, then the animals, each answered in pictures. */
+    planner: {
+      crops: "Your harvest",
+      cropsHint: "Grain, rice, dates, raisins: weigh it once it is dry and cleaned.",
+      howMuch: "How much did you harvest?",
+      weighedIn: "Weighed in",
+      kg: "kilograms (kg)",
+      maund: "maund (40 kg)",
+      watered: "How was the land watered?",
+      /** Each way of watering: its share, and the words of the ten-sacks picture. */
+      waterings: {
+        rain: {
+          title: "Rain, a river, or a spring",
+          detail: "Water that cost you nothing to bring.",
+          share: "a tenth",
+          sacks: "Of every ten sacks, one is given",
+        },
+        irrigated: {
+          title: "A pump, a well, or bought water",
+          detail: "Water you paid for or worked to bring.",
+          share: "half a tenth",
+          sacks: "Of every ten sacks, half of one is given",
+        },
+        both: {
+          title: "Both, about half and half",
+          detail: "Some of the season by rain, some by your own water.",
+          share: "three quarters of a tenth",
+          sacks: "Of every ten sacks, three quarters of one is given",
+        },
+      },
+      /** A weight: in kilograms, or in maund with kilograms after. */
+      weightKg: "{kg} kg",
+      weightMaund: "{maund} maund ({kg} kg)",
+      /** {what} is a weight, or the animals given. In large type. */
+      give: "Give {what}",
+      /** {share} is the watering's share; {harvest} is the weight harvested. */
+      cropDue: "That is {share} of {harvest}, given at harvest. No year needs to pass. You can give the crop itself, or (in the Hanafi school) its value.",
+      belowNisab: "Below the nisab",
+      /** {nisab} is in kilograms. */
+      cropBelow: "{harvest} is under five awsuq, about {nisab} kg, so most scholars ask no zakat on this harvest. The Hanafi school asks {share} of any harvest, however small.",
+      animals: "Your animals",
+      animalsHint: "Count the ones you have owned for a full Islamic year, young ones born to them included.",
+      herds: {
+        sheep: "Sheep and goats",
+        cattle: "Cows and buffalo",
+        camels: "Camels",
+      },
+      /** Under sheep and goats, and under cows and buffalo. */
+      together: "Counted together",
+      grazing: "For most of the year, did they…",
+      grazes: {
+        title: "Graze on open land",
+        detail: "Pasture you did not pay for.",
+      },
+      fed: {
+        title: "Eat feed you bought or grew",
+        detail: "Or work: ploughing, carrying, pulling.",
+      },
+      /** A herd's name and how many there are. */
+      herdCount: "{herd}: {count}",
+      nothingYet: "Nothing yet: zakat starts at {count}",
+      table: "See the whole table",
+      /** A row of a herd's table. */
+      range: "{from} to {to}",
+      andMore: "{from} and more",
+      /** The last row of each table, for large herds. */
+      beyond: {
+        sheep: "1 for every 100",
+        cattle: "1 tabi‘ for every 30, 1 musinnah for every 40",
+        camels: "1 bint labun for every 40, 1 hiqqah for every 50",
+      },
+      /** Camels from 5 to 24. */
+      fewCamels: "1 sheep or goat for every 5",
+      healthy: "Give a healthy animal of the right age: not the best of the herd, and not an old, sick, or injured one.",
+      /** **to sell** is in bold; {link} is `calculator`, a link. */
+      fedNote: "Most scholars ask no zakat on animals you feed for most of the year, or keep for work; Imam Malik counts them too. Animals you keep **to sell** are trade goods instead: count what they would sell for in the {link}.",
+      calculator: "calculator",
+      /** What is given, by its name in the hadith ({count} is how many), and what it is. */
+      given: {
+        sheep: {
+          count: { one: "1 sheep or goat", other: "{count} sheep or goats" } as Counted,
+          what: "healthy, about a year old",
+        },
+        tabi: {
+          count: { one: "1 tabi‘", other: "{count} tabi‘" } as Counted,
+          what: "a calf in its second year, male or female",
+        },
+        musinnah: {
+          count: { one: "1 musinnah", other: "{count} musinnah" } as Counted,
+          what: "a cow in its third year",
+        },
+        bintMakhad: {
+          count: { one: "1 bint makhad", other: "{count} bint makhad" } as Counted,
+          what: "a she-camel in its second year",
+        },
+        bintLabun: {
+          count: { one: "1 bint labun", other: "{count} bint labun" } as Counted,
+          what: "a she-camel in its third year",
+        },
+        hiqqah: {
+          count: { one: "1 hiqqah", other: "{count} hiqqah" } as Counted,
+          what: "a she-camel in its fourth year",
+        },
+        jadhaah: {
+          count: { one: "1 jadha‘ah", other: "{count} jadha‘ah" } as Counted,
+          what: "a she-camel in its fifth year",
+        },
+      },
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

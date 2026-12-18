@@ -74,7 +74,8 @@ function answerGroups(locale: Locale): AnswerGroup[] {
     },
   ];
   // The questions on the tool pages that are in every language, each leading to its page.
-  const tools = [
+  type ToolFaq = { q: string; a: string; icon?: string; evidence?: string };
+  const tools: { key: string; path: string; nav: string; faq: ToolFaq[]; icon: string }[] = [
     { key: "give", path: "/give", nav: all.give.nav, faq: all.give.faq, icon: "giveWhere" },
     { key: "ramadan", path: "/ramadan", nav: all.ramadanPage.nav, faq: all.ramadanPage.faq, icon: "ramadan" },
     { key: "fasts", path: "/fasts", nav: all.fastsPage.nav, faq: all.fastsPage.faq, icon: "missedFasts" },
@@ -84,20 +85,39 @@ function answerGroups(locale: Locale): AnswerGroup[] {
     { key: "family", path: "/family", nav: all.familyPage.nav, faq: all.familyPage.faq, icon: "household" },
     // The quiz is also offered to someone who asks how to learn the basics.
     { key: "quiz", path: "/quiz", nav: all.quizPage.nav, faq: [all.quizPage.ask, ...all.quizPage.faq], icon: "quiz" },
+    // Crops and herds are asked about by name, each answer with its own evidence.
+    {
+      key: "farm",
+      path: "/farm",
+      nav: all.farmPage.nav,
+      faq: [
+        { ...all.farmPage.ask.crops, icon: "crops", evidence: "crops" },
+        { ...all.farmPage.ask.livestock, icon: "livestock", evidence: "livestock" },
+        ...all.farmPage.faq,
+      ],
+      icon: "crops",
+    },
   ];
   for (const tool of tools) {
     const to = page(tool.path, tool.nav);
     groups.push({
       key: tool.key,
       title: tool.nav,
-      items: tool.faq.map((f, i) => ({ key: `${tool.key}-${i}`, label: f.q, answer: f.a, page: to, icon: tool.icon })),
+      items: tool.faq.map((f, i) => ({
+        key: `${tool.key}-${i}`,
+        label: f.q,
+        answer: f.a,
+        page: to,
+        icon: f.icon ?? tool.icon,
+        evidence: f.evidence,
+      })),
     });
   }
   // Pages in English only so far are found by the English search.
   if (locale === "en") {
     groups.push({
       key: "more",
-      title: "Fasts, interest, family, shop, farm and more",
+      title: "Fasts, interest, family, shop and more",
       items: ENGLISH_ANSWERS.map((a) => ({
         key: `en-${a.key}`,
         label: a.label,

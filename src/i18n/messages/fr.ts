@@ -1896,6 +1896,165 @@ const fr: Messages = {
     },
   },
 
+  farmPage: {
+    nav: "Récoltes et bêtes",
+    metaTitle: "Zakat des récoltes et du bétail : un dixième, un vingtième, et les tables des troupeaux",
+    metaDescription: "La zakat des agriculteurs : quelle part de votre récolte donner (un dixième, ou un vingtième si vous avez payé l’eau), et ce que doivent vos chèvres, moutons, vaches, buffles ou chameaux après un an. Gratuit, avec les preuves.",
+    appName: "Calculateur Mizan de zakat agricole",
+    eyebrow: "Pour les agriculteurs",
+    title: "La zakat des récoltes et des bêtes",
+    lede: "Une ferme donne sa zakat à sa manière : une part de la récolte quand elle rentre, et une bête du troupeau une fois par an. Tapez ce que vous avez et voyez quoi donner.",
+    harvest: {
+      title: "La récolte : un dixième, ou un vingtième",
+      body: "Quand la terre est arrosée par la pluie, une rivière ou une source, on donne un dixième de la récolte. Quand vous l’arrosez avec une pompe, un puits ou de l’eau achetée, c’est un vingtième, car l’eau vous a coûté. On la donne quand la récolte est moissonnée et nettoyée ; il n’est pas nécessaire qu’une année passe. La plupart des savants ne la demandent que sur une récolte d’au moins cinq awsuq, environ 653 kg de grain.",
+    },
+    animals: {
+      title: "Les bêtes : une fois par an, du troupeau lui-même",
+      body: "Les moutons et chèvres à partir de quarante, les vaches et buffles à partir de trente, et les chameaux à partir de cinq, une fois que vous les avez possédés une année hégirienne entière et qu’ils ont pâturé en terrain libre la plus grande partie de l’année. On donne une bête d’un âge précis, en bonne santé, ni la meilleure du troupeau ni la pire.",
+    },
+    notCovered: {
+      title: "Ce que cette page ne couvre pas",
+      body: "Les bêtes ou récoltes que vous gardez pour les vendre sont des marchandises : comptez ce qu’elles rapporteraient dans le {link}, avec votre argent. Les troupeaux possédés en association, et la terre que vous louez à d’autres ou que vous prenez en location, ont leurs propres règles ; demandez à un savant de confiance.",
+      link: "calculateur",
+    },
+    next: {
+      guide: "Calculer la zakat sur votre argent et votre or",
+      give: "Où donner",
+    },
+    faq: [
+      {
+        q: "Puis-je donner de l’argent au lieu de la récolte ou de la bête ?",
+        a: "L’école hanafite permet de donner la valeur. Les écoles malikite, chaféite et hanbalite demandent la récolte ou la bête elle-même, même si beaucoup de leurs savants permettent la valeur quand elle sert mieux les pauvres.",
+      },
+      {
+        q: "Puis-je déduire ce que j’ai dépensé en semences, engrais ou main-d’œuvre ?",
+        a: "La plupart des savants disent non : le taux réduit des terres irriguées tient déjà compte du coût de l’eau. Certains, suivant Ibn ‘Abbâs et Ibn ‘Umar, permettent de déduire les dettes contractées pour la récolte. Mizan ne déduit rien.",
+      },
+      {
+        q: "Est-ce que je compte les petits nés pendant l’année ?",
+        a: "Oui. Les agneaux, chevreaux et veaux nés dans votre troupeau pendant l’année sont comptés avec leurs mères, comme ‘Umar l’a ordonné à ses collecteurs.",
+      },
+      {
+        q: "Et les fruits et légumes ?",
+        a: "La plupart des savants ne demandent la zakat que sur les récoltes qu’on sèche et qu’on stocke, comme les céréales, les dattes et les raisins secs. L’école hanafite la demande sur tout ce que la terre produit par la culture. L’argent tiré de la vente des fruits et légumes rejoint votre épargne, et se compte dans le calculateur.",
+      },
+      {
+        q: "Combien font cinq awsuq ?",
+        a: "Cinq awsuq font trois cents sâ‘, une mesure de volume. En poids, cela fait environ 653 kg de blé selon une estimation moderne courante ; d’autres comptent d’environ 600 à 700 kg, et cela varie selon la récolte.",
+      },
+    ],
+    ask: {
+      crops: {
+        q: "Ma récolte : céréales, blé, riz, dattes",
+        a: "Un dixième de la récolte si la terre a été arrosée par la pluie ou une rivière, un vingtième si vous avez payé l’eau (une pompe, un puits), donné à la récolte dès qu’elle atteint environ 653 kg.",
+      },
+      livestock: {
+        q: "Mes chèvres, moutons, vaches, buffles ou chameaux",
+        a: "Une fois par an, une bête du troupeau : à partir de 40 moutons ou chèvres, 30 vaches ou buffles, ou 5 chameaux qui pâturent librement la plus grande partie de l’année. Les bêtes que vous nourrissez, ou que vous gardez pour le travail, ne sont pas comptées par la plupart des savants.",
+      },
+    },
+    why: {
+      harvest: "Les preuves pour la récolte",
+      animals: "Les preuves pour les bêtes",
+    },
+    planner: {
+      crops: "Votre récolte",
+      cropsHint: "Céréales, riz, dattes, raisins secs : pesez-la une fois sèche et nettoyée.",
+      howMuch: "Combien avez-vous récolté ?",
+      weighedIn: "Unité",
+      kg: "kilogrammes (kg)",
+      maund: "maund (40 kg)",
+      watered: "Comment la terre a-t-elle été arrosée ?",
+      waterings: {
+        rain: {
+          title: "Pluie, rivière ou source",
+          detail: "Une eau qui ne vous a rien coûté.",
+          share: "un dixième",
+          sacks: "Sur dix sacs, on en donne un",
+        },
+        irrigated: {
+          title: "Pompe, puits ou eau achetée",
+          detail: "Une eau que vous avez payée ou peiné à amener.",
+          share: "un vingtième",
+          sacks: "Sur dix sacs, on en donne un demi",
+        },
+        both: {
+          title: "Les deux, à peu près moitié-moitié",
+          detail: "Une partie de la saison par la pluie, une partie par votre eau.",
+          share: "les trois quarts d’un dixième",
+          sacks: "Sur dix sacs, on donne trois quarts de sac",
+        },
+      },
+      weightKg: "{kg} kg",
+      weightMaund: "{maund} maund ({kg} kg)",
+      give: "Donnez {what}",
+      cropDue: "Soit {share} de {harvest}, donné à la récolte. Aucune année n’a besoin de passer. Vous pouvez donner la récolte elle-même, ou (dans l’école hanafite) sa valeur.",
+      belowNisab: "Sous le nisab",
+      cropBelow: "{harvest}, c’est moins de cinq awsuq, environ {nisab} kg : la plupart des savants ne demandent pas de zakat sur cette récolte. L’école hanafite demande {share} de toute récolte, aussi petite soit-elle.",
+      animals: "Vos bêtes",
+      animalsHint: "Comptez celles que vous possédez depuis une année hégirienne entière, petits nés d’elles compris.",
+      herds: {
+        sheep: "Moutons et chèvres",
+        cattle: "Vaches et buffles",
+        camels: "Chameaux",
+      },
+      together: "Comptés ensemble",
+      grazing: "La plus grande partie de l’année, ont-elles…",
+      grazes: {
+        title: "Pâturé en terrain libre",
+        detail: "Des pâturages que vous n’avez pas payés.",
+      },
+      fed: {
+        title: "Mangé du fourrage acheté ou cultivé",
+        detail: "Ou travaillé : labourer, porter, tirer.",
+      },
+      herdCount: "{herd} : {count}",
+      nothingYet: "Rien pour l’instant : la zakat commence à {count}",
+      table: "Voir toute la table",
+      range: "de {from} à {to}",
+      andMore: "{from} et plus",
+      beyond: {
+        sheep: "1 par tranche de 100",
+        cattle: "1 tabi‘ par tranche de 30, 1 musinna par tranche de 40",
+        camels: "1 bint laboun par tranche de 40, 1 hiqqa par tranche de 50",
+      },
+      fewCamels: "1 mouton ou chèvre par tranche de 5",
+      healthy: "Donnez une bête saine de l’âge voulu : pas la meilleure du troupeau, ni une vieille, malade ou blessée.",
+      fedNote: "La plupart des savants ne demandent pas de zakat sur les bêtes que vous nourrissez la plus grande partie de l’année, ou que vous gardez pour le travail ; l’imam Mâlik les compte aussi. Les bêtes que vous gardez **pour les vendre** sont plutôt des marchandises : comptez ce qu’elles rapporteraient dans le {link}.",
+      calculator: "calculateur",
+      given: {
+        sheep: {
+          count: { one: "1 mouton ou chèvre", other: "{count} moutons ou chèvres" },
+          what: "en bonne santé, d’environ un an",
+        },
+        tabi: {
+          count: { one: "1 tabi‘", other: "{count} tabi‘" },
+          what: "un veau dans sa deuxième année, mâle ou femelle",
+        },
+        musinnah: {
+          count: { one: "1 musinna", other: "{count} musinna" },
+          what: "une vache dans sa troisième année",
+        },
+        bintMakhad: {
+          count: { one: "1 bint makhad", other: "{count} bint makhad" },
+          what: "une chamelle dans sa deuxième année",
+        },
+        bintLabun: {
+          count: { one: "1 bint laboun", other: "{count} bint laboun" },
+          what: "une chamelle dans sa troisième année",
+        },
+        hiqqah: {
+          count: { one: "1 hiqqa", other: "{count} hiqqa" },
+          what: "une chamelle dans sa quatrième année",
+        },
+        jadhaah: {
+          count: { one: "1 jadha‘a", other: "{count} jadha‘a" },
+          what: "une chamelle dans sa cinquième année",
+        },
+      },
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Le nisab aujourd’hui : nisab de l’or et de l’argent dans votre monnaie",
     indexMetaDescription:

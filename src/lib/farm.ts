@@ -1,3 +1,5 @@
+import type { DecimalMark } from "./calculator";
+
 /**
  * Zakat on what a farm produces: crops at harvest, and grazing animals
  * after a year. The crop rates and nisab follow the hadith of Ibn ‘Umar and
@@ -144,6 +146,8 @@ export interface FarmState {
   watering: Watering;
   counts: Record<Herd, string>;
   grazing: boolean;
+  /** The decimal mark the figures were typed with, from the page's language. */
+  decimal: DecimalMark | null;
 }
 
 export const EMPTY_FARM: FarmState = {
@@ -152,6 +156,7 @@ export const EMPTY_FARM: FarmState = {
   watering: "rain",
   counts: { sheep: "", cattle: "", camels: "" },
   grazing: true,
+  decimal: null,
 };
 
 /** What the farm page kept, or an empty farm if nothing (or nonsense) was. */
@@ -166,6 +171,7 @@ export function parseFarm(raw: string | null): FarmState {
       watering: v.watering === "irrigated" || v.watering === "both" ? v.watering : "rain",
       counts: { sheep: text(v.counts?.sheep), cattle: text(v.counts?.cattle), camels: text(v.counts?.camels) },
       grazing: v.grazing !== false,
+      decimal: v.decimal === "," || v.decimal === "." ? v.decimal : null,
     };
   } catch {
     return EMPTY_FARM;

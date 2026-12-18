@@ -14,24 +14,6 @@ export interface EnglishAnswer {
 
 export const ENGLISH_ANSWERS: EnglishAnswer[] = [
   {
-    key: "crops",
-    label: "My harvest: crops, grain, rice, dates",
-    answer:
-      "A tenth of the harvest if the land was watered by rain or a river, half a tenth if you paid for the water (a pump, a well), given at harvest once it reaches about 653 kg.",
-    href: "/farm",
-    page: "Crops and animals",
-    evidence: "crops",
-  },
-  {
-    key: "livestock",
-    label: "My goats, sheep, cows, buffalo, or camels",
-    answer:
-      "Once a year, an animal from the herd: from 40 sheep or goats, 30 cows or buffalo, or 5 camels that graze freely for most of the year. Animals you feed, or keep for work, are not counted by most scholars.",
-    href: "/farm",
-    page: "Crops and animals",
-    evidence: "livestock",
-  },
-  {
     key: "household",
     label: "My wife’s gold, my children’s savings: is it all added together?",
     answer:

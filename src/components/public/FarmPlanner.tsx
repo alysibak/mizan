@@ -3,8 +3,11 @@
 import { useId } from "react";
 import Link from "next/link";
 import { IconCamel, IconCow, IconGoat, IconPump, IconRain, IconSack } from "@/components/icons";
+import Bold from "@/components/public/Bold";
 import { AmountWords } from "@/components/ZakatCalculator";
-import { parseAmount } from "@/lib/calculator";
+import { LOCALE_INFO, counted, fmt, localePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages/en";
+import { decimalMarkFor, parseAmount, withDecimalMark } from "@/lib/calculator";
 import {
   CROP_NISAB_KG,
   FARM_KEY,
@@ -16,6 +19,7 @@ import {
   herdZakat,
   parseFarm,
   type Due,
+  type FarmState,
   type Given,
   type Herd,
   type Watering,
@@ -23,65 +27,43 @@ import {
 import { amountInWords } from "@/lib/number-words";
 import { useStoredState } from "@/lib/client-store";
 
-const INTL = "en-CA";
-const number = (n: number) => n.toLocaleString(INTL, { maximumFractionDigits: 1 });
+/** The planner's words in one language. */
+export type FarmWords = Messages["farmPage"]["planner"];
 
-const WATERING: { key: Watering; title: string; detail: string; Icon: typeof IconRain; share: string }[] = [
-  {
-    key: "rain",
-    title: "Rain, a river, or a spring",
-    detail: "Water that cost you nothing to bring.",
-    Icon: IconRain,
-    share: "a tenth",
-  },
-  {
-    key: "irrigated",
-    title: "A pump, a well, or bought water",
-    detail: "Water you paid for or worked to bring.",
-    Icon: IconPump,
-    share: "half a tenth",
-  },
-  {
-    key: "both",
-    title: "Both, about half and half",
-    detail: "Some of the season by rain, some by your own water.",
-    Icon: IconRain,
-    share: "three quarters of a tenth",
-  },
+const WATERING: { key: Watering; Icon: typeof IconRain }[] = [
+  { key: "rain", Icon: IconRain },
+  { key: "irrigated", Icon: IconPump },
+  { key: "both", Icon: IconRain },
 ];
 
-const HERDS: { key: Herd; title: string; hint: string; Icon: typeof IconGoat }[] = [
-  { key: "sheep", title: "Sheep and goats", hint: "Counted together", Icon: IconGoat },
-  { key: "cattle", title: "Cows and buffalo", hint: "Counted together", Icon: IconCow },
-  { key: "camels", title: "Camels", hint: "", Icon: IconCamel },
+/** Each herd, and whether two kinds of animal are counted together in it. */
+const HERDS: { key: Herd; together: boolean; Icon: typeof IconGoat }[] = [
+  { key: "sheep", together: true, Icon: IconGoat },
+  { key: "cattle", together: true, Icon: IconCow },
+  { key: "camels", together: false, Icon: IconCamel },
 ];
 
-/** What each animal given is, by its age, as the hadith names it. */
-const GIVEN: Record<Given, { name: (n: number) => string; what: string; Icon: typeof IconGoat }> = {
-  sheep: { name: (n) => (n === 1 ? "sheep or goat" : "sheep or goats"), what: "healthy, about a year old", Icon: IconGoat },
-  tabi: { name: () => "tabi‘", what: "a calf in its second year, male or female", Icon: IconCow },
-  musinnah: { name: () => "musinnah", what: "a cow in its third year", Icon: IconCow },
-  bintMakhad: { name: () => "bint makhad", what: "a she-camel in its second year", Icon: IconCamel },
-  bintLabun: { name: () => "bint labun", what: "a she-camel in its third year", Icon: IconCamel },
-  hiqqah: { name: () => "hiqqah", what: "a she-camel in its fourth year", Icon: IconCamel },
-  jadhaah: { name: () => "jadha‘ah", what: "a she-camel in its fifth year", Icon: IconCamel },
+/** The picture of each animal given. */
+const GIVEN_ICON: Record<Given, typeof IconGoat> = {
+  sheep: IconGoat,
+  tabi: IconCow,
+  musinnah: IconCow,
+  bintMakhad: IconCamel,
+  bintLabun: IconCamel,
+  hiqqah: IconCamel,
+  jadhaah: IconCamel,
 };
-
-function dueText(dues: Due[]): string {
-  return dues.map((d) => `${d.count} ${GIVEN[d.given].name(d.count)}`).join(" and ");
-}
 
 /** A grain sack, about 10 wide and 12 tall, from y 1.5 to 13.7. */
 const SACK =
   "M7.2 1.5h4.6l-1 2.4c2 1.1 3.3 3.3 3.3 5.8 0 2.5-1.7 4-4.6 4s-4.6-1.5-4.6-4c0-2.5 1.3-4.7 3.3-5.8l-1-2.4Z";
 
 /** Ten sacks of the harvest, with the share that is given filled in. */
-function SackRow({ rate }: { rate: number }) {
+function SackRow({ rate, label }: { rate: number; label: string }) {
   const clip = useId();
   const filled = rate * 10;
-  const part = filled === 1 ? "one" : filled === 0.5 ? "half of one" : "three quarters of one";
   return (
-    <svg viewBox="0 0 250 34" className="h-auto w-full max-w-sm" role="img" aria-label={`Of every ten sacks, ${part} is given`}>
+    <svg viewBox="0 0 250 34" className="h-auto w-full max-w-sm" role="img" aria-label={label}>
       <defs>
         <clipPath id={clip}>
           <rect x="0" y={13.7 - 12.2 * filled} width="20" height={12.2 * filled} />
@@ -99,23 +81,47 @@ function SackRow({ rate }: { rate: number }) {
 
 /**
  * Zakat on a farm: the harvest by weight and how it was watered, and each
- * kind of grazing animal by count, each answer drawn as pictures. English
- * only; kept in this browser for My zakat, never sent.
+ * kind of grazing animal by count, each answer drawn as pictures. Kept in
+ * this browser for My zakat, never sent.
  */
-export default function FarmPlanner() {
+export default function FarmPlanner({ locale, words: w }: { locale: Locale; words: FarmWords }) {
+  const intl = LOCALE_INFO[locale].intl;
+  const number = (n: number) => n.toLocaleString(intl, { maximumFractionDigits: 1 });
+  const and = (items: string[]) => new Intl.ListFormat(intl, { type: "conjunction" }).format(items);
+  const dueText = (dues: Due[]) => and(dues.map((d) => counted(w.given[d.given].count, d.count, intl)));
+
   // Kept in this browser, so My zakat can show what the farm owes.
   const [farm, saveFarm] = useStoredState(FARM_KEY, parseFarm);
   const { harvest, unit, watering, counts, grazing } = farm;
-  const setHarvest = (v: string) => saveFarm({ ...farm, harvest: v });
+  // Figures are read with the decimal mark they were typed with (before
+  // other languages, always "."); new typing uses this page's, and what was
+  // typed before is written again in it.
+  const pageMark = decimalMarkFor(intl);
+  const mark = farm.decimal ?? ".";
+  const amount = (s: string) => parseAmount(s, mark);
+  function typed(change: (f: FarmState) => FarmState) {
+    const again = (s: string) => withDecimalMark(s, mark, pageMark);
+    const before = {
+      ...farm,
+      harvest: again(harvest),
+      counts: { sheep: again(counts.sheep), cattle: again(counts.cattle), camels: again(counts.camels) },
+    };
+    saveFarm({ ...change(before), decimal: pageMark });
+  }
+  const setHarvest = (v: string) => typed((f) => ({ ...f, harvest: v }));
+  const setCount = (herd: Herd, v: string) => typed((f) => ({ ...f, counts: { ...f.counts, [herd]: v } }));
   const setUnit = (v: "kg" | "maund") => saveFarm({ ...farm, unit: v });
   const setWatering = (v: Watering) => saveFarm({ ...farm, watering: v });
   const setGrazing = (v: boolean) => saveFarm({ ...farm, grazing: v });
-  const setCount = (herd: Herd, v: string) => saveFarm({ ...farm, counts: { ...counts, [herd]: v } });
 
-  const kg = parseAmount(harvest, ".") * (unit === "maund" ? MAUND_KG : 1);
+  const kg = amount(harvest) * (unit === "maund" ? MAUND_KG : 1);
   const crop = cropZakat(kg, watering);
-  const inUnit = (k: number) => (unit === "maund" ? `${number(k / MAUND_KG)} maund (${number(k)} kg)` : `${number(k)} kg`);
-  const share = WATERING.find((w) => w.key === watering)!.share;
+  const inUnit = (k: number) =>
+    unit === "maund"
+      ? fmt(w.weightMaund, { maund: number(k / MAUND_KG), kg: number(k) })
+      : fmt(w.weightKg, { kg: number(k) });
+  const share = w.waterings[watering].share;
+  const [fedBefore, fedAfter = ""] = w.fedNote.split("{link}");
 
   return (
     <div className="space-y-8">
@@ -126,16 +132,16 @@ export default function FarmPlanner() {
           </span>
           <div>
             <h2 id="crops-title" className="font-serif text-2xl text-ink">
-              Your harvest
+              {w.crops}
             </h2>
-            <p className="mt-1 text-sm text-sage">Grain, rice, dates, raisins: weigh it once it is dry and cleaned.</p>
+            <p className="mt-1 text-sm text-sage">{w.cropsHint}</p>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
           <div>
             <label className="label mb-1.5" htmlFor="farm-harvest">
-              How much did you harvest?
+              {w.howMuch}
             </label>
             <input
               id="farm-harvest"
@@ -148,23 +154,23 @@ export default function FarmPlanner() {
               onChange={(e) => setHarvest(e.target.value)}
               aria-describedby="farm-harvest-words"
             />
-            <AmountWords id="farm-harvest-words" words={amountInWords(parseAmount(harvest, "."), INTL)} />
+            <AmountWords id="farm-harvest-words" words={amountInWords(amount(harvest), intl)} />
           </div>
           <div>
             <label className="label mb-1.5" htmlFor="farm-unit">
-              Weighed in
+              {w.weighedIn}
             </label>
             <select id="farm-unit" className="field" value={unit} onChange={(e) => setUnit(e.target.value as "kg" | "maund")}>
-              <option value="kg">kilograms (kg)</option>
-              <option value="maund">maund (40 kg)</option>
+              <option value="kg">{w.kg}</option>
+              <option value="maund">{w.maund}</option>
             </select>
           </div>
         </div>
 
         <fieldset>
-          <legend className="label mb-2">How was the land watered?</legend>
+          <legend className="label mb-2">{w.watered}</legend>
           <div className="grid gap-2 sm:grid-cols-3">
-            {WATERING.map(({ key, title, detail, Icon }) => (
+            {WATERING.map(({ key, Icon }) => (
               <label
                 key={key}
                 className={
@@ -183,8 +189,8 @@ export default function FarmPlanner() {
                   <Icon className="h-8 w-8" />
                   {key === "both" ? <IconPump className="h-8 w-8" /> : null}
                 </span>
-                <span className="text-sm font-medium text-ink">{title}</span>
-                <span className="text-xs text-sage">{detail}</span>
+                <span className="text-sm font-medium text-ink">{w.waterings[key].title}</span>
+                <span className="text-xs text-sage">{w.waterings[key].detail}</span>
               </label>
             ))}
           </div>
@@ -194,21 +200,17 @@ export default function FarmPlanner() {
           <div className="border-t border-mist pt-4" aria-live="polite">
             {crop.due ? (
               <>
-                <p className="font-serif text-2xl text-pine nums">Give {inUnit(crop.kg)}</p>
-                <p className="mt-1 text-sm text-sage">
-                  That is {share} of {inUnit(kg)}, given at harvest. No year needs to pass. You can give the crop
-                  itself, or (in the Hanafi school) its value.
-                </p>
+                <p className="font-serif text-2xl text-pine nums">{fmt(w.give, { what: inUnit(crop.kg) })}</p>
+                <p className="mt-1 text-sm text-sage">{fmt(w.cropDue, { share, harvest: inUnit(kg) })}</p>
                 <div className="mt-3">
-                  <SackRow rate={crop.rate} />
+                  <SackRow rate={crop.rate} label={w.waterings[watering].sacks} />
                 </div>
               </>
             ) : (
               <>
-                <p className="font-serif text-2xl text-ink">Below the nisab</p>
+                <p className="font-serif text-2xl text-ink">{w.belowNisab}</p>
                 <p className="mt-1 text-sm text-sage nums">
-                  {inUnit(kg)} is under five awsuq, about {number(CROP_NISAB_KG)} kg, so most scholars ask no zakat on
-                  this harvest. The Hanafi school asks {share} of any harvest, however small.
+                  {fmt(w.cropBelow, { harvest: inUnit(kg), nisab: number(CROP_NISAB_KG), share })}
                 </p>
               </>
             )}
@@ -223,22 +225,20 @@ export default function FarmPlanner() {
           </span>
           <div>
             <h2 id="animals-title" className="font-serif text-2xl text-ink">
-              Your animals
+              {w.animals}
             </h2>
-            <p className="mt-1 text-sm text-sage">
-              Count the ones you have owned for a full Islamic year, young ones born to them included.
-            </p>
+            <p className="mt-1 text-sm text-sage">{w.animalsHint}</p>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          {HERDS.map(({ key, title, hint, Icon }) => (
+          {HERDS.map(({ key, together, Icon }) => (
             <div key={key} className="border border-mist px-3 pb-3 pt-2">
               <label htmlFor={`farm-${key}`} className="flex items-center gap-2 text-sm font-medium text-ink">
                 <Icon className="h-8 w-8 text-sage" />
                 <span>
-                  {title}
-                  {hint ? <span className="block text-xs font-normal text-sage">{hint}</span> : null}
+                  {w.herds[key]}
+                  {together ? <span className="block text-xs font-normal text-sage">{w.together}</span> : null}
                 </span>
               </label>
               <input
@@ -256,11 +256,11 @@ export default function FarmPlanner() {
         </div>
 
         <fieldset>
-          <legend className="label mb-2">For most of the year, did they…</legend>
+          <legend className="label mb-2">{w.grazing}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {[
-              { value: true, title: "Graze on open land", detail: "Pasture you did not pay for." },
-              { value: false, title: "Eat feed you bought or grew", detail: "Or work: ploughing, carrying, pulling." },
+              { value: true, ...w.grazes },
+              { value: false, ...w.fed },
             ].map((o) => (
               <label
                 key={String(o.value)}
@@ -287,43 +287,39 @@ export default function FarmPlanner() {
 
         {grazing ? (
           <div className="space-y-4">
-            {HERDS.map(({ key, title }) => {
-              const n = Math.floor(parseAmount(counts[key], "."));
+            {HERDS.map(({ key }) => {
+              const n = Math.floor(amount(counts[key]));
               if (!(n > 0)) return null;
               const dues = herdZakat(key, n);
               const step = herdStep(key, n);
               return (
                 <div key={key} className="border-t border-mist pt-4" aria-live="polite">
-                  <p className="text-sm text-sage">
-                    {title}: <span className="nums">{number(n)}</span>
-                  </p>
+                  <p className="text-sm text-sage nums">{fmt(w.herdCount, { herd: w.herds[key], count: number(n) })}</p>
                   {dues.length ? (
                     <>
-                      <p className="font-serif text-2xl text-pine nums">Give {dueText(dues)}</p>
+                      <p className="font-serif text-2xl text-pine nums">{fmt(w.give, { what: dueText(dues) })}</p>
                       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                         {dues.map((d) => {
-                          const { Icon, what } = GIVEN[d.given];
+                          const Icon = GIVEN_ICON[d.given];
                           return (
                             <li key={d.given} className="flex items-center gap-2 text-sm text-ink">
                               <span className="flex" aria-hidden>
                                 {Array.from({ length: Math.min(d.count, 6) }, (_, i) => (
                                   <Icon key={i} className="-me-1 h-8 w-8 text-brassDeep" />
                                 ))}
-                                {d.count > 6 ? <span className="ms-2 self-center text-sm text-sage nums">×{d.count}</span> : null}
+                                {d.count > 6 ? <span className="ms-2 self-center text-sm text-sage nums">×{number(d.count)}</span> : null}
                               </span>
-                              <span className="text-xs text-sage">{what}</span>
+                              <span className="text-xs text-sage">{w.given[d.given].what}</span>
                             </li>
                           );
                         })}
                       </ul>
                     </>
                   ) : (
-                    <p className="font-serif text-xl text-ink">
-                      Nothing yet: zakat starts at {HERD_NISAB[key]}
-                    </p>
+                    <p className="font-serif text-xl text-ink nums">{fmt(w.nothingYet, { count: number(HERD_NISAB[key]) })}</p>
                   )}
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-medium text-pine">See the whole table</summary>
+                    <summary className="cursor-pointer text-sm font-medium text-pine">{w.table}</summary>
                     <ol className="mt-2 divide-y divide-mist border border-mist text-sm">
                       {HERD_STEPS[key].map((s, i) => (
                         <li
@@ -332,17 +328,15 @@ export default function FarmPlanner() {
                           aria-current={i === step ? "true" : undefined}
                         >
                           <span className="nums">
-                            {s.to === null ? `${s.from} and more` : `${s.from} to ${s.to}`}
+                            {s.to === null
+                              ? fmt(w.andMore, { from: number(s.from) })
+                              : fmt(w.range, { from: number(s.from), to: number(s.to) })}
                           </span>
                           <span className="text-end">
                             {s.to === null
-                              ? key === "sheep"
-                                ? "1 for every 100"
-                                : key === "cattle"
-                                  ? "1 tabi‘ for every 30, 1 musinnah for every 40"
-                                  : "1 bint labun for every 40, 1 hiqqah for every 50"
+                              ? w.beyond[key]
                               : key === "camels" && s.from === 5
-                                ? "1 sheep or goat for every 5"
+                                ? w.fewCamels
                                 : dueText(s.dues)}
                           </span>
                         </li>
@@ -352,20 +346,15 @@ export default function FarmPlanner() {
                 </div>
               );
             })}
-            <p className="text-xs leading-relaxed text-sage">
-              Give a healthy animal of the right age: not the best of the herd, and not an old, sick, or injured
-              one.
-            </p>
+            <p className="text-xs leading-relaxed text-sage">{w.healthy}</p>
           </div>
         ) : (
           <p className="border-t border-mist pt-4 text-sm leading-relaxed text-sage">
-            Most scholars ask no zakat on animals you feed for most of the year, or keep for work; Imam Malik
-            counts them too. Animals you keep <strong className="font-medium text-ink">to sell</strong> are trade
-            goods instead: count what they would sell for in the{" "}
-            <Link href="/calculator" className="text-pine hover:underline">
-              calculator
+            <Bold text={fedBefore} className="font-medium text-ink" />
+            <Link href={localePath(locale, "/calculator")} className="text-pine hover:underline">
+              {w.calculator}
             </Link>
-            .
+            <Bold text={fedAfter} className="font-medium text-ink" />
           </p>
         )}
       </section>

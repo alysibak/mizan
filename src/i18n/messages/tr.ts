@@ -1900,6 +1900,165 @@ const tr: Messages = {
     },
   },
 
+  farmPage: {
+    nav: "Mahsul ve hayvanlar",
+    metaTitle: "Mahsul ve hayvan zekâtı: onda bir, yirmide bir ve hayvan tabloları",
+    metaDescription: "Çiftçiler için zekât: hasadınızdan ne kadar verileceği (onda bir, suyu parayla sağladıysanız yirmide bir) ve bir yıl sonra keçi, koyun, inek, manda ya da develerinizin zekâtı. Ücretsiz, delilleriyle.",
+    appName: "Mizan mahsul ve hayvan zekâtı hesaplayıcı",
+    eyebrow: "Çiftçiler için",
+    title: "Mahsul ve hayvanların zekâtı",
+    lede: "Çiftlik zekâtını kendine özgü bir şekilde verir: hasat kaldırıldığında ürünün bir kısmı, yılda bir kez de sürüden bir hayvan. Elinizdekini yazın, ne vereceğinizi görün.",
+    harvest: {
+      title: "Hasat: onda bir ya da yirmide bir",
+      body: "Toprak yağmur, nehir ya da pınar suyuyla sulanıyorsa ürünün onda biri (öşür) verilir. Pompa, kuyu ya da satın alınan suyla sulanıyorsa, su size mal olduğu için yirmide biri verilir. Ürün hasat edilip temizlendiğinde verilir; bir yılın geçmesi gerekmez. Âlimlerin çoğu bunu ancak en az beş vesk, yani yaklaşık 653 kg tahıl olan bir hasatta farz görür.",
+    },
+    animals: {
+      title: "Hayvanlar: yılda bir kez, sürünün kendisinden",
+      body: "Koyun ve keçide kırk, sığır ve mandada otuz, devede beş hayvandan itibaren zekât gerekir; yeter ki onlara tam bir hicrî yıl sahip olun ve yılın çoğunda açık merada otlasınlar. Verilen hayvan belirli yaşta ve sağlıklı olur; sürünün ne en iyisi ne de en kötüsü.",
+    },
+    notCovered: {
+      title: "Bu sayfanın kapsamadıkları",
+      body: "Satmak için tuttuğunuz hayvanlar ya da ürünler ticaret malıdır: satış değerlerini nakdinizle birlikte {link} hesaplayın. Ortaklaşa sahip olunan sürülerin ve kiraya verdiğiniz ya da kiraladığınız toprağın kendine özgü hükümleri vardır; güvendiğiniz bir âlime sorun.",
+      link: "hesaplayıcıda",
+    },
+    next: {
+      guide: "Nakit ve altınınızın zekâtını hesaplayın",
+      give: "Nereye vermeli",
+    },
+    faq: [
+      {
+        q: "Ürün ya da hayvan yerine para verebilir miyim?",
+        a: "Hanefî mezhebi kıymetini vermeye izin verir. Mâlikî, Şâfiî ve Hanbelî mezhepleri ürünün ya da hayvanın kendisini ister; ancak bu mezheplerden birçok âlim, fakirlere daha yararlı olduğu yerde kıymetin verilmesine izin verir.",
+      },
+      {
+        q: "Tohum, gübre ya da işçilik masraflarını düşebilir miyim?",
+        a: "Âlimlerin çoğu hayır der: sulanan toprak için düşük oran suyun masrafını zaten hesaba katar. Bazıları, İbn Abbas ve İbn Ömer’e uyarak, ürün için alınan borçların düşülmesine izin verir. Mizan hiçbir şey düşmez.",
+      },
+      {
+        q: "Yıl içinde doğan yavruları da sayar mıyım?",
+        a: "Evet. Yıl içinde sürünüzde doğan kuzular, oğlaklar ve buzağılar anneleriyle birlikte sayılır; Hz. Ömer zekât memurlarına böyle talimat vermiştir.",
+      },
+      {
+        q: "Meyve ve sebzeler ne olacak?",
+        a: "Âlimlerin çoğu zekâtı yalnızca kurutulup depolanan ürünlerde, tahıl, hurma ve kuru üzüm gibi, farz görür. Hanefî mezhebi topraktan elde edilmek üzere ekilen her üründe farz görür. Meyve ve sebze satarak kazandığınız para birikiminize katılır ve hesaplayıcıda sayılır.",
+      },
+      {
+        q: "Beş vesk ne kadardır?",
+        a: "Beş vesk, bir hacim ölçüsü olan üç yüz sâ’dır. Ağırlık olarak, yaygın bir günümüz tahminine göre yaklaşık 653 kg buğdaydır; başkaları yaklaşık 600 ile 700 kg arasında hesaplar ve ürüne göre değişir.",
+      },
+    ],
+    ask: {
+      crops: {
+        q: "Hasadım: tahıl, buğday, pirinç, hurma",
+        a: "Toprak yağmur ya da nehirle sulandıysa hasadın onda biri, su için para ödediyseniz (pompa, kuyu) yirmide biri; hasat yaklaşık 653 kg’a ulaştığında, hasat zamanı verilir.",
+      },
+      livestock: {
+        q: "Keçilerim, koyunlarım, ineklerim, mandalarım ya da develerim",
+        a: "Yılda bir kez, sürüden bir hayvan: yılın çoğunda serbestçe otlayan 40 koyun ya da keçiden, 30 sığır ya da mandadan veya 5 deveden itibaren. Yem verdiğiniz ya da işte kullandığınız hayvanları âlimlerin çoğu saymaz.",
+      },
+    },
+    why: {
+      harvest: "Hasat zekâtının delilleri",
+      animals: "Hayvan zekâtının delilleri",
+    },
+    planner: {
+      crops: "Hasadınız",
+      cropsHint: "Tahıl, pirinç, hurma, kuru üzüm: kuruyup temizlendikten sonra tartın.",
+      howMuch: "Ne kadar hasat ettiniz?",
+      weighedIn: "Ölçü birimi",
+      kg: "kilogram (kg)",
+      maund: "maund (40 kg)",
+      watered: "Toprak nasıl sulandı?",
+      waterings: {
+        rain: {
+          title: "Yağmur, nehir ya da pınar",
+          detail: "Getirmesi size hiçbir şeye mal olmayan su.",
+          share: "onda biri",
+          sacks: "Her on çuvaldan biri verilir",
+        },
+        irrigated: {
+          title: "Pompa, kuyu ya da satın alınan su",
+          detail: "Parasını ödediğiniz ya da emekle getirdiğiniz su.",
+          share: "yirmide biri",
+          sacks: "Her on çuvaldan yarım çuval verilir",
+        },
+        both: {
+          title: "İkisi de, aşağı yukarı yarı yarıya",
+          detail: "Mevsimin bir kısmı yağmurla, bir kısmı kendi suyunuzla.",
+          share: "onda birinin dörtte üçü",
+          sacks: "Her on çuvaldan bir çuvalın dörtte üçü verilir",
+        },
+      },
+      weightKg: "{kg} kg",
+      weightMaund: "{maund} maund ({kg} kg)",
+      give: "{what} verin",
+      cropDue: "Bu, {harvest} ürünün {share}; hasatta verilir. Bir yılın geçmesi gerekmez. Ürünün kendisini ya da (Hanefî mezhebine göre) kıymetini verebilirsiniz.",
+      belowNisab: "Nisabın altında",
+      cropBelow: "{harvest}, beş veskten, yani yaklaşık {nisab} kg’dan az; bu yüzden âlimlerin çoğu bu hasatta zekât farz görmez. Hanefî mezhebine göre ise ne kadar az olursa olsun her üründen {share} verilir.",
+      animals: "Hayvanlarınız",
+      animalsHint: "Tam bir hicrî yıldır sahip olduklarınızı, onlardan doğan yavrularla birlikte sayın.",
+      herds: {
+        sheep: "Koyun ve keçi",
+        cattle: "Sığır ve manda",
+        camels: "Deve",
+      },
+      together: "Birlikte sayılır",
+      grazing: "Yılın çoğunda bu hayvanlar…",
+      grazes: {
+        title: "Açık merada otladı",
+        detail: "Parasını ödemediğiniz otlak.",
+      },
+      fed: {
+        title: "Satın aldığınız ya da yetiştirdiğiniz yemi yedi",
+        detail: "Ya da çalıştı: çift sürme, yük taşıma, çekme.",
+      },
+      herdCount: "{herd}: {count}",
+      nothingYet: "Henüz bir şey yok: zekât {count} hayvandan başlar",
+      table: "Tablonun tamamını görün",
+      range: "{from} ile {to} arası",
+      andMore: "{from} ve üzeri",
+      beyond: {
+        sheep: "her 100 için 1",
+        cattle: "her 30 için 1 tebî, her 40 için 1 müsinne",
+        camels: "her 40 için 1 bint-i lebûn, her 50 için 1 hıkka",
+      },
+      fewCamels: "her 5 için 1 koyun ya da keçi",
+      healthy: "Uygun yaşta, sağlıklı bir hayvan verin: sürünün en iyisini değil, yaşlı, hasta ya da yaralı olanı da değil.",
+      fedNote: "Âlimlerin çoğu, yılın çoğunda yem verdiğiniz ya da işte kullandığınız hayvanlarda zekât farz görmez; İmam Mâlik bunları da sayar. **Satmak için** beslediğiniz hayvanlar ise ticaret malıdır: satış değerlerini {link} hesaplayın.",
+      calculator: "hesaplayıcıda",
+      given: {
+        sheep: {
+          count: { one: "1 koyun ya da keçi", other: "{count} koyun ya da keçi" },
+          what: "sağlıklı, yaklaşık bir yaşında",
+        },
+        tabi: {
+          count: { one: "1 tebî", other: "{count} tebî" },
+          what: "ikinci yaşındaki dana, erkek ya da dişi",
+        },
+        musinnah: {
+          count: { one: "1 müsinne", other: "{count} müsinne" },
+          what: "üçüncü yaşındaki inek",
+        },
+        bintMakhad: {
+          count: { one: "1 bint-i mahâz", other: "{count} bint-i mahâz" },
+          what: "ikinci yaşındaki dişi deve",
+        },
+        bintLabun: {
+          count: { one: "1 bint-i lebûn", other: "{count} bint-i lebûn" },
+          what: "üçüncü yaşındaki dişi deve",
+        },
+        hiqqah: {
+          count: { one: "1 hıkka", other: "{count} hıkka" },
+          what: "dördüncü yaşındaki dişi deve",
+        },
+        jadhaah: {
+          count: { one: "1 ceze’a", other: "{count} ceze’a" },
+          what: "beşinci yaşındaki dişi deve",
+        },
+      },
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Bugünkü nisap: para biriminizde altın ve gümüş nisabı",
     indexMetaDescription:

@@ -72,6 +72,16 @@ describe("the phone registry", () => {
     expect(phoneLines(reader(borrowed), ctx)[0].status).toBe("You owe US$80.00");
   });
 
+  it("reads the farm's figures with the decimal mark they were typed with", () => {
+    // "1.200" typed on the Turkish page is twelve hundred kilograms: a tenth is 120.
+    const farm = { harvest: "1.200", unit: "kg", watering: "rain", counts: { sheep: "", cattle: "", camels: "" }, grazing: true };
+    const turkish = { "mizan-farm-v1": JSON.stringify({ ...farm, decimal: "," }) };
+    expect(phoneLines(reader(turkish), ctx)[0]).toMatchObject({ key: "farm", status: "Give 120 kg of your harvest" });
+    expect(phoneDues(reader(turkish), ctx).farmDue).toBe(true);
+    // Kept before the page was in other languages, it was typed with ".": 1.2 kg is below the nisab.
+    expect(phoneDues(reader({ "mizan-farm-v1": JSON.stringify(farm) }), ctx).farmDue).toBe(false);
+  });
+
   it("says the lines in the page's language", () => {
     const fr = messagesFor("fr").my.lines;
     const store = { "mizan-fasts-v1": JSON.stringify({ owed: "10", madeUp: 3, fidyaDays: "", perDay: "", kaffarah: "" }) };

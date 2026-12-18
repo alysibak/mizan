@@ -108,7 +108,11 @@ function missedLeft(raw: string | null, ctx: PhoneContext) {
   return missed.valid ? Math.max(0, missed.total - parseAmount(tally.given, ctx.decimal)) : null;
 }
 
-const farmOwes = (raw: string | null) => farmDues(parseFarm(raw), (v) => parseAmount(v, "."));
+/** What the farm page kept owes, read with the decimal mark it was typed with. */
+function farmOwes(raw: string | null) {
+  const farm = parseFarm(raw);
+  return farmDues(farm, (v) => parseAmount(v, farm.decimal ?? "."));
+}
 
 export const PHONE_FEATURES: readonly PhoneFeature[] = [
   {
