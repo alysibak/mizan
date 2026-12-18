@@ -7,7 +7,7 @@ import { BalanceScale } from "@/components/public/Visuals";
 import { MoneyInput, purityOptionsFor } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { decimalMarkFor, parseAmount, type DecimalMark } from "@/lib/calculator";
+import { decimalMarkFor, parseAmount, withDecimalMark, type DecimalMark } from "@/lib/calculator";
 import { FAMILY_KEY } from "@/lib/phone-features";
 import { setStoredValue, useStoredValue } from "@/lib/client-store";
 import { useMetalPrices } from "@/components/public/useMetalPrices";
@@ -108,7 +108,8 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
   const unit = family.unit ?? (usesTola(currency) ? "tola" : "g");
   const money = (n: number) => formatMoney(n, currency, intl);
   // Figures are read with the decimal mark they were typed with (before
-  // other languages, always "."); new typing uses this page's.
+  // other languages, always "."); new typing uses this page's, and what was
+  // typed before is written again in it.
   const pageMark = decimalMarkFor(intl);
   const mark = family.decimal ?? ".";
   const amount = (s: string) => parseAmount(s, mark);
@@ -151,11 +152,22 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
   const isYou = (m: Member) => !m.name.trim() && m.who === "me";
 
   function change(id: string, patch: Partial<Member>) {
+    const typed = !("name" in patch);
+    // Figures typed now are read with this page's decimal mark, so those
+    // typed on a page in another language are written again in it first.
+    const again = (m: Member): Member =>
+      typed && mark !== pageMark
+        ? {
+            ...m,
+            cash: withDecimalMark(m.cash, mark, pageMark),
+            gold: withDecimalMark(m.gold, mark, pageMark),
+            debts: withDecimalMark(m.debts, mark, pageMark),
+          }
+        : m;
     save({
       ...family,
-      // Figures typed now are read with this page's decimal mark.
-      decimal: "name" in patch ? family.decimal : pageMark,
-      members: family.members.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+      decimal: typed ? pageMark : family.decimal,
+      members: family.members.map((m) => (m.id === id ? { ...again(m), ...patch } : again(m))),
     });
   }
   function add(who: Relation) {

@@ -407,3 +407,23 @@ test("the quiz is in Indonesian: Ya or Tidak, the reason at once, and a missed q
   await page.getByRole("button", { name: "Main lagi" }).click();
   await expect(page.getByRole("heading", { name: "Rumah yang Anda tinggali" })).toBeVisible();
 });
+
+test("figures typed in English keep their value when the family page is used in French", async ({ page }) => {
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({ json: { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, source: "test prices" } }),
+  );
+  await page.goto("/family");
+  await untilInteractive(page, "#me-0-cash");
+  await page.locator("#tool-currency").selectOption("USD");
+  // In English, "1,500" is fifteen hundred.
+  await page.getByRole("listitem", { name: "Me", exact: true }).getByLabel("Cash and savings").fill("1,500");
+  await expect(page.getByRole("heading", { name: /^Your family gives US\$37\.50$/ })).toBeVisible();
+
+  // In French, "1,500" would be one and a half; typing there must not turn it into that.
+  await page.goto("/fr/family");
+  await untilInteractive(page, "#me-0-cash");
+  await page.locator("#tool-currency").selectOption("USD");
+  await page.getByRole("button", { name: "Épouse ou mari", exact: true }).click();
+  await page.getByRole("listitem", { name: "Épouse ou mari", exact: true }).getByLabel("Espèces et épargne").fill("400,50");
+  await expect(page.getByRole("heading", { name: /^Votre famille donne 37,50\s\$US$/ })).toBeVisible();
+});

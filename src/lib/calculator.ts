@@ -238,14 +238,6 @@ export function decimalMarkFor(locale: string | null | undefined): DecimalMark {
 }
 
 /**
- * A typed amount as a number. Forgiving: "12,500", "12 500", "$12,500.50",
- * "0,88", and "1.234,56" all read as people mean them. A lone separator
- * followed by exactly three digits ("1,500", "1.500") is the one ambiguous
- * case; `decimal`, the writer's locale mark, settles it. Without it a comma
- * groups thousands and a dot is a decimal point. Blank, negative, or
- * nonsense reads as 0.
- */
-/**
  * Western digits for Arabic-Indic (٠–٩) and Persian/Urdu (۰–۹) ones, and the
  * Arabic decimal and thousands marks for "." and ",".
  */
@@ -257,6 +249,14 @@ export function westernDigits(raw: string): string {
     .replace(/\u066c/g, ",");
 }
 
+/**
+ * A typed amount as a number. Forgiving: "12,500", "12 500", "$12,500.50",
+ * "0,88", and "1.234,56" all read as people mean them. A lone separator
+ * followed by exactly three digits ("1,500", "1.500") is the one ambiguous
+ * case; `decimal`, the writer's locale mark, settles it. Without it a comma
+ * groups thousands and a dot is a decimal point. Blank, negative, or
+ * nonsense reads as 0.
+ */
 export function parseAmount(
   raw: string | null | undefined,
   decimal: DecimalMark | null = null,
@@ -283,6 +283,19 @@ export function parseAmount(
   }
   const n = Number(s);
   return Number.isFinite(n) && n > 0 ? Math.min(n, MAX) : 0;
+}
+
+/**
+ * A figure typed with one decimal mark, written again for another, so that
+ * a page in another language reads it as it was meant: "1,500" typed in
+ * English is "1500" for French, where "1,500" would be one and a half, and
+ * "400,50" typed in French is "400.5" for English. Blank and unreadable
+ * figures are left as they are.
+ */
+export function withDecimalMark(raw: string, from: DecimalMark, to: DecimalMark): string {
+  if (from === to || !raw.trim()) return raw;
+  const n = parseAmount(raw, from);
+  return n > 0 ? String(n).replace(".", to) : raw;
 }
 
 /** A portion typed as a percentage, as a fraction 0..1. */

@@ -12,6 +12,7 @@ import {
   parsePercent,
   parsePurity,
   weightUnitOf,
+  withDecimalMark,
   type CalcDraft,
 } from "./calculator";
 import { CATEGORIES } from "./categories";
@@ -341,5 +342,24 @@ describe("savings kept in another currency", () => {
     const back = parseDraft(JSON.stringify(d));
     expect(back?.foreign).toHaveLength(6);
     expect(back?.foreign?.[0]).toEqual({ currency: "BDT", amount: "10", rate: "0.0068" });
+  });
+});
+
+describe("withDecimalMark", () => {
+  it("writes a figure again for a language with the other decimal mark", () => {
+    // The one case the mark decides: three digits after a single separator.
+    expect(withDecimalMark("1,500", ".", ",")).toBe("1500");
+    expect(parseAmount(withDecimalMark("1,500", ".", ","), ",")).toBe(1500);
+    expect(withDecimalMark("1.500", ",", ".")).toBe("1500");
+    expect(withDecimalMark("400,50", ",", ".")).toBe("400.5");
+    expect(withDecimalMark("400.5", ".", ",")).toBe("400,5");
+    expect(withDecimalMark("12 500,75", ",", ".")).toBe("12500.75");
+  });
+
+  it("leaves a figure alone when the mark is the same, or there is nothing to read", () => {
+    expect(withDecimalMark("1,500", ".", ".")).toBe("1,500");
+    expect(withDecimalMark("", ".", ",")).toBe("");
+    expect(withDecimalMark("abc", ".", ",")).toBe("abc");
+    expect(withDecimalMark("0", ".", ",")).toBe("0");
   });
 });
