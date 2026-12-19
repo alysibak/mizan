@@ -259,6 +259,7 @@ const en = {
       },
     ],
     faqTitle: "Questions people ask",
+    /** {method} links to the method page; {trust}, to where the rules come from (`sources.nav`). */
     faqFooter: "The arithmetic is open: {method} and {trust}. For your situation, ask a qualified person of knowledge.",
     appName: "Mizan zakat calculator",
   },

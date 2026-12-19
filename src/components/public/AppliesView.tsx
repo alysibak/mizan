@@ -99,9 +99,6 @@ export default function AppliesView({ locale }: { locale: Locale }) {
           <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
         </header>
         <div className="mt-6">
-          <EvidenceKey suffix={all.common.inEnglish} />
-        </div>
-        <div className="mt-6">
           <AnswerList
             items={appliesItems(m, locale)}
             lang={locale}
@@ -110,6 +107,10 @@ export default function AppliesView({ locale }: { locale: Locale }) {
             share={{ label: all.common.shareAnswer, labels: all.common.share, path: localePath(locale, PATH) }}
             evidenceSuffix={all.common.inEnglish}
           />
+        </div>
+        {/* About the sources inside each answer: after the answers, not before. */}
+        <div className="mt-4">
+          <EvidenceKey suffix={all.common.inEnglish} />
         </div>
         <p className="mt-6 text-sm text-sage">
           {all.who.ask}{" "}

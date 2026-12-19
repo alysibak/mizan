@@ -35,7 +35,6 @@ export function fitrMetadata(locale: Locale): Metadata {
 export default function FitrView({ locale }: { locale: Locale }) {
   const all = messagesFor(locale);
   const m = all.fitr;
-  const last = m.sections.length - 1;
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
@@ -54,27 +53,32 @@ export default function FitrView({ locale }: { locale: Locale }) {
           <p className="mt-4 text-base leading-relaxed text-sage">{m.lede}</p>
         </header>
 
-        <RamadanCountdown m={all.ramadan} reminders={all.common.reminders} locale={locale} className="mt-6 max-w-2xl" />
-
-        <div className="mt-10">
+        {/* The sum first: it is what people come for. */}
+        <div className="mt-8">
           <FitrCalc m={m} currencyLabel={all.calc.currency} locale={locale} />
         </div>
 
-        <div className="mt-16 space-y-10">
-          {m.sections.map((s, i) => (
-            <section key={s.heading} className="space-y-3">
-              <h2 className="font-serif text-2xl text-ink">{s.heading}</h2>
-              <p className="text-base leading-relaxed text-sage">{s.body}</p>
-              {i === last ? (
-                <p>
-                  <Link href={localePath(locale, "/guide")} className="text-pine hover:underline">
-                    {m.calculatorLink}
-                  </Link>
-                </p>
-              ) : null}
-            </section>
+        <RamadanCountdown m={all.ramadan} reminders={all.common.reminders} locale={locale} className="mt-8 max-w-2xl" />
+
+        {/* The reasons, folded for whoever wants them, as on the other tools. */}
+        <div className="mt-12 divide-y divide-mist border-y border-mist">
+          {m.sections.map((s) => (
+            <details key={s.heading} className="group">
+              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                <h2 className="font-serif text-xl text-ink">{s.heading}</h2>
+                <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
+                  +
+                </span>
+              </summary>
+              <p className="pb-4 text-base leading-relaxed text-sage">{s.body}</p>
+            </details>
           ))}
         </div>
+        <p className="mt-6">
+          <Link href={localePath(locale, "/guide")} className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
+            {m.calculatorLink}
+          </Link>
+        </p>
 
         <section className="mt-16" aria-labelledby="faq-title">
           <h2 id="faq-title" className="font-serif text-3xl text-ink">

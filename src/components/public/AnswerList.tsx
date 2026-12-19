@@ -58,22 +58,22 @@ export default function AnswerList({
       {items.map((item) => (
         <li key={item.key} id={item.key} className="scroll-mt-20">
           <details className="group">
-            <summary className="flex min-h-[52px] cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 [&::-webkit-details-marker]:hidden">
-              <span className="flex items-center gap-3">
-                {item.icon && ANSWER_ICONS[item.icon] ? (
-                  <AnswerIcon name={item.icon} />
-                ) : null}
-                <span className="text-base font-medium text-ink">{item.label}</span>
-              </span>
-              <span className="flex items-center gap-3">
+            {/* The short answers line up on the right, so they can be read down
+                the list at a glance. A question too long to share its line keeps
+                the whole width, and its answer drops underneath, still on the
+                right, rather than squeezing the question a word to a line. */}
+            <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+              {item.icon && ANSWER_ICONS[item.icon] ? <AnswerIcon name={item.icon} /> : null}
+              <span className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                <span className="me-auto text-base font-medium text-ink">{item.label}</span>
                 {item.verdict ? (
                   <span className={"border px-2 py-0.5 text-sm font-medium " + TONE[item.tone ?? "mixed"]}>
                     {item.verdict}
                   </span>
                 ) : null}
-                <span className="text-sage transition group-open:rotate-45" aria-hidden>
-                  +
-                </span>
+              </span>
+              <span className="text-sage transition group-open:rotate-45" aria-hidden>
+                +
               </span>
             </summary>
             <div className="pb-4">

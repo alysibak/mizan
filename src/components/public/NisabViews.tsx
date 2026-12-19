@@ -167,8 +167,11 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
           role="region"
           aria-label={m.indexTitle}
         >
-          <table className="w-full min-w-[30rem] text-start text-sm">
-            <thead className="border-b border-mist bg-mist/30 text-xs text-sage">
+          {/* On a phone each currency is a row of its own, its two figures
+              under its name with their labels, so nothing hides off to the
+              side; from the sm breakpoint up, a plain table. */}
+          <table className="block w-full text-start text-sm sm:table sm:min-w-[30rem]">
+            <thead className="hidden border-b border-mist bg-mist/30 text-xs text-sage sm:table-header-group">
               <tr>
                 <th className="px-4 py-3 text-start font-medium">
                   {m.tableCurrency}
@@ -181,15 +184,15 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block sm:table-row-group">
               {rows.map(([code, prices]) => {
                 const values = prices ? nisabOf(prices, code) : null;
                 return (
                   <tr
                     key={code}
-                    className="border-b border-mist/70 last:border-0"
+                    className="grid grid-cols-2 gap-x-4 border-b border-mist/70 px-4 pb-3 last:border-0 sm:table-row sm:p-0"
                   >
-                    <td className="px-4 py-1">
+                    <td className="col-span-2 sm:px-4 sm:py-1">
                       <Link
                         href={localePath(
                           locale,
@@ -201,10 +204,12 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
                       </Link>{" "}
                       <span className="text-xs text-sage">{code}</span>
                     </td>
-                    <td className="px-4 py-3 text-end text-ink nums">
+                    <td className="text-ink nums sm:px-4 sm:py-3 sm:text-end">
+                      <span className="block text-xs text-sage sm:hidden">{m.tableSilver}</span>
                       {values ? formatMoney(values.silver, code, intl) : "—"}
                     </td>
-                    <td className="px-4 py-3 text-end text-ink nums">
+                    <td className="text-ink nums sm:px-4 sm:py-3 sm:text-end">
+                      <span className="block text-xs text-sage sm:hidden">{m.tableGold}</span>
                       {values ? formatMoney(values.gold, code, intl) : "—"}
                     </td>
                   </tr>

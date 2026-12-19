@@ -38,9 +38,6 @@ export default function WhoView({ locale }: { locale: Locale }) {
           <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
         </header>
         <div className="mt-6">
-          <EvidenceKey suffix={all.common.inEnglish} />
-        </div>
-        <div className="mt-6">
           <WhoCanReceive
             m={m}
             lang={locale}
@@ -53,6 +50,10 @@ export default function WhoView({ locale }: { locale: Locale }) {
             }}
             evidenceSuffix={all.common.inEnglish}
           />
+        </div>
+        {/* About the sources inside each answer: after the answers, not before. */}
+        <div className="mt-4">
+          <EvidenceKey suffix={all.common.inEnglish} />
         </div>
         <div className="mt-10">
           <EightGroups groups={m.groups} label={m.eight} />

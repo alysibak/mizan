@@ -64,7 +64,9 @@ export default function CalculatorView({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <section className="mt-20 grid gap-10 md:grid-cols-3" aria-labelledby="how">
+        {/* The three steps in brief, for wider screens. On a phone the
+            calculator above already walks through them, one card each. */}
+        <section className="mt-20 hidden gap-10 md:grid md:grid-cols-3" aria-labelledby="how">
           <h2 id="how" className="sr-only">
             {m.howTitle}
           </h2>
@@ -87,8 +89,8 @@ export default function CalculatorView({ locale }: { locale: Locale }) {
               {all.common.footer.method + inEnglish}
             </Link>
             {middle}
-            <Link href="/method" className="text-pine hover:underline">
-              {all.common.footer.method + inEnglish}
+            <Link href={localePath(locale, "/sources")} className="text-pine hover:underline">
+              {all.sources.nav}
             </Link>
             {after}
           </p>
