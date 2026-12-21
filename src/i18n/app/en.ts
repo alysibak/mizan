@@ -438,6 +438,7 @@ const app = {
       interest: "Interest from a bank",
       fasts: "Fasts I missed",
       ask: "Ask a question",
+      debts: "Money lent and borrowed",
     },
   },
 
@@ -926,6 +927,266 @@ const app = {
     removeLabel: "Remove {type} of {amount} on {date}",
     couldNotSave: "Could not record this gift",
     couldNotRemove: "Could not remove this gift",
+  },
+
+  /** The zakat statement (/statement): one page to print or save as a PDF. */
+  statement: {
+    eyebrow: "Zakat statement",
+    /** {start} and {end} are days. Point the arrow the way the language reads. */
+    titleHawl: "Zakat year {start} → {end}",
+    /** Without a zakat day: the calendar year, and the Islamic year now. */
+    titleYear: "{year} · {hijri} AH",
+    preparedFor: "Prepared for {name} · {date}",
+    dayHasCome: "Your zakat day has come.",
+    stillToGive: "{amount} is still to give, after what you have noted.",
+    noteGiven: "Note zakat I gave",
+    howCounted: "How it was counted",
+    madhhab: "Madhhab",
+    nisabBy: "Minimum (nisab) set by",
+    nisab: { gold: "Gold", silver: "Silver" },
+    yearBy: "Year counted by",
+    /** {rate} is the rate, such as 2.5%. */
+    lunar: "Lunar year ({rate})",
+    solar: "Solar year ({rate})",
+    prices: "Gold / silver (per gram)",
+    zakatYear: "Zakat year",
+    /** {start} and {end} are Islamic dates. */
+    hawl: "{start} → {end}",
+    hawlCome: "the zakat day has come",
+    daysLeft: { one: "{count} day left", other: "{count} days left" } as Plural,
+    notSet: "Not set",
+    counts: "What counts for zakat",
+    nothing: "Nothing added.",
+    what: "What",
+    value: "Value",
+    counted: "Counted",
+    debts: "Debts",
+    amount: "Amount",
+    takenOff: "Taken off",
+    notTakenOff: "Not taken off",
+    sum: "The sum",
+    zakatDue: "Zakat due",
+    zakatSoFar: "Zakat, so far",
+    status: "Status",
+    /** {window} is this zakat year, or this calendar year. */
+    givenIn: "Zakat given · {window}",
+    sadaqahIn: "Sadaqah · {window}",
+    interestIn: "Interest given away · {window}",
+    fitrIn: "Zakat al-Fitr · {window}",
+    interestNote: "Interest given away is not taken off zakat.",
+    byGroup: "Zakat by group",
+    gave: "What you gave · {window}",
+    gaveLabel: "What you gave this year",
+    date: "Date",
+    kind: "Kind",
+    to: "To",
+    /** {group} is one of the eight groups. */
+    zakatTo: "Zakat · {group}",
+    /** {link} is the link to how it works (zakat.methodLink). */
+    disclaimer:
+      "This statement is a personal estimate from figures you entered. It is not a fatwa. Scholars differ on long-term equities, pensions, jewellery, and debt. {link}. For anything consequential, consult a qualified person of knowledge.",
+  },
+
+  /** Closing the year, step by step (/tools/…), and forgiving a debt. */
+  closeYear: {
+    eyebrow: "When your zakat day comes",
+    title: "Close the year",
+    intro: "Three short steps. Check for anything you forgot, give your zakat, then close the year: Mizan keeps a copy and starts counting the next.",
+    /** {n} is the step's number. */
+    step: "Step {n}",
+    /** {n} of {total}. */
+    stepOf: "Step {n} of {total}",
+    start: "Start step 1",
+    backHome: "Back to Home",
+    /** The three steps, in order. */
+    steps: {
+      forgotten: "Anything you forgot?",
+      envelopes: "Give your zakat",
+      freeze: "Close the year",
+    },
+    navLabel: "Close the year, step by step",
+    allSteps: "All steps",
+    /** {step} is the next step's name. */
+    next: "Next: {step}",
+    /** Above each step: Close the year · step 1 of 3. */
+    stepEyebrow: "Close the year · step {n} of {total}",
+    forgotten: {
+      intro: "People often forget these. Tick each one once you have thought about it, and add anything you own on “{page}”.",
+      /** {done} of {total}. */
+      done: "{done} of {total} thought about",
+      add: "Add it to what I own",
+      /** The ten things people often forget. */
+      prompts: {
+        wedding_gold: { label: "Wedding or family gold at home", hint: "Even if you rarely wear it. Your madhhab decides how much of it counts." },
+        kids_accounts: { label: "Children’s accounts in your name", hint: "If you control the money, many count it as yours." },
+        security_deposits: { label: "Rent or utility deposits you expect back", hint: "Often overlooked cash that is still yours." },
+        gift_cards: { label: "Store credit and gift cards", hint: "Money you can spend is still yours, even in another pocket." },
+        crypto_dust: { label: "Small crypto or exchange leftovers", hint: "Small amounts in old wallets add up." },
+        employer_shares: { label: "Shares from work", hint: "Check your work benefits, not only your bank." },
+        loans_out: { label: "Money friends or family still owe you", hint: "Money you expect back usually counts; money you may never get can wait." },
+        business_float: { label: "Shop cash or stock you keep apart from your own money", hint: "Goods for sale and cash in the till still count." },
+        foreign_account: { label: "An account abroad or in another currency", hint: "Use a rate you trust, and note where it came from." },
+        refunds_pending: { label: "Tax refunds or insurance payouts already approved", hint: "If the amount is certain and yours, add it to what you own." },
+      },
+    },
+    envelopes: {
+      /** {link} is seeWho, a link. */
+      intro: "Give it to people in need, then note it here. Not sure who may receive it? {link}.",
+      seeWho: "See who can",
+      total: "Zakat to give ({currency})",
+      gave: "I gave {amount}",
+    },
+    forgive: {
+      eyebrow: "Release",
+      title: "Forgive a debt",
+      intro: "“If the one who owes is in hardship, give him time until it eases; and to let it go as charity is better for you, if only you knew” (Quran 2:280). Forgiven money is no longer yours to count, so it comes off what you are owed. There is nothing to write down: it is between you and Allah.",
+      done: "Done. It is no longer counted in your zakat.",
+      accept: "May Allah accept it from you and make it easy for them.",
+      seeZakat: "See my zakat",
+      nothing: "Nothing to change: no money owed to you is in what you own, so none is counted in your zakat.",
+      who: "Who owed you",
+      howMuch: "How much you let go ({currency})",
+      button: "Take it off what I am owed",
+    },
+  },
+
+  /** Settings: sign-in and security (password, recovery code, two-step sign-in, email, devices, deleting the account). */
+  security: {
+    signedInAs: "Signed in as {email}.",
+    signedInGoogle: "Signed in as {email} with Google.",
+    recovered: "Password reset. Your recovery code is used up — make a new one below.",
+    twoFactorOff: "Two-step sign-in is off; set it up again with your new phone.",
+    claimed:
+      "Google confirmed this is your email. It had never been confirmed here, so the account’s old password, recovery code and calendar link no longer work, and every other device was signed out. Set a new password below if you want one.",
+    password: {
+      change: "Change password",
+      set: "Set a password",
+      setButton: "Set password",
+      googleOnly: "You sign in with Google. A password is only needed to sign in without it.",
+      current: "Current",
+      new: "New",
+      confirm: "Confirm new",
+      mismatch: "The new passwords do not match.",
+      changed: "Password changed. Other devices have been signed out.",
+      setDone: "Password set. You can now also sign in with your email and this password.",
+      couldNot: "Could not change your password",
+    },
+    devices: {
+      title: "Other devices",
+      body: "Lost a phone or signed in somewhere shared? End every session except this one.",
+      button: "Sign out other devices",
+      busy: "Signing out…",
+      done: "Every other device is signed out.",
+      couldNot: "Could not sign out other devices",
+    },
+    remove: {
+      title: "Delete account",
+      body: "Removes everything for good: what you own, what you gave, the years you kept, and your settings. Download a backup first if you may want it later.",
+      open: "Delete my account…",
+      warning: "This cannot be undone. Everything stored for this account is erased.",
+      password: "Your password",
+      /** The word typed to confirm. Keep DELETE as it is: it is typed in capitals in every language. */
+      typeIt: "Type DELETE",
+      mustType: "Type DELETE to confirm.",
+      button: "Delete everything",
+      busy: "Deleting…",
+      keep: "Keep my account",
+      couldNot: "Could not delete your account",
+    },
+    recovery: {
+      title: "Recovery code",
+      withEmail: "A recovery code gets you back in even without your email.",
+      noEmail: "This server sends no email. A recovery code is how you get back in if you forget your password.",
+      keep: "Keep it somewhere safe, like a password manager.",
+      haveOne: "You have one; making a new one cancels it.",
+      saveNow: "Save this now. It will not be shown again.",
+      copy: "Copy",
+      copied: "Copied",
+      password: "Your password",
+      make: "Make code",
+      making: "Making…",
+      makeFirst: "Make a recovery code",
+      makeNew: "Make a new recovery code",
+      couldNot: "Could not make a recovery code",
+    },
+    twoStep: {
+      title: "Two-step sign-in",
+      on: "On. Signing in asks for your password and a code from your authenticator app.",
+      off: "After your password, ask for a six-digit code from an authenticator app on your phone (Google Authenticator, Authy, 1Password, Aegis, and others). Someone who learns your password still cannot get in.",
+      setUp: "Set up two-step sign-in",
+      scan: "1. Scan this with your authenticator app.",
+      qr: "QR code for your authenticator app",
+      /** {link} is openApp, a link. */
+      onPhone: "On this phone? {link}. Or type this key:",
+      openApp: "Open it in your app",
+      code: "2. Enter the code it shows",
+      password: "3. Your password",
+      turnOn: "Turn on",
+      turnedOn: "Two-step sign-in is on. Keep your recovery code: it is the way back in if you lose this phone.",
+      turnOff: "Turn off",
+      offPassword: "Password",
+      offCode: "Code from your app",
+      turnOffButton: "Turn off two-step sign-in",
+      turnedOff: "Two-step sign-in is off.",
+      couldNotStart: "Could not start",
+      couldNotOn: "Could not turn it on",
+      couldNotOff: "Could not turn it off",
+    },
+    email: {
+      title: "Email",
+      confirmed: "Your email is confirmed.",
+      expired: "That confirmation link has expired or was already used. Send a new one below.",
+      verified: "{email} is confirmed, so you can reset your password by email.",
+      reminders: "Email me a week before my zakat day, and on the day.",
+      remindersNote: "Reminders carry the date and a link, never amounts.",
+      confirm: "Confirm {email} to reset your password by email if you forget it, and to get zakat day reminders if you want them.",
+      sent: "Sent. Open the link in that email within 24 hours.",
+      send: "Send a confirmation link",
+      couldNotSend: "Could not send the link",
+      couldNotSave: "Could not save that",
+    },
+  },
+
+  /** What I own: bringing in many at once from a spreadsheet. */
+  importSheet: {
+    title: "Add many at once, from a spreadsheet",
+    intro: "Paste rows from a spreadsheet, or choose a CSV file. Two columns are enough, a name and an amount; Mizan guesses what kind each one is.",
+    choose: "Choose file",
+    sample: "Load sample",
+    pasteLabel: "Rows to bring in",
+    preview: "Preview",
+    bringIn: { one: "Add {count}", other: "Add {count}" } as Plural,
+    busy: "Adding…",
+    added: { one: "Added {count}.", other: "Added {count}." } as Plural,
+    couldNot: "Could not add them",
+    name: "Name",
+    kind: "Kind",
+    amount: "Amount",
+    counted: "Counted",
+    /** {label} is the row's name. */
+    kindFor: "Kind for {label}",
+    /** What could not be read, line by line. {line} is the line's number. */
+    problems: {
+      nothing: "There is nothing to bring in.",
+      oneColumn: "Each line needs a name and an amount.",
+      noName: "Line {line}: no name.",
+      noAmount: "Line {line}: could not read an amount for “{label}”.",
+      negative: "Line {line}: “{label}” is below zero. Add it under debts instead.",
+    },
+  },
+
+  /** The zakat day in a calendar app: the file, the subscribed feed and Google Calendar. Never any amounts. */
+  calendarFile: {
+    summary: "Mizan — your zakat day",
+    /** By the Islamic calendar chosen in Settings. */
+    description: {
+      lunar: "One lunar year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.",
+      ummAlQura: "One Umm al-Qura year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.",
+    },
+    /** The reminder the day before, in a subscribed calendar. */
+    tomorrow: "Your zakat day is tomorrow",
+    /** The subscribed calendar's name. */
+    feedName: "Mizan hawl",
   },
 
   /** The months of the Islamic year, as they are said in this language. */

@@ -43,7 +43,7 @@ export function siteDirectory(locale: Locale, { account = false }: { account?: b
         { href: to("/shop"), label: all.shopPage.nav, icon: "shop" },
         { href: to("/farm"), label: all.farmPage.nav, icon: "farm" },
         { href: to("/missed-years"), label: choose.missed, icon: "missed" },
-        ...only([{ href: "/debts", label: "Money I lent or borrowed", icon: "debts" }]),
+        { href: to("/debts"), label: all.debtsPage.nav, icon: "debts" },
         { href: to("/nisab"), label: choose.nisab, icon: "nisab" },
         { href: to("/phone"), label: all.phone.nav, icon: "phone" },
         ...phoneOnly([{ href: `${to("/my")}#move`, label: all.my.move.move, icon: "move" }]),

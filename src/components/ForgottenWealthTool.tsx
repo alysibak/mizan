@@ -4,6 +4,8 @@ import Link from "next/link";
 import { FORGOTTEN_PROMPTS } from "@/lib/forgotten";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import ReckoningStepNav from "@/components/ReckoningStepNav";
+import { useAppText } from "@/components/AppText";
+import { fmt } from "@/i18n/config";
 
 const KEY = "mizan-forgotten-checked";
 
@@ -18,6 +20,9 @@ function parseChecked(raw: string | null): Record<string, boolean> {
 
 export default function ForgottenWealthTool() {
   const hydrated = useHydrated();
+  const { t, intl } = useAppText();
+  const k = t.closeYear;
+  const number = (n: number) => new Intl.NumberFormat(intl).format(n);
   const raw = useStoredValue(KEY);
   const checked = parseChecked(raw);
 
@@ -32,20 +37,20 @@ export default function ForgottenWealthTool() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Close the year · step 1 of 3</p>
-        <h1 className="mt-1 font-serif text-3xl text-ink">Anything you forgot?</h1>
-        <p className="mt-2 max-w-xl text-base text-sage">
-          People often forget these. Tick each one once you have thought about
-          it, and add anything you own on “What I own”.
-        </p>
+        <p className="eyebrow">{fmt(k.stepEyebrow, { n: number(1), total: number(3) })}</p>
+        <h1 className="mt-1 font-serif text-3xl text-ink">{k.steps.forgotten}</h1>
+        <p className="mt-2 max-w-xl text-base text-sage">{fmt(k.forgotten.intro, { page: t.nav.assets })}</p>
       </header>
 
       <p className="text-sm text-sage">
-        {done} of {FORGOTTEN_PROMPTS.length} thought about
+        {fmt(k.forgotten.done, { done: number(done), total: number(FORGOTTEN_PROMPTS.length) })}
       </p>
 
       <ul className="divide-y divide-mist border-y border-mist">
-        {FORGOTTEN_PROMPTS.map((p) => (
+        {FORGOTTEN_PROMPTS.map((prompt) => {
+          // In the account's words; the English list keeps its own.
+          const p = { ...prompt, ...k.forgotten.prompts[prompt.id] };
+          return (
           <li key={p.id} className="flex gap-4 py-5">
             <input
               type="checkbox"
@@ -69,12 +74,13 @@ export default function ForgottenWealthTool() {
                   href={`/assets?category=${encodeURIComponent(p.categoryHint)}&label=${encodeURIComponent(p.label)}`}
                   className="mt-2 inline-block text-sm text-pine hover:underline"
                 >
-                  Add it to what I own
+                  {k.forgotten.add}
                 </Link>
               ) : null}
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       <ReckoningStepNav current="forgotten" />

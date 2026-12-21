@@ -29,7 +29,8 @@ export default function HawlCalendarLink({
 }) {
   const { t } = useAppText();
   function download() {
-    const ics = hawlCalendar({ dueDay: dueDate, calendarLabel: "lunar" });
+    // In the account's language; the file escapes its words.
+    const ics = hawlCalendar({ dueDay: dueDate, calendarLabel: "lunar", words: t.calendarFile });
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -44,7 +45,7 @@ export default function HawlCalendarLink({
 
   // One day: on Android, the same event through Google Calendar's link.
   function event() {
-    const words = hawlWords("lunar");
+    const words = hawlWords("lunar", t.calendarFile);
     return { title: words.summary, day: dueDate, details: `${words.description} ${window.location.origin}/year` };
   }
 

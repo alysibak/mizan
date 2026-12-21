@@ -7,9 +7,19 @@ export interface ImportRow {
   zakatablePortion: number;
 }
 
+/** What could not be read, for the page to say in the account's language. */
+export type ImportIssue =
+  | { kind: "nothing" }
+  | { kind: "oneColumn" }
+  | { kind: "noName"; line: number }
+  | { kind: "noAmount"; line: number; label: string }
+  | { kind: "negative"; line: number; label: string };
+
 export interface ParseResult {
   rows: ImportRow[];
+  /** The same problems as `issues`, in English. */
   errors: string[];
+  issues: ImportIssue[];
 }
 
 const KEYS = Object.keys(CATEGORIES) as CategoryKey[];
@@ -151,6 +161,7 @@ export function parseAssetCsv(
     categoryMeta(c).defaultZakatablePortion,
 ): ParseResult {
   const errors: string[] = [];
+  const issues: ImportIssue[] = [];
   const rows: ImportRow[] = [];
   const lines = text
     .split(/\r?\n/)
@@ -158,7 +169,7 @@ export function parseAssetCsv(
     .filter((l) => l.length > 0 && !l.startsWith("#"));
 
   if (lines.length === 0) {
-    return { rows, errors: ["Nothing to import."] };
+    return { rows, errors: ["Nothing to import."], issues: [{ kind: "nothing" }] };
   }
 
   const firstCells = splitCsvLine(lines[0]);
@@ -172,7 +183,7 @@ export function parseAssetCsv(
   const portionIdx = mapped.indexOf("portion");
 
   if (!hasHeader && firstCells.length === 1) {
-    return { rows, errors: ["Each line needs a label and an amount."] };
+    return { rows, errors: ["Each line needs a label and an amount."], issues: [{ kind: "oneColumn" }] };
   }
   if (hasHeader) {
     if (labelIdx < 0) labelIdx = 0;
@@ -211,16 +222,19 @@ export function parseAssetCsv(
     const amount = parseAmount(amountRaw);
     if (!label) {
       errors.push(`Line ${lineNo}: missing description.`);
+      issues.push({ kind: "noName", line: lineNo });
       return;
     }
     if (amount === null) {
       errors.push(`Line ${lineNo}: could not read an amount for “${label}”.`);
+      issues.push({ kind: "noAmount", line: lineNo, label });
       return;
     }
     if ("negative" in amount) {
       errors.push(
         `Line ${lineNo}: “${label}” is negative — add it under liabilities instead.`,
       );
+      issues.push({ kind: "negative", line: lineNo, label });
       return;
     }
     const category = asCategory(categoryCell, label);
@@ -236,7 +250,7 @@ export function parseAssetCsv(
     });
   });
 
-  return { rows, errors };
+  return { rows, errors, issues };
 }
 
 export const SAMPLE_CSV = `category,label,amount,zakatablePortion

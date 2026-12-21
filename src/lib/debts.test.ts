@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEBT_NOTE_WORDS,
   debtTotals,
   dueState,
   leftOn,
@@ -56,6 +57,17 @@ describe("money lent and borrowed", () => {
     );
     expect(noteText({ ...borrowed, who: "", due: "" }, money)).toBe(
       "I borrowed PKR 300 from someone on 2026-10-22. Written down so neither of us forgets (Quran 2:282).",
+    );
+  });
+
+  it("words the note in the reader's language, with their dates", () => {
+    const words = {
+      ...DEBT_NOTE_WORDS,
+      lent: { named: "J’ai prêté {amount} à {who} le {date}.", nobody: "J’ai prêté {amount} à quelqu’un le {date}." },
+    };
+    const day = (iso: string) => iso.split("-").reverse().join("/");
+    expect(noteText({ ...lent, due: "" }, (n) => `${n} PKR`, words, day)).toBe(
+      "J’ai prêté 5000 PKR à Uncle Ahmed le 22/10/2026. Written down so neither of us forgets (Quran 2:282).",
     );
   });
 });

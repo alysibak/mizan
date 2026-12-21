@@ -5,6 +5,7 @@
  */
 import { parseAmount } from "./calculator";
 import { toCents } from "./money";
+import { fmt } from "../i18n/config";
 
 export const DEBTS_KEY = "mizan-debts-v1";
 
@@ -136,19 +137,52 @@ export function payPart(note: DebtNote, amount: number): DebtNote {
   return { ...note, paid: String(paid), status: settled ? "paid" : note.status };
 }
 
+/** A line that names the other person, and the same line for someone left unnamed. */
+export interface NamedLine {
+  named: string;
+  nobody: string;
+}
+
+/** The note's words: {who}, {amount} and {date} are filled in. */
+export interface DebtNoteWords {
+  lent: NamedLine;
+  borrowed: NamedLine;
+  by: string;
+  soFar: string;
+  end: string;
+}
+
+/** The note in English, as the page always wrote it (messages.debtsPage.helper.note matches). */
+export const DEBT_NOTE_WORDS: DebtNoteWords = {
+  lent: { named: "I lent {who} {amount} on {date}.", nobody: "I lent someone {amount} on {date}." },
+  borrowed: { named: "I borrowed {amount} from {who} on {date}.", nobody: "I borrowed {amount} from someone on {date}." },
+  by: "To be paid back by {date}.",
+  soFar: "Paid back so far: {amount}.",
+  end: "Written down so neither of us forgets (Quran 2:282).",
+};
+
+/** A line naming the other person, or the unnamed one when they were left unnamed. */
+export function sayWho(line: NamedLine, who: string): string {
+  return who ? line.named.replace("{who}", () => who) : line.nobody;
+}
+
+
 /**
  * The note as words both people can read, to send to the other person.
- * Written so that it reads the same whoever sends it.
+ * Written so that it reads the same whoever sends it. `day` writes a date
+ * (YYYY-MM-DD) as the page's language does; English keeps the date as typed.
  */
-export function noteText(note: DebtNote, money: (n: number) => string): string {
+export function noteText(
+  note: DebtNote,
+  money: (n: number) => string,
+  words: DebtNoteWords = DEBT_NOTE_WORDS,
+  day: (iso: string) => string = (iso) => iso,
+): string {
   const amount = money(parseAmount(note.amount, "."));
-  const other = note.who || "someone";
-  const head =
-    note.kind === "lent"
-      ? `I lent ${other} ${amount} on ${note.made}.`
-      : `I borrowed ${amount} from ${other} on ${note.made}.`;
-  const by = note.due ? ` To be paid back by ${note.due}.` : "";
+  const line = note.kind === "lent" ? words.lent : words.borrowed;
+  const head = fmt(note.who ? line.named : line.nobody, { who: note.who, amount, date: day(note.made) });
+  const by = note.due ? ` ${fmt(words.by, { date: day(note.due) })}` : "";
   const paid = parseAmount(note.paid, ".");
-  const sofar = paid > 0 ? ` Paid back so far: ${money(paid)}.` : "";
-  return `${head}${by}${sofar} Written down so neither of us forgets (Quran 2:282).`;
+  const sofar = paid > 0 ? ` ${fmt(words.soFar, { amount: money(paid) })}` : "";
+  return `${head}${by}${sofar} ${words.end}`;
 }

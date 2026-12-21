@@ -13,7 +13,6 @@ import { isDemoUser } from "@/lib/demo";
 import { accountLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
 import { LOCALE_INFO, localePath } from "@/i18n/config";
-import { InEnglish } from "@/components/AppText";
 import { LanguageSettings } from "@/components/AccountLanguage";
 
 export default async function SettingsPage({
@@ -72,30 +71,27 @@ export default async function SettingsPage({
           // happened is in here.
           open={Boolean(recovered || email || claimed)}
         >
-          {/* Sign-in and security: translated in a later step. */}
-          <InEnglish>
-            <AccountPanel
-              email={user.email}
-              hasPassword={hasPassword(user)}
-              hasRecoveryCode={Boolean(user.recoveryCodeHash)}
-              recovered={recovered === "1" || recovered === "2fa"}
-              claimed={claimed}
-              twoFactorTurnedOff={recovered === "2fa"}
-              twoFactor={Boolean(user.totpSecret)}
-              mail={
-                emailEnabled()
-                  ? {
-                      verified: Boolean(user.emailVerifiedAt),
-                      reminders: settings.emailReminders,
-                      status:
-                        email === "confirmed" || email === "expired"
-                          ? email
-                          : null,
-                    }
-                  : null
-              }
-            />
-          </InEnglish>
+          <AccountPanel
+            email={user.email}
+            hasPassword={hasPassword(user)}
+            hasRecoveryCode={Boolean(user.recoveryCodeHash)}
+            recovered={recovered === "1" || recovered === "2fa"}
+            claimed={claimed}
+            twoFactorTurnedOff={recovered === "2fa"}
+            twoFactor={Boolean(user.totpSecret)}
+            mail={
+              emailEnabled()
+                ? {
+                    verified: Boolean(user.emailVerifiedAt),
+                    reminders: settings.emailReminders,
+                    status:
+                      email === "confirmed" || email === "expired"
+                        ? email
+                        : null,
+                  }
+                : null
+            }
+          />
         </SettingsGroup>
       </div>
       <p className="text-base">

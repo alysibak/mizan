@@ -390,29 +390,33 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    the questions asked again with the score), crops and animals
    (`messages.farmPage`: the names of the animals given, and the maund) and
    the guide's extra choices
-   (`guide.have.also`, `guide.result.also`), the signed-in
+   (`guide.have.also`, `guide.result.also`), money lent and borrowed
+   (`messages.debtsPage`: the note sent to the other person and the
+   pay-back reminder; each line comes in two forms, with a name and
+   without, so no language has to bend a name, and Turkish says
+   "{who} adlı kişi" for the same reason), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
-   which should match what Google shows in that language), and the number
+   which should match what Google shows in that language; newest are the
+   statement (`statement`), closing the year (`closeYear`: the forgotten
+   things, with fiqh hints, and Quran 2:280 in translation), sign-in and
+   security (`security`), the spreadsheet import (`importSheet`) and the
+   zakat day's calendar file and feed (`calendarFile`)), and the number
    words in
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
-2. **Translate the rest of the signed-in app and the free tools.** The
-   statement, the tools page and the mosque desk come next, then Settings'
-   sign-in and security panel (`AccountPanel`, still in `InEnglish`), and the
-   words of the account's zakat-day calendar file and its Google Calendar
-   event (`hawlWords` in `src/lib/ics.ts`). A page
-   not yet translated has a `layout.tsx` that wraps it in `InEnglish`;
-   delete that file when it is. Of the free tools outside the account, only
-   money lent or borrowed (`/debts`) is still English only; footer links say
-   so in each language, and the Menu lists it on English pages only. The home
-   page's "pick up where you left off" card shows a kept one in every
-   language, its name followed by `common.inEnglish`. To
-   translate one, give its words a section in `src/i18n/messages`, pass
-   `locale` to `ToolPage` (as `GiveView` does), add its path to
-   `isLocalizedPath` and the sitemap's list, take it out of
-   `ENGLISH_TOOL_PATHS`, and add `src/app/[locale]/<tool>/page.tsx`.
-   So are the account lines, the mosque kit, `/independence` and `/donate`.
+2. **Translate the rest.** Still in English: the mosque desk (`/partner`,
+   `PartnerDesk`), the calculator's lines for registered accounts
+   (`AccountLines`, `src/lib/accounts.ts`), the mosque kit, `/independence`
+   and `/donate`. Every free tool now reads in every language, so
+   `ENGLISH_TOOL_PATHS` is empty; a new tool that starts in English goes on
+   it (footer links then say so in each language, and the home page's "pick
+   up where you left off" card adds `common.inEnglish`). To translate one,
+   give its words a section in `src/i18n/messages`, pass `locale` to
+   `ToolPage` (as `GiveView` does), add its path to `isLocalizedPath` and the
+   sitemap's list, take it out of `ENGLISH_TOOL_PATHS`, and add
+   `src/app/[locale]/<tool>/page.tsx`. A signed-in page not yet translated is
+   wrapped in `InEnglish`; take the wrapper away when it is.
 3. **Every year.** The local notes carry yearly figures: Pakistan's bank
    deduction threshold (Rs503,529 for 2026, from the State Bank's notice) and
    BAZNAS's income nisab (Rp7,640,144 a month for 2026). Update them in

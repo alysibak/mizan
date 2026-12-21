@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import EmailPanel, { type EmailState } from "@/components/EmailPanel";
 import TwoFactorPanel from "@/components/TwoFactorPanel";
+import { useAppText, withParts } from "@/components/AppText";
 
 /** `hasPassword` false: an account made with Google, setting its first password. */
 function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
   const router = useRouter();
+  const { t } = useAppText();
+  const k = t.security.password;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +24,7 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
     const formEl = e.currentTarget;
     const form = new FormData(formEl);
     if (form.get("newPassword") !== form.get("confirmPassword")) {
-      setError("The new passwords do not match.");
+      setError(k.mismatch);
       setBusy(false);
       return;
     }
@@ -32,7 +35,7 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
         currentPassword: form.get("currentPassword") ?? "",
         newPassword: form.get("newPassword"),
       },
-      "Could not change your password",
+      k.couldNot,
     );
     setBusy(false);
     if (!res.ok) {
@@ -40,25 +43,19 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
       return;
     }
     formEl.reset();
-    setMessage(
-      hasPassword
-        ? "Password changed. Other devices have been signed out."
-        : "Password set. You can now also sign in with your email and this password.",
-    );
+    setMessage(hasPassword ? k.changed : k.setDone);
     router.refresh();
   }
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <h3 className="font-serif text-base text-ink">{hasPassword ? "Change password" : "Set a password"}</h3>
-      {hasPassword ? null : (
-        <p className="text-sm text-sage">You sign in with Google. A password is only needed to sign in without it.</p>
-      )}
+      <h3 className="font-serif text-base text-ink">{hasPassword ? k.change : k.set}</h3>
+      {hasPassword ? null : <p className="text-sm text-sage">{k.googleOnly}</p>}
       <div className={"grid gap-3 " + (hasPassword ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {hasPassword ? (
           <div>
             <label className="label mb-1.5" htmlFor="currentPassword">
-              Current
+              {k.current}
             </label>
             <input
               id="currentPassword"
@@ -72,7 +69,7 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
         ) : null}
         <div>
           <label className="label mb-1.5" htmlFor="newPassword">
-            New
+            {k.new}
           </label>
           <input
             id="newPassword"
@@ -87,7 +84,7 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
         </div>
         <div>
           <label className="label mb-1.5" htmlFor="confirmPassword">
-            Confirm new
+            {k.confirm}
           </label>
           <input
             id="confirmPassword"
@@ -108,32 +105,31 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
       )}
       {message && <p className="text-sm text-gain">{message}</p>}
       <button type="submit" className="btn-ghost" disabled={busy}>
-        {busy ? "Saving…" : hasPassword ? "Change password" : "Set password"}
+        {busy ? t.common.saving : hasPassword ? k.change : k.setButton}
       </button>
     </form>
   );
 }
 
 function SignOutOthers() {
+  const { t } = useAppText();
+  const k = t.security.devices;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   async function run() {
     setBusy(true);
-    const res = await sendJson("/api/account/sessions", "DELETE", undefined, "Could not sign out other devices");
+    const res = await sendJson("/api/account/sessions", "DELETE", undefined, k.couldNot);
     setBusy(false);
-    setMessage(res.ok ? "Every other device is signed out." : res.error);
+    setMessage(res.ok ? k.done : res.error);
   }
 
   return (
     <div className="space-y-2">
-      <h3 className="font-serif text-base text-ink">Other devices</h3>
-      <p className="text-sm text-sage">
-        Lost a phone or signed in somewhere shared? End every session except
-        this one.
-      </p>
+      <h3 className="font-serif text-base text-ink">{k.title}</h3>
+      <p className="text-sm text-sage">{k.body}</p>
       <button type="button" className="btn-ghost" disabled={busy} onClick={run}>
-        {busy ? "Signing out…" : "Sign out other devices"}
+        {busy ? k.busy : k.button}
       </button>
       {message && <p className="text-sm text-sage">{message}</p>}
     </div>
@@ -142,6 +138,8 @@ function SignOutOthers() {
 
 function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   const router = useRouter();
+  const { t } = useAppText();
+  const k = t.security.remove;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +148,7 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     if (form.get("confirm") !== "DELETE") {
-      setError("Type DELETE to confirm.");
+      setError(k.mustType);
       return;
     }
     setBusy(true);
@@ -159,7 +157,7 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
       "/api/account",
       "DELETE",
       { password: form.get("password") ?? "" },
-      "Could not delete your account",
+      k.couldNot,
     );
     if (!res.ok) {
       setError(res.error);
@@ -173,13 +171,10 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   if (!open) {
     return (
       <div className="space-y-2">
-        <h3 className="font-serif text-base text-ink">Delete account</h3>
-        <p className="text-sm text-sage">
-          Removes everything for good: what you own, what you gave, the years
-          you kept, and your settings. Download a backup first if you may want it later.
-        </p>
+        <h3 className="font-serif text-base text-ink">{k.title}</h3>
+        <p className="text-sm text-sage">{k.body}</p>
         <button type="button" className="btn-danger" onClick={() => setOpen(true)}>
-          Delete my account…
+          {k.open}
         </button>
       </div>
     );
@@ -187,15 +182,13 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <form onSubmit={submit} className="space-y-3 border border-danger/30 bg-danger/5 p-4">
-      <h3 className="font-serif text-base text-danger">Delete account</h3>
-      <p className="text-sm text-sage">
-        This cannot be undone. Everything stored for this account is erased.
-      </p>
+      <h3 className="font-serif text-base text-danger">{k.title}</h3>
+      <p className="text-sm text-sage">{k.warning}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {hasPassword ? (
           <div>
             <label className="label mb-1.5" htmlFor="deletePassword">
-              Your password
+              {k.password}
             </label>
             <input
               id="deletePassword"
@@ -209,13 +202,14 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
         ) : null}
         <div>
           <label className="label mb-1.5" htmlFor="deleteConfirm">
-            Type DELETE
+            {k.typeIt}
           </label>
           <input
             id="deleteConfirm"
             name="confirm"
             autoComplete="off"
             autoCapitalize="characters"
+            dir="ltr"
             className="field"
             required
           />
@@ -228,7 +222,7 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
       )}
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="btn-danger" disabled={busy}>
-          {busy ? "Deleting…" : "Delete everything"}
+          {busy ? k.busy : k.button}
         </button>
         <button
           type="button"
@@ -239,7 +233,7 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
             setError(null);
           }}
         >
-          Keep my account
+          {k.keep}
         </button>
       </div>
     </form>
@@ -247,6 +241,8 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 }
 
 function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean }) {
+  const { t } = useAppText();
+  const k = t.security.recovery;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
@@ -262,7 +258,7 @@ function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean
       "/api/account/recovery-code",
       "POST",
       { password: form.get("password") },
-      "Could not make a recovery code",
+      k.couldNot,
     );
     setBusy(false);
     if (!res.ok) {
@@ -275,18 +271,16 @@ function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean
 
   return (
     <div className="space-y-2">
-      <h3 className="font-serif text-base text-ink">Recovery code</h3>
+      <h3 className="font-serif text-base text-ink">{k.title}</h3>
       <p className="text-sm text-sage">
-        {emailOn
-          ? "A recovery code gets you back in even without your email. "
-          : "This server sends no email. A recovery code is how you get back in if you forget your password. "}
-        Keep it somewhere safe, like a password manager.
-        {hasCode && !code ? " You have one; making a new one cancels it." : ""}
+        {[emailOn ? k.withEmail : k.noEmail, k.keep, hasCode && !code ? k.haveOne : ""].filter(Boolean).join(" ")}
       </p>
       {code ? (
         <div className="space-y-2 border border-pine/30 bg-pine/5 p-4">
-          <p className="text-sm text-ink">Save this now. It will not be shown again.</p>
-          <p className="select-all break-all font-mono text-lg tracking-wider text-ink">{code}</p>
+          <p className="text-sm text-ink">{k.saveNow}</p>
+          <p className="select-all break-all font-mono text-lg tracking-wider text-ink" dir="ltr">
+            {code}
+          </p>
           <button
             type="button"
             className="btn-ghost"
@@ -299,14 +293,14 @@ function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean
               }
             }}
           >
-            {copied ? "Copied" : "Copy"}
+            {copied ? k.copied : k.copy}
           </button>
         </div>
       ) : open ? (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
           <div>
             <label className="label mb-1.5" htmlFor="recoveryPassword">
-              Your password
+              {k.password}
             </label>
             <input
               id="recoveryPassword"
@@ -318,15 +312,15 @@ function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean
             />
           </div>
           <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Making…" : "Make code"}
+            {busy ? k.making : k.make}
           </button>
           <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {t.common.cancel}
           </button>
         </form>
       ) : (
         <button type="button" className="btn-ghost" onClick={() => setOpen(true)}>
-          {hasCode ? "Make a new recovery code" : "Make a recovery code"}
+          {hasCode ? k.makeNew : k.makeFirst}
         </button>
       )}
       {error && (
@@ -366,25 +360,21 @@ export default function AccountPanel({
   /** False for an account made with Google that has not set a password. */
   hasPassword?: boolean;
 }) {
+  const { t } = useAppText();
+  const k = t.security;
+  // The address stays left to right inside a right-to-left sentence.
+  const address = <bdi dir="ltr">{email}</bdi>;
   return (
     <section className="space-y-8">
-      <p className="text-base text-sage">
-        Signed in as {email}
-        {hasPassword ? "" : " with Google"}.
-      </p>
+      <p className="text-base text-sage">{withParts(hasPassword ? k.signedInAs : k.signedInGoogle, { email: address })}</p>
       {recovered && (
         <p className="border border-brass/40 bg-brass/5 px-4 py-3 text-sm text-ink" role="status">
-          Password reset. Your recovery code is used up — make a new one below.
-          {twoFactorTurnedOff
-            ? " Two-step sign-in is off; set it up again with your new phone."
-            : ""}
+          {twoFactorTurnedOff ? `${k.recovered} ${k.twoFactorOff}` : k.recovered}
         </p>
       )}
       {claimed && (
         <p className="border border-brass/40 bg-brass/5 px-4 py-3 text-sm text-ink" role="status">
-          Google confirmed this is your email. It had never been confirmed here, so the
-          account&apos;s old password, recovery code and calendar link no longer work, and
-          every other device was signed out. Set a new password below if you want one.
+          {k.claimed}
         </p>
       )}
       {mail ? <EmailPanel email={email} state={mail} /> : null}

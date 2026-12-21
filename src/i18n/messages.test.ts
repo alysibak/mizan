@@ -16,6 +16,7 @@ import { SUMMARY_WORDS, TODO_WORDS, YEAR_WORDS } from "@/lib/my-zakat";
 import { PHONE_WORDS } from "@/lib/phone-features";
 import { DEED_KEYS } from "@/content/sadaqah";
 import { GUIDE_ALSO, GUIDE_ASSETS } from "@/lib/guide-state";
+import { DEBT_NOTE_WORDS } from "@/lib/debts";
 
 /** Every string in a message tree, by its path. */
 function strings(node: unknown, path = ""): [string, string][] {
@@ -254,6 +255,17 @@ describe("translations", () => {
     }
   });
 
+  it("names the other person in the debts page's lines only where there is a name", () => {
+    for (const locale of LOCALES) {
+      const h = messagesFor(locale).debtsPage.helper;
+      for (const line of [h.sendToo, h.sendTo, h.reminder.theyPay, h.reminder.youPay, h.note.lent, h.note.borrowed]) {
+        expect(line.named, locale).toContain("{who}");
+        expect(line.nobody, locale).not.toContain("{who}");
+      }
+    }
+    expect(en.debtsPage.helper.note).toEqual(DEBT_NOTE_WORDS);
+  });
+
   it("gives My zakat's code the same English words it falls back to", () => {
     expect(en.my.months).toEqual(HIJRI_MONTHS);
     expect(en.my.todo).toEqual(TODO_WORDS);
@@ -293,7 +305,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz", "/farm"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz", "/farm", "/debts"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

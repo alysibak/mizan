@@ -3,8 +3,21 @@
  * Not exhaustive, not a fatwa — a memory aid for the ledger.
  */
 
+export type ForgottenId =
+  | "wedding_gold"
+  | "kids_accounts"
+  | "security_deposits"
+  | "gift_cards"
+  | "crypto_dust"
+  | "employer_shares"
+  | "loans_out"
+  | "business_float"
+  | "foreign_account"
+  | "refunds_pending";
+
+/** In English; the account's words for each are in `t.closeYear.forgotten.prompts`. */
 export interface ForgottenPrompt {
-  id: string;
+  id: ForgottenId;
   label: string;
   hint: string;
   /** Suggested ledger category if they add it. */
