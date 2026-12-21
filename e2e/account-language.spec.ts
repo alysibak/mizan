@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import ur from "../src/i18n/app/ur";
+import urPages from "../src/i18n/messages/ur";
 import fr from "../src/i18n/app/fr";
 import en from "../src/i18n/app/en";
 import { fmt } from "../src/i18n/config";
@@ -92,7 +93,8 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await page.waitForURL(/\/assets/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.assets.title);
   await expect(page.getByText(ur.assets.empty)).toBeVisible();
-  await page.getByRole("button", { name: ur.assets.categories.bank }).click();
+  // The tiles are the guide's, in the guide's words.
+  await page.getByRole("button", { name: urPages.calc.fields.bank.label }).click();
   await page.fill("#asset-new-label", "میری بچت");
   await page.fill("#asset-new-amount", "5000");
   // (The debts form below has its own "add" button, the same word in Urdu.)

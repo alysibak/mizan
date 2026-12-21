@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { agePrices, daysAgo, registerAndSetUp, registerWithNothing, uniqueEmail, untilInteractive } from "./helpers";
+import { agePrices, calcCurrency, daysAgo, registerAndSetUp, registerWithNothing, uniqueEmail } from "./helpers";
 
 // WCAG 2.1 A and AA rules, light and dark, on the pages people land on and
 // the pages they use most.
@@ -183,8 +183,7 @@ for (const scheme of ["light", "dark"] as const) {
       await registerWithNothing(page, email);
       await agePrices(email, 55);
       await page.goto("/calculator");
-      await untilInteractive(page, "#calc-currency");
-      await page.selectOption("#calc-currency", "CAD");
+      await calcCurrency(page, "CAD");
       await page.fill("#calc-cash", "2000");
 
       await page.goto("/dashboard");

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { untilInteractive } from "./helpers";
+import { calcCurrency, expectNoHorizontalScroll } from "./helpers";
 
 // Live price sources are outside the test's control; answer for them.
 const PRICES = {
@@ -12,8 +12,7 @@ const PRICES = {
 test("rupees are reckoned by the tola: 52.5 tola of silver, 7.5 tola of gold", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: { ...PRICES, currency: "PKR" } }));
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "PKR");
+  await calcCurrency(page, "PKR");
   // The choices scholars differ on are folded, already set to the common ones.
   await page.getByText("How zakat is counted").click();
   await expect(page.getByText("Silver · 612.36 g")).toBeVisible();
@@ -22,7 +21,7 @@ test("rupees are reckoned by the tola: 52.5 tola of silver, 7.5 tola of gold", a
   // 612.36 g at Rs300: the silver nisab.
   await expect(page.getByText(/183,708/).first()).toBeVisible();
 
-  await page.selectOption("#calc-currency", "USD");
+  await calcCurrency(page, "USD");
   await expect(page.getByText("Silver · 595 g")).toBeVisible();
   await expect(page.getByText(/reckoned by the tola/)).toHaveCount(0);
 });
@@ -30,8 +29,7 @@ test("rupees are reckoned by the tola: 52.5 tola of silver, 7.5 tola of gold", a
 test("an RRSP has its own line, counted after the withdrawal tax", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: { ...PRICES, currency: "CAD" } }));
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "CAD");
+  await calcCurrency(page, "CAD");
   await page.getByText("More kinds of wealth").click();
   await page.locator("#calc-account-rrsp").fill("10000");
   await expect(page.locator("#calc-account-rrsp-method")).toHaveValue("accessible");
@@ -41,6 +39,8 @@ test("an RRSP has its own line, counted after the withdrawal tax", async ({ page
 
   await page.locator("#calc-account-rrsp-cost").fill("20");
   await expect(page.getByText(/80% of \$10,000/)).toBeVisible();
+  // Its "Count it as" list once pushed the page sideways on a phone.
+  await expectNoHorizontalScroll(page);
   await page.getByText("Where scholars differ, and sources").click();
   await expect(page.getByText(/lifemoney\.ca/)).toBeVisible();
 });

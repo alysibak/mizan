@@ -45,19 +45,9 @@ import GoldPicker from "@/components/public/GoldPicker";
 import PhoneLink from "@/components/public/PhoneLink";
 import {
   IconBalance,
-  IconBank,
-  IconCash,
   IconCheckCircle,
-  IconChart,
-  IconCoins,
-  IconGoldBar,
   IconHeart,
   IconReceipt,
-  IconNecklace,
-  IconOpenHand,
-  IconShop,
-  IconUsers,
-  IconWheat,
   IconYear,
 } from "@/components/icons";
 import {
@@ -72,6 +62,9 @@ import {
 import { LOCALE_INFO, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { useSignedIn } from "@/components/useSignedIn";
+import { HaveTile } from "@/components/HaveTiles";
+import ZakatDayTiles from "@/components/ZakatDayTiles";
+import { HAVE_KINDS, haveKind, haveNames, isGuideAlso } from "@/lib/have-kinds";
 
 type GuideMessages = Messages["guide"];
 type EasyLabels = Messages["common"]["easy"];
@@ -81,15 +74,18 @@ type EasyLabels = Messages["common"]["easy"];
 const STEPS = GUIDE_STEPS;
 type Step = GuideStep;
 
-/** A picture for each question, so it is recognised before it is read. */
+/**
+ * A picture for each question, so it is recognised before it is read: the
+ * same one as its tile on "What do you have?".
+ */
 const STEP_ICON: Record<Step, (p: { className?: string }) => React.ReactNode> = {
   have: IconCheckCircle,
-  cash: IconCash,
-  bank: IconBank,
-  gold: IconGoldBar,
-  jewellery: IconNecklace,
-  silver: IconCoins,
-  more: IconChart,
+  cash: haveKind("cash").Icon,
+  bank: haveKind("bank").Icon,
+  gold: haveKind("gold").Icon,
+  jewellery: haveKind("jewellery").Icon,
+  silver: haveKind("silver").Icon,
+  more: haveKind("more").Icon,
   debts: IconReceipt,
   nisab: IconBalance,
   result: IconCheckCircle,
@@ -109,31 +105,18 @@ const isAssetStep = (s: Step): s is AssetStep => (ASSET_STEPS as readonly string
 /**
  * The rest of what someone may have, which other pages answer better: picked
  * here too, so the answer can point to them. Their words are in
- * `m.have.also` and `m.result.also`.
+ * `m.have.also` and `m.result.also`; their pictures and pages are in the one
+ * list of kinds (`have-kinds.ts`).
  */
 type Also = GuideAlso;
 const ALSO: {
   key: Also;
   Icon: (p: { className?: string }) => React.ReactNode;
   href: string;
-}[] = [
-  { key: "shop", Icon: IconShop, href: "/shop" },
-  { key: "farm", Icon: IconWheat, href: "/farm" },
-  { key: "family", Icon: IconUsers, href: "/family" },
-  { key: "interest", Icon: IconOpenHand, href: "/interest" },
-  { key: "missed", Icon: IconYear, href: "/missed-years" },
-];
+}[] = HAVE_KINDS.flatMap((k) => (isGuideAlso(k.value) && k.href ? [{ key: k.value, Icon: k.Icon, href: k.href }] : []));
 
 /** The rarer kinds of wealth, asked about together in one step. */
-const MORE_FIELDS: CalcFieldKey[] = [
-  "receivables",
-  "trading",
-  "longterm",
-  "crypto",
-  "business",
-  "pension",
-  "other",
-];
+const MORE_FIELDS: readonly CalcFieldKey[] = haveKind("more").fields;
 
 /** The fineness most often worn: 22 karat for jewellery, pure for savings. */
 const DEFAULT_PURITY: Record<WeighableKey, string> = {
@@ -286,6 +269,8 @@ function Guide({
     return new Set(kept.have.length ? [...kept.have, ...held] : []);
   });
   const [also, setAlso] = useState<Set<Also>>(() => new Set(kept?.also));
+  // Each tile's name, from the one list of kinds.
+  const names = useMemo(() => haveNames({ guide: m, calc }), [m, calc]);
   const [pickCurrency, setPickCurrency] = useState(false);
   // Amounts they said they were not sure of: kept as guesses, and named in the answer.
   const [guessed, setGuessed] = useState<Set<Unsure>>(() => new Set(kept?.guessed));
@@ -641,25 +626,28 @@ function Guide({
       fields = (
         <>
           <p className="mt-3 border-s-2 border-brass ps-3 text-sm text-ink">{m.have.yours}</p>
+          {/* The one list of kinds, as setup and What I own show it too. */}
           <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {ASSET_STEPS.map((key) => (
-              <PickTile
-                key={key}
-                on={have.has(key)}
-                label={key === "more" ? m.have.more : calc.fields[key].label}
-                Icon={STEP_ICON[key]}
-                onClick={() => setHave((h) => toggle(h, key))}
-              />
-            ))}
-            {ALSO.map(({ key, Icon }) => (
-              <PickTile
-                key={key}
-                on={also.has(key)}
-                label={m.have.also[key]}
-                Icon={Icon}
-                onClick={() => setAlso((a) => toggle(a, key))}
-              />
-            ))}
+            {HAVE_KINDS.map(({ value, Icon }) => {
+              const pick = value;
+              return isGuideAlso(pick) ? (
+                <HaveTile
+                  key={pick}
+                  on={also.has(pick)}
+                  label={names[pick]}
+                  Icon={Icon}
+                  onClick={() => setAlso((a) => toggle(a, pick))}
+                />
+              ) : (
+                <HaveTile
+                  key={pick}
+                  on={have.has(pick)}
+                  label={names[pick]}
+                  Icon={Icon}
+                  onClick={() => setHave((h) => toggle(h, pick))}
+                />
+              );
+            })}
           </ul>
         </>
       );
@@ -1092,40 +1080,6 @@ function holds(draft: CalcDraft, key: AssetStep): boolean {
   return Boolean(draft.amounts[key] || draft.grams[key]);
 }
 
-function PickTile({
-  on,
-  label,
-  Icon,
-  onClick,
-}: {
-  on: boolean;
-  label: string;
-  Icon: (p: { className?: string }) => React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <li>
-      <button
-        type="button"
-        aria-pressed={on}
-        onClick={onClick}
-        className={
-          "relative flex h-full min-h-[92px] w-full flex-col items-center justify-center gap-2 border-2 px-2 py-3 text-center transition " +
-          (on ? "border-pine bg-pine/10" : "border-mist bg-surface hover:border-sage")
-        }
-      >
-        <Icon className={"h-8 w-8 " + (on ? "text-pine" : "text-sage")} />
-        <span className="text-sm font-medium leading-snug text-ink">{label}</span>
-        {on ? (
-          <span className="absolute end-1.5 top-1.5 text-pine" aria-hidden>
-            <IconCheckCircle className="h-5 w-5" />
-          </span>
-        ) : null}
-      </button>
-    </li>
-  );
-}
-
 /**
  * A question about an amount of money: one large box, and round amounts to
  * tap for anyone who does not know the figure. A tapped amount is a guess.
@@ -1483,26 +1437,16 @@ function Result({
   const remember = (
     <>
       <p className="text-base leading-relaxed text-ink">{m.result.dayBody}</p>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label={m.result.dayTitle}>
-        {days.map((d) => {
-          const on = sameDay(d.zd, chosen);
-          return (
-            <button
-              key={`${d.zd.month}-${d.zd.day}`}
-              type="button"
-              aria-pressed={on}
-              onClick={() => keepDay(d.zd)}
-              className={
-                "flex min-h-[3.75rem] flex-col items-center justify-center border-2 px-2 py-2 text-center transition " +
-                (on ? "border-pine bg-pine/10" : "border-mist bg-paper hover:border-sage")
-              }
-            >
-              <span className={"text-base font-medium leading-snug " + (on ? "text-pine" : "text-ink")}>{d.label}</span>
-              <span className="text-sm leading-snug text-sage nums">{d.detail}</span>
-            </button>
-          );
-        })}
-      </div>
+      <ZakatDayTiles
+        label={m.result.dayTitle}
+        days={days.map((d) => ({
+          key: `${d.zd.month}-${d.zd.day}`,
+          label: d.label,
+          detail: d.detail,
+          on: sameDay(d.zd, chosen),
+          onPick: () => keepDay(d.zd),
+        }))}
+      />
       <div>
         <ReminderButton
           want={{ zakatDay: chosen }}

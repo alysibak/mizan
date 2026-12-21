@@ -96,7 +96,7 @@ export default function AccountLines({
                       <label htmlFor={`${id}-method`}>Count it as</label>
                       <select
                         id={`${id}-method`}
-                        className="field min-h-0 w-auto py-1 text-sm"
+                        className="field min-h-0 w-auto max-w-full py-1 text-sm"
                         value={method}
                         onChange={(e) => onChange(kind.key, { method: e.target.value as AccountDraft["method"] })}
                       >

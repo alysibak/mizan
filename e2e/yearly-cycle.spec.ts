@@ -64,7 +64,8 @@ test("a full zakat year on a phone", async ({ page }) => {
 
   await test.step("metal by weight follows the gold price", async () => {
     await page.goto("/assets");
-    await page.getByRole("button", { name: "Gold coins and bars", exact: true }).click();
+    // The guide's tile, as What I own shows it too; it is added as gold coins and bars.
+    await page.getByRole("button", { name: "Gold you keep as savings", exact: true }).click();
     await page.fill("#asset-new-label", "Bangles");
     await page.check("text=Value by weight");
     await page.fill("#asset-new-grams", "10");

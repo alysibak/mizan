@@ -151,6 +151,18 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   "Use today’s prices" button. `agePrices` in `e2e/helpers.ts` backdates an
   account's saved prices in the test database, because the test server's
   clock cannot be moved.
+- One way to ask (21 December 2026). "What do you have?" is one list,
+  `src/lib/have-kinds.ts`: each kind's picture, its name (the guide's words,
+  so every language has it), the calculator fields the guide asks about, and
+  the account categories it is added as. The guide, setup (`BeginWizard`)
+  and What I own (`AssetForm`) draw it with the same tiles
+  (`HaveTiles.tsx`), and the pages hand the names down from the public
+  messages (`haveText`). Kinds the account keeps no line for link to their
+  pages. Setup's zakat day is the guide's answer's tiles
+  (`ZakatDayTiles.tsx`), with the date under "Or another day" (`#hawl`,
+  opened by `#hawl-other`). The calculator shows its currency with
+  "Change" (`#calc-change-currency`) instead of asking it as a step; the e2e
+  helper `calcCurrency` picks one.
 - Less to read, for people new to phones (December 2026). The guide's Back
   and Next sit in a bar held at the bottom of a phone's screen, and the
   keyboard's Go key moves on, since each question is a form (a box with

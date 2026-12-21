@@ -51,8 +51,15 @@ export default function CalculatorView({ locale }: { locale: Locale }) {
           </p>
         </header>
 
-        <div className="mt-10">
-          <ZakatCalculator m={all.calc} explain={all.guide.steps} locale={locale} myLink={all.my.fromCalc} giveLink={all.give.fromCalc} />
+        <div className="mt-6 sm:mt-10">
+          <ZakatCalculator
+            m={all.calc}
+            explain={all.guide.steps}
+            locale={locale}
+            myLink={all.my.fromCalc}
+            giveLink={all.give.fromCalc}
+            currencyWords={{ amountsIn: all.guide.amountsIn, change: all.guide.changeCurrency }}
+          />
         </div>
 
         <div className="mt-8">
@@ -78,7 +85,7 @@ export default function CalculatorView({ locale }: { locale: Locale }) {
           ))}
         </section>
 
-        <section id="faq" className="mt-20 max-w-3xl scroll-mt-6" aria-labelledby="faq-title">
+        <section id="faq" className="mt-12 max-w-3xl scroll-mt-6 sm:mt-20" aria-labelledby="faq-title">
           <h2 id="faq-title" className="font-serif text-3xl text-ink">
             {m.faqTitle}
           </h2>
