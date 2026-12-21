@@ -267,6 +267,17 @@ describe("draftToLedger", () => {
     expect(out.liabilities).toEqual([{ label: "Debts due now", amount: 250, deductible: true }]);
   });
 
+  it("names each line in the account's language, a registered account by its own words", () => {
+    const typed = draft({ amounts: { bank: "9000" }, accounts: { rrsp: { balance: "10000" } } });
+    const out = draftToLedger(typed, {
+      fields: { bank: "Argent à la banque" },
+      accounts: { rrsp: "REER ou FERR (RRSP, RRIF)" },
+    });
+    expect(out.assets.map((a) => a.label)).toEqual(["Argent à la banque", "REER ou FERR (RRSP, RRIF)"]);
+    // Without words for the language, the English names stand.
+    expect(draftToLedger(typed).assets.map((a) => a.label)).toEqual(["Money in the bank", "RRSP or RRIF (REER, FERR)"]);
+  });
+
   it("uses only categories the ledger knows", () => {
     for (const f of CALC_FIELDS) expect(CATEGORIES[f.category]).toBeDefined();
   });

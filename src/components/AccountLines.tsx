@@ -1,15 +1,15 @@
 "use client";
 
 import { MoneyInput } from "@/components/MoneyInput";
-import {
-  ACCOUNT_VIEWS,
-  METHOD_TEXT,
-  accountsFor,
-  methodOf,
-  type AccountDraft,
-  type AccountKey,
-} from "@/lib/accounts";
+import { accountsFor, methodOf, type AccountDraft, type AccountKey } from "@/lib/accounts";
 import type { CalcDraft } from "@/lib/calculator";
+import type { Messages } from "@/i18n/messages/en";
+
+/** Everything the lines say, in the page's language (`calc.accounts`). */
+export type AccountWords = Messages["calc"]["accounts"];
+
+/** An account's own words: its name (RRSP, 401(k)… as they are), a hint, and what taking it out costs. */
+type KindWords = { label: string; hint: string; costHint?: string };
 
 /** A percentage typed beside its label, in the calculator's small style. */
 function Percent({
@@ -47,24 +47,27 @@ function Percent({
 /**
  * RRSP, TFSA and RESP; 401(k), IRA and Roth; workplace pensions and SIPPs:
  * each on its own line where the currency has them, counted the way the
- * reader chooses, with the views behind each choice. In English for now.
+ * reader chooses, with the views behind each choice, in the page's language.
  */
 export default function AccountLines({
   draft,
   onChange,
   title,
   note,
+  words,
   intl,
 }: {
   draft: CalcDraft;
   onChange: (key: AccountKey, patch: AccountDraft) => void;
   title: string;
   note: string;
+  words: AccountWords;
   intl?: string;
 }) {
   const kinds = accountsFor(draft.currency);
   if (!kinds.length) return null;
-  const about = ACCOUNT_VIEWS[kinds[0].currency];
+  const currency = kinds[0].currency;
+  const named: Record<AccountKey, KindWords> = words.kinds;
   return (
     <section aria-labelledby="calc-accounts" className="mt-2 border-t border-mist pt-4">
       <h3 id="calc-accounts" className="text-sm font-medium text-ink">
@@ -77,23 +80,24 @@ export default function AccountLines({
           const method = methodOf(kind, typed);
           const id = `calc-account-${kind.key}`;
           const costs = method === "accessible" || (method === "contributions" && kind.key === "roth");
+          const own = named[kind.key];
           return (
             <div key={kind.key} className="space-y-2 py-4">
               <MoneyInput
                 id={id}
-                label={kind.label}
+                label={own.label}
                 currency={draft.currency}
                 value={typed?.balance ?? ""}
                 onChange={(v) => onChange(kind.key, { balance: v })}
                 intl={intl}
                 decimal={draft.decimal}
               />
-              <p className="text-xs leading-relaxed text-sage">{kind.hint}</p>
+              <p className="text-xs leading-relaxed text-sage">{own.hint}</p>
               {typed?.balance ? (
                 <div className="space-y-2">
                   {kind.methods.length > 1 ? (
                     <div className="flex flex-wrap items-center gap-2 text-xs text-sage">
-                      <label htmlFor={`${id}-method`}>Count it as</label>
+                      <label htmlFor={`${id}-method`}>{words.countAs}</label>
                       <select
                         id={`${id}-method`}
                         className="field min-h-0 w-auto max-w-full py-1 text-sm"
@@ -102,7 +106,7 @@ export default function AccountLines({
                       >
                         {kind.methods.map((mt) => (
                           <option key={mt} value={mt}>
-                            {METHOD_TEXT[mt]}
+                            {words.methods[mt]}
                           </option>
                         ))}
                       </select>
@@ -111,7 +115,7 @@ export default function AccountLines({
                   {method === "contributions" ? (
                     <MoneyInput
                       id={`${id}-paid-in`}
-                      label="What you put in yourself"
+                      label={words.paidIn}
                       currency={draft.currency}
                       value={typed.contributions ?? ""}
                       onChange={(v) => onChange(kind.key, { contributions: v })}
@@ -123,27 +127,24 @@ export default function AccountLines({
                     <>
                       <Percent
                         id={`${id}-cost`}
-                        label={kind.key === "roth" && method === "contributions" ? "Lost on taking the earnings out today" : "Lost on taking it out today"}
+                        label={kind.key === "roth" && method === "contributions" ? words.lostEarnings : words.lost}
                         placeholder={String(kind.defaultCost ?? 0)}
                         value={typed.cost ?? ""}
                         onChange={(v) => onChange(kind.key, { cost: v })}
                       />
-                      {kind.costHint ? <p className="text-xs leading-relaxed text-sage">{kind.costHint}</p> : null}
+                      {own.costHint ? <p className="text-xs leading-relaxed text-sage">{own.costHint}</p> : null}
                     </>
                   ) : null}
                   {method === "fund" ? (
                     <>
                       <Percent
                         id={`${id}-cash`}
-                        label="Share of the fund in cash and bonds"
+                        label={words.cash}
                         placeholder="0"
                         value={typed.cash ?? ""}
                         onChange={(v) => onChange(kind.key, { cash: v })}
                       />
-                      <p className="text-xs leading-relaxed text-sage">
-                        Your provider’s fund factsheet gives the mix. The rest is counted at the share you set for
-                        long-term shares.
-                      </p>
+                      <p className="text-xs leading-relaxed text-sage">{words.cashHint}</p>
                     </>
                   ) : null}
                 </div>
@@ -154,14 +155,22 @@ export default function AccountLines({
       </div>
       <details className="mt-1 border border-mist bg-paper/60">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center px-3 py-2 text-sm font-medium text-pine [&::-webkit-details-marker]:hidden">
-          Where scholars differ, and sources
+          {words.differ}
         </summary>
         <div className="space-y-2 border-t border-mist px-3 pb-3 pt-2 text-sm leading-relaxed text-sage">
-          {about.views.map((v) => (
+          {words.views[currency].map((v) => (
             <p key={v}>{v}</p>
           ))}
-          <p className="text-xs">Sources: {about.sources.join("; ")}.</p>
-          <p className="text-xs">No scholar has reviewed these lines yet. Ask one you trust about your own account.</p>
+          {/* One to a line, so no language needs its own way of joining them. */}
+          <div className="text-xs">
+            <p>{words.sourcesTitle}</p>
+            <ul className="mt-0.5 list-disc space-y-0.5 ps-4">
+              {words.sources[currency].map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-xs">{words.unreviewed}</p>
         </div>
       </details>
     </section>

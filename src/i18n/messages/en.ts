@@ -281,6 +281,98 @@ const en = {
     accountsTitle: "Retirement and registered accounts",
     accountsNote:
       "Each is counted the way you choose, with the views behind each choice. If you put an account here, leave it out of the pension line above.",
+    /**
+     * The lines for registered accounts (src/lib/accounts.ts). Each account's
+     * own name (RRSP, 401(k), SIPP…) stays as it is in every language; the
+     * English names must match the code's, which a test checks.
+     */
+    accounts: {
+      kinds: {
+        rrsp: {
+          label: "RRSP or RRIF (REER, FERR)",
+          hint: "Retirement savings you can withdraw, with tax taken off.",
+          costHint:
+            "Withholding tax is 10% to 30%, more in Quebec, and your year-end tax may be more. Use your own rate if you know it.",
+        },
+        tfsa: {
+          label: "TFSA (CELI)",
+          hint: "You can take it out tax-free at any time, so it counts like your other savings.",
+        },
+        resp: {
+          label: "RESP (REEE)",
+          hint: "Your own contributions can come back to you. The government grants and the growth are for the child’s education.",
+        },
+        k401: {
+          label: "401(k) or 403(b)",
+          hint: "A workplace plan. Taken out before 59½, most of it carries a 10% penalty as well as income tax.",
+          costHint: "The 10% early-withdrawal penalty plus your income tax rate: 32% assumes 22% tax. After 59½, just your tax.",
+        },
+        ira: {
+          label: "Traditional IRA",
+          hint: "Taken out before 59½, it carries a 10% penalty as well as income tax.",
+          costHint: "The 10% early-withdrawal penalty plus your income tax rate: 32% assumes 22% tax. After 59½, just your tax.",
+        },
+        roth: {
+          label: "Roth IRA",
+          hint: "What you put in can be taken out at any time without tax or penalty; the earnings cannot, before 59½.",
+          costHint: "What taking the earnings out early would cost: the 10% penalty, plus tax if it applies to you.",
+        },
+        workplace: {
+          label: "Workplace pension",
+          hint: "A defined-contribution pension. Most cannot be drawn before 55 (57 from 2028).",
+        },
+        sipp: {
+          label: "SIPP or personal pension",
+          hint: "Most cannot be drawn before 55 (57 from 2028).",
+        },
+      },
+      /** The ways of counting an account, in its "Count it as" list. */
+      methods: {
+        accessible: "What you could take out today, after tax and penalty",
+        full: "The whole balance",
+        locked: "Nothing until you can draw it",
+        fund: "The fund’s cash, and its shares as you count shares",
+        contributions: "What you put in",
+      },
+      countAs: "Count it as",
+      paidIn: "What you put in yourself",
+      lost: "Lost on taking it out today",
+      /** A Roth IRA counted by what was put in: only its earnings cost anything to take out. */
+      lostEarnings: "Lost on taking the earnings out today",
+      cash: "Share of the fund in cash and bonds",
+      cashHint:
+        "Your provider’s fund factsheet gives the mix. The rest is counted at the share you set for long-term shares.",
+      differ: "Where scholars differ, and sources",
+      /** The views, once per country, by currency. */
+      views: {
+        CAD: [
+          "A common view counts an RRSP at what you would have after the withdrawal tax. Some count the whole balance; some count nothing until you withdraw it.",
+          "A TFSA can be emptied tax-free at any time, so it counts like your savings.",
+          "In an RESP, what you put in is yours to take back; the grants and growth are meant for the child.",
+          "Only registered charities can give a tax receipt for zakat, and a gift directed to a named family generally cannot be receipted.",
+        ],
+        USD: [
+          "Views on 401(k)s and IRAs range from the whole balance to the accessible value: the balance less the 10% early-withdrawal penalty and income tax. Some count nothing until 59½.",
+          "In a Roth IRA, what you put in can be taken out freely, so it is counted in full; the earnings are counted as you could take them out.",
+        ],
+        GBP: [
+          "Most pensions cannot be drawn before 55 (57 from 2028), and many scholars say no zakat is due on them until they can.",
+          "The National Zakat Foundation counts the zakatable share of the fund from how it is invested: its cash in full, and its shares at their zakatable share.",
+        ],
+      },
+      /** Where the views come from: who wrote it, and on what. The pages themselves are in English. */
+      sources: {
+        CAD: ["lifemoney.ca on zakat on RRSPs and TFSAs", "Canada Revenue Agency on gifts and receipts"],
+        USD: [
+          "AMJA, fatwa on zakat and the 401(k) retirement plan",
+          "Zakat Foundation of America on 401(k) plans and IRAs",
+          "HalalWallet on zakat on 401(k), IRA and Roth (2026)",
+        ],
+        GBP: ["National Zakat Foundation, zakat calculator", "Islamic Finance Guru on zakat on pensions and SIPPs"],
+      },
+      sourcesTitle: "Sources:",
+      unreviewed: "No scholar has reviewed these lines yet. Ask one you trust about your own account.",
+    },
     optionsTitle: "How zakat is counted",
     optionsHint:
       "Already set to the most common choices. Change them only if you follow a different view.",
@@ -2441,6 +2533,74 @@ const en = {
         soFar: "Paid back so far: {amount}.",
         end: "Written down so neither of us forgets (Quran 2:282).",
       },
+    },
+  },
+
+  /** Gifts to keep Mizan going (/donate), shown only once DONATE_URL is set. */
+  donatePage: {
+    metaTitle: "Help keep Mizan free",
+    metaDescription:
+      "Mizan is free, with no ads and no data sold. It is kept going by gifts given as sadaqah jariyah, charity whose reward continues while people benefit.",
+    eyebrow: "Support",
+    title: "Help keep Mizan free",
+    lede: "The Prophet ﷺ said that when a person dies, their deeds end except three: a continuing charity, knowledge that benefits, and a child who prays for them (Sahih Muslim, from Abu Hurayrah). Every year that someone works out their zakat with Mizan, and gives it to someone in need, is that kind of benefit.",
+    paysTitle: "What your gift pays for",
+    pays: [
+      "Scholars’ review of every answer, with their names on it.",
+      "Native speakers checking each of the eight languages.",
+      "Hosting, so Mizan stays fast, free and without ads.",
+      "Printed worksheets and posters for mosques’ zakat clinics.",
+    ],
+    /** {link} is the page on who may receive zakat, by its title. */
+    notZakat: "This is sadaqah, not zakat. Give your zakat to people who may receive it: {link}",
+    give: "Give as sadaqah jariyah",
+    /** {link} is `why`, leading to the page on Mizan's independence. */
+    noMoney: "Mizan takes no money from charities, mosques or advertisers. {link}",
+    why: "Why it stays independent",
+  },
+
+  /** What Mizan will never do, and how it is kept going (/independence). */
+  independencePage: {
+    metaTitle: "Independent, and staying that way",
+    metaDescription:
+      "Mizan has no ads, sells no data, and takes no money from the charities or mosques it mentions. What it promises, and how it is paid for.",
+    eyebrow: "Independence",
+    title: "Independent, and staying that way",
+    lede: "Nearly every zakat calculator belongs to someone who benefits from your answer: a charity that wants your zakat, an app that wants a subscription. Mizan wants nothing from you. These are its promises.",
+    neverTitle: "What Mizan will never do",
+    /** Each promise: a bold first sentence, then the rest. */
+    ads: { lead: "No ads.", text: "Not on any page, not in the app, not ever." },
+    /** {link} is `privacy`, leading to the privacy policy (in English). */
+    data: {
+      lead: "No data sold or shared.",
+      text: "The calculator works in your browser and sends nothing but your currency code. An account keeps your figures for you alone. See {link}.",
+    },
+    privacy: "privacy",
+    money: {
+      lead: "No money from charities or mosques.",
+      text: "Nobody pays to be mentioned, listed or recommended, and Mizan never handles a gift or takes a cut of one.",
+    },
+    steering: {
+      lead: "No steering.",
+      text: "Mizan tells you who may receive zakat; it never tells you which organisation to give it to.",
+    },
+    reviewTitle: "Who stands behind the answers",
+    reviewed: "The rulings were reviewed by {name} on {date}.",
+    notReviewed:
+      "No scholar has reviewed Mizan’s rulings yet. Until one has, every answer shows the views and evidence behind it, and says plainly that it is not a fatwa.",
+    /** {link} is the method page's name (common.footer.method), in English. */
+    method: "{link} lists the method, its version and what changed.",
+    runTitle: "Who runs it, and how it is paid for",
+    /** With OPERATOR_NAME set, and without. */
+    runBy: {
+      named: "Mizan is run by {name}.",
+      nobody: "Mizan is run by the operator of this Mizan service.",
+    },
+    code: "Its code is open under the AGPL-3.0 licence, so anyone can check what it does with what you type.",
+    /** With DONATE_URL set, and without. */
+    paidBy: {
+      gifts: "Hosting, scholarly review and translation are paid for by the people who run it, and by gifts given as sadaqah jariyah.",
+      own: "Hosting, scholarly review and translation are paid for by the people who run it.",
     },
   },
 

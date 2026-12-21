@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { calcCurrency, expectNoHorizontalScroll, expectUniqueIds, untilInteractive, watchConsole } from "./helpers";
+import { DONATE_URL, calcCurrency, expectNoHorizontalScroll, expectUniqueIds, untilInteractive, watchConsole } from "./helpers";
 import arWords from "../src/i18n/messages/ar";
 import frWords from "../src/i18n/messages/fr";
 import { fmt } from "../src/i18n/config";
@@ -523,5 +523,64 @@ test("money lent and borrowed is in French: what you owe, in French figures, use
   await expect(page.getByRole("link", { name: w.zakat.see })).toHaveAttribute("href", "/fr/guide");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("mizan-calculator-v1") ?? "{}"));
   expect(draft.debts).toBe("1300");
+  await expectNoHorizontalScroll(page);
+});
+
+test("the calculator's lines for registered accounts are in Arabic, each account keeping its own name", async ({ page }) => {
+  const m = arWords.calc;
+  const w = m.accounts;
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: { ...PRICES, currency: "CAD" } }));
+  await page.goto("/ar/calculator");
+  await calcCurrency(page, "CAD");
+  await page.getByText(m.moreKinds).click();
+  await expect(page.locator("#calc-account-rrsp-label")).toHaveText(w.kinds.rrsp.label);
+  await expect(page.getByText(w.kinds.tfsa.hint)).toBeVisible();
+  await page.fill("#calc-account-rrsp", "10000");
+  await expect(page.locator('label[for="calc-account-rrsp-method"]')).toHaveText(w.countAs);
+  await expect(page.locator("#calc-account-rrsp-method option:checked")).toHaveText(w.methods.accessible);
+  await expect(page.locator('label[for="calc-account-rrsp-cost"]')).toHaveText(w.lost);
+  // The answer names the line as the calculator does.
+  await expect(page.locator("#result dt", { hasText: w.kinds.rrsp.label })).toBeVisible();
+  await page.getByText(w.differ).click();
+  await expect(page.getByText(w.views.CAD[1])).toBeVisible();
+  await expect(page.getByText(w.unreviewed)).toBeVisible();
+  expect(await page.locator("main").innerText()).not.toMatch(
+    /Count it as|Where scholars differ|What you could take out|Retirement savings|No scholar has reviewed/,
+  );
+  await expectNoHorizontalScroll(page);
+});
+
+test("the page for gifts reads in Arabic and independence in French, neither marked as English", async ({ page }) => {
+  const gifts = arWords.donatePage;
+  await page.goto("/ar/donate");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(gifts.title);
+  const main = page.locator("main");
+  await expect(main.getByRole("link", { name: gifts.give })).toHaveAttribute("href", DONATE_URL);
+  await expect(main.getByRole("link", { name: arWords.who.title })).toHaveAttribute("href", "/ar/who-can-receive");
+  await expect(main.getByRole("link", { name: gifts.why })).toHaveAttribute("href", "/ar/independence");
+  // Nothing on it says "in English", and the footer leads to it without saying so.
+  await expect(main).not.toContainText(arWords.common.inEnglish.trim());
+  const footer = page.getByRole("contentinfo");
+  for (const [name, href] of [
+    [arWords.common.footer.donate, "/ar/donate"],
+    [arWords.common.footer.independence, "/ar/independence"],
+  ]) {
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
+  await expectNoHorizontalScroll(page);
+
+  const fr = frWords.independencePage;
+  await page.goto("/fr/independence");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.title);
+  await expect(page.getByText(fr.ads.text)).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: frWords.common.footer.independence, exact: true }),
+  ).toHaveAttribute("href", "/fr/independence");
+  // Only the privacy policy and the method are in English, and their links say so.
+  await expect(main.getByRole("link", { name: fr.privacy + frWords.common.inEnglish })).toHaveAttribute("href", "/privacy");
+  await expect(main.getByRole("link", { name: frWords.donatePage.title })).toHaveAttribute("href", "/fr/donate");
   await expectNoHorizontalScroll(page);
 });

@@ -261,7 +261,90 @@ const fr: Messages = {
     moreKindsHint: "Actions, cryptomonnaies, stock commercial, argent qu’on vous doit, retraite, et plus.",
     accountsTitle: "Comptes de retraite et comptes enregistrés",
     accountsNote:
-      "Chaque compte est compté de la manière que vous choisissez, avec les avis derrière chaque choix (en anglais pour l’instant). Si vous inscrivez un compte ici, laissez-le hors de la ligne « pension » plus haut.",
+      "Chaque compte est compté de la manière que vous choisissez, avec les avis derrière chaque choix. Si vous inscrivez un compte ici, laissez-le hors de la ligne « Épargne retraite disponible » plus haut.",
+    accounts: {
+      kinds: {
+        rrsp: {
+          label: "REER ou FERR (RRSP, RRIF)",
+          hint: "Une épargne retraite que vous pouvez retirer, impôt déduit.",
+          costHint:
+            "La retenue d’impôt va de 10 % à 30 %, plus au Québec, et votre impôt de fin d’année peut être plus élevé. Mettez votre propre taux si vous le connaissez.",
+        },
+        tfsa: {
+          label: "CELI (TFSA)",
+          hint: "Vous pouvez le retirer sans impôt à tout moment ; il compte donc comme le reste de votre épargne.",
+        },
+        resp: {
+          label: "REEE (RESP)",
+          hint: "Vos propres cotisations peuvent vous revenir. Les subventions de l’État et les gains sont pour les études de l’enfant.",
+        },
+        k401: {
+          label: "401(k) ou 403(b)",
+          hint: "Un plan de retraite d’entreprise. Avant 59 ans et demi, la plupart des retraits subissent une pénalité de 10 % en plus de l’impôt sur le revenu.",
+          costHint: "La pénalité de retrait anticipé de 10 % plus votre taux d’impôt sur le revenu : avec 22 % d’impôt, cela fait 32 %. Après 59 ans et demi, seulement votre impôt.",
+        },
+        ira: {
+          label: "IRA traditionnel",
+          hint: "Retiré avant 59 ans et demi, il subit une pénalité de 10 % en plus de l’impôt sur le revenu.",
+          costHint: "La pénalité de retrait anticipé de 10 % plus votre taux d’impôt sur le revenu : avec 22 % d’impôt, cela fait 32 %. Après 59 ans et demi, seulement votre impôt.",
+        },
+        roth: {
+          label: "Roth IRA",
+          hint: "Ce que vous avez versé peut être retiré à tout moment sans impôt ni pénalité ; les gains, non, avant 59 ans et demi.",
+          costHint: "Ce que coûterait un retrait anticipé des gains : la pénalité de 10 %, plus l’impôt s’il s’applique à vous.",
+        },
+        workplace: {
+          label: "Retraite d’entreprise",
+          hint: "Une retraite constituée de ce que vous et votre employeur y versez. La plupart ne peuvent pas être perçues avant 55 ans (57 à partir de 2028).",
+        },
+        sipp: {
+          label: "SIPP ou retraite personnelle",
+          hint: "La plupart ne peuvent pas être perçues avant 55 ans (57 à partir de 2028).",
+        },
+      },
+      methods: {
+        accessible: "Ce que vous pourriez retirer aujourd’hui, après impôt et pénalité",
+        full: "Le solde entier",
+        locked: "Rien tant que vous ne pouvez pas le toucher",
+        fund: "Les liquidités du fonds, et ses actions comme vous comptez les actions",
+        contributions: "Ce que vous avez versé",
+      },
+      countAs: "Le compter comme",
+      paidIn: "Ce que vous avez versé vous-même",
+      lost: "Perdu en le retirant aujourd’hui",
+      lostEarnings: "Perdu en retirant les gains aujourd’hui",
+      cash: "Part du fonds en liquidités et obligations",
+      cashHint:
+        "La fiche d’information du fonds, chez votre fournisseur, donne la répartition. Le reste est compté à la part que vous avez fixée pour les actions à long terme.",
+      differ: "Là où les savants divergent, et les sources",
+      views: {
+        CAD: [
+          "Un avis courant compte un REER à ce qui vous resterait après l’impôt de retrait. Certains comptent le solde entier ; d’autres ne comptent rien tant que vous ne l’avez pas retiré.",
+          "Un CELI peut être vidé sans impôt à tout moment ; il compte donc comme votre épargne.",
+          "Dans un REEE, ce que vous avez versé, vous pouvez le reprendre ; les subventions et les gains sont destinés à l’enfant.",
+          "Seuls les organismes de bienfaisance enregistrés peuvent remettre un reçu fiscal pour la zakat, et un don destiné à une famille précise ne peut généralement pas donner lieu à un reçu.",
+        ],
+        USD: [
+          "Les avis sur les 401(k) et les IRA vont du solde entier à la valeur accessible : le solde moins la pénalité de retrait anticipé de 10 % et l’impôt sur le revenu. Certains ne comptent rien avant 59 ans et demi.",
+          "Dans un Roth IRA, ce que vous avez versé peut être retiré librement, il est donc compté en entier ; les gains sont comptés selon ce que vous pourriez en retirer.",
+        ],
+        GBP: [
+          "La plupart des retraites ne peuvent pas être perçues avant 55 ans (57 à partir de 2028), et beaucoup de savants disent qu’aucune zakat n’est due dessus tant qu’on ne peut pas les percevoir.",
+          "La National Zakat Foundation compte la part du fonds soumise à la zakat selon la façon dont il est investi : ses liquidités en entier, et ses actions pour leur part soumise à la zakat.",
+        ],
+      },
+      sources: {
+        CAD: ["lifemoney.ca : la zakat sur les REER et les CELI", "Agence du revenu du Canada : les dons et les reçus"],
+        USD: [
+          "AMJA : fatwa sur la zakat et le plan de retraite 401(k)",
+          "Zakat Foundation of America : les plans 401(k) et les IRA",
+          "HalalWallet : la zakat sur les 401(k), IRA et Roth (2026)",
+        ],
+        GBP: ["National Zakat Foundation : calculateur de zakat", "Islamic Finance Guru : la zakat sur les retraites et les SIPP"],
+      },
+      sourcesTitle: "Sources :",
+      unreviewed: "Aucun savant n’a encore relu ces lignes. Interrogez-en un en qui vous avez confiance sur votre propre compte.",
+    },
     optionsTitle: "Comment la zakat est calculée",
     optionsHint: "Déjà réglé sur les choix les plus courants. Ne changez que si vous suivez un autre avis.",
     nextTitle: "Que faire maintenant",
@@ -333,7 +416,7 @@ const fr: Messages = {
     keepTitle: "Conservez-le dans un registre",
     keepBody:
       "Un compte gratuit compte votre hawl selon le calendrier hégirien, vous prévient quand la zakat est due, enregistre vos dons et clôture chaque année avec un relevé. Ces chiffres vous suivent.",
-    keepNote: "Le registre est pour l’instant en anglais.",
+    keepNote: "",
     share: "Partager le calculateur",
     shareText: "Un calculateur de zakat gratuit et confidentiel, avec les cours de l’or et de l’argent du jour. Sans inscription.",
     keepCta: "Créer un registre gratuit",
@@ -2245,6 +2328,65 @@ const fr: Messages = {
         soFar: "Déjà remboursé : {amount}.",
         end: "Noté pour qu’aucun de nous n’oublie (Coran 2:282).",
       },
+    },
+  },
+
+  donatePage: {
+    metaTitle: "Aider Mizan à rester gratuit",
+    metaDescription:
+      "Mizan est gratuit, sans publicité et sans données vendues. Il vit des dons faits en sadaqa jariya, une aumône dont la récompense continue tant que les gens en profitent.",
+    eyebrow: "Soutien",
+    title: "Aider Mizan à rester gratuit",
+    lede: "Le Prophète ﷺ a dit : « Quand l’homme meurt, ses œuvres s’arrêtent, sauf trois : une aumône continue, une science dont on tire profit, ou un enfant vertueux qui invoque Allah pour lui. » (Sahih Muslim, d’après Abu Hurayra). Chaque année où quelqu’un calcule sa zakat avec Mizan, puis la donne à une personne dans le besoin, fait partie de ce profit.",
+    paysTitle: "Ce que votre don finance",
+    pays: [
+      "La relecture de chaque réponse par des savants, qui y mettent leur nom.",
+      "Des locuteurs natifs qui vérifient chacune des huit langues.",
+      "L’hébergement, pour que Mizan reste rapide, gratuit et sans publicité.",
+      "Des fiches et des affiches imprimées pour les permanences zakat des mosquées.",
+    ],
+    notZakat: "Ceci est une sadaqa, pas la zakat. Donnez votre zakat aux personnes qui peuvent la recevoir : {link}",
+    give: "Donner en sadaqa jariya",
+    noMoney: "Mizan n’accepte d’argent ni des associations, ni des mosquées, ni des annonceurs. {link}",
+    why: "Pourquoi il reste indépendant",
+  },
+
+  independencePage: {
+    metaTitle: "Indépendant, et décidé à le rester",
+    metaDescription:
+      "Mizan n’a pas de publicité, ne vend aucune donnée et n’accepte pas d’argent des associations ou des mosquées qu’il mentionne. Ce qu’il promet, et comment il est financé.",
+    eyebrow: "Indépendance",
+    title: "Indépendant, et décidé à le rester",
+    lede: "Presque chaque calculateur de zakat appartient à quelqu’un qui profite de votre réponse : une association qui veut votre zakat, une application qui veut votre abonnement. Mizan ne veut rien de vous. Voici ses promesses.",
+    neverTitle: "Ce que Mizan ne fera jamais",
+    ads: { lead: "Pas de publicité.", text: "Sur aucune page, ni dans l’application, ni jamais." },
+    data: {
+      lead: "Aucune donnée vendue ou partagée.",
+      text: "Le calculateur fonctionne dans votre navigateur et n’envoie rien d’autre que le code de votre devise. Un compte garde vos chiffres rien que pour vous. Voir la {link}.",
+    },
+    privacy: "politique de confidentialité",
+    money: {
+      lead: "Pas d’argent des associations ni des mosquées.",
+      text: "Personne ne paie pour être mentionné, listé ou recommandé, et Mizan ne manie jamais un don ni n’en prend une part.",
+    },
+    steering: {
+      lead: "Aucune orientation.",
+      text: "Mizan vous dit qui peut recevoir la zakat ; il ne vous dit jamais à quel organisme la donner.",
+    },
+    reviewTitle: "Qui se tient derrière les réponses",
+    reviewed: "Les règles ont été relues par {name} le {date}.",
+    notReviewed:
+      "Aucun savant n’a encore relu les règles de Mizan. En attendant, chaque réponse montre les avis et les preuves qui la fondent, et dit clairement qu’elle n’est pas une fatwa.",
+    method: "La méthode, sa version et ce qui a changé sont sur cette page : {link}.",
+    runTitle: "Qui le fait vivre, et comment il est financé",
+    runBy: {
+      named: "Mizan est géré par {name}.",
+      nobody: "Mizan est géré par l’exploitant de ce service Mizan.",
+    },
+    code: "Son code est ouvert sous licence AGPL-3.0 : chacun peut vérifier ce qu’il fait de ce que vous saisissez.",
+    paidBy: {
+      gifts: "L’hébergement, la relecture par des savants et la traduction sont payés par ceux qui le gèrent, et par des dons faits en sadaqa jariya.",
+      own: "L’hébergement, la relecture par des savants et la traduction sont payés par ceux qui le gèrent.",
     },
   },
 

@@ -1,6 +1,6 @@
 // Languages for the public pages. English lives at the plain paths
 // (/calculator); every other language under its own prefix (/ar/calculator).
-// The signed-in app is English for now.
+// The signed-in app reads in the account's language (see ./app).
 
 export const LOCALES = ["en", "ar", "ur", "bn", "id", "ms", "tr", "fr"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -77,6 +77,8 @@ export function isLocalizedPath(path: string): boolean {
     path === "/quiz" ||
     path === "/farm" ||
     path === "/debts" ||
+    path === "/independence" ||
+    path === "/donate" ||
     path === "/calculator" ||
     path === "/nisab" ||
     /^\/nisab\/[a-z]{3}$/.test(path)

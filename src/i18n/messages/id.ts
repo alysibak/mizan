@@ -260,7 +260,90 @@ const id: Messages = {
     moreKindsHint: "Saham, kripto, barang dagangan, piutang, dana pensiun, dan lainnya.",
     accountsTitle: "Rekening pensiun dan terdaftar",
     accountsNote:
-      "Setiap rekening dihitung dengan cara yang Anda pilih, beserta pandangan di balik setiap cara (sementara dalam bahasa Inggris). Jika Anda memasukkan rekening di sini, jangan masukkan lagi di baris dana pensiun di atas.",
+      "Setiap rekening dihitung dengan cara yang Anda pilih, beserta pandangan di balik setiap cara. Jika Anda memasukkan rekening di sini, jangan masukkan lagi di baris dana pensiun di atas.",
+    accounts: {
+      kinds: {
+        rrsp: {
+          label: "RRSP atau RRIF (REER, FERR)",
+          hint: "Tabungan pensiun yang bisa Anda cairkan, setelah dipotong pajak.",
+          costHint:
+            "Pajak yang dipotong saat pencairan 10% sampai 30%, lebih tinggi di Quebec, dan pajak akhir tahun Anda bisa lebih besar. Pakai tarif Anda sendiri jika Anda tahu.",
+        },
+        tfsa: {
+          label: "TFSA (CELI)",
+          hint: "Bisa Anda cairkan bebas pajak kapan saja, jadi dihitung seperti tabungan Anda yang lain.",
+        },
+        resp: {
+          label: "RESP (REEE)",
+          hint: "Setoran Anda sendiri bisa kembali kepada Anda. Hibah pemerintah dan hasil investasinya untuk pendidikan anak.",
+        },
+        k401: {
+          label: "401(k) atau 403(b)",
+          hint: "Program pensiun dari tempat kerja. Jika dicairkan sebelum usia 59½, sebagian besar kena denda 10% selain pajak penghasilan.",
+          costHint: "Denda pencairan dini 10% ditambah tarif pajak penghasilan Anda: dengan pajak 22%, totalnya 32%. Setelah usia 59½, hanya pajak Anda.",
+        },
+        ira: {
+          label: "IRA tradisional",
+          hint: "Jika dicairkan sebelum usia 59½, kena denda 10% selain pajak penghasilan.",
+          costHint: "Denda pencairan dini 10% ditambah tarif pajak penghasilan Anda: dengan pajak 22%, totalnya 32%. Setelah usia 59½, hanya pajak Anda.",
+        },
+        roth: {
+          label: "Roth IRA",
+          hint: "Setoran Anda bisa dicairkan kapan saja tanpa pajak atau denda; hasil investasinya tidak bisa, sebelum usia 59½.",
+          costHint: "Biaya mencairkan hasil investasi lebih awal: denda 10%, ditambah pajak jika berlaku bagi Anda.",
+        },
+        workplace: {
+          label: "Dana pensiun dari tempat kerja",
+          hint: "Dana pensiun yang terbentuk dari iuran Anda dan pemberi kerja. Sebagian besar tidak bisa dicairkan sebelum usia 55 (57 mulai 2028).",
+        },
+        sipp: {
+          label: "SIPP atau dana pensiun pribadi",
+          hint: "Sebagian besar tidak bisa dicairkan sebelum usia 55 (57 mulai 2028).",
+        },
+      },
+      methods: {
+        accessible: "Yang bisa Anda cairkan hari ini, setelah pajak dan denda",
+        full: "Seluruh saldo",
+        locked: "Tidak ada, sampai bisa dicairkan",
+        fund: "Kas dana itu, dan sahamnya seperti cara Anda menghitung saham",
+        contributions: "Yang Anda setorkan",
+      },
+      countAs: "Hitung sebagai",
+      paidIn: "Yang Anda setorkan sendiri",
+      lost: "Potongan jika dicairkan hari ini",
+      lostEarnings: "Potongan jika hasil investasi dicairkan hari ini",
+      cash: "Porsi dana dalam kas dan obligasi",
+      cashHint:
+        "Lembar fakta dana dari penyedia Anda mencantumkan komposisinya. Sisanya dihitung dengan porsi yang Anda tetapkan untuk saham jangka panjang.",
+      differ: "Di mana ulama berbeda pendapat, dan sumbernya",
+      views: {
+        CAD: [
+          "Pandangan yang umum menghitung RRSP sebesar yang akan Anda terima setelah pajak pencairan. Sebagian menghitung seluruh saldo; sebagian tidak menghitung apa pun sampai Anda mencairkannya.",
+          "TFSA bisa dikosongkan bebas pajak kapan saja, jadi dihitung seperti tabungan Anda.",
+          "Dalam RESP, yang Anda setorkan boleh Anda ambil kembali; hibah dan hasil investasinya diperuntukkan bagi anak.",
+          "Hanya lembaga amal terdaftar yang dapat memberi tanda terima pajak untuk zakat, dan sumbangan yang ditujukan untuk keluarga tertentu umumnya tidak bisa diberi tanda terima.",
+        ],
+        USD: [
+          "Pandangan tentang 401(k) dan IRA berkisar dari seluruh saldo sampai nilai yang bisa dicairkan: saldo dikurangi denda pencairan dini 10% dan pajak penghasilan. Sebagian tidak menghitung apa pun sampai usia 59½.",
+          "Dalam Roth IRA, yang Anda setorkan bisa dicairkan dengan bebas, jadi dihitung penuh; hasil investasinya dihitung sebesar yang bisa Anda cairkan.",
+        ],
+        GBP: [
+          "Sebagian besar dana pensiun tidak bisa dicairkan sebelum usia 55 (57 mulai 2028), dan banyak ulama berpendapat tidak ada zakat atasnya sampai bisa dicairkan.",
+          "National Zakat Foundation menghitung bagian dana yang wajib dizakati dari cara dana itu diinvestasikan: kasnya penuh, dan sahamnya sebesar bagian yang wajib dizakati.",
+        ],
+      },
+      sources: {
+        CAD: ["lifemoney.ca: zakat atas RRSP dan TFSA", "Canada Revenue Agency: sumbangan dan tanda terima"],
+        USD: [
+          "AMJA: fatwa tentang zakat dan program pensiun 401(k)",
+          "Zakat Foundation of America: program 401(k) dan IRA",
+          "HalalWallet: zakat atas 401(k), IRA, dan Roth (2026)",
+        ],
+        GBP: ["National Zakat Foundation: kalkulator zakat", "Islamic Finance Guru: zakat atas dana pensiun dan SIPP"],
+      },
+      sourcesTitle: "Sumber:",
+      unreviewed: "Belum ada ulama yang meninjau baris-baris ini. Tanyakan kepada ulama yang Anda percayai tentang rekening Anda sendiri.",
+    },
     optionsTitle: "Cara zakat dihitung",
     optionsHint: "Sudah diatur ke pilihan yang paling umum. Ubah hanya jika Anda mengikuti pendapat lain.",
     nextTitle: "Yang perlu dilakukan sekarang",
@@ -332,7 +415,7 @@ const id: Messages = {
     keepTitle: "Simpan sebagai pembukuan",
     keepBody:
       "Akun gratis menghitung haul Anda dengan kalender Hijriah, memberi tahu saat zakat jatuh tempo, mencatat pemberian Anda, dan menutup setiap tahun dengan laporan. Angka-angka ini ikut bersama Anda.",
-    keepNote: "Pembukuan saat ini tersedia dalam bahasa Inggris.",
+    keepNote: "",
     share: "Bagikan kalkulator",
     shareText: "Kalkulator zakat gratis dan privat dengan harga emas dan perak hari ini. Tanpa daftar.",
     keepCta: "Buat pembukuan gratis",
@@ -2248,6 +2331,65 @@ const id: Messages = {
         soFar: "Sudah dibayar sejauh ini: {amount}.",
         end: "Dicatat agar tidak ada di antara kita yang lupa (QS 2:282).",
       },
+    },
+  },
+
+  donatePage: {
+    metaTitle: "Bantu Mizan tetap gratis",
+    metaDescription:
+      "Mizan gratis, tanpa iklan dan tanpa menjual data. Mizan berjalan berkat sumbangan yang diberikan sebagai sedekah jariyah, sedekah yang pahalanya terus mengalir selama orang mengambil manfaatnya.",
+    eyebrow: "Dukungan",
+    title: "Bantu Mizan tetap gratis",
+    lede: "Nabi ﷺ bersabda: “Apabila manusia meninggal dunia, terputuslah amalnya kecuali dari tiga: sedekah jariyah, ilmu yang bermanfaat, atau anak saleh yang mendoakannya.” (Shahih Muslim, dari Abu Hurairah). Setiap tahun, setiap orang yang menghitung zakatnya dengan Mizan lalu memberikannya kepada orang yang membutuhkan adalah bagian dari manfaat itu.",
+    paysTitle: "Untuk apa sumbangan Anda",
+    pays: [
+      "Tinjauan ulama atas setiap jawaban, dengan nama mereka.",
+      "Penutur asli yang memeriksa setiap bahasa dari delapan bahasa.",
+      "Biaya server, agar Mizan tetap cepat, gratis, dan tanpa iklan.",
+      "Lembar hitung dan poster cetak untuk layanan konsultasi zakat di masjid.",
+    ],
+    notZakat: "Ini sedekah, bukan zakat. Berikan zakat Anda kepada orang yang berhak menerimanya: {link}",
+    give: "Beri sebagai sedekah jariyah",
+    noMoney: "Mizan tidak menerima uang dari lembaga amal, masjid, atau pengiklan. {link}",
+    why: "Mengapa Mizan tetap mandiri",
+  },
+
+  independencePage: {
+    metaTitle: "Mandiri, dan akan tetap begitu",
+    metaDescription:
+      "Mizan tanpa iklan, tidak menjual data, dan tidak menerima uang dari lembaga amal atau masjid yang disebutnya. Apa janjinya, dan dari mana biayanya.",
+    eyebrow: "Kemandirian",
+    title: "Mandiri, dan akan tetap begitu",
+    lede: "Hampir setiap kalkulator zakat dimiliki pihak yang diuntungkan oleh jawaban Anda: lembaga amal yang menginginkan zakat Anda, atau aplikasi yang menginginkan langganan Anda. Mizan tidak menginginkan apa pun dari Anda. Inilah janji-janjinya.",
+    neverTitle: "Yang tidak akan pernah dilakukan Mizan",
+    ads: { lead: "Tanpa iklan.", text: "Tidak di halaman mana pun, tidak di aplikasi, tidak akan pernah." },
+    data: {
+      lead: "Data tidak dijual atau dibagikan.",
+      text: "Kalkulator bekerja di browser Anda dan tidak mengirim apa pun selain kode mata uang Anda. Akun menyimpan angka Anda hanya untuk Anda. Lihat {link}.",
+    },
+    privacy: "kebijakan privasi",
+    money: {
+      lead: "Tidak ada uang dari lembaga amal atau masjid.",
+      text: "Tidak ada yang membayar agar disebut, dicantumkan, atau direkomendasikan, dan Mizan tidak pernah memegang sumbangan atau mengambil bagian darinya.",
+    },
+    steering: {
+      lead: "Tidak memihak.",
+      text: "Mizan memberi tahu siapa yang berhak menerima zakat; Mizan tidak pernah memberi tahu lembaga mana yang harus Anda beri.",
+    },
+    reviewTitle: "Siapa di balik jawaban-jawaban ini",
+    reviewed: "Hukum-hukumnya ditinjau oleh {name} pada {date}.",
+    notReviewed:
+      "Belum ada ulama yang meninjau hukum-hukum dalam Mizan. Sampai ada, setiap jawaban menampilkan pandangan dan dalil di baliknya, dan menyatakan dengan jelas bahwa itu bukan fatwa.",
+    method: "Metode, versinya, dan apa yang berubah ada di halaman ini: {link}.",
+    runTitle: "Siapa yang menjalankannya, dan dari mana biayanya",
+    runBy: {
+      named: "Mizan dijalankan oleh {name}.",
+      nobody: "Mizan dijalankan oleh pengelola layanan Mizan ini.",
+    },
+    code: "Kodenya terbuka dengan lisensi AGPL-3.0, jadi siapa pun bisa memeriksa apa yang dilakukannya dengan yang Anda ketik.",
+    paidBy: {
+      gifts: "Biaya server, tinjauan ulama, dan terjemahan ditanggung oleh pengelolanya, dan oleh sumbangan yang diberikan sebagai sedekah jariyah.",
+      own: "Biaya server, tinjauan ulama, dan terjemahan ditanggung oleh pengelolanya.",
     },
   },
 

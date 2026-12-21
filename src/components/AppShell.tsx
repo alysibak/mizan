@@ -18,9 +18,10 @@ import { AppText, InEnglish } from "@/components/AppText";
 
 /**
  * The signed-in frame: sidebar, phone header and tab bar, in the account's
- * language. The app's own pages sit in it, and so do the about pages
- * (privacy, terms, method, what is verified) when a signed-in person opens
- * them: those are in English only, so `english` marks them as such.
+ * language. The app's own pages sit in it, and so do the about pages when a
+ * signed-in person opens them. Privacy, terms and the method are in English
+ * only, so `english` marks them as such; independence and gifts are drawn in
+ * the account's language (see AboutFrame).
  */
 export default async function AppShell({
   user,

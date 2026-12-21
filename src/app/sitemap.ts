@@ -5,6 +5,7 @@ import { ENGLISH_TOOL_PATHS } from "@/lib/public-tools";
 import { GUIDES } from "@/content/guides";
 import { siteUrl } from "@/lib/site";
 import { readNeighboursMode } from "@/lib/neighbours";
+import { donateUrl } from "@/lib/donate";
 
 // Read at request time, so a self-hosted image picks up its own APP_URL.
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ const TRANSLATED: { path: string; priority: number; changeFrequency: Freq }[] =
     { path: "/quiz", priority: 0.8, changeFrequency: "monthly" },
     { path: "/farm", priority: 0.8, changeFrequency: "monthly" },
     { path: "/debts", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/independence", priority: 0.5, changeFrequency: "yearly" },
     { path: "/nisab", priority: 0.8, changeFrequency: "hourly" },
     ...CALC_CURRENCIES.map((c) => ({
       path: `/nisab/${c.toLowerCase()}`,
@@ -56,7 +58,6 @@ const ENGLISH: { path: string; priority: number; changeFrequency: Freq }[] = [
   ...GUIDES.map((g) => ({ path: g.path, priority: 0.7, changeFrequency: "monthly" as const })),
   { path: "/method", priority: 0.6, changeFrequency: "monthly" },
   { path: "/method/changes", priority: 0.4, changeFrequency: "monthly" },
-  { path: "/independence", priority: 0.5, changeFrequency: "yearly" },
   { path: "/mosque-kit", priority: 0.6, changeFrequency: "monthly" },
   { path: "/register", priority: 0.5, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
@@ -67,7 +68,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const abs = (p: string) => new URL(p, base).toString();
   const out: MetadataRoute.Sitemap = [];
-  for (const page of TRANSLATED) {
+  // The page for gifts is there only once there is somewhere to give.
+  const translated = donateUrl()
+    ? [...TRANSLATED, { path: "/donate", priority: 0.4, changeFrequency: "yearly" as const }]
+    : TRANSLATED;
+  for (const page of translated) {
     const languages = Object.fromEntries(
       Object.entries(languageAlternates(page.path)).map(([l, p]) => [
         l,

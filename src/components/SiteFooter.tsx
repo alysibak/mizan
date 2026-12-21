@@ -31,9 +31,9 @@ export default function SiteFooter({
     { href: "/method", label: footer.method + inEnglish },
     { href: "/privacy", label: footer.privacy + inEnglish },
     { href: "/terms", label: footer.terms + inEnglish },
-    { href: "/independence", label: footer.independence + inEnglish },
+    { href: localePath(locale, "/independence"), label: footer.independence },
     // Only once there is somewhere to give (DONATE_URL).
-    ...(donateUrl() ? [{ href: "/donate", label: footer.donate + inEnglish }] : []),
+    ...(donateUrl() ? [{ href: localePath(locale, "/donate"), label: footer.donate }] : []),
     { href: localePath(locale, "/report"), label: all.common.report.nav },
   ];
   return (

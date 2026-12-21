@@ -3,8 +3,13 @@
 
 export const LEGAL_UPDATED = "20 October 2026";
 
+/** The operator's own name, when OPERATOR_NAME gives one; a page in any language words its absence itself. */
+export function namedOperator(): string | null {
+  return process.env.OPERATOR_NAME?.trim() || null;
+}
+
 export function operatorName(): string {
-  return process.env.OPERATOR_NAME?.trim() || "the operator of this Mizan service";
+  return namedOperator() ?? "the operator of this Mizan service";
 }
 
 export function contactEmail(): string | null {

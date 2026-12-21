@@ -435,9 +435,14 @@ work.
   zakat and this year's pages, the printable statement, the three steps that
   close the year, what was given, and Settings (sign-in and security too) read
   in it, and so does the zakat day's calendar file and feed; Settings changes
-  it. Still in English: the mosque desk, the calculator's lines for
-  registered accounts (RRSP, 401(k), SIPP and the like), and the about pages,
-  which say so in that language when signed in.
+  it. The calculator's lines for registered accounts (RRSP, 401(k), SIPP and
+  the like) read in every language too, each account keeping its own name,
+  and so do the pages on Mizan's independence (`/independence`) and on gifts
+  to keep it going (`/donate`). Still in English: the mosque desk, the mosque
+  kit, Neighbours, the guides and the method (their rulings wait on a
+  scholar's sign-off), privacy and terms, and the admin pages. A link to one
+  says so in the reader's language, and signed in they say so in the
+  account's language.
 - **Nisab today** (`/nisab`, `/nisab/{currency}`). Today's silver and gold
   thresholds in every currency, refreshed hourly, each with a link that opens
   the calculator in that currency. A shared nisab link previews that day's
@@ -659,10 +664,12 @@ src/
     ask/ sources/ poster/ worksheet/ zakat-al-fitr/ nisab/ phone/
                        translated public pages; [locale]/ holds the other
                        seven languages
-    shop/ family/ farm/ interest/ give/ ramadan/ sadaqah/ quiz/
-                       public tools in English
+    shop/ family/ farm/ interest/ give/ ramadan/ sadaqah/ quiz/ fasts/ debts/
+                       the free tools, translated the same way
+    independence/ donate/
+                       translated too; inside the app's frame when signed in
     guides/            zakat on gold, savings, shares, crypto, pensions, property
-    privacy/ terms/ method/   inside the app's frame when signed in
+    privacy/ terms/ method/   in English; inside the app's frame when signed in
     (auth)/            sign in, register, forgot
     reset/             new password from an emailed link
     (setup)/begin/     setup wizard, which brings the phone's figures along
@@ -692,7 +699,7 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
 | `NEIGHBOURS` | Mizan Neighbours. Off unless set, and off hides all of it, the mosque desk at `/partner` included. `demo` shows a made-up example mosque with made-up needs at `/neighbours` (hidden from the Menu and from search), to show partners how it works; the demo account can open its desk. `on` lists real partners, added on `/admin/partners`, and puts “Help a family near you” in the Menu, the guide's answer, My zakat and Give. Build time, like `APP_URL`. |
 | `REVIEWED_BY`, `REVIEWED_ON` | Once a named scholar has really reviewed the rulings: their name and the date (YYYY-MM-DD), shown on the sources page. Until then it says plainly that no one has. |
 | `GRADES_REVIEWED_BY`, `GRADES_REVIEWED_ON` | Once a named scholar has checked how strong each piece of evidence is: their name and the date. Until then no grade is shown (no Strong, Sound or Maybe, no "weak" or "sahih" on a hadith); each answer shows its sources only. |
-| `DONATE_URL` | Where gifts to keep Mizan going are taken (your own page, LaunchGood, Donorbox), as an `https` link. Turns on `/donate`, which frames them as sadaqah jariyah and says plainly they are not zakat, and its footer link. Leave it unset until there is an entity or a fiscal sponsor to take them. |
+| `DONATE_URL` | Where gifts to keep Mizan going are taken (your own page, LaunchGood, Donorbox), as an `https` link. Turns on `/donate` (in every language, read at request time), which frames them as sadaqah jariyah and says plainly they are not zakat, and its footer link. Leave it unset until there is an entity or a fiscal sponsor to take them. |
 | `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | The Play Store app's package name and its signing key's SHA-256 fingerprint (from the Play Console; comma-separated for more than one). Served at `/.well-known/assetlinks.json`, which lets the app open the site full-screen. Unset, that address is a 404. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Turns on cookieless [Plausible](https://plausible.io) analytics for public pages only, with `Signup`, `Demo`, and `Calculated` events. Build time. |
 | `NEXT_PUBLIC_PLAUSIBLE_SRC` | Script URL for a self-hosted Plausible (defaults to plausible.io, manual mode). |
@@ -768,7 +775,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 613 unit tests
+npm run lint && npm run typecheck && npm test   # 662 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 
