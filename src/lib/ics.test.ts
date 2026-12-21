@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { eveningsCalendar, hawlCalendar } from "./ics";
+import { eveningsCalendar, hawlCalendar, HAWL_WORDS_EN } from "./ics";
+import { appMessagesFor } from "@/i18n/app";
 
 describe("hawlCalendar", () => {
   const now = new Date("2026-10-02T12:00:00Z");
@@ -30,6 +31,22 @@ describe("hawlCalendar", () => {
 
   it("never mentions money", () => {
     expect(hawlCalendar({ dueDay: "2027-08-07", calendarLabel: "tabular", now })).not.toMatch(/\$|zakat due|\d+\.\d\d/i);
+  });
+
+  it("keeps its English words with the account's English words", () => {
+    expect(appMessagesFor("en").calendarFile).toEqual(HAWL_WORDS_EN);
+  });
+
+  it("writes the zakat day in the account's language, escaped", () => {
+    const words = { ...appMessagesFor("fr").calendarFile, tomorrow: "Demain, inshaAllah; prêt ?" };
+    const ics = hawlCalendar({ dueDay: "2027-08-07", calendarLabel: "Umm al-Qura", now, alarm: true, name: "Mizan, jour", words });
+    expect(ics).toContain("SUMMARY:Mizan — votre jour de zakat");
+    expect(ics).toContain(`DESCRIPTION:${words.description.ummAlQura}`);
+    expect(ics).toContain("DESCRIPTION:Demain\\, inshaAllah\\; prêt ?");
+    expect(ics).toContain("X-WR-CALNAME:Mizan\\, jour");
+    const ar = hawlCalendar({ dueDay: "2027-08-07", calendarLabel: "lunar", now, words: appMessagesFor("ar").calendarFile });
+    expect(ar).toContain(`SUMMARY:${appMessagesFor("ar").calendarFile.summary}`);
+    expect(ar).toContain(`DESCRIPTION:${appMessagesFor("ar").calendarFile.description.lunar.replace(/,/g, "\\,").replace(/;/g, "\\;")}`);
   });
 });
 

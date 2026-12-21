@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatMoney, toCents } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
+import { useAppText } from "@/components/AppText";
+import { fmt } from "@/i18n/config";
 
 type Receivable = { id: string; label: string; amount: number };
 
@@ -21,6 +23,8 @@ export default function ForgiveDebtTool({
   receivables: Receivable[];
 }) {
   const router = useRouter();
+  const { t, intl } = useAppText();
+  const k = t.closeYear.forgive;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -49,13 +53,9 @@ export default function ForgiveDebtTool({
 
   const header = (
     <header>
-      <p className="eyebrow">Release</p>
-      <h1 className="mt-1 font-serif text-3xl text-ink">Forgive a debt</h1>
-      <p className="mt-2 max-w-xl text-sm text-sage">
-        “If the one who owes is in hardship, give him time until it eases; and to let it go as charity is better for
-        you, if only you knew” (Quran 2:280). Forgiven money is no longer yours to count, so it comes off what you are
-        owed. There is nothing to write down: it is between you and Allah.
-      </p>
+      <p className="eyebrow">{k.eyebrow}</p>
+      <h1 className="mt-1 font-serif text-3xl text-ink">{k.title}</h1>
+      <p className="mt-2 max-w-xl text-sm text-sage">{k.intro}</p>
     </header>
   );
 
@@ -64,11 +64,11 @@ export default function ForgiveDebtTool({
       <div className="space-y-8">
         {header}
         <section className="border border-pine/40 bg-pine/5 px-5 py-6" role="status">
-          <p className="font-serif text-xl text-ink">Done. It is no longer counted in your zakat.</p>
-          <p className="mt-2 text-sm text-sage">May Allah accept it from you and make it easy for them.</p>
+          <p className="font-serif text-xl text-ink">{k.done}</p>
+          <p className="mt-2 text-sm text-sage">{k.accept}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/dashboard" className="btn-primary">
-              See my zakat
+              {k.seeZakat}
             </Link>
           </div>
         </section>
@@ -81,7 +81,7 @@ export default function ForgiveDebtTool({
       <div className="space-y-8">
         {header}
         <p className="card max-w-lg p-5 text-sm text-sage">
-          Nothing to change: no money owed to you is in what you own, so none is counted in your zakat.
+          {k.nothing}
         </p>
       </div>
     );
@@ -93,19 +93,19 @@ export default function ForgiveDebtTool({
       <form onSubmit={onSubmit} className="card max-w-lg space-y-4 p-5">
         <div>
           <label className="label mb-1.5" htmlFor="asset">
-            Who owed you
+            {k.who}
           </label>
           <select id="asset" className="field" value={assetId} onChange={(e) => setAssetId(e.target.value)}>
             {receivables.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.label} ({formatMoney(r.amount, currency)})
+                {r.label} ({formatMoney(r.amount, currency, intl)})
               </option>
             ))}
           </select>
         </div>
         <div>
           <label className="label mb-1.5" htmlFor="amount">
-            How much you let go ({currency})
+            {fmt(k.howMuch, { currency })}
           </label>
           <input
             id="amount"
@@ -123,7 +123,7 @@ export default function ForgiveDebtTool({
         </div>
         {error && <p className="text-sm text-danger">{error}</p>}
         <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? "Saving…" : "Take it off what I am owed"}
+          {busy ? t.common.saving : k.button}
         </button>
       </form>
     </div>

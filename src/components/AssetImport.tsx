@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { parseAssetCsv, SAMPLE_CSV, type ImportRow } from "@/lib/import-csv";
+import { parseAssetCsv, SAMPLE_CSV, type ImportIssue, type ImportRow } from "@/lib/import-csv";
 import { CATEGORY_LIST, type CategoryKey } from "@/lib/categories";
 import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
+import { plural, useAppText } from "@/components/AppText";
+import { categoryWords } from "@/i18n/app/formats";
+import { fmt } from "@/i18n/config";
 
 export default function AssetImport({
   currency,
@@ -16,6 +19,16 @@ export default function AssetImport({
   madhhab?: Madhhab;
 }) {
   const router = useRouter();
+  const { t, intl } = useAppText();
+  const k = t.importSheet;
+  // A problem with the rows, in the account's words.
+  const say = (issue: ImportIssue) => {
+    const p = k.problems;
+    const number = (n: number) => new Intl.NumberFormat(intl).format(n);
+    if (issue.kind === "nothing" || issue.kind === "oneColumn") return p[issue.kind];
+    if (issue.kind === "noName") return fmt(p.noName, { line: number(issue.line) });
+    return fmt(p[issue.kind], { line: number(issue.line), label: issue.label });
+  };
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<ImportRow[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -28,7 +41,7 @@ export default function AssetImport({
       raw,
       (category) => categoryForMadhhab(category, madhhab).defaultZakatablePortion,
     );
-    setErrors(result.errors);
+    setErrors(result.issues.map(say));
     setPreview(result.rows.length ? result.rows : null);
   }
 
@@ -65,14 +78,14 @@ export default function AssetImport({
       "/api/assets/import",
       "POST",
       { rows: preview },
-      "Could not import",
+      k.couldNot,
     );
     setBusy(false);
     if (!res.ok) {
       setErrors([res.error]);
       return;
     }
-    setMessage(`Added ${res.data.count ?? preview.length}.`);
+    setMessage(plural(k.added, res.data.count ?? preview.length, intl));
     setPreview(null);
     setText("");
     router.refresh();
@@ -81,19 +94,16 @@ export default function AssetImport({
   return (
     <details className="card group p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
-        <span className="font-serif text-lg text-ink">Add many at once, from a spreadsheet</span>
+        <span className="font-serif text-lg text-ink">{k.title}</span>
         <span className="text-sage transition group-open:rotate-45" aria-hidden>
           +
         </span>
       </summary>
-      <p className="mt-3 text-sm text-sage">
-        Paste rows from a spreadsheet, or choose a CSV file. Two columns are
-        enough, a name and an amount; Mizan guesses what kind each one is.
-      </p>
+      <p className="mt-3 text-sm text-sage">{k.intro}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <label className="btn-ghost cursor-pointer">
-          Choose file
+          {k.choose}
           <input
             type="file"
             accept=".csv,text/csv,text/plain"
@@ -109,12 +119,13 @@ export default function AssetImport({
             runParse(SAMPLE_CSV);
           }}
         >
-          Load sample
+          {k.sample}
         </button>
       </div>
 
       <textarea
-        aria-label="CSV to import"
+        aria-label={k.pasteLabel}
+        dir="ltr"
         className="field mt-4 min-h-[8rem] font-mono text-xs"
         placeholder={"chequing,9500\nTFSA brokerage,12000"}
         value={text}
@@ -128,7 +139,7 @@ export default function AssetImport({
           onClick={() => runParse(text)}
           disabled={!text.trim()}
         >
-          Preview
+          {k.preview}
         </button>
         <button
           type="button"
@@ -136,7 +147,7 @@ export default function AssetImport({
           onClick={importRows}
           disabled={busy || !preview?.length}
         >
-          {busy ? "Importing…" : `Import ${preview?.length ?? 0}`}
+          {busy ? k.busy : plural(k.bringIn, preview?.length ?? 0, intl)}
         </button>
       </div>
 
@@ -151,22 +162,24 @@ export default function AssetImport({
 
       {preview && preview.length > 0 && (
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[32rem] text-left text-sm">
+          <table className="w-full min-w-[32rem] text-start text-sm">
             <thead className="text-xs uppercase tracking-wide text-sage">
               <tr>
-                <th className="py-2 font-medium">Description</th>
-                <th className="py-2 font-medium">Category</th>
-                <th className="py-2 font-medium">Amount</th>
-                <th className="py-2 font-medium">Counted</th>
+                <th className="py-2 text-start font-medium">{k.name}</th>
+                <th className="py-2 text-start font-medium">{k.kind}</th>
+                <th className="py-2 text-start font-medium">{k.amount}</th>
+                <th className="py-2 text-start font-medium">{k.counted}</th>
               </tr>
             </thead>
             <tbody>
               {preview.map((row, i) => (
                 <tr key={`${row.label}-${i}`} className="border-t border-mist">
-                  <td className="py-2 text-ink">{row.label}</td>
+                  <td className="py-2 text-ink" dir="auto">
+                    {row.label}
+                  </td>
                   <td className="py-2">
                     <select
-                      aria-label={`Category for ${row.label}`}
+                      aria-label={fmt(k.kindFor, { label: row.label })}
                       className="field py-1 text-sm"
                       value={row.category}
                       onChange={(e) =>
@@ -175,14 +188,14 @@ export default function AssetImport({
                     >
                       {CATEGORY_LIST.map((c) => (
                         <option key={c.key} value={c.key}>
-                          {c.label}
+                          {categoryWords(t, c.key, madhhab).label}
                         </option>
                       ))}
                     </select>
                   </td>
-                  <td className="py-2 nums">{formatMoney(row.amount, currency)}</td>
+                  <td className="py-2 nums">{formatMoney(row.amount, currency, intl)}</td>
                   <td className="py-2 nums text-sage">
-                    {formatPercent(row.zakatablePortion, 0)}
+                    {formatPercent(row.zakatablePortion, 0, intl)}
                   </td>
                 </tr>
               ))}

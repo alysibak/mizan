@@ -7,6 +7,8 @@ import { hawlStatus, parseHijriCalendar } from "@/lib/hijri";
 import { isIsoDay } from "@/lib/dates";
 import { hawlCalendar } from "@/lib/ics";
 import { userToday } from "@/lib/today";
+import { isLocale } from "@/i18n/config";
+import { appMessagesFor } from "@/i18n/app";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,7 @@ export async function GET(_request: Request, { params }: Ctx) {
       hawlStartDate: settings.hawlStartDate,
       hijriCalendar: settings.hijriCalendar,
       timezone: settings.timezone,
+      locale: settings.locale,
     })
     .from(settings)
     .where(eq(settings.calendarTokenHash, hashFeedToken(raw)))
@@ -41,12 +44,15 @@ export async function GET(_request: Request, { params }: Ctx) {
           .slice(0, 10)
       : null;
 
+  // In the account's language; a calendar app polling the feed has no cookie, so English otherwise.
+  const words = appMessagesFor(isLocale(row.locale) ? row.locale : "en").calendarFile;
   return new Response(
     hawlCalendar({
       dueDay,
       calendarLabel: calendar === "umalqura" ? "Umm al-Qura" : "lunar",
       alarm: true,
-      name: "Mizan hawl",
+      name: words.feedName,
+      words,
     }),
     {
       headers: {

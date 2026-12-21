@@ -11,7 +11,7 @@ import type { Asset, Liability } from "@/db/schema";
 import { fmt } from "@/i18n/config";
 import type { AppMessages } from "@/i18n/app/en";
 import { categoryWords } from "@/i18n/app/formats";
-import { InEnglish, useAppText, withParts } from "./AppText";
+import { useAppText, withParts } from "./AppText";
 import AssetImport from "./AssetImport";
 import AssetForm from "./AssetForm";
 import { readableDay } from "@/lib/dates";
@@ -375,10 +375,7 @@ export default function AssetManager({
         )}
       </section>
 
-      {/* Importing a spreadsheet is not translated yet. */}
-      <InEnglish>
-        <AssetImport currency={currency} madhhab={madhhab} />
-      </InEnglish>
+      <AssetImport currency={currency} madhhab={madhhab} />
     </div>
   );
 }

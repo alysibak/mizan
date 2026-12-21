@@ -66,10 +66,11 @@ work.
   what the zakat would be in the Hanafi view, and the choice is one tap
   away there; My zakat says the same beside the figure, and lists it as
   "not counted" rather than $0.
-- **Money lent and borrowed** (`/debts`, English). Written down as the
-  Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
+- **Money lent and borrowed** (`/debts`), in every language. Written down as
+  the Quran asks (2:282) in two taps and an amount: who owes you, who you owe,
   part payments, a reminder on the pay-back day, "forgive it" (2:280), and a
-  note to send the other person on WhatsApp. It stays on the phone, joins
+  note to send the other person on WhatsApp, each in the page's language. It
+  stays on the phone, joins
   My zakat's list and to-dos (a repayment due), is saved and moved with
   everything else, and can put what is owed each way into the zakat
   figures.
@@ -430,11 +431,13 @@ work.
   Arabic-script face, and amounts typed in Arabic-Indic digits work. Every page
   links its translations for search engines. An account made from a page in
   another language keeps that language on every phone and computer: signing
-  in, setup, the menus, Home, What I own, the zakat and this year's pages,
-  what was given, and Settings read in it, and Settings changes it. The parts
-  not yet translated (the statement, the tools page, the mosque desk, and
-  the sign-in and security settings) say so, in that language, and show in
-  English.
+  in, setup, the menus, Home, What I own (bringing in a spreadsheet too), the
+  zakat and this year's pages, the printable statement, the three steps that
+  close the year, what was given, and Settings (sign-in and security too) read
+  in it, and so does the zakat day's calendar file and feed; Settings changes
+  it. Still in English: the mosque desk, the calculator's lines for
+  registered accounts (RRSP, 401(k), SIPP and the like), and the about pages,
+  which say so in that language when signed in.
 - **Nisab today** (`/nisab`, `/nisab/{currency}`). Today's silver and gold
   thresholds in every currency, refreshed hourly, each with a link that opens
   the calculator in that currency. A shared nisab link previews that day's

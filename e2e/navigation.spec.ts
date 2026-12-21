@@ -84,7 +84,7 @@ test("someone coming back is welcomed with their answer, not asked to start agai
   await expect(page).toHaveURL(/\/guide$/);
 });
 
-test("someone coming back in Urdu finds their other kept tools in Urdu, told which page is in English", async ({ page }) => {
+test("someone coming back in Urdu finds their other kept tools in Urdu", async ({ page }) => {
   await page.goto("/ur");
   await page.evaluate(() => {
     localStorage.setItem("mizan-fasts-v1", JSON.stringify({ owed: "4", madeUp: 1 }));
@@ -95,8 +95,9 @@ test("someone coming back in Urdu finds their other kept tools in Urdu, told whi
   const back = page.getByRole("region", { name: "جہاں چھوڑا تھا وہیں سے جاری رکھیں" });
   await expect(back.getByRole("link", { name: /^چھوٹے ہوئے روزے/ })).toHaveAttribute("href", "/ur/fasts");
   await expect(back.getByRole("link", { name: /^آپ کا گھرانہ/ })).toHaveAttribute("href", "/ur/family");
-  // The page for money lent and borrowed is in English so far, and says so.
-  await expect(back.getByRole("link", { name: /^دیا اور لیا ہوا قرض \(انگریزی میں\)/ })).toHaveAttribute("href", "/debts");
+  // Money lent and borrowed reads in Urdu too, so nothing says "in English".
+  await expect(back.getByRole("link", { name: /^دیا اور لیا ہوا قرض/ })).toHaveAttribute("href", "/ur/debts");
+  await expect(back.getByText("انگریزی میں")).toHaveCount(0);
 });
 
 test("the guide keeps someone's place: the logo mid-way, then Carry on, opens the same question", async ({

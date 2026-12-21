@@ -15,12 +15,38 @@ function nextDay(day: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * The zakat day's words in a calendar app, in the account's language
+ * (`t.calendarFile` in src/i18n/app). Never any amounts.
+ */
+export interface HawlWords {
+  summary: string;
+  /** By the Islamic calendar the account counts with. */
+  description: { lunar: string; ummAlQura: string };
+  /** The reminder the day before, in a subscribed calendar. */
+  tomorrow: string;
+  /** The subscribed calendar's name. */
+  feedName: string;
+}
+
+/** The English words, as the account's English file has them (a test keeps the two the same). */
+export const HAWL_WORDS_EN: HawlWords = {
+  summary: "Mizan — your zakat day",
+  description: {
+    lunar: "One lunar year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.",
+    ummAlQura: "One Umm al-Qura year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.",
+  },
+  tomorrow: "Your zakat day is tomorrow",
+  feedName: "Mizan hawl",
+};
+
 /** The zakat day's own title and note, where no others are given. */
-export function hawlWords(calendarLabel: string): { summary: string; description: string } {
-  return {
-    summary: "Mizan — your zakat day",
-    description: `One ${calendarLabel} year is complete. Confirm with local moon-sighting before paying. Open Mizan → Zakat.`,
-  };
+export function hawlWords(
+  calendarLabel: string,
+  words: HawlWords = HAWL_WORDS_EN,
+): { summary: string; description: string } {
+  const ummAlQura = /qura/i.test(calendarLabel);
+  return { summary: words.summary, description: ummAlQura ? words.description.ummAlQura : words.description.lunar };
 }
 
 export function hawlCalendar(opts: {
@@ -37,6 +63,8 @@ export function hawlCalendar(opts: {
   description?: string;
   /** A stable id for a reminder that is not the zakat day itself. */
   uid?: string;
+  /** The zakat day's own words, in the account's language. */
+  words?: HawlWords;
 }): string {
   const stamp = (opts.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const lines = [
@@ -47,10 +75,10 @@ export function hawlCalendar(opts: {
     "METHOD:PUBLISH",
   ];
   if (opts.name) {
-    lines.push(`X-WR-CALNAME:${opts.name}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H");
+    lines.push(`X-WR-CALNAME:${icsText(opts.name)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H");
   }
   if (opts.dueDay) {
-    const words = hawlWords(opts.calendarLabel);
+    const words = hawlWords(opts.calendarLabel, opts.words);
     lines.push(
       "BEGIN:VEVENT",
       `UID:${opts.uid ?? `hawl-${icsDay(opts.dueDay)}`}@mizan.app`,
@@ -65,7 +93,7 @@ export function hawlCalendar(opts: {
       lines.push(
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
-        "DESCRIPTION:Your zakat day is tomorrow",
+        `DESCRIPTION:${icsText((opts.words ?? HAWL_WORDS_EN).tomorrow)}`,
         "TRIGGER:-P1D",
         "END:VALARM",
       );

@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { calcCurrency, expectNoHorizontalScroll, expectUniqueIds, untilInteractive, watchConsole } from "./helpers";
+import arWords from "../src/i18n/messages/ar";
+import frWords from "../src/i18n/messages/fr";
+import { fmt } from "../src/i18n/config";
 
 const PRICES = {
   currency: "SAR",
@@ -469,5 +472,56 @@ test("the farm page in Arabic names two animals, and a few, as Arabic does", asy
   await expect(page.getByText("زكاتك: مسنّة واحدة وتبيع واحد")).toBeVisible();
   await page.locator("#farm-sheep").fill("1000");
   await expect(page.getByText("زكاتك: 10 شياه")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
+test("money lent and borrowed is in Arabic: written down, and its note and reminder in Arabic", async ({ page }) => {
+  const m = arWords.debtsPage;
+  const w = m.helper;
+  const who = "العم أحمد";
+  await page.clock.setFixedTime(new Date("2026-10-11T10:00:00"));
+  await page.goto("/ar/debts");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(m.title);
+  await untilInteractive(page, "#debts-add ~ div button");
+  await page.getByRole("button", { name: w.owesMe }).click();
+  await expect(page.locator("#debt-amount")).toBeFocused();
+  await page.fill("#debt-amount", "5000");
+  await page.fill("#debt-who", who);
+  await page.getByText(w.addDate).click();
+  await page.fill("#debt-due", "2026-12-01");
+  await page.getByRole("button", { name: w.add }).click();
+  await expect(page.getByText(w.saved, { exact: true })).toBeVisible();
+  const ahmed = page.getByRole("listitem").filter({ hasText: fmt(w.owesYou.named, { who }) });
+  await expect(ahmed).toBeVisible();
+  expect(await page.locator("main").innerText()).not.toMatch(/Someone owes|Written down|Owed to you|Not paid back/);
+  await expectNoHorizontalScroll(page);
+  // The reminder on the pay-back day is in Arabic too, and opens the Arabic page.
+  const download = page.waitForEvent("download");
+  await ahmed.getByRole("button", { name: new RegExp(fmt(w.remindOn, { date: ".+" })) }).click();
+  const file = await download;
+  const ics = Buffer.concat(await (await file.createReadStream()).toArray()).toString("utf8");
+  expect(ics).toContain(`SUMMARY:${fmt(w.reminder.theyPay.named, { who })}`);
+  expect(ics).toContain("/ar/debts");
+  expect(ics).toContain("DTSTART;VALUE=DATE:20261201");
+  await expect(page.getByRole("link", { name: m.next.guide })).toHaveAttribute("href", "/ar/guide");
+});
+
+test("money lent and borrowed is in French: what you owe, in French figures, used in your zakat", async ({ page }) => {
+  const w = frWords.debtsPage.helper;
+  await page.goto("/fr/debts");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(frWords.debtsPage.title);
+  await untilInteractive(page, "#debts-add ~ div button");
+  await page.getByRole("button", { name: w.iOwe }).click();
+  await page.fill("#debt-amount", "1300");
+  await page.getByRole("button", { name: w.add }).click();
+  await expect(page.locator("p", { hasText: w.youOwe.replace("{amount}", "").trim() })).toContainText(/1\s300/);
+  await expect(page.getByRole("listitem").filter({ hasText: w.youOweThem.nobody })).toBeVisible();
+  await page.getByRole("button", { name: w.zakat.use }).click();
+  await expect(page.getByText(w.zakat.added)).toBeVisible();
+  await expect(page.getByRole("link", { name: w.zakat.see })).toHaveAttribute("href", "/fr/guide");
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("mizan-calculator-v1") ?? "{}"));
+  expect(draft.debts).toBe("1300");
   await expectNoHorizontalScroll(page);
 });

@@ -5,12 +5,16 @@ import Link from "next/link";
 import CalendarButton from "@/components/CalendarButton";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
+import { withParts } from "@/i18n/app/formats";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { IconOpenHand, IconOwed } from "@/components/icons";
 import { CALC_STORAGE_KEY, emptyDraft, parseAmount, parseDraft } from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { hawlCalendar } from "@/lib/ics";
 import { formatMoney } from "@/lib/money";
+import { readableDay } from "@/lib/dates";
+import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
 import {
   DEBTS_KEY,
   debtTotals,
@@ -20,19 +24,44 @@ import {
   noteText,
   parseDebts,
   payPart,
+  sayWho,
   serializeDebts,
   type DebtKind,
   type DebtNote,
 } from "@/lib/debts";
 
-const INTL = "en-CA";
+export type DebtWords = Messages["debtsPage"]["helper"];
+
+/** What the parts below need to write their words, money and dates. */
+interface Say {
+  w: DebtWords;
+  locale: Locale;
+  intl: string;
+  money: (n: number) => string;
+  /** A YYYY-MM-DD day as the page's language writes it. */
+  day: (iso: string) => string;
+  /** The note to send, in the page's language. */
+  note: (n: DebtNote) => string;
+}
 
 /**
  * Who owes you, and who you owe, written down in seconds: two big buttons,
  * an amount, and a note ready to send to the other person. Kept on this
  * phone only; sending the note is the visitor's own choice.
  */
-export default function DebtsHelper({ share }: { share: ShareLabels }) {
+export default function DebtsHelper({
+  share,
+  words: w,
+  locale = "en",
+  fileLabel,
+}: {
+  share: ShareLabels;
+  words: DebtWords;
+  locale?: Locale;
+  /** On Android, the calendar file's smaller link under Google Calendar's. */
+  fileLabel?: string;
+}) {
+  const intl = LOCALE_INFO[locale].intl;
   const hydrated = useHydrated();
   const [currency, setCurrency] = useVisitorCurrency();
   const notes = parseDebts(useStoredValue(DEBTS_KEY));
@@ -40,7 +69,10 @@ export default function DebtsHelper({ share }: { share: ShareLabels }) {
   const [adding, setAdding] = useState<DebtKind | null>(null);
   const [justSaved, setJustSaved] = useState<string | null>(null);
   const [changingCurrency, setChangingCurrency] = useState(false);
-  const money = (n: number) => formatMoney(n, currency, INTL);
+  const money = (n: number) => formatMoney(n, currency, intl);
+  const day = (iso: string) => readableDay(iso, intl);
+  const say: Say = { w, locale, intl, money, day, note: (n) => noteText(n, money, w.note, day) };
+  const path = localePath(locale, "/debts");
   const totals = debtTotals(notes);
   const today = new Date();
   const open = notes.filter((n) => leftOn(n) > 0);
@@ -61,12 +93,12 @@ export default function DebtsHelper({ share }: { share: ShareLabels }) {
     <div className="space-y-8">
       <section aria-labelledby="debts-add" className="space-y-4">
         <h2 id="debts-add" className="sr-only">
-          Write it down
+          {w.add}
         </h2>
         <div className="grid grid-cols-2 gap-3">
           <BigChoice
             on={adding === "lent"}
-            label="Someone owes me"
+            label={w.owesMe}
             Icon={IconOwed}
             onClick={() => {
               setAdding("lent");
@@ -75,7 +107,7 @@ export default function DebtsHelper({ share }: { share: ShareLabels }) {
           />
           <BigChoice
             on={adding === "borrowed"}
-            label="I owe someone"
+            label={w.iOwe}
             Icon={IconOpenHand}
             onClick={() => {
               setAdding("borrowed");
@@ -88,6 +120,7 @@ export default function DebtsHelper({ share }: { share: ShareLabels }) {
           <AddForm
             kind={adding}
             currency={currency}
+            say={say}
             onCancel={() => setAdding(null)}
             onSave={(fields) => {
               const { id, ...rest } = fields;
@@ -101,39 +134,32 @@ export default function DebtsHelper({ share }: { share: ShareLabels }) {
 
         {saved ? (
           <div className="border-2 border-pine/40 bg-pine/5 p-4" role="status">
-            <p className="font-serif text-xl text-ink">Written down.</p>
-            <p className="mt-1 text-base text-sage">
-              Send it to {saved.who || "them"} too, so you both remember the same thing.
-            </p>
+            <p className="font-serif text-xl text-ink">{w.saved}</p>
+            <p className="mt-1 text-base text-sage">{sayWho(w.sendToo, saved.who)}</p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <ShareButton
-                label={`Send it to ${saved.who || "them"}`}
-                text={noteText(saved, money)}
-                path="/debts"
-                labels={share}
-              />
-              {saved.due ? <RemindButton note={saved} money={money} /> : null}
+              <ShareButton label={sayWho(w.sendTo, saved.who)} text={say.note(saved)} path={path} labels={share} />
+              {saved.due ? <RemindButton note={saved} say={say} fileLabel={fileLabel} /> : null}
             </div>
           </div>
         ) : null}
 
         {hydrated ? (
           <p className="text-sm text-sage">
-            Amounts in {currency}.{" "}
+            {fmt(w.amountsIn, { currency })}{" "}
             <button
               type="button"
               className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
               onClick={() => setChangingCurrency((c) => !c)}
               aria-expanded={changingCurrency}
             >
-              Change
+              {w.change}
             </button>{" "}
-            · It stays on this phone.
+            · {w.staysHere}
           </p>
         ) : null}
         {changingCurrency ? (
           <div className="max-w-xs">
-            <CurrencySelect value={currency} onChange={setCurrency} label="Currency" />
+            <CurrencySelect value={currency} onChange={setCurrency} label={w.currency} />
           </div>
         ) : null}
       </section>
@@ -141,52 +167,62 @@ export default function DebtsHelper({ share }: { share: ShareLabels }) {
       {open.length ? (
         <section aria-labelledby="debts-open" className="space-y-3">
           <h2 id="debts-open" className="font-serif text-2xl text-ink">
-            Not paid back yet
+            {w.openTitle}
           </h2>
           <p className="flex flex-wrap gap-x-6 gap-y-1 text-base">
             {totals.owedToYou > 0 ? (
               <span>
-                Owed to you: <strong className="nums text-pine">{money(totals.owedToYou)}</strong>
+                {withParts(w.owedToYou, { amount: <strong className="nums text-pine">{money(totals.owedToYou)}</strong> })}
               </span>
             ) : null}
             {totals.youOwe > 0 ? (
               <span>
-                You owe: <strong className="nums text-ink">{money(totals.youOwe)}</strong>
+                {withParts(w.youOwe, { amount: <strong className="nums text-ink">{money(totals.youOwe)}</strong> })}
               </span>
             ) : null}
           </p>
           <ul className="space-y-3">
             {open.map((n) => (
-              <NoteCard key={n.id} note={n} money={money} currency={currency} today={today} share={share} update={update} />
+              <NoteCard
+                key={n.id}
+                note={n}
+                say={say}
+                path={path}
+                fileLabel={fileLabel}
+                currency={currency}
+                today={today}
+                share={share}
+                update={update}
+              />
             ))}
           </ul>
         </section>
       ) : null}
 
       {totals.owedToYou > 0 || totals.youOwe > 0 ? (
-        <ForZakat owedToYou={totals.owedToYou} youOwe={totals.youOwe} currency={currency} money={money} />
+        <ForZakat owedToYou={totals.owedToYou} youOwe={totals.youOwe} currency={currency} say={say} />
       ) : null}
 
       {settled.length ? (
         <details className="border-t border-mist pt-4">
           <summary className="cursor-pointer text-base font-medium text-pine">
-            Paid back or forgiven ({settled.length})
+            {fmt(w.settled, { count: new Intl.NumberFormat(intl).format(settled.length) })}
           </summary>
           <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {settled.map((n) => (
               <li key={n.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="min-w-0 text-ink">
-                  {n.kind === "lent" ? `${n.who || "Someone"} owed you` : `You owed ${n.who || "someone"}`}{" "}
+                  {sayWho(n.kind === "lent" ? w.owedYou : w.youOwed, n.who)}{" "}
                   <span className="nums">{money(parseAmount(n.amount, "."))}</span>
-                  <span className="text-sage"> · {n.status === "forgiven" ? "forgiven" : "paid back"}</span>
+                  <span className="text-sage"> · {n.status === "forgiven" ? w.forgiven : w.paidBack}</span>
                 </span>
                 <button
                   type="button"
                   className="shrink-0 text-sage hover:text-danger"
-                  aria-label={`Remove the note about ${n.who || "this"}`}
+                  aria-label={sayWho(w.removeLabel, n.who)}
                   onClick={() => update(n.id, () => null)}
                 >
-                  Remove
+                  {w.remove}
                 </button>
               </li>
             ))}
@@ -227,11 +263,13 @@ function BigChoice({
 function AddForm({
   kind,
   currency,
+  say,
   onSave,
   onCancel,
 }: {
   kind: DebtKind;
   currency: string;
+  say: Say;
   onSave: (fields: { id: string; who: string; amount: string; due: string }) => void;
   onCancel: () => void;
 }) {
@@ -239,6 +277,7 @@ function AddForm({
   const [who, setWho] = useState("");
   const [due, setDue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const { w, intl } = say;
 
   // Straight to the amount: the one thing that must be typed.
   useEffect(() => {
@@ -251,32 +290,32 @@ function AddForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!(parseAmount(amount, ".") > 0)) {
-          setError("Type how much, for example 5000.");
+          setError(w.mustType);
           return;
         }
         onSave({ id: `d${Date.now().toString(36)}`, who, amount: String(parseAmount(amount, ".")), due });
       }}
     >
-      <MoneyInput id="debt-amount" label="How much?" currency={currency} value={amount} onChange={setAmount} intl={INTL} decimal="." />
+      <MoneyInput id="debt-amount" label={w.howMuch} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal="." />
       <div>
         <label className="label mb-1.5" htmlFor="debt-who">
-          {kind === "lent" ? "Who owes you? (optional)" : "Who do you owe? (optional)"}
+          {kind === "lent" ? w.whoOwesYou : w.whoDoYouOwe}
         </label>
         <input
           id="debt-who"
           className="field"
           autoComplete="off"
           maxLength={60}
-          placeholder="e.g. Uncle Ahmed"
+          placeholder={w.whoExample}
           value={who}
           onChange={(e) => setWho(e.target.value)}
         />
       </div>
       <details>
-        <summary className="cursor-pointer text-sm text-pine">Add a pay-back date (optional)</summary>
+        <summary className="cursor-pointer text-sm text-pine">{w.addDate}</summary>
         <div className="mt-2 max-w-xs">
           <label className="label mb-1.5" htmlFor="debt-due">
-            To be paid back by
+            {w.payBy}
           </label>
           <input id="debt-due" type="date" className="field" value={due} onChange={(e) => setDue(e.target.value)} />
         </div>
@@ -288,10 +327,10 @@ function AddForm({
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn-primary px-6 py-3 text-base">
-          Write it down
+          {w.add}
         </button>
         <button type="button" className="text-sm text-sage hover:text-ink" onClick={onCancel}>
-          Cancel
+          {w.cancel}
         </button>
       </div>
     </form>
@@ -300,14 +339,18 @@ function AddForm({
 
 function NoteCard({
   note,
-  money,
+  say,
+  path,
+  fileLabel,
   currency,
   today,
   share,
   update,
 }: {
   note: DebtNote;
-  money: (n: number) => string;
+  say: Say;
+  path: string;
+  fileLabel?: string;
   currency: string;
   today: Date;
   share: ShareLabels;
@@ -316,10 +359,11 @@ function NoteCard({
   const [paying, setPaying] = useState(false);
   const [part, setPart] = useState("");
   const [forgiving, setForgiving] = useState(false);
+  const { w, intl, money, day } = say;
   const state = dueState(note, today);
   const left = leftOn(note);
   const whole = parseAmount(note.amount, ".");
-  const title = note.kind === "lent" ? `${note.who || "Someone"} owes you` : `You owe ${note.who || "someone"}`;
+  const title = sayWho(note.kind === "lent" ? w.owesYou : w.youOweThem, note.who);
 
   return (
     <li className={"border p-4 " + (note.kind === "lent" ? "border-pine/30 bg-surface" : "border-mist bg-surface")}>
@@ -328,13 +372,13 @@ function NoteCard({
         <p className="font-serif text-2xl text-ink nums">{money(left)}</p>
       </div>
       <p className="mt-1 text-sm text-sage">
-        {left < whole ? `${money(whole - left)} paid back of ${money(whole)} · ` : ""}
-        Written {note.made}
+        {left < whole ? `${fmt(w.paidOf, { paid: money(whole - left), whole: money(whole) })} · ` : ""}
+        {fmt(w.written, { date: day(note.made) })}
         {note.due ? (
           <>
             {" · "}
             <span className={state === "late" ? "font-medium text-danger" : state === "soon" ? "font-medium text-warn" : ""}>
-              {state === "late" ? `was due ${note.due}` : `due ${note.due}`}
+              {fmt(state === "late" ? w.wasDue : w.due, { date: day(note.due) })}
             </span>
           </>
         ) : null}
@@ -354,37 +398,34 @@ function NoteCard({
           <div className="min-w-0 flex-1">
             <MoneyInput
               id={`pay-${note.id}`}
-              label="How much was paid back?"
+              label={w.howMuchBack}
               currency={currency}
               value={part}
               onChange={setPart}
-              intl={INTL}
+              intl={intl}
               decimal="."
             />
           </div>
           <button type="submit" className="btn-primary">
-            Save
+            {w.save}
           </button>
           <button type="button" className="text-sm text-sage" onClick={() => setPaying(false)}>
-            Cancel
+            {w.cancel}
           </button>
         </form>
       ) : forgiving ? (
         <div className="mt-3 border-s-2 border-brass ps-3">
-          <p className="text-sm text-ink">
-            “If the one who owes is in hardship, give him time until it eases; and to let it go as charity is better for
-            you, if only you knew” (Quran 2:280).
-          </p>
+          <p className="text-sm text-ink">{w.verse}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <button
               type="button"
               className="btn-primary"
               onClick={() => update(note.id, (n) => ({ ...n, status: "forgiven" }))}
             >
-              Forgive the {money(left)} left
+              {fmt(w.forgiveLeft, { amount: money(left) })}
             </button>
             <button type="button" className="text-sm text-sage" onClick={() => setForgiving(false)}>
-              Not now
+              {w.notNow}
             </button>
           </div>
         </div>
@@ -395,18 +436,18 @@ function NoteCard({
             className="btn-ghost"
             onClick={() => update(note.id, (n) => ({ ...n, paid: n.amount, status: "paid" }))}
           >
-            All paid back
+            {w.allBack}
           </button>
           <button type="button" className="btn-ghost" onClick={() => setPaying(true)}>
-            Some paid back
+            {w.someBack}
           </button>
           {note.kind === "lent" ? (
             <button type="button" className="btn-ghost" onClick={() => setForgiving(true)}>
-              Forgive it
+              {w.forgive}
             </button>
           ) : null}
-          {note.due ? <RemindButton note={note} money={money} /> : null}
-          <ShareButton label="Send the note" text={noteText(note, money)} path="/debts" labels={share} />
+          {note.due ? <RemindButton note={note} say={say} fileLabel={fileLabel} /> : null}
+          <ShareButton label={w.sendNote} text={say.note(note)} path={path} labels={share} />
         </div>
       )}
     </li>
@@ -414,10 +455,12 @@ function NoteCard({
 }
 
 /** A calendar reminder on the pay-back day. */
-function RemindButton({ note, money }: { note: DebtNote; money: (n: number) => string }) {
-  const summary =
-    note.kind === "lent" ? `${note.who || "Someone"} is due to pay you back` : `Pay back ${note.who || "the money you borrowed"}`;
-  const description = () => `${noteText(note, money)} Open Mizan: ${new URL("/debts", window.location.origin)}`;
+function RemindButton({ note, say, fileLabel }: { note: DebtNote; say: Say; fileLabel?: string }) {
+  const { w, locale, day } = say;
+  // The words of the calendar file, in the page's language; ics escapes them.
+  const summary = sayWho(note.kind === "lent" ? w.reminder.theyPay : w.reminder.youPay, note.who);
+  const description = () =>
+    `${say.note(note)} ${fmt(w.reminder.open, { link: String(new URL(localePath(locale, "/debts"), window.location.origin)) })}`;
   function remind() {
     const ics = hawlCalendar({
       dueDay: note.due,
@@ -439,11 +482,12 @@ function RemindButton({ note, money }: { note: DebtNote; money: (n: number) => s
   return (
     <CalendarButton
       className="btn-ghost"
-      label={<>Remind me on {note.due}</>}
+      label={fmt(w.remindOn, { date: day(note.due) })}
       onDownload={remind}
       // One day: on Android, the same event through Google Calendar's link.
       event={() => ({ title: summary, day: note.due, details: description() })}
-      googleLabel="Add the pay-back day to Google Calendar"
+      googleLabel={w.google}
+      fileLabel={fileLabel}
     />
   );
 }
@@ -453,13 +497,15 @@ function ForZakat({
   owedToYou,
   youOwe,
   currency,
-  money,
+  say,
 }: {
   owedToYou: number;
   youOwe: number;
   currency: string;
-  money: (n: number) => string;
+  say: Say;
 }) {
+  const { w, locale, money } = say;
+  const z = w.zakat;
   const [done, setDone] = useState(false);
   const draft = parseDraft(readStoredValue(CALC_STORAGE_KEY));
   const otherCurrency = draft && draft.currency !== currency ? draft.currency : null;
@@ -478,24 +524,28 @@ function ForZakat({
   return (
     <section aria-labelledby="debts-zakat" className="border border-mist bg-paper/60 p-4">
       <h2 id="debts-zakat" className="font-serif text-xl text-ink">
-        For your zakat
+        {z.title}
       </h2>
       <p className="mt-1 text-base text-sage">
-        {owedToYou > 0 ? `Money you expect back (${money(owedToYou)}) usually counts. ` : ""}
-        {youOwe > 0 ? `Money you must pay back (${money(youOwe)}) is taken off.` : ""}
+        {[
+          owedToYou > 0 ? fmt(z.owedToYou, { amount: money(owedToYou) }) : "",
+          youOwe > 0 ? fmt(z.youOwe, { amount: money(youOwe) }) : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       </p>
       {otherCurrency ? (
-        <p className="mt-2 text-sm text-sage">Your zakat figures are in {otherCurrency}, so add these yourself.</p>
+        <p className="mt-2 text-sm text-sage">{fmt(z.otherCurrency, { currency: otherCurrency })}</p>
       ) : done ? (
         <p className="mt-2 text-sm font-medium text-pine" role="status">
-          Added to your zakat figures.{" "}
-          <Link href="/guide" className="underline underline-offset-2">
-            See your zakat
+          {z.added}{" "}
+          <Link href={localePath(locale, "/guide")} className="underline underline-offset-2">
+            {z.see}
           </Link>
         </p>
       ) : (
         <button type="button" className="btn-ghost mt-3" onClick={use}>
-          Use these in my zakat
+          {z.use}
         </button>
       )}
     </section>

@@ -1,27 +1,12 @@
-/** Closing the year, step by step: the few things to do on the zakat day. */
+/**
+ * Closing the year, step by step: the few things to do on the zakat day.
+ * Each step's name is in the account's words (`t.closeYear.steps`).
+ */
 
 export const RECKONING_STEPS = [
-  {
-    id: "forgotten",
-    n: 1,
-    title: "Anything you forgot?",
-    href: "/tools/forgotten",
-    nextLabel: "Give your zakat",
-  },
-  {
-    id: "envelopes",
-    n: 2,
-    title: "Give your zakat",
-    href: "/tools/envelopes",
-    nextLabel: "Close the year",
-  },
-  {
-    id: "freeze",
-    n: 3,
-    title: "Close the year",
-    href: "/year#freeze-year",
-    nextLabel: null,
-  },
+  { id: "forgotten", n: 1, href: "/tools/forgotten" },
+  { id: "envelopes", n: 2, href: "/tools/envelopes" },
+  { id: "freeze", n: 3, href: "/year#freeze-year" },
 ] as const;
 
 export type ReckoningStepId = (typeof RECKONING_STEPS)[number]["id"];

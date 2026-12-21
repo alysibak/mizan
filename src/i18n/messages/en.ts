@@ -2337,6 +2337,113 @@ const en = {
     },
   },
 
+  /**
+   * Money lent or borrowed (/debts): a note kept on the phone. A line with
+   * `named` and `nobody` names the other person ({who}), or says the same
+   * thing for someone left unnamed.
+   */
+  debtsPage: {
+    nav: "Money I lent or borrowed",
+    metaTitle: "Who owes you? Who do you owe? Write it down in seconds",
+    metaDescription:
+      "A private note of money lent and borrowed, as the Quran asks (2:282). Two taps and an amount, a note to send the other person, a reminder on the pay-back day. Free, no sign-up, it stays on your phone.",
+    appName: "Mizan money lent and borrowed",
+    eyebrow: "Money lent and borrowed",
+    title: "Who owes you? Who do you owe?",
+    lede: "Write it down in ten seconds, so no one forgets. It stays on your phone.",
+    why: {
+      title: "Why write it down?",
+      body: "The longest verse in the Quran is about this: when you lend or borrow, write it down, small or large, so no one forgets and no one argues later. Families fall out over money that was never written down.",
+    },
+    /** {forgive} is the button's name (helper.forgive). */
+    hardship: {
+      title: "If they cannot pay you back",
+      body: "Give them more time, and if you can, let it go. Forgiving a debt for someone in hardship is counted as charity, and it is better for you. Tap “{forgive}” and it stops counting as money owed to you.",
+    },
+    next: { guide: "Work out my zakat" },
+    faq: [
+      {
+        q: "Who can see my notes?",
+        a: "Only you. They stay on this phone and are never sent to Mizan. The other person sees a note only if you send it.",
+      },
+    ],
+    helper: {
+      add: "Write it down",
+      owesMe: "Someone owes me",
+      iOwe: "I owe someone",
+      saved: "Written down.",
+      sendToo: {
+        named: "Send it to {who} too, so you both remember the same thing.",
+        nobody: "Send it to them too, so you both remember the same thing.",
+      },
+      sendTo: { named: "Send it to {who}", nobody: "Send it to them" },
+      amountsIn: "Amounts in {currency}.",
+      change: "Change",
+      staysHere: "It stays on this phone.",
+      currency: "Currency",
+      openTitle: "Not paid back yet",
+      /** {amount} is shown in bold. */
+      owedToYou: "Owed to you: {amount}",
+      youOwe: "You owe: {amount}",
+      settled: "Paid back or forgiven ({count})",
+      owedYou: { named: "{who} owed you", nobody: "Someone owed you" },
+      youOwed: { named: "You owed {who}", nobody: "You owed someone" },
+      forgiven: "forgiven",
+      paidBack: "paid back",
+      remove: "Remove",
+      removeLabel: { named: "Remove the note about {who}", nobody: "Remove this note" },
+      howMuch: "How much?",
+      mustType: "Type how much, for example 5000.",
+      whoOwesYou: "Who owes you? (optional)",
+      whoDoYouOwe: "Who do you owe? (optional)",
+      whoExample: "e.g. Uncle Ahmed",
+      addDate: "Add a pay-back date (optional)",
+      payBy: "To be paid back by",
+      cancel: "Cancel",
+      owesYou: { named: "{who} owes you", nobody: "Someone owes you" },
+      youOweThem: { named: "You owe {who}", nobody: "You owe someone" },
+      paidOf: "{paid} paid back of {whole}",
+      written: "Written {date}",
+      due: "due {date}",
+      wasDue: "was due {date}",
+      howMuchBack: "How much was paid back?",
+      save: "Save",
+      verse:
+        "“If the one who owes is in hardship, give him time until it eases; and to let it go as charity is better for you, if only you knew” (Quran 2:280).",
+      forgiveLeft: "Forgive the {amount} left",
+      notNow: "Not now",
+      allBack: "All paid back",
+      someBack: "Some paid back",
+      forgive: "Forgive it",
+      sendNote: "Send the note",
+      remindOn: "Remind me on {date}",
+      google: "Add the pay-back day to Google Calendar",
+      /** The calendar reminder on the pay-back day; {link} opens this page. */
+      reminder: {
+        theyPay: { named: "{who} is due to pay you back", nobody: "Someone is due to pay you back" },
+        youPay: { named: "Pay back {who}", nobody: "Pay back the money you borrowed" },
+        open: "Open Mizan: {link}",
+      },
+      zakat: {
+        title: "For your zakat",
+        owedToYou: "Money you expect back ({amount}) usually counts.",
+        youOwe: "Money you must pay back ({amount}) is taken off.",
+        otherCurrency: "Your zakat figures are in {currency}, so add these yourself.",
+        added: "Added to your zakat figures.",
+        see: "See your zakat",
+        use: "Use these in my zakat",
+      },
+      /** The note sent to the other person. It reads the same whoever sends it. */
+      note: {
+        lent: { named: "I lent {who} {amount} on {date}.", nobody: "I lent someone {amount} on {date}." },
+        borrowed: { named: "I borrowed {amount} from {who} on {date}.", nobody: "I borrowed {amount} from someone on {date}." },
+        by: "To be paid back by {date}.",
+        soFar: "Paid back so far: {amount}.",
+        end: "Written down so neither of us forgets (Quran 2:282).",
+      },
+    },
+  },
+
   nisabPage: {
     indexMetaTitle: "Nisab today: gold and silver nisab in your currency",
     indexMetaDescription:

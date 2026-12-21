@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import ur from "../src/i18n/app/ur";
 import urPages from "../src/i18n/messages/ur";
 import fr from "../src/i18n/app/fr";
+import ar from "../src/i18n/app/ar";
 import en from "../src/i18n/app/en";
 import { fmt } from "../src/i18n/config";
 import {
@@ -84,6 +85,7 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.getByText(new RegExp(`(${ur.hijriMonths.join("|")}) \\d{4} ھ`))).toBeVisible();
   await expect(page.getByRole("button", { name: ur.home.remind })).toBeVisible();
   await expect(page.getByRole("link", { name: ur.home.more.fitr })).toHaveAttribute("href", "/ur/zakat-al-fitr");
+  await expect(page.getByRole("link", { name: ur.home.more.debts })).toHaveAttribute("href", "/ur/debts");
   await expect(page.locator(".in-english")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
@@ -115,10 +117,18 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.getByText(ur.assets.empty)).toBeVisible();
   expect(asked).toBe(fmt(ur.assets.removeAsset, { label: "میری بچت" }));
 
-  // The one part not translated yet, bringing in a spreadsheet, says so and
-  // reads left to right.
-  await expect(page.getByText(ur.common.englishOnly)).toBeVisible();
-  await expect(page.locator(".in-english").first()).toHaveAttribute("dir", "ltr");
+  // Bringing in a spreadsheet is in Urdu too, its problems told line by line;
+  // the rows themselves stay left to right.
+  await page.locator("summary", { hasText: ur.importSheet.title }).click();
+  const sheet = page.getByRole("textbox", { name: ur.importSheet.pasteLabel });
+  await expect(sheet).toHaveAttribute("dir", "ltr");
+  await sheet.fill("میری بچت,5000\nسونا,بہت");
+  await page.getByRole("button", { name: ur.importSheet.preview }).click();
+  await expect(page.getByText(fmt(ur.importSheet.problems.noAmount, { line: "2", label: "سونا" }))).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: ur.importSheet.name })).toBeVisible();
+  await expect(page.getByRole("button", { name: fmt(ur.importSheet.bringIn.one, { count: "1" }) })).toBeEnabled();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
 
   // How the zakat is worked out, in Urdu: with nothing added, the first step.
   await page.goto("/zakat");
@@ -183,11 +193,19 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.getByText(ur.give.empty)).toBeVisible();
   expect(asked).toMatch(lineOf(ur.give.removeConfirm));
 
-  // Settings, in Urdu: only sign-in and security are still in English.
+  // Settings, in Urdu, sign-in and security too.
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.settings.title);
-  await expect(page.locator(".in-english")).toHaveCount(1);
-  await expect(page.locator("#account .in-english")).toHaveCount(1);
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await openPart(page, "account");
+  const account = page.locator("#account");
+  await expect(account.getByText(lineOf(ur.security.signedInAs))).toBeVisible();
+  await expect(account.getByRole("heading", { name: ur.security.password.change })).toBeVisible();
+  await expect(account.getByRole("heading", { name: ur.security.devices.title })).toBeVisible();
+  await expect(account.getByRole("heading", { name: ur.security.remove.title })).toBeVisible();
+  await account.getByRole("button", { name: ur.security.remove.open }).click();
+  await expect(account.getByText(ur.security.remove.warning)).toBeVisible();
+  await account.getByRole("button", { name: ur.security.remove.keep }).click();
   await openPart(page, "metal-prices");
   await page.getByRole("button", { name: fmt(ur.settings.prices.getToday, { currency: "CAD" }) }).click();
   await expect(page.getByText(lineOf(ur.settings.prices.suggested))).toBeVisible();
@@ -218,6 +236,20 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await page.waitForURL(/\/dashboard/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.home.nothingYet);
   await expect(page.getByRole("link", { name: fr.nav.assets }).first()).toBeVisible();
+
+  // The statement and the steps that close the year read in French too.
+  await page.goto("/statement");
+  await expect(page.getByText(fr.statement.eyebrow, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: fr.statement.counts })).toBeVisible();
+  await expect(page.getByText(fr.statement.nothing)).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await page.goto("/tools/reckoning-night");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.closeYear.title);
+  await page.getByRole("link", { name: fr.closeYear.start }).click();
+  await page.waitForURL(/\/tools\/forgotten/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.closeYear.steps.forgotten);
+  await expect(page.getByText(fr.closeYear.forgotten.prompts.wedding_gold.label)).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -243,10 +275,10 @@ test("signing in follows the language last read, and can be changed there", asyn
   await page.goto("/login");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.login.title);
 
-  // …an English-only tool does not.
+  // …an English-only page does not.
   await page.goto("/ur");
   await lastRead(page, "ur");
-  await page.goto("/debts");
+  await page.goto("/guides");
   await untilInteractive(page, "header summary");
   await page.goto("/login");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.login.title);
@@ -257,4 +289,83 @@ test("signing in follows the language last read, and can be changed there", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.login.title);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).not.toHaveAttribute("dir", "rtl");
+});
+
+test("the statement, closing the year and sign-in settings read in Arabic, right to left", async ({ page }) => {
+  const errors = watchConsole(page);
+  await asNewVisitor(page);
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({
+      json: { currency: "SAR", goldPricePerGram: 320, silverPricePerGram: 3.75, asOf: "2026-12-01T12:00:00.000Z", source: "test prices" },
+    }),
+  );
+  await page.goto("/ar");
+  await lastRead(page, "ar");
+  await page.goto("/register");
+  await page.fill("#name", "Test Arabic");
+  await page.fill("#email", uniqueEmail("arabic"));
+  await page.fill("#password", PASSWORD);
+  await page.click("button[type=submit]");
+  await page.waitForURL("**/begin");
+  await page.click("#change-currency");
+  await page.selectOption("#currency", "SAR");
+  await setPrices(page, "320", "3.75");
+  await page.getByRole("button", { name: ar.common.continue }).click();
+  await page.getByRole("button", { name: ar.begin.skip }).click();
+  await page.waitForURL(/\/dashboard/);
+  await expect(page.getByRole("link", { name: ar.home.more.debts })).toHaveAttribute("href", "/ar/debts");
+
+  // Something owned, so the statement has a line to show.
+  await page.goto("/assets");
+  await page.getByRole("button", { name: ar.assets.categories.bank }).click();
+  await page.fill("#asset-new-label", "حسابي في البنك");
+  await page.fill("#asset-new-amount", "50000");
+  await page.locator("form", { has: page.locator("#asset-new-label") }).getByRole("button", { name: ar.assets.addIt }).click();
+  await expect(page.getByRole("button", { name: /حسابي في البنك/ })).toBeVisible();
+
+  // The statement: every heading in Arabic, right to left, figures in its rows.
+  await page.goto("/statement");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByText(ar.statement.eyebrow, { exact: true })).toBeVisible();
+  await expect(page.getByText(lineOf(ar.statement.preparedFor))).toBeVisible();
+  await expect(page.getByRole("heading", { name: ar.statement.howCounted })).toBeVisible();
+  await expect(page.getByRole("heading", { name: ar.statement.counts })).toBeVisible();
+  await expect(page.getByRole("row", { name: /حسابي في البنك/ })).toContainText("50,000");
+  await expect(page.getByRole("button", { name: ar.copy.print })).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+
+  // Closing the year, step by step.
+  await page.goto("/tools/reckoning-night");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ar.closeYear.title);
+  await expect(page.getByRole("link", { name: ar.closeYear.start })).toHaveAttribute("href", "/tools/forgotten");
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  await page.goto("/tools/forgotten");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ar.closeYear.steps.forgotten);
+  await expect(page.getByText(ar.closeYear.forgotten.prompts.gift_cards.label)).toBeVisible();
+  await expect(page.getByRole("link", { name: fmt(ar.closeYear.next, { step: ar.closeYear.steps.envelopes }) })).toHaveAttribute(
+    "href",
+    "/tools/envelopes",
+  );
+  await expectNoHorizontalScroll(page);
+  await page.goto("/tools/envelopes");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ar.closeYear.steps.envelopes);
+  await expect(page.getByRole("link", { name: ar.closeYear.envelopes.seeWho })).toHaveAttribute("href", "/ar/who-can-receive");
+  await expectNoHorizontalScroll(page);
+  await page.goto("/tools/forgive");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ar.closeYear.forgive.title);
+  await expect(page.getByText(ar.closeYear.forgive.nothing)).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+
+  // Sign-in and security, in Arabic.
+  await page.goto("/settings");
+  await openPart(page, "account");
+  const account = page.locator("#account");
+  await expect(account.getByRole("heading", { name: ar.security.twoStep.title })).toBeVisible();
+  await expect(account.getByRole("heading", { name: ar.security.recovery.title })).toBeVisible();
+  await expect(account.getByRole("button", { name: ar.security.devices.button })).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  expect(errors).toEqual([]);
 });
