@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, asNewVisitor, daysAgo, registerAndSetUp, watchConsole } from "./helpers";
+import { ADMIN, asNewVisitor, daysAgo, followConfirmLink, registerAndSetUp, watchConsole } from "./helpers";
 
 // Live price sources are outside the test's control; answer for them.
 const PRICES = {
@@ -53,6 +53,14 @@ test("testers say whether it was easy, and the admin page shows what they said a
   await home.getByRole("button", { name: "Yes" }).click();
   await home.getByRole("button", { name: "Send" }).click();
   await expect(home.getByText("Thank you. It helps make Mizan easier for everyone.")).toBeVisible();
+
+  // The admin pages open only for a confirmed address: the first visit asks
+  // for it, and one tap sends the link.
+  await page.goto("/admin/feedback");
+  await expect(page.getByRole("heading", { name: "Confirm your email first" })).toBeVisible();
+  await page.getByRole("button", { name: "Send me the link" }).click();
+  await expect(page.getByText(`Sent to ${ADMIN}.`)).toBeVisible();
+  await followConfirmLink(page, ADMIN);
 
   // The admin sees both answers, the line, and the journey, with nobody named.
   await page.goto("/admin/feedback");

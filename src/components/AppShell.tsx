@@ -1,5 +1,5 @@
 import type { Settings, User } from "@/db/schema";
-import { isAdmin } from "@/lib/admin";
+import { adminToConfirm, isAdmin } from "@/lib/admin";
 import { isDemoUser } from "@/lib/demo";
 import DemoBanner from "@/components/DemoBanner";
 import TimezoneSync from "@/components/TimezoneSync";
@@ -33,7 +33,8 @@ export default async function AppShell({
   english?: boolean;
   children: React.ReactNode;
 }) {
-  const admin = isAdmin(user);
+  // An admin address still to confirm sees the link too: its pages say how.
+  const admin = isAdmin(user) || adminToConfirm(user);
   const demo = isDemoUser(user);
   const locale = await accountLocale(settings.locale);
   // The whole of Mizan stays one tap away once signed in, through the same

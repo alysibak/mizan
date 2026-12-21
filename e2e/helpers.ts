@@ -84,7 +84,26 @@ export async function asSecondAdmin(page: Page) {
   await page.waitForURL(/\/(dashboard|begin)/, { timeout: 8_000 }).catch(() => {});
   if (!/\/(dashboard|begin)/.test(page.url())) {
     await registerAndSetUp(page, { email: ADMIN_TWO, hawlStart: daysAgo(30), amount: "100" });
+    // The admin pages open only for a confirmed address.
+    await confirmEmail(page, ADMIN_TWO);
   }
+}
+
+/** Confirm the signed-in account's address from Settings, as its owner would. */
+export async function confirmEmail(page: Page, email: string) {
+  await page.goto("/settings#account");
+  await page.getByRole("button", { name: "Send a confirmation link" }).click();
+  await expect(page.getByText("Sent. Open the link")).toBeVisible();
+  await followConfirmLink(page, email);
+}
+
+/** Open the newest confirmation link sent to `email`, and tap to confirm. */
+export async function followConfirmLink(page: Page, email: string) {
+  const link = linkInEmail(email, "Confirm your email for Mizan");
+  expect(link, `a confirmation link for ${email}`).toBeTruthy();
+  await page.goto(link!);
+  await page.getByRole("button", { name: "Confirm my email" }).click();
+  await expect(page.getByText("Your email is confirmed.")).toBeVisible();
 }
 
 /** Register and finish setup with real prices, a hawl, and one holding. */

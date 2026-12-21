@@ -4,7 +4,8 @@ import { db } from "@/db";
 import { feedback, journeyCounts, problemReports } from "@/db/schema";
 import ProblemDone from "@/components/ProblemDone";
 import { getCurrentUser } from "@/lib/session";
-import { isAdmin } from "@/lib/admin";
+import { adminToConfirm, isAdmin } from "@/lib/admin";
+import ConfirmFirst from "../ConfirmFirst";
 import { JOURNEY_LABELS, JOURNEY_STEPS, countDay } from "@/lib/feedback";
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
 import AdminTabs from "../AdminTabs";
@@ -52,6 +53,7 @@ export default async function AdminFeedbackPage({
   searchParams: Promise<{ days?: string }>;
 }) {
   const me = await getCurrentUser();
+  if (me && adminToConfirm(me)) return <ConfirmFirst email={me.email} />;
   if (!me || !isAdmin(me)) redirect("/dashboard");
 
   const days = (await searchParams).days === "30" ? 30 : 7;

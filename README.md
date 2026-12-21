@@ -661,7 +661,7 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
 | `DATABASE_AUTH_TOKEN` | Turso token (ignored for `file:` URLs) |
 | `APP_URL` | Public address, e.g. `https://mizan.example`. Used for canonical links, social cards, the sitemap, and calendar-feed links. Needed at **build** time for the static pages; Vercel falls back to its production domain. |
 | `OPERATOR_NAME`, `CONTACT_EMAIL` | Who runs this copy, shown in the privacy policy and terms. Set both before going public. |
-| `ADMIN_EMAIL` | Comma-separated emails that can open `/admin/users` (sign-up counts; never ledger contents) and `/admin/feedback` (answers to “Was this easy?” and how many reached each step). |
+| `ADMIN_EMAIL` | Comma-separated emails that can open `/admin/users` (sign-up counts; never ledger contents) and `/admin/feedback` (answers to “Was this easy?” and how many reached each step). The address must be confirmed (by the emailed link, or by signing in with Google) wherever email or Google sign-in is on; until it is, the admin pages offer to send the link. With neither on, the address alone counts. |
 | `DEMO_EMAIL` | Makes that account the read-only, one-click demo. |
 | `NEIGHBOURS` | Mizan Neighbours. Off unless set, and off hides all of it, the mosque desk at `/partner` included. `demo` shows a made-up example mosque with made-up needs at `/neighbours` (hidden from the Menu and from search), to show partners how it works; the demo account can open its desk. `on` lists real partners, added on `/admin/partners`, and puts “Help a family near you” in the Menu, the guide's answer, My zakat and Give. Build time, like `APP_URL`. |
 | `REVIEWED_BY`, `REVIEWED_ON` | Once a named scholar has really reviewed the rulings: their name and the date (YYYY-MM-DD), shown on the sources page. Until then it says plainly that no one has. |
@@ -821,8 +821,8 @@ site on its final domain first, since the app is tied to it.
 
 At the end of the guide's answer, and on Home in an account, Mizan asks
 “Was this easy?” once: two faces to tap, then a line if the person wants to
-say more. Set `ADMIN_EMAIL` to your own address, sign in, and open
-`/admin/feedback` to read the answers, and to see how many people reached
+say more. Set `ADMIN_EMAIL` to your own address, sign in, confirm the
+address (the page sends the link), and open `/admin/feedback` to read the answers, and to see how many people reached
 each step: the home page, a number typed there, the guide, its answer, a
 reminder, an account, its setup. The counts are one number per step per day,
 with nothing about who.

@@ -4,7 +4,8 @@ import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { needs, partnerMembers, partners } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
-import { isAdmin } from "@/lib/admin";
+import { adminToConfirm, isAdmin } from "@/lib/admin";
+import ConfirmFirst from "../ConfirmFirst";
 import { neighboursMode } from "@/lib/neighbours-store";
 import AdminPartners from "@/components/neighbours/AdminPartners";
 import AdminTabs from "../AdminTabs";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 /** The operator's list of Neighbours partners: add one, pause one, see how busy each is. */
 export default async function AdminPartnersPage() {
   const me = await getCurrentUser();
+  if (me && adminToConfirm(me)) return <ConfirmFirst email={me.email} />;
   if (!me || !isAdmin(me)) redirect("/dashboard");
   const mode = neighboursMode();
   const [rows, memberCounts, needCounts] = await Promise.all([
