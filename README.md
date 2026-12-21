@@ -74,9 +74,9 @@ work.
   everything else, and can put what is owed each way into the zakat
   figures.
 - **Step by step** (`/guide`), the one way in. It opens with "What do you
-  have?" as pictures (cash, bank, gold, jewellery, silver, something else;
-  in English also a shop, crops or animals, family money, bank interest and
-  missed years), then asks only about what was tapped, one question a
+  have?" as pictures (cash, bank, gold, jewellery, silver, something else,
+  then a shop, crops or animals, family money, bank interest and missed
+  years), then asks only about what was tapped, one question a
   screen, each saying what to count and why. With today's prices known,
   silver sets the minimum and the gold-or-silver choice waits, folded, in
   the answer. Each question is a screen of its own: its picture, large, the
@@ -374,9 +374,11 @@ work.
     shows the Gregorian date beside each zakat day choice, and offers
     nothing to keep safe until something is kept. The fasts page asks only
     what the chosen reason needs.
-  - **Opening an account in two steps.** "When did your zakat year start?"
-    (the last 1 Ramadan, or the day kept in My zakat, filled in), then "What
-    do you have?" picked as pictures. The currency is the visitor's own and
+  - **Opening an account in two steps.** "Choose your zakat day" with the
+    guide's answer's two tiles (Today, or 1 Ramadan and when it next comes;
+    the day kept in My zakat too), and any other day typed under "Or another
+    day"; the year starts on the day's last coming. Then "What do you have?"
+    with the guide's tiles, one picked. The currency is the visitor's own and
     today's gold and silver prices are looked up as setup opens, both shown
     on the first step with "Change" beside them, so nobody is asked a price
     they cannot know; the nisab, calendar and school keep what most people
@@ -404,10 +406,14 @@ work.
   wished, and a calendar file with a reminder each evening. During Ramadan it
   covers only the nights still to come. The countdown on every Ramadan card
   links here.
-- **Zakat calculator** (`/calculator`). The visitor's currency comes first
-  (named in their language, picked from their region or from any public page
-  they used before), and today's gold and silver prices are fetched afresh on
-  every visit unless they typed their own. The everyday holdings (cash, bank,
+- **Zakat calculator** (`/calculator`). The currency is not asked again: it
+  is the visitor's own (picked from their region or from any public page
+  they used before) and is shown as the guide shows it, "Amounts in CAD ·
+  Change". Today's gold and silver prices are fetched afresh on every visit
+  unless they typed their own. Then two steps, what you own and what you
+  owe. On a phone it is 5.2 screens long (it was 6.1): the cards are
+  tighter, printing is left to wider screens, and "Keep this" waits until
+  there is something to keep. The everyday holdings (cash, bank,
   gold, silver, jewellery) come first; shares, crypto, business stock, money
   owed, and pensions wait behind "More kinds of wealth", and the points
   scholars differ on (gold or silver nisab, lunar or solar year) behind "How
@@ -463,7 +469,12 @@ work.
   much, and when. The account pages say "your zakat day", "what counts",
   "keep a copy" and "debts you owe" where they used to say hawl, reckoning,
   freeze and deductible liabilities. Rare fields (reminder dates, notes, who a gift went to)
-  stay folded away until asked for.
+  stay folded away until asked for. What I own adds a holding from the
+  guide's "What do you have?" tiles, in the guide's words and order:
+  "Something else" opens the full list of kinds, a shop is added as goods
+  for sale with a link to the shop page, and crops, family, bank interest
+  and missed years link to their own pages, since the account holds no
+  such line.
 - **Giving log.** The zakat given, Zakat al-Fitr, and interest given away,
   with optional asnaf tags. Nothing asks for sadaqah to be noted (it can be,
   for anyone who wants to). Only zakat clears what is owed for
@@ -620,6 +631,8 @@ src/
   lib/
     zakat.ts           calculation engine (pure)
     calculator.ts      the shared figures: draft, parsing, lines, ledger rows
+    have-kinds.ts      "What do you have?": the one list of tiles the guide,
+                       setup and What I own ask with, and what each becomes
     my-zakat.ts        zakat day, payments, record, to-dos, monthly plan,
                        backup (pure)
     phone-features.ts  the registry of tools that remember something (pure)

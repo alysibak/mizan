@@ -124,7 +124,9 @@ export async function registerAndSetUp(
   await page.click("#change-currency");
   await page.selectOption("#currency", "CAD");
   await setPrices(page, opts.gold ?? "120", opts.silver ?? "1.5");
-  await page.fill("#hawl", opts.hawlStart);
+  // The zakat day is two tiles, as in the guide; any other day is typed
+  // under "Or another day".
+  await setHawlStart(page, opts.hawlStart);
   await page.click("button:has-text('Continue')");
   // Figures already on this phone are offered first; these accounts add their own.
   const instead = page.getByRole("button", { name: "Add something else instead" });
@@ -145,6 +147,23 @@ export async function registerWithNothing(page: Page, email: string) {
   await page.click("button:has-text('Continue')");
   await page.click("text=Skip for now");
   await page.waitForURL(/\/dashboard/);
+}
+
+/** Setup's zakat day, typed under "Or another day" (the tiles offer today and 1 Ramadan). */
+export async function setHawlStart(page: Page, day: string) {
+  await untilInteractive(page, "#hawl-other");
+  if (!(await page.locator("#hawl").isVisible())) await page.click("#hawl-other");
+  await page.fill("#hawl", day);
+}
+
+/**
+ * The calculator says which currency it counts in, with "Change" beside it,
+ * as the guide does: open the list, then pick.
+ */
+export async function calcCurrency(page: Page, code: string) {
+  await untilInteractive(page, "#calc-change-currency");
+  if (!(await page.locator("#calc-currency").isVisible())) await page.click("#calc-change-currency");
+  await page.selectOption("#calc-currency", code);
 }
 
 /**

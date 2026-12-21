@@ -72,28 +72,57 @@ const COMMON_FIELDS = new Set<CalcFieldKey>(["cash", "bank", "gold", "silver", "
  * remounts with whatever this visitor entered last time, kept only in their
  * own browser storage.
  */
+/**
+ * The money counted in, said as the guide says it: "Amounts in {currency}",
+ * with "Change" beside it.
+ */
+export interface CurrencyWords {
+  amountsIn: string;
+  change: string;
+}
+
 export default function ZakatCalculator({
   m,
   explain = null,
   locale = "en",
   myLink,
   giveLink,
+  currencyWords,
 }: {
   m: CalcMessages;
   explain?: Explanations | null;
   locale?: Locale;
+  currencyWords: CurrencyWords;
   /** The link to My zakat once zakat is due. */
   myLink?: string;
   /** The link to where to give it, once zakat is due. */
   giveLink?: string;
 }) {
-  const empty = <Calculator key="server" initial={emptyDraft()} live={false} m={m} locale={locale} myLink={myLink} giveLink={giveLink} />;
+  const empty = (
+    <Calculator
+      key="server"
+      initial={emptyDraft()}
+      live={false}
+      m={m}
+      locale={locale}
+      myLink={myLink}
+      giveLink={giveLink}
+      currencyWords={currencyWords}
+    />
+  );
   // Reading the query string opts out of static rendering below this
   // boundary, so the server still sends the empty calculator.
   return (
     <ExplainContext.Provider value={explain}>
       <Suspense fallback={empty}>
-        <LiveCalculator m={m} locale={locale} empty={empty} myLink={myLink} giveLink={giveLink} />
+        <LiveCalculator
+          m={m}
+          locale={locale}
+          empty={empty}
+          myLink={myLink}
+          giveLink={giveLink}
+          currencyWords={currencyWords}
+        />
       </Suspense>
     </ExplainContext.Provider>
   );
@@ -105,10 +134,12 @@ function LiveCalculator({
   empty,
   myLink,
   giveLink,
+  currencyWords,
 }: {
   m: CalcMessages;
   locale: Locale;
   empty: ReactNode;
+  currencyWords: CurrencyWords;
   myLink?: string;
   /** The link to where to give it, once zakat is due. */
   giveLink?: string;
@@ -137,7 +168,9 @@ function LiveCalculator({
       live
       m={m}
       locale={locale}
-      myLink={myLink} giveLink={giveLink}
+      myLink={myLink}
+      giveLink={giveLink}
+      currencyWords={currencyWords}
     />
   );
 }
@@ -172,11 +205,13 @@ function Calculator({
   locale,
   myLink,
   giveLink,
+  currencyWords,
 }: {
   initial: CalcDraft;
   live: boolean;
   m: CalcMessages;
   locale: Locale;
+  currencyWords: CurrencyWords;
   myLink?: string;
   /** The link to where to give it, once zakat is due. */
   giveLink?: string;
@@ -193,6 +228,8 @@ function Calculator({
     autoFetch ? { status: "loading" } : { status: "idle" },
   );
   const [ownPricesOpen, setOwnPricesOpen] = useState(live && typedPrices);
+  // The currency list, opened by "Change".
+  const [pickCurrency, setPickCurrency] = useState(false);
   const [moreOpen, setMoreOpen] = useState(
     () =>
       CALC_FIELDS.some(
@@ -366,26 +403,47 @@ function Calculator({
     />
   );
 
+  // One column that never grows past the screen: a wide list (an RRSP's
+  // "Count it as") once pushed the whole page sideways on a phone.
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <div className="space-y-10 print:hidden">
-        {/* 1. Currency, with today's prices filled in for it */}
-        <section aria-labelledby="calc-currency-title" className="card p-5 sm:p-6">
-          <p className="eyebrow">{fmt(m.step, { n: 1 })}</p>
-          <h2 id="calc-currency-title" className="mt-1 font-serif text-xl text-ink">
-            <label htmlFor="calc-currency">{m.yourCurrency}</label>
-          </h2>
-          <p className="mt-1 text-sm text-sage">{m.currencyHint}</p>
-          <select
-            id="calc-currency"
-            className="field mt-4 text-base sm:max-w-sm"
-            value={c}
-            onChange={(e) => changeCurrency(e.target.value)}
-          >
-            <CurrencyOptions value={c} locale={locale} />
-          </select>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="space-y-6 sm:space-y-10 print:hidden">
+        {/* The currency is not asked again: it is the one picked on the other
+            pages, or guessed from the phone, shown as the guide shows it with
+            "Change" beside it. Today's prices for it come under. */}
+        <section aria-label={m.yourCurrency} className="space-y-1">
+          <p className="text-sm text-sage">
+            {fmt(currencyWords.amountsIn, { currency: c })} ·{" "}
+            <button
+              id="calc-change-currency"
+              type="button"
+              className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
+              aria-expanded={pickCurrency}
+              aria-controls="calc-currency-pick"
+              onClick={() => setPickCurrency((p) => !p)}
+            >
+              {currencyWords.change}
+            </button>
+          </p>
+          <div id="calc-currency-pick" className={pickCurrency ? "sm:max-w-sm" : "hidden"}>
+            <label className="label mb-1" htmlFor="calc-currency">
+              {m.yourCurrency}
+            </label>
+            <select
+              id="calc-currency"
+              className="field text-base"
+              value={c}
+              onChange={(e) => {
+                changeCurrency(e.target.value);
+                setPickCurrency(false);
+              }}
+            >
+              <CurrencyOptions value={c} locale={locale} />
+            </select>
+            <p className="mt-1 text-xs text-sage">{m.currencyHint}</p>
+          </div>
 
-          <div className="mt-5 border-t border-mist pt-4" aria-live="polite">
+          <div aria-live="polite">
             <p className="text-sm text-ink">
               <span className="label inline">{m.pricesTitle}</span>{" "}
               {goldPerGram > 0 || silverPerGram > 0 ? (
@@ -464,9 +522,9 @@ function Calculator({
           </details>
         </section>
 
-        {/* 2. Holdings */}
-        <section aria-labelledby="calc-own" className="card p-5 sm:p-6">
-          <p className="eyebrow">{fmt(m.step, { n: 2 })}</p>
+        {/* 1. Holdings */}
+        <section aria-labelledby="calc-own" className="card p-4 sm:p-6">
+          <p className="eyebrow">{fmt(m.step, { n: 1 })}</p>
           <h2 id="calc-own" className="mt-1 font-serif text-xl text-ink">
             {m.ownTitle}
           </h2>
@@ -505,9 +563,9 @@ function Calculator({
           </details>
         </section>
 
-        {/* 3. Debts */}
-        <section aria-labelledby="calc-owe" className="card p-5 sm:p-6">
-          <p className="eyebrow">{fmt(m.step, { n: 3 })}</p>
+        {/* 2. Debts */}
+        <section aria-labelledby="calc-owe" className="card p-4 sm:p-6">
+          <p className="eyebrow">{fmt(m.step, { n: 2 })}</p>
           <h2 id="calc-owe" className="mt-1 font-serif text-xl text-ink">
             {m.oweTitle}
           </h2>
@@ -527,7 +585,7 @@ function Calculator({
         </section>
 
         {/* The choices scholars differ on, already set to the common ones. */}
-        <details className="card p-5 sm:p-6">
+        <details className="card p-4 sm:p-6">
           <summary className="cursor-pointer">
             <span className="font-serif text-lg text-ink">{m.optionsTitle}</span>
             <span className="mt-0.5 block text-sm text-sage">{m.optionsHint}</span>
@@ -597,7 +655,7 @@ function Calculator({
         aria-labelledby="calc-result"
         className="scroll-mt-24 lg:sticky lg:top-24"
       >
-        <div className="card border-pine/40 p-5 sm:p-6">
+        <div className="card border-pine/40 p-4 sm:p-6">
           <p className="eyebrow text-pine" id="calc-result">
             {m.resultLabel}
           </p>
@@ -733,8 +791,9 @@ function Calculator({
 
           <p className="mt-5 text-xs leading-relaxed text-sage">{m.hawlNote}</p>
 
-          <div className="mt-5 flex flex-wrap gap-2 print:hidden">
-            <button type="button" className="btn-ghost" onClick={() => window.print()}>
+          {/* Printing is for a computer; a phone keeps the figures in this browser. */}
+          <div className={"mt-5 flex-wrap gap-2 print:hidden " + (empty ? "hidden sm:flex" : "flex")}>
+            <button type="button" className="btn-ghost hidden sm:inline-flex" onClick={() => window.print()}>
               {m.print}
             </button>
             {!empty ? (
@@ -755,7 +814,8 @@ function Calculator({
             </Link>
           </div>
         ) : (
-          <div className="mt-6 border border-mist bg-paper/60 p-5 print:hidden">
+          // On a phone, offered once there is something to keep.
+          <div className={"mt-6 border border-mist bg-paper/60 p-5 print:hidden " + (empty ? "hidden sm:block" : "")}>
             <p className="font-serif text-lg text-ink">{m.keepTitle}</p>
             <p className="mt-1 text-sm text-sage">{m.keepBody}</p>
             {m.keepNote ? <p className="mt-2 text-xs text-sage">{m.keepNote}</p> : null}
@@ -1019,7 +1079,7 @@ function HoldingField({
             : null;
 
   return (
-    <div className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-start">
+    <div className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-start sm:gap-3 sm:py-4">
       <div>
         <label htmlFor={byWeight ? `${id}-grams` : id} className="text-sm font-medium text-ink">
           {text.label}

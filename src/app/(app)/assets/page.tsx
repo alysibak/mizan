@@ -6,6 +6,8 @@ import { accountText, ledgerLabels } from "@/lib/account-locale";
 import { isDemoUser } from "@/lib/demo";
 import { parseMadhhab } from "@/lib/madhhab";
 import { CATEGORIES } from "@/lib/categories";
+import { haveText } from "@/lib/have-kinds";
+import { messagesFor } from "@/i18n/messages";
 import AssetManager from "@/components/AssetManager";
 import FromThisPhone from "@/components/FromThisPhone";
 
@@ -48,6 +50,7 @@ export default async function AssetsPage({
         silverPricePerGram={settings.silverPricePerGram}
         initialCategory={initialCategory}
         initialLabel={initialLabel}
+        have={haveText(messagesFor(locale))}
       />
     </div>
   );

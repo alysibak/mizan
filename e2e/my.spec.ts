@@ -8,7 +8,7 @@ import {
   registerWithNothing,
   setPrices,
   uniqueEmail,
-  untilInteractive,
+  calcCurrency,
 } from "./helpers";
 
 // My zakat: one person's zakat year, fed by every page and kept on the phone.
@@ -187,8 +187,7 @@ test("someone already signed in adds what they worked out on this phone to the l
   await expect(page.getByText("You have figures on this phone")).toHaveCount(0);
 
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "CAD");
+  await calcCurrency(page, "CAD");
   await page.fill("#calc-cash", "2000");
   await page.fill("#calc-bank", "1000");
   await page.goto("/my");
@@ -237,8 +236,7 @@ test("with nothing added yet, Home offers what this phone worked out, and asks a
 
   // Worked out on the calculator first: Home offers those figures instead, in one tap.
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "CAD");
+  await calcCurrency(page, "CAD");
   await page.fill("#calc-cash", "2000");
   await page.fill("#calc-bank", "9000");
   await page.goto("/dashboard");
@@ -414,8 +412,7 @@ test("setup offers this phone's figures with one button, and Home asks for one t
   );
   await asNewVisitor(page);
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "CAD");
+  await calcCurrency(page, "CAD");
   await page.fill("#calc-cash", "2000");
   await registerOnly(page, uniqueEmail("one-button"));
   await page.click("#change-currency");

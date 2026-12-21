@@ -9,6 +9,7 @@ import {
   uniqueEmail,
   untilInteractive,
   watchConsole,
+  calcCurrency,
 } from "./helpers";
 
 // Live price sources are outside the test's control; answer for them.
@@ -64,7 +65,7 @@ test("the calculator answers without an account, and the answer comes along", as
   await page.goto("/calculator");
 
   await expect(page.locator("#calc-silver-price")).toHaveValue("1.2");
-  await page.selectOption("#calc-currency", "USD");
+  await calcCurrency(page, "USD");
   await expect(page.locator("#calc-gold-price")).toHaveValue("100");
 
   await page.fill("#calc-cash", "2,000");
@@ -468,11 +469,10 @@ test("prices per tola where gold is weighed in tola", async ({ page }) => {
     route.fulfill({ json: { ...PRICES, currency: "PKR", goldPricePerGram: 36000, silverPricePerGram: 400 } }),
   );
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "PKR");
+  await calcCurrency(page, "PKR");
   // 36,000 × 11.6638 = 419,896.80
   await expect(page.getByText(/Gold \S*\s?419,896\.80 a tola/)).toBeVisible();
-  await page.selectOption("#calc-currency", "GBP");
+  await calcCurrency(page, "GBP");
   await expect(page.getByText(/a tola/)).toHaveCount(0);
 });
 
@@ -677,8 +677,7 @@ test("gold jewellery worn is asked about first, and never left out of the answer
 test("a large amount is also said in words, so a slipped zero shows", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.locator("#calc-currency").selectOption("PKR");
+  await calcCurrency(page, "PKR");
   await page.locator("#calc-cash").fill("2500000");
   await expect(page.locator("#calc-cash-words")).toHaveText("= 25 lakh");
   await page.locator("#calc-cash").fill("25000000");

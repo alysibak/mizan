@@ -9,7 +9,7 @@ one to a few mosques, for feedback.
 |---|---|---|
 | 1 | **Correct.** The worked examples (`docs/WORKED-EXAMPLES.md`) are signed off by a qualified scholar. | Written and checked against the code (41 examples). **Waiting for a scholar.** |
 | 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** Script ready: `docs/USABILITY-TESTS.md`. |
-| 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Not yet.** See "Flow" below. |
+| 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Nearly.** One "What do you have?" and one zakat day since 21 December; My zakat is still long. See "Flow" below. |
 | 4 | **Trusted.** A scholar's name on the method (`REVIEWED_BY`), and native speakers have checked each language that is promoted. | **Not started.** |
 | 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (440 unit, 197 end-to-end, including every page in all eight languages and the whole Ramadan season). Real-phone errors are not tracked yet. |
 
@@ -78,13 +78,24 @@ down, and the bar to pass (8 of 10 finish without help).
 
 ## Flow, still to do
 
-1. One "What do you have?": the guide, account setup and "What I own" ask it
-   with different tiles (11, 6 and 7).
+1. ~~One "What do you have?"~~ Done 21 December: the guide, account setup
+   and What I own show the same 11 tiles, with the same pictures, names and
+   order, from one list (`src/lib/have-kinds.ts`). Setup and What I own pick
+   one: "Something else" opens the rarer kinds, a shop is added as goods for
+   sale, and crops, family, bank interest and missed years link to their
+   own pages, since the account keeps no line for them.
 2. One answer page: the guide's answer now does My zakat's jobs itself
    (noting what is given, the zakat day, the reminder), keeping them in the
    same place, so someone new need not visit My zakat. My zakat itself is
    still 4.8 screens on a phone.
-3. One zakat day: the guide's answer and My zakat offer the same choice
-   (today or 1 Ramadan) and keep one day; account setup still asks it its
-   own way.
-4. The calculator is 6.6 screens on a phone and asks for the currency again.
+3. ~~One zakat day~~ Done 21 December: account setup asks it with the
+   guide's answer's tiles (Today, or 1 Ramadan and when it next comes, and
+   the day kept in My zakat), any other day under "Or another day". My
+   zakat's own choice still shows two buttons (1 Ramadan first), not the
+   same tiles.
+4. ~~The calculator~~ Done 21 December: the currency is said once,
+   "Amounts in … · Change", as in the guide, not asked as a step of its
+   own. On a phone (390×844, today's prices loaded) the page is 5.2 screens,
+   down from 6.1: tighter cards, printing left to wider screens, and "Keep
+   this" waiting until there is something to keep. Nothing asked or counted
+   was taken out.

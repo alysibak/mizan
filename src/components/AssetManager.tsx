@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Madhhab } from "@/lib/madhhab";
+import type { HaveText } from "@/lib/have-kinds";
 import { formatMoney, formatPercent, sumCents } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
 import type { Asset, Liability } from "@/db/schema";
@@ -150,6 +151,7 @@ export default function AssetManager({
   silverPricePerGram = 0,
   initialCategory,
   initialLabel,
+  have,
 }: {
   assets: Asset[];
   liabilities: Liability[];
@@ -159,6 +161,8 @@ export default function AssetManager({
   silverPricePerGram?: number;
   initialCategory?: string;
   initialLabel?: string;
+  /** "What do you have?" in the guide's words, for the add form's tiles. */
+  have: HaveText;
 }) {
   const router = useRouter();
   const { locale, intl, dates, t } = useAppText();
@@ -305,6 +309,7 @@ export default function AssetManager({
             prices={prices}
             initialCategory={initialCategory}
             initialLabel={initialLabel}
+            have={have}
             onSaved={() => router.refresh()}
           />
         </div>

@@ -12,8 +12,13 @@ import { sendJson } from "@/lib/client-fetch";
 import { countStep } from "@/lib/analytics";
 import { readStoredValue, setStoredValue, useHydrated } from "@/lib/client-store";
 import { readableDay } from "@/lib/dates";
-import { fmt } from "@/i18n/config";
+import { fmt, localePath } from "@/i18n/config";
+import { categoryWords } from "@/i18n/app/formats";
 import { plural, useAppText, withParts } from "@/components/AppText";
+import { HaveElsewhere, HaveTiles } from "@/components/HaveTiles";
+import ZakatDayTiles from "@/components/ZakatDayTiles";
+import { haveKind, isGuideAlso, type HaveKind, type HaveText } from "@/lib/have-kinds";
+import type { CategoryKey } from "@/lib/categories";
 import {
   CALC_STORAGE_KEY,
   VISITOR_CURRENCY_KEY,
@@ -27,8 +32,16 @@ import {
   type LedgerLabels,
 } from "@/lib/calculator";
 import { GUIDE_KEY } from "@/lib/guide-state";
-import { MY_KEY, lastZakatDay, parseMy, paymentsTotal } from "@/lib/my-zakat";
-import { IconBank, IconCash, IconCoins, IconGoldBar, IconOwed, IconQuestion } from "@/components/icons";
+import {
+  MY_KEY,
+  comingZakatDay,
+  lastZakatDay,
+  nextZakatDay,
+  parseMy,
+  paymentsTotal,
+  zakatDayOf,
+  type ZakatDay,
+} from "@/lib/my-zakat";
 
 // Two steps: the zakat day (with the money and today's prices filled in,
 // changeable on the same screen), then what you have.
@@ -49,19 +62,35 @@ function resumeStep(): number {
   return n >= 0 && n < STEP_COUNT ? n : 0;
 }
 
-/** The kinds a first holding is picked from, as pictures. */
-const FIRST_KINDS = [
-  { value: "bank", Icon: IconBank },
-  { value: "cash", Icon: IconCash },
-  { value: "gold", Icon: IconGoldBar },
-  { value: "silver", Icon: IconCoins },
-  { value: "receivables", Icon: IconOwed },
-  { value: "other", Icon: IconQuestion },
-] as const;
-type FirstKind = (typeof FIRST_KINDS)[number]["value"];
+/**
+ * The zakat day's words, from the guide's answer and My zakat, so setup asks
+ * it the way they do.
+ */
+export interface DayWords {
+  title: string;
+  body: string;
+  /** "Today". */
+  today: string;
+  /** "next on {date}". */
+  nextOn: string;
+  /** "Or another day". */
+  other: string;
+}
 
-/** `labels`: the calculator's lines in the account's language. */
-export default function BeginWizard(props: { name: string; settings: Settings; labels: LedgerLabels }) {
+const RAMADAN_DAY: ZakatDay = { month: 9, day: 1 };
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+interface WizardProps {
+  name: string;
+  settings: Settings;
+  /** The calculator's lines in the account's language. */
+  labels: LedgerLabels;
+  /** "What do you have?" in the guide's words. */
+  have: HaveText;
+  day: DayWords;
+}
+
+export default function BeginWizard(props: WizardProps) {
   // The saved step lives in this browser, so mount once hydrated with it as
   // the initial state.
   const hydrated = useHydrated();
@@ -69,15 +98,7 @@ export default function BeginWizard(props: { name: string; settings: Settings; l
   return <Wizard {...props} />;
 }
 
-function Wizard({
-  name,
-  settings,
-  labels,
-}: {
-  name: string;
-  settings: Settings;
-  labels: LedgerLabels;
-}) {
+function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const router = useRouter();
   const { t, locale, intl, dates } = useAppText();
   const money = (n: number, code: string) => formatMoney(n, code, intl);
@@ -120,9 +141,28 @@ function Wizard({
   // what they noted giving comes along as zakat records. Without one, the
   // year is taken to start on the last 1 Ramadan, the day most people keep.
   const [mine] = useState(() => parseMy(readStoredValue(MY_KEY)));
-  const zakatDay = mine.zakatDay ?? { month: 9, day: 1 };
-  const zakatDayStart = lastZakatDay(zakatDay, new Date()).toISOString().slice(0, 10);
+  const zakatDay = mine.zakatDay ?? RAMADAN_DAY;
+  const zakatDayStart = isoDay(lastZakatDay(zakatDay, new Date()));
   const [hawlStartDate, setHawlStartDate] = useState(settings.hawlStartDate ?? zakatDayStart);
+  // The zakat day as the guide's answer and My zakat offer it: today, or
+  // 1 Ramadan, and a day kept in My zakat. Each starts the year on its last
+  // coming; any other day is typed under "Or another day".
+  const [now] = useState(() => new Date());
+  const todayDay = zakatDayOf(now);
+  const dayTiles: { zd: ZakatDay; label: string; detail: string }[] = [
+    { zd: todayDay, label: day.today, detail: `${todayDay.day} ${t.hijriMonths[todayDay.month - 1]}` },
+  ];
+  for (const zd of mine.zakatDay ? [RAMADAN_DAY, mine.zakatDay] : [RAMADAN_DAY]) {
+    if (dayTiles.some((d) => d.zd.month === zd.month && d.zd.day === zd.day)) continue;
+    dayTiles.push({
+      zd,
+      label: `${zd.day} ${t.hijriMonths[zd.month - 1]}`,
+      detail: fmt(day.nextOn, { date: readableDay(isoDay(nextZakatDay(zd, now)), dates) }),
+    });
+  }
+  const tileStarts = dayTiles.map((d) => isoDay(lastZakatDay(d.zd, now)));
+  // Another day, typed: open from the start when the one saved is none of the tiles.
+  const [otherDay, setOtherDay] = useState(() => Boolean(hawlStartDate) && !tileStarts.includes(hawlStartDate));
   const [pickCurrency, setPickCurrency] = useState(false);
   const [editPrices, setEditPrices] = useState(false);
   const [lookup, setLookup] = useState<"idle" | "loading" | "failed">("idle");
@@ -137,7 +177,16 @@ function Wizard({
   const [assetAmount, setAssetAmount] = useState("");
   // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
   const voice = useSpokenAmount(".", setAssetAmount);
-  const [assetCategory, setAssetCategory] = useState<FirstKind>("bank");
+  // The first holding, picked from the same tiles as the guide's. Money in
+  // the bank is what most people have, so it starts picked.
+  const [kind, setKind] = useState<HaveKind>("bank");
+  // Under "Something else", the rarer kind it is.
+  const [rare, setRare] = useState<CategoryKey>(haveKind("more").categories[0]);
+  const kindMeta = haveKind(kind);
+  // What the account adds it as; none for kinds counted on their own page.
+  const assetCategory: CategoryKey | null = kind === "more" ? rare : (kindMeta.categories[0] ?? null);
+  // A name to stand in when none is typed: the tile's, or the rarer kind's.
+  const kindName = kind === "more" ? categoryWords(t, rare).label : have.names[kind];
   // Set once the first holding is saved, so retrying a failed finish does
   // not add it twice. The calculator's holdings and debts are tracked apart
   // for the same reason: a retry sends only what has not landed yet.
@@ -254,7 +303,7 @@ function Wizard({
         setAssetSaved(true);
         setStoredValue(CALC_STORAGE_KEY, null);
         setStoredValue(GUIDE_KEY, null);
-      } else if (withAsset === true && !assetSaved) {
+      } else if (withAsset === true && !assetSaved && assetCategory) {
         const amount = parseFloat(assetAmount);
         if (!(amount >= 0)) {
           setError(t.begin.enterHowMuch);
@@ -263,7 +312,7 @@ function Wizard({
           return;
         }
         // A name is optional: the kind they tapped stands in for it.
-        const label = assetLabel.trim() || t.begin.kinds[assetCategory];
+        const label = assetLabel.trim() || kindName;
         const portion = categoryForMadhhab(assetCategory, madhhab).defaultZakatablePortion;
         const res = await sendJson(
           "/api/assets",
@@ -406,30 +455,56 @@ function Wizard({
             ) : null}
           </div>
 
+          {/* The zakat day, asked as the guide's answer and My zakat ask it. */}
           <div className="space-y-3">
-            <h2 className="font-serif text-2xl text-ink">{t.begin.yearTitle}</h2>
-            <p className="text-base text-sage">
+            <h2 className="font-serif text-2xl text-ink">{day.title}</h2>
+            <p className="text-base text-sage">{day.body}</p>
+            <ZakatDayTiles
+              label={day.title}
+              days={dayTiles.map((d, i) => ({
+                key: `${d.zd.month}-${d.zd.day}`,
+                label: d.label,
+                detail: d.detail,
+                on: !otherDay && hawlStartDate === tileStarts[i],
+                onPick: () => {
+                  setHawlStartDate(tileStarts[i]);
+                  setOtherDay(false);
+                },
+              }))}
+            />
+            <details
+              className="group border-t border-mist pt-1"
+              open={otherDay}
+              onToggle={(e) => setOtherDay(e.currentTarget.open)}
+            >
+              <summary
+                id="hawl-other"
+                className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden"
+              >
+                {day.other}
+                <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
+                  +
+                </span>
+              </summary>
+              <div className="mt-2 max-w-xs">
+                <label className="label mb-1.5" htmlFor="hawl">
+                  {t.begin.dayStarted}
+                </label>
+                <input
+                  id="hawl"
+                  type="date"
+                  className="field"
+                  value={hawlStartDate}
+                  onChange={(e) => setHawlStartDate(e.target.value)}
+                />
+              </div>
+            </details>
+            <p className="text-sm text-sage">
               {mine.zakatDay
                 ? fmt(t.begin.fromMy, { date: `${mine.zakatDay.day} ${t.hijriMonths[mine.zakatDay.month - 1]}` })
-                : t.begin.mostPeople}
+                : t.begin.mostPeople}{" "}
+              {hawlStartDate ? fmt(t.begin.dueAround, { date: readableDay(nextYear(hawlStartDate), dates) }) : null}
             </p>
-            <div className="max-w-xs">
-              <label className="label mb-1.5" htmlFor="hawl">
-                {t.begin.dayStarted}
-              </label>
-              <input
-                id="hawl"
-                type="date"
-                className="field"
-                value={hawlStartDate}
-                onChange={(e) => setHawlStartDate(e.target.value)}
-              />
-              {hawlStartDate ? (
-                <p className="mt-1 text-sm text-sage">
-                  {fmt(t.begin.dueAround, { date: readableDay(nextYear(hawlStartDate), dates) })}
-                </p>
-              ) : null}
-            </div>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
@@ -527,71 +602,80 @@ function Wizard({
           ) : (
             <>
               <p className="text-base text-sage">{t.begin.startWithOne}</p>
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={t.begin.whatItIs}>
-                {FIRST_KINDS.map(({ value, Icon }) => {
-                  const on = assetCategory === value;
-                  return (
-                    <li key={value}>
-                      <button
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setAssetCategory(value)}
-                        className={
-                          "flex h-full min-h-[84px] w-full flex-col items-center justify-center gap-2 border-2 px-2 py-3 text-center transition " +
-                          (on ? "border-pine bg-pine/10" : "border-mist bg-surface hover:border-sage")
-                        }
-                      >
-                        <Icon className={"h-7 w-7 " + (on ? "text-pine" : "text-sage")} />
-                        <span className="text-sm font-medium leading-snug text-ink">{t.begin.kinds[value]}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label id="aamount-label" className="label mb-1.5" htmlFor="aamount">
-                    {fmt(t.begin.howMuch, { currency })}
+              {/* The guide's tiles, in its order. One is picked here, not several. */}
+              <HaveTiles names={have.names} label={t.begin.whatItIs} isOn={(k) => k === kind} onPick={setKind} />
+              {kind === "more" ? (
+                <div className="max-w-sm">
+                  <label className="label mb-1.5" htmlFor="akind">
+                    {t.assets.whatKind}
                   </label>
-                  <div className="relative">
-                    <input
-                      id="aamount"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      className={"field nums" + (voice.supported ? " pe-12" : "")}
-                      value={assetAmount}
-                      onChange={(e) => setAssetAmount(e.target.value)}
-                      placeholder="0"
-                      aria-describedby={voice.message ? "aamount-heard" : undefined}
-                    />
-                    <SpeakButton voice={voice} labelId="aamount-label" />
-                  </div>
-                  <SpeakStatus voice={voice} id="aamount-heard" />
-                </div>
-                <div>
-                  <label className="label mb-1.5" htmlFor="alabel">
-                    {t.begin.nameIt}
-                  </label>
-                  <input
-                    id="alabel"
+                  <select
+                    id="akind"
                     className="field"
-                    value={assetLabel}
-                    onChange={(e) => setAssetLabel(e.target.value)}
-                    placeholder={t.begin.kinds[assetCategory]}
-                  />
+                    value={rare}
+                    onChange={(e) => setRare(e.target.value as CategoryKey)}
+                  >
+                    {haveKind("more").categories.map((c) => (
+                      <option key={c} value={c}>
+                        {categoryWords(t, c).label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
+              ) : null}
+              {/* A shop is worked out whole on its own page; crops, animals and the
+                  rest are not holdings, so they are only pointed to. */}
+              {isGuideAlso(kind) && kindMeta.href ? (
+                <HaveElsewhere kind={kind} line={have.pages[kind]} href={localePath(locale, kindMeta.href)} />
+              ) : null}
+              {assetCategory ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label id="aamount-label" className="label mb-1.5" htmlFor="aamount">
+                      {fmt(t.begin.howMuch, { currency })}
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="aamount"
+                        type="number"
+                        inputMode="decimal"
+                        step="0.01"
+                        min="0"
+                        className={"field nums" + (voice.supported ? " pe-12" : "")}
+                        value={assetAmount}
+                        onChange={(e) => setAssetAmount(e.target.value)}
+                        placeholder="0"
+                        aria-describedby={voice.message ? "aamount-heard" : undefined}
+                      />
+                      <SpeakButton voice={voice} labelId="aamount-label" />
+                    </div>
+                    <SpeakStatus voice={voice} id="aamount-heard" />
+                  </div>
+                  <div>
+                    <label className="label mb-1.5" htmlFor="alabel">
+                      {t.begin.nameIt}
+                    </label>
+                    <input
+                      id="alabel"
+                      className="field"
+                      value={assetLabel}
+                      onChange={(e) => setAssetLabel(e.target.value)}
+                      placeholder={kindName}
+                    />
+                  </div>
+                </div>
+              ) : null}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <button
-                  type="button"
-                  className="btn-primary w-full py-3 text-base sm:order-2 sm:w-auto"
-                  disabled={busy}
-                  onClick={() => finish(true)}
-                >
-                  {busy ? t.common.saving : t.begin.addFinish}
-                </button>
+                {assetCategory ? (
+                  <button
+                    type="button"
+                    className="btn-primary w-full py-3 text-base sm:order-2 sm:w-auto"
+                    disabled={busy}
+                    onClick={() => finish(true)}
+                  >
+                    {busy ? t.common.saving : t.begin.addFinish}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className="btn-ghost sm:order-1"
@@ -616,9 +700,11 @@ function Wizard({
   );
 }
 
-/** The same calendar day a Gregorian year later, near enough for a hint. */
+/**
+ * The same Islamic day a year later, as the tiles' "next on" dates are worked
+ * out (an Islamic year is about 354 days).
+ */
 function nextYear(day: string): string {
   const d = new Date(`${day}T12:00:00Z`);
-  // A lunar year is about 354 days.
-  return new Date(d.getTime() + 354 * 86_400_000).toISOString().slice(0, 10);
+  return isoDay(comingZakatDay(zakatDayOf(d), d));
 }

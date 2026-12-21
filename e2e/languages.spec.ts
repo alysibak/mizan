@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { expectNoHorizontalScroll, expectUniqueIds, untilInteractive, watchConsole } from "./helpers";
+import { calcCurrency, expectNoHorizontalScroll, expectUniqueIds, untilInteractive, watchConsole } from "./helpers";
 
 const PRICES = {
   currency: "SAR",
@@ -17,7 +17,7 @@ test("Arabic reads right to left and takes Arabic-Indic digits", async ({ page }
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("كم زكاتك هذا العام؟");
 
-  await page.selectOption("#calc-currency", "SAR");
+  await calcCurrency(page, "SAR");
   await expect(page.locator("#calc-silver-price")).toHaveValue("3.75");
   await page.fill("#calc-cash", "٥٠٠٠٠"); // 50,000 in Arabic-Indic digits
   await page.fill("#calc-bank", "١٠٠٠٠٠");
@@ -104,7 +104,7 @@ test("nisab pages answer for every currency and lead into the calculator", async
   await expect(page.locator("#calc-silver-price")).toHaveValue("0.9");
   // The link's currency is applied once; a reload keeps the visitor's own choice.
   await expect(page).toHaveURL(/\/calculator$/);
-  await page.locator("#calc-currency").selectOption("GBP");
+  await calcCurrency(page, "GBP");
   await page.reload();
   await expect(page.locator("#calc-currency")).toHaveValue("GBP");
 
@@ -175,8 +175,7 @@ test("Bengali readers get the beginner's pages in Bengali, with gold in bhori", 
 test("where to give it is in Urdu, from the calculator's answer, and the six questions tick off", async ({ page }) => {
   await page.route("**/api/metals?*", (route) => route.fulfill({ json: PRICES }));
   await page.goto("/ur/calculator");
-  await untilInteractive(page, "#calc-currency");
-  await page.selectOption("#calc-currency", "SAR");
+  await calcCurrency(page, "SAR");
   await page.fill("#calc-cash", "40000");
   await page.getByRole("link", { name: "یہ کہاں دیں، اور ادارہ کیسے چنیں" }).click();
   await page.waitForURL("**/ur/give");
