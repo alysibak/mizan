@@ -126,10 +126,16 @@ work.
   with a QR code that opens the beginner's page in that language.
 - **Put Mizan on your phone** (`/phone`), in every language, for people who
   have never added a website to their home screen: Chrome's own install
-  button where it offers one, otherwise the three taps for an iPhone or an
-  Android phone, each with a drawing of the screen. On a computer it shows a
-  code that opens the page on the phone; a helper can show the same code to
-  someone else, or send the page on WhatsApp.
+  button where it offers one, otherwise a picture guide for the browser in
+  hand, picked before the page first shows. Safari and Chrome on an iPhone,
+  and Chrome, Samsung Internet and Edge on Android, have a big number and a
+  picture for each step: a real screenshot of Mizan with that browser's bars
+  and menus drawn over it, in the page's language, and a red ring round the
+  one thing to tap. Firefox and computers get the steps in words. A row of
+  browser names switches to another, and a page opened inside WhatsApp,
+  Instagram or Facebook first says to open it in the phone's own browser. On
+  a computer it shows a code that opens the page on the phone; a helper can
+  show the same code to someone else, or send the page on WhatsApp.
 - **A mosque kit** (`/mosque-kit`, English): a zakat clinic in three steps,
   the imam's notes and the volunteers' guide (each prints on its own), and a
   slide with a full-screen page of its own (`/mosque-kit/slide`).
@@ -535,10 +541,14 @@ its dates.
 
 ### On your phone
 
-- **iPhone / iPad:** open your Mizan URL in Safari, tap Share, then *Add to Home
-  Screen*.
-- **Android:** open it in Chrome and tap *Install* (the dashboard also offers a
-  button).
+Open `/phone` on the phone: it shows the steps for that phone's own browser,
+with a picture for each. In short:
+
+- **iPhone / iPad, Safari:** tap ••• (or, before iOS 26, the Share button in
+  the bar), then *Share*, *Add to Home Screen*, *Add*.
+- **Android, Chrome:** tap ⋮, then *Install and create shortcut* (*Add to Home
+  screen* on older Chrome), then *Install*. Chrome may also offer its own
+  install button, on `/phone` and on the dashboard.
 
 Account pages are never cached on the device (they hold your finances);
 offline, Mizan shows a notice instead. Regenerate the icons after changing `src/app/icon.svg`
