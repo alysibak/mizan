@@ -75,14 +75,73 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   page for a projector.
 - `/phone`, in every language: putting Mizan on the home screen, for people
   who have never done it. Chrome's own install button where it offers one;
-  otherwise the three taps for the phone in hand (`src/lib/device.ts` tells
-  an iPhone, Android or a computer from the browser, and a link opened inside
-  Facebook or Instagram, which cannot install). Each step has a drawing of
-  the screen with the button ringed (`PhonePictures.tsx`): no words inside,
-  so one set serves every language; mirrored in Arabic only, since Urdu
-  phones are mostly in English. Linked from the home page, the guide's
-  answer, the Menu, the footer and the install hint; hidden once Mizan
-  already opens from the home screen.
+  otherwise the steps for the browser in hand. `detectBrowser` in
+  `src/lib/device.ts` names it (Safari or Chrome on an iPhone; Chrome,
+  Samsung Internet, Edge or Firefox on Android; a computer), says whether
+  the page opened inside another app, and whether Safari keeps Share behind
+  ••• (Safari 26 on) or in its bar. `BROWSER_SCRIPT`, inline in `PhoneView`
+  before the steps, marks `<html>` with `data-phone-*` attributes, and
+  classes keyed on them show that browser's steps from the first paint, with
+  no jump; the row of browser names (`aria-pressed`) changes the attribute.
+  Arriving from another page of the site, `PhoneInstall` marks it before its
+  first paint instead. `PhoneGuides` draws every guide on the server; Safari,
+  Chrome (both phones), Samsung Internet and Edge have a picture per step
+  (`PhonePictures.tsx`): a real screenshot of the home page in that language
+  (`public/phone/home-<lang>.webp`, made by `scripts/phone-screenshots.mjs`:
+  rerun it after the home page changes) under the browser's bars, menus and
+  dialogs drawn in HTML, with the menus' words as text from
+  `messages.phone.labels`, Mizan's real icon, the address the visitor's own
+  browser shows (`location.host`), no browser logos, and a red ring round
+  the thing to tap. Arabic pictures are laid out right to left, as an Arabic
+  phone is; Urdu and Bengali ones keep English words, as their phones mostly
+  are, so they stay left to right (the page around them still runs right to
+  left in Urdu). Firefox and computers get the steps in words. Linked from
+  the home page, the guide's answer, the Menu, the footer and the install
+  hint; hidden once Mizan already opens from the home screen.
+
+  Where each browser's steps came from (December 2026). The help pages
+  themselves could not be opened, so the wording comes from search results
+  for them and from news sites; none of it was tried on a real phone.
+  - Safari, iOS 26 (compact layout, the default): ••• (bottom right) > Share >
+    Add to Home Screen > Add. With the Bottom or Top tab layout, and before
+    iOS 26, Share sits in the bar. iOS 27 reportedly swaps ••• for a page menu
+    (≡) at the left of the address, with Share near its top: not confirmed
+    by Apple, so the pictures show iOS 26 and a note covers the rest.
+    support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios,
+    support.apple.com/guide/iphone/change-the-layout-ipha9ffea1a3/ios,
+    9to5mac.com/2025/09/15/iphone-ios-26-safari-new-compact-design/,
+    macrumors.com/guide/ios-26-safari-features/,
+    cultofmac.com/news/safari-features-ios-27.
+  - Chrome, iPhone: Share (right end of the address bar) > Add to Home
+    Screen > Add. support.google.com/chrome/answer/15085120 and
+    support.google.com/chrome/answer/9658361 (iOS tabs).
+  - Chrome, Android: ⋮ > "Install and create shortcut" > Install. Renamed
+    from "Add to home screen" in Chrome 150 (July 2026), rolled out unevenly,
+    so the step names both. support.google.com/chrome/answer/9658361 and
+    /15085120 (Android tabs),
+    nokiapoweruser.com/chrome-150-android-menu-redesign-back-button-site-controls/,
+    squaredtech.co/chrome-150-for-android-gets-a-new-dedicated-back-button.
+  - Samsung Internet: ☰ (bottom right) > Add page to > Home screen > Add. On
+    newer Galaxy phones (One UI 8) the app may be called Samsung Browser.
+    samsung.com/us/support/answer/ANS10002367,
+    sammyfans.com/2026/03/06/samsung-simplifies-its-internet-browser-name-on-new-galaxy-phones/.
+  - Edge, Android: ••• (bottom; some versions ≡) > Add to phone > Install
+    (or Add). "Add to phone" replaced "Add to Home screen" around Edge 129;
+    not confirmed on support.microsoft.com.
+    learn.microsoft.com/en-us/answers/questions/2396070/edge-on-android-add-to-phone,
+    mspoweruser.com/edge-on-android-will-soon-let-you-install-a-pwa-or-create-shortcuts-for-supported-sites/.
+  - Firefox, Android: ⋮ > Add to Home screen (installable sites may say
+    Install) > Add. The label after Firefox 141's menu redesign is not
+    confirmed. support.mozilla.org/en-US/kb/add-web-page-shortcuts-your-home-screen,
+    support.mozilla.org/en-US/kb/use-web-apps-firefox-android.
+  - Computer: Chrome's install icon at the right of the address bar (or ⋮ >
+    Cast, save, and share > Install page as app); Edge's "App available"
+    icon (or … > More tools > Apps). support.google.com/chrome/answer/9658361,
+    support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge.
+  - Inside WhatsApp, Instagram or Facebook: open the page in the phone's own
+    browser first. openpwa.net/reference/platforms/in-app-browsers/.
+  - The menu words in Arabic, Indonesian, Malay, Turkish and French were not
+    checked against phones set to those languages.
 - Home with nothing added yet shows one step. If this phone holds figures
   from the calculator or My zakat, it shows them with one button to add them
   (`FromThisPhone` with `place="home"`); otherwise it shows "Add what I own".
@@ -347,9 +406,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    BAZNAS's income nisab (Rp7,640,144 a month for 2026). Update them in
    `src/content/local-rules.ts`, the evidence for `salary` and the Malay and
    Indonesian salary answers when the new figures are announced. After each
-   year's iOS and Android releases, check the phone page's steps on a real
-   iPhone and Android phone: iOS 26's Safari hides Share behind "•••", which
-   the first step mentions, and button names change.
+   year's iOS and Android releases, check each browser's steps and pictures
+   on `/phone` on real phones (the sources are listed under `/phone` in
+   "Done"): menus move and button names change, as Safari's did in iOS 26
+   and Chrome's in 2026. Then rerun `scripts/phone-screenshots.mjs` if the
+   home page has changed.
 4. **A scholar's review of this round's rulings**: the tola weights, the
    income-zakat framing, and each way of counting a registered account. The
    method page lists them under "What changed in 1.0".
@@ -369,9 +430,6 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 9. Tailwind 4 / ESLint 10 majors are pending; each is its own change.
 10. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
-12. **A picture guide for each browser on "Put Mizan on your phone".**
-    Paused part-way: see `docs/INSTALL-GUIDE-PLAN.md` for the look, the
-    steps for each browser (with sources), and what is left.
 
 ## Conventions
 
