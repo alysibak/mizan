@@ -18,7 +18,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 
 - Next 16.4.6 and Zod 4: no advisories in any dependency, runtime or dev
   (`npm audit`, December 2026). CI fails runtime dependencies at moderate and
-  dev tooling only at critical. Next 16.4.3 and older now refuse to build at
+  dev tooling only at critical, in a job of its own: from 17 to 21 December a
+  moderate advisory (semver, under sharp) stopped the old single job before
+  its tests, so the audit no longer shares a job with them. Next 16.4.3 and older now refuse to build at
   all because of a published advisory. If `npm update` or `npm audit fix`
   stops with "Cannot read properties of null (reading 'edgesOut')" (an npm 10
   bug on this tree, met with vitest), `npx npm@11 install -D <pkg>@<range>`
