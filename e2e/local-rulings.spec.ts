@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { calcCurrency, expectNoHorizontalScroll } from "./helpers";
+import { DONATE_URL, calcCurrency, expectNoHorizontalScroll } from "./helpers";
 
 // Live price sources are outside the test's control; answer for them.
 const PRICES = {
@@ -68,5 +68,7 @@ test("the independence page and the mosque kit are there, and no app is claimed 
   await expect(page.getByRole("heading", { name: /a guide for volunteers/ })).toBeVisible();
   const links = await page.request.get("/.well-known/assetlinks.json");
   expect(links.status()).toBe(404);
-  expect((await page.request.get("/donate")).status()).toBe(404);
+  // With somewhere to give (DONATE_URL), the page for gifts leads there.
+  await page.goto("/donate");
+  await expect(page.getByRole("link", { name: "Give as sadaqah jariyah" })).toHaveAttribute("href", DONATE_URL);
 });

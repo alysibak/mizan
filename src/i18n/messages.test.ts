@@ -17,6 +17,7 @@ import { PHONE_WORDS } from "@/lib/phone-features";
 import { DEED_KEYS } from "@/content/sadaqah";
 import { GUIDE_ALSO, GUIDE_ASSETS } from "@/lib/guide-state";
 import { DEBT_NOTE_WORDS } from "@/lib/debts";
+import { ACCOUNT_KINDS, type AccountCurrency, type AccountKey } from "@/lib/accounts";
 
 /** Every string in a message tree, by its path. */
 function strings(node: unknown, path = ""): [string, string][] {
@@ -266,6 +267,46 @@ describe("translations", () => {
     expect(en.debtsPage.helper.note).toEqual(DEBT_NOTE_WORDS);
   });
 
+  it("words every registered account in every language, keeping its own name", () => {
+    const words = en.calc.accounts;
+    expect(Object.keys(words.kinds).sort()).toEqual(ACCOUNT_KINDS.map((k) => k.key).sort());
+    for (const kind of ACCOUNT_KINDS) expect(words.kinds[kind.key].label, kind.key).toBe(kind.label);
+    expect(Object.keys(words.methods).sort()).toEqual([...new Set(ACCOUNT_KINDS.flatMap((k) => k.methods))].sort());
+    // The names people know their account by stay as they are.
+    const names: Record<AccountKey, string[]> = {
+      rrsp: ["RRSP", "RRIF"],
+      tfsa: ["TFSA"],
+      resp: ["RESP"],
+      k401: ["401(k)", "403(b)"],
+      ira: ["IRA"],
+      roth: ["Roth IRA"],
+      workplace: [],
+      sipp: ["SIPP"],
+    };
+    const currencies: AccountCurrency[] = ["CAD", "USD", "GBP"];
+    for (const locale of LOCALES) {
+      const own = messagesFor(locale).calc.accounts;
+      for (const kind of ACCOUNT_KINDS) {
+        for (const name of names[kind.key]) expect(own.kinds[kind.key].label, `${locale} ${kind.key}`).toContain(name);
+      }
+      for (const currency of currencies) {
+        expect(own.views[currency], `${locale} ${currency}`).toHaveLength(words.views[currency].length);
+        expect(own.sources[currency], `${locale} ${currency}`).toHaveLength(words.sources[currency].length);
+      }
+    }
+  });
+
+  it("keeps the gifts and independence pages' lists and links in every language", () => {
+    for (const locale of LOCALES) {
+      const all = messagesFor(locale);
+      expect(all.donatePage.pays, locale).toHaveLength(en.donatePage.pays.length);
+      for (const line of [all.donatePage.notZakat, all.donatePage.noMoney, all.independencePage.data.text, all.independencePage.method]) {
+        expect(line, locale).toContain("{link}");
+      }
+      expect(all.independencePage.runBy.named, locale).toContain("{name}");
+    }
+  });
+
   it("gives My zakat's code the same English words it falls back to", () => {
     expect(en.my.months).toEqual(HIJRI_MONTHS);
     expect(en.my.todo).toEqual(TODO_WORDS);
@@ -305,7 +346,7 @@ describe("locale paths", () => {
   });
 
   it("knows which pages exist in every language", () => {
-    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz", "/farm", "/debts"]) {
+    for (const path of ["/", "/guide", "/calculator", "/nisab", "/nisab/pkr", "/phone", "/my", "/give", "/ramadan", "/fasts", "/sadaqah", "/interest", "/shop", "/family", "/quiz", "/farm", "/debts", "/independence", "/donate"]) {
       expect(isLocalizedPath(path), path).toBe(true);
     }
     for (const path of ["/privacy", "/guides", "/nisab/PKR", "/nisab/pkr/x", "/start"]) {

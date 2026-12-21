@@ -4,6 +4,7 @@ import { accountLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
 import { messagesFor } from "@/i18n/messages";
 import type { CalcFieldKey } from "@/lib/calculator";
+import type { AccountKey } from "@/lib/accounts";
 import { haveText } from "@/lib/have-kinds";
 import BeginWizard from "@/components/BeginWizard";
 
@@ -22,12 +23,15 @@ export default async function BeginPage() {
   const fields = Object.fromEntries(
     Object.entries(words.calc.fields).map(([key, field]) => [key, field.label]),
   ) as Partial<Record<CalcFieldKey, string>>;
+  const accounts = Object.fromEntries(
+    Object.entries(words.calc.accounts.kinds).map(([key, kind]) => [key, kind.label]),
+  ) as Partial<Record<AccountKey, string>>;
 
   return (
     <BeginWizard
       name={user.name.split(" ")[0] || user.name}
       settings={{ ...settings, calendarTokenHash: null }}
-      labels={{ fields, debts: appMessagesFor(locale).begin.debtsNow }}
+      labels={{ fields, accounts, debts: appMessagesFor(locale).begin.debtsNow }}
       // "What do you have?" and the zakat day, in the guide's and My zakat's words.
       have={haveText(words)}
       day={{

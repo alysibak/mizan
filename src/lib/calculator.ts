@@ -591,6 +591,8 @@ export interface LedgerCarryOver {
 /** What the lines are called in the account's language; English where left out. */
 export interface LedgerLabels {
   fields?: Partial<Record<CalcFieldKey, string>>;
+  /** Registered accounts, each keeping its own name (RRSP, 401(k)…) inside the words. */
+  accounts?: Partial<Record<AccountKey, string>>;
   debts?: string;
 }
 
@@ -601,8 +603,7 @@ export function draftToLedger(draft: CalcDraft, labels: LedgerLabels = {}): Ledg
     prices: draftPrices(draft),
     assets: draftLines(draft).map((l) => ({
       category: l.category,
-      // A registered account keeps its own name (RRSP, 401(k)…).
-      label: (l.key !== "account" && labels.fields?.[l.key]) || l.label,
+      label: (l.account ? labels.accounts?.[l.account] : labels.fields?.[l.key]) || l.label,
       amount: l.amount,
       zakatablePortion: l.zakatablePortion,
       ...(l.grams && l.metal

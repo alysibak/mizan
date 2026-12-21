@@ -261,7 +261,90 @@ const ms: Messages = {
     moreKindsHint: "Saham, kripto, stok perniagaan, hutang orang kepada anda, pencen, dan lain-lain.",
     accountsTitle: "Akaun persaraan dan berdaftar",
     accountsNote:
-      "Setiap akaun dikira mengikut cara yang anda pilih, berserta pandangan di sebalik setiap cara (dalam bahasa Inggeris buat masa ini). Jika anda memasukkan akaun di sini, jangan masukkannya lagi dalam baris pencen di atas.",
+      "Setiap akaun dikira mengikut cara yang anda pilih, berserta pandangan di sebalik setiap cara. Jika anda memasukkan akaun di sini, jangan masukkannya lagi dalam baris pencen di atas.",
+    accounts: {
+      kinds: {
+        rrsp: {
+          label: "RRSP atau RRIF (REER, FERR)",
+          hint: "Simpanan persaraan yang boleh anda keluarkan, selepas ditolak cukai.",
+          costHint:
+            "Cukai yang dipotong semasa pengeluaran ialah 10% hingga 30%, lebih tinggi di Quebec, dan cukai hujung tahun anda mungkin lebih. Gunakan kadar anda sendiri jika anda tahu.",
+        },
+        tfsa: {
+          label: "TFSA (CELI)",
+          hint: "Anda boleh mengeluarkannya tanpa cukai pada bila-bila masa, jadi ia dikira seperti simpanan anda yang lain.",
+        },
+        resp: {
+          label: "RESP (REEE)",
+          hint: "Caruman anda sendiri boleh kembali kepada anda. Geran kerajaan dan pertumbuhannya untuk pendidikan anak.",
+        },
+        k401: {
+          label: "401(k) atau 403(b)",
+          hint: "Pelan persaraan tempat kerja. Jika dikeluarkan sebelum umur 59½, kebanyakannya dikenakan penalti 10% selain cukai pendapatan.",
+          costHint: "Penalti pengeluaran awal 10% campur kadar cukai pendapatan anda: dengan cukai 22%, jumlahnya 32%. Selepas umur 59½, hanya cukai anda.",
+        },
+        ira: {
+          label: "IRA tradisional",
+          hint: "Jika dikeluarkan sebelum umur 59½, ia dikenakan penalti 10% selain cukai pendapatan.",
+          costHint: "Penalti pengeluaran awal 10% campur kadar cukai pendapatan anda: dengan cukai 22%, jumlahnya 32%. Selepas umur 59½, hanya cukai anda.",
+        },
+        roth: {
+          label: "Roth IRA",
+          hint: "Caruman anda boleh dikeluarkan pada bila-bila masa tanpa cukai atau penalti; keuntungannya tidak boleh, sebelum umur 59½.",
+          costHint: "Kos mengeluarkan keuntungan lebih awal: penalti 10%, campur cukai jika ia dikenakan kepada anda.",
+        },
+        workplace: {
+          label: "Pencen tempat kerja",
+          hint: "Pencen yang terbina daripada caruman anda dan majikan. Kebanyakannya tidak boleh dikeluarkan sebelum umur 55 (57 mulai 2028).",
+        },
+        sipp: {
+          label: "SIPP atau pencen peribadi",
+          hint: "Kebanyakannya tidak boleh dikeluarkan sebelum umur 55 (57 mulai 2028).",
+        },
+      },
+      methods: {
+        accessible: "Apa yang boleh anda keluarkan hari ini, selepas cukai dan penalti",
+        full: "Seluruh baki",
+        locked: "Tiada, sehingga anda boleh mengeluarkannya",
+        fund: "Tunai dana itu, dan sahamnya mengikut cara anda mengira saham",
+        contributions: "Apa yang anda masukkan",
+      },
+      countAs: "Kira sebagai",
+      paidIn: "Apa yang anda masukkan sendiri",
+      lost: "Potongan jika dikeluarkan hari ini",
+      lostEarnings: "Potongan jika keuntungan dikeluarkan hari ini",
+      cash: "Bahagian dana dalam tunai dan bon",
+      cashHint:
+        "Helaian fakta dana daripada penyedia anda menyatakan campurannya. Bakinya dikira pada bahagian yang anda tetapkan untuk saham jangka panjang.",
+      differ: "Di mana ulama berbeza pendapat, dan sumbernya",
+      views: {
+        CAD: [
+          "Pandangan yang biasa mengira RRSP pada jumlah yang anda dapat selepas cukai pengeluaran. Sesetengah mengira seluruh baki; sesetengah tidak mengira apa-apa sehingga anda mengeluarkannya.",
+          "TFSA boleh dikosongkan tanpa cukai pada bila-bila masa, jadi ia dikira seperti simpanan anda.",
+          "Dalam RESP, apa yang anda masukkan boleh anda ambil semula; geran dan pertumbuhannya untuk anak.",
+          "Hanya badan kebajikan berdaftar boleh memberi resit cukai bagi zakat, dan sumbangan yang ditujukan kepada keluarga tertentu biasanya tidak boleh diberi resit.",
+        ],
+        USD: [
+          "Pandangan tentang 401(k) dan IRA berbeza daripada seluruh baki hingga nilai yang boleh dikeluarkan: baki ditolak penalti pengeluaran awal 10% dan cukai pendapatan. Sesetengah tidak mengira apa-apa sehingga umur 59½.",
+          "Dalam Roth IRA, apa yang anda masukkan boleh dikeluarkan dengan bebas, jadi ia dikira penuh; keuntungannya dikira mengikut apa yang boleh anda keluarkan.",
+        ],
+        GBP: [
+          "Kebanyakan pencen tidak boleh dikeluarkan sebelum umur 55 (57 mulai 2028), dan ramai ulama berpendapat tiada zakat padanya sehingga ia boleh dikeluarkan.",
+          "National Zakat Foundation mengira bahagian dana yang wajib dizakatkan berdasarkan cara ia dilaburkan: tunainya penuh, dan sahamnya pada bahagian yang wajib dizakatkan.",
+        ],
+      },
+      sources: {
+        CAD: ["lifemoney.ca: zakat atas RRSP dan TFSA", "Canada Revenue Agency: sumbangan dan resit"],
+        USD: [
+          "AMJA: fatwa tentang zakat dan pelan persaraan 401(k)",
+          "Zakat Foundation of America: pelan 401(k) dan IRA",
+          "HalalWallet: zakat atas 401(k), IRA dan Roth (2026)",
+        ],
+        GBP: ["National Zakat Foundation: kalkulator zakat", "Islamic Finance Guru: zakat atas pencen dan SIPP"],
+      },
+      sourcesTitle: "Sumber:",
+      unreviewed: "Belum ada ulama yang menyemak baris ini. Tanyalah ulama yang anda percayai tentang akaun anda sendiri.",
+    },
     optionsTitle: "Cara zakat dikira",
     optionsHint: "Sudah ditetapkan kepada pilihan yang paling biasa. Tukar hanya jika anda mengikut pandangan lain.",
     nextTitle: "Apa yang perlu dilakukan sekarang",
@@ -332,7 +415,7 @@ const ms: Messages = {
     keepTitle: "Simpan sebagai lejar",
     keepBody:
       "Akaun percuma mengira haul anda mengikut kalendar Hijrah, memberitahu apabila zakat wajib dibayar, merekod pemberian anda, dan menutup setiap tahun dengan penyata. Angka ini ikut bersama anda.",
-    keepNote: "Lejar kini dalam bahasa Inggeris.",
+    keepNote: "",
     share: "Kongsi kalkulator",
     shareText: "Kalkulator zakat percuma dan peribadi dengan harga emas dan perak hari ini. Tanpa pendaftaran.",
     keepCta: "Cipta lejar percuma",
@@ -2248,6 +2331,65 @@ const ms: Messages = {
         soFar: "Sudah dibayar balik setakat ini: {amount}.",
         end: "Dicatat supaya kita berdua tidak lupa (al-Quran 2:282).",
       },
+    },
+  },
+
+  donatePage: {
+    metaTitle: "Bantu Mizan kekal percuma",
+    metaDescription:
+      "Mizan percuma, tanpa iklan dan tanpa menjual data. Ia terus berjalan dengan sumbangan yang diberi sebagai sedekah jariah, sedekah yang pahalanya berterusan selagi orang mendapat manfaat.",
+    eyebrow: "Sokongan",
+    title: "Bantu Mizan kekal percuma",
+    lede: "Nabi ﷺ bersabda: “Apabila seseorang manusia meninggal dunia, terputuslah amalannya kecuali tiga: sedekah jariah, ilmu yang dimanfaatkan, atau anak soleh yang mendoakannya.” (Sahih Muslim, daripada Abu Hurairah). Setiap tahun, setiap orang yang mengira zakatnya dengan Mizan lalu memberikannya kepada orang yang memerlukan ialah sebahagian daripada manfaat itu.",
+    paysTitle: "Untuk apa sumbangan anda",
+    pays: [
+      "Semakan ulama bagi setiap jawapan, dengan nama mereka.",
+      "Penutur asli yang menyemak setiap satu daripada lapan bahasa.",
+      "Kos pelayan, supaya Mizan kekal pantas, percuma dan tanpa iklan.",
+      "Lembaran kiraan dan poster bercetak untuk kaunter khidmat zakat di masjid.",
+    ],
+    notZakat: "Ini sedekah, bukan zakat. Berikan zakat anda kepada orang yang layak menerimanya: {link}",
+    give: "Beri sebagai sedekah jariah",
+    noMoney: "Mizan tidak menerima wang daripada badan kebajikan, masjid atau pengiklan. {link}",
+    why: "Mengapa ia kekal bebas",
+  },
+
+  independencePage: {
+    metaTitle: "Bebas, dan akan kekal begitu",
+    metaDescription:
+      "Mizan tiada iklan, tidak menjual data, dan tidak menerima wang daripada badan kebajikan atau masjid yang disebutnya. Apa janjinya, dan bagaimana kosnya ditanggung.",
+    eyebrow: "Kebebasan",
+    title: "Bebas, dan akan kekal begitu",
+    lede: "Hampir setiap kalkulator zakat dimiliki oleh pihak yang mendapat manfaat daripada jawapan anda: badan kebajikan yang mahukan zakat anda, atau aplikasi yang mahukan langganan anda. Mizan tidak mahukan apa-apa daripada anda. Inilah janji-janjinya.",
+    neverTitle: "Apa yang Mizan tidak akan sekali-kali lakukan",
+    ads: { lead: "Tiada iklan.", text: "Tidak di mana-mana halaman, tidak dalam aplikasi, tidak sekali-kali." },
+    data: {
+      lead: "Tiada data dijual atau dikongsi.",
+      text: "Kalkulator berfungsi dalam pelayar anda dan tidak menghantar apa-apa kecuali kod mata wang anda. Akaun menyimpan angka anda untuk anda seorang. Lihat {link}.",
+    },
+    privacy: "dasar privasi",
+    money: {
+      lead: "Tiada wang daripada badan kebajikan atau masjid.",
+      text: "Tiada sesiapa membayar untuk disebut, disenaraikan atau disyorkan, dan Mizan tidak pernah memegang sumbangan atau mengambil sebahagian daripadanya.",
+    },
+    steering: {
+      lead: "Tidak memihak.",
+      text: "Mizan memberitahu siapa yang layak menerima zakat; ia tidak pernah memberitahu organisasi mana yang patut anda beri.",
+    },
+    reviewTitle: "Siapa di sebalik jawapan ini",
+    reviewed: "Hukum-hakamnya disemak oleh {name} pada {date}.",
+    notReviewed:
+      "Belum ada ulama yang menyemak hukum dalam Mizan. Sehingga ada, setiap jawapan menunjukkan pandangan dan dalil di sebaliknya, dan menyatakan dengan jelas bahawa ia bukan fatwa.",
+    method: "Kaedah, versinya dan apa yang berubah ada di halaman ini: {link}.",
+    runTitle: "Siapa yang mengendalikannya, dan bagaimana kosnya ditanggung",
+    runBy: {
+      named: "Mizan dikendalikan oleh {name}.",
+      nobody: "Mizan dikendalikan oleh pengendali perkhidmatan Mizan ini.",
+    },
+    code: "Kodnya terbuka di bawah lesen AGPL-3.0, jadi sesiapa pun boleh menyemak apa yang dilakukannya dengan apa yang anda taip.",
+    paidBy: {
+      gifts: "Kos pelayan, semakan ulama dan terjemahan ditanggung oleh mereka yang mengendalikannya, dan oleh sumbangan yang diberi sebagai sedekah jariah.",
+      own: "Kos pelayan, semakan ulama dan terjemahan ditanggung oleh mereka yang mengendalikannya.",
     },
   },
 

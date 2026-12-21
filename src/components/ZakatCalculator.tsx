@@ -32,7 +32,7 @@ import {
   weightUnitOf,
 } from "@/lib/calculator";
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
-import { accountKind, type AccountDraft, type AccountKey } from "@/lib/accounts";
+import type { AccountDraft, AccountKey } from "@/lib/accounts";
 import AccountLines from "@/components/AccountLines";
 import ForeignHoldings from "@/components/ForeignHoldings";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
@@ -549,6 +549,7 @@ function Calculator({
               onChange={updateAccount}
               title={m.accountsTitle}
               note={m.accountsNote}
+              words={m.accounts}
               intl={intl}
             />
             <ForeignHoldings
@@ -707,7 +708,7 @@ function Calculator({
               {outcome.lines.map((line) => (
                 <div key={line.account ?? line.key} className="flex justify-between gap-3">
                   <dt className="text-sage">
-                    {line.account ? accountKind(line.account).label : m.fields[line.key].label}
+                    {line.account ? m.accounts.kinds[line.account].label : m.fields[line.key].label}
                     {line.zakatablePortion === 0 && line.key === "jewellery" ? (
                       <span className="block text-xs">{m.jewelleryNo}</span>
                     ) : line.zakatablePortion < 1 ? (

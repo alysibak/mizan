@@ -260,7 +260,90 @@ const tr: Messages = {
     moreKindsHint: "Hisseler, kripto, ticari mallar, alacaklarınız, emeklilik birikimi ve dahası.",
     accountsTitle: "Emeklilik ve kayıtlı hesaplar",
     accountsNote:
-      "Her hesap seçtiğiniz yöntemle sayılır; her yöntemin ardındaki görüşler şimdilik İngilizce. Bir hesabı buraya yazdıysanız, yukarıdaki emeklilik satırına yazmayın.",
+      "Her hesap seçtiğiniz yöntemle sayılır; her yöntemin ardındaki görüşler de yanında. Bir hesabı buraya yazdıysanız, yukarıdaki emeklilik satırına yazmayın.",
+    accounts: {
+      kinds: {
+        rrsp: {
+          label: "RRSP veya RRIF (REER, FERR)",
+          hint: "Vergisi kesilerek çekebileceğiniz emeklilik birikimi.",
+          costHint:
+            "Çekerken kesilen vergi %10 ile %30 arasındadır, Quebec’te daha fazladır; yıl sonu verginiz daha yüksek olabilir. Kendi oranınızı biliyorsanız onu kullanın.",
+        },
+        tfsa: {
+          label: "TFSA (CELI)",
+          hint: "İstediğiniz zaman vergisiz çekebilirsiniz; bu yüzden diğer birikimleriniz gibi sayılır.",
+        },
+        resp: {
+          label: "RESP (REEE)",
+          hint: "Kendi yatırdıklarınız size geri dönebilir. Devlet katkıları ve getirisi çocuğun eğitimi içindir.",
+        },
+        k401: {
+          label: "401(k) veya 403(b)",
+          hint: "Bir işyeri emeklilik planı. 59,5 yaşından önce çekilirse çoğuna gelir vergisinin yanında %10 ceza da uygulanır.",
+          costHint: "%10 erken çekim cezası artı gelir vergisi oranınız: %22 vergiyle toplam %32. 59,5 yaşından sonra yalnızca verginiz.",
+        },
+        ira: {
+          label: "Geleneksel IRA",
+          hint: "59,5 yaşından önce çekilirse gelir vergisinin yanında %10 ceza da uygulanır.",
+          costHint: "%10 erken çekim cezası artı gelir vergisi oranınız: %22 vergiyle toplam %32. 59,5 yaşından sonra yalnızca verginiz.",
+        },
+        roth: {
+          label: "Roth IRA",
+          hint: "Yatırdıklarınızı istediğiniz zaman vergisiz ve cezasız çekebilirsiniz; getirisini ise 59,5 yaşından önce çekemezsiniz.",
+          costHint: "Getiriyi erken çekmenin maliyeti: %10 ceza, size uygulanıyorsa vergi de.",
+        },
+        workplace: {
+          label: "İşyeri emekliliği",
+          hint: "Sizin ve işvereninizin yatırdıklarından oluşan bir emeklilik birikimi. Çoğu 55 yaşından önce çekilemez (2028’den itibaren 57).",
+        },
+        sipp: {
+          label: "SIPP veya bireysel emeklilik",
+          hint: "Çoğu 55 yaşından önce çekilemez (2028’den itibaren 57).",
+        },
+      },
+      methods: {
+        accessible: "Bugün çekebileceğiniz tutar, vergi ve cezadan sonra",
+        full: "Bakiyenin tamamı",
+        locked: "Çekebilene kadar hiçbir şey",
+        fund: "Fonun nakdi ve hisseleri, hisseleri saydığınız gibi",
+        contributions: "Yatırdıklarınız",
+      },
+      countAs: "Nasıl sayılsın",
+      paidIn: "Kendi yatırdıklarınız",
+      lost: "Bugün çekerseniz kesilen",
+      lostEarnings: "Getiriyi bugün çekerseniz kesilen",
+      cash: "Fonun nakit ve tahvildeki payı",
+      cashHint:
+        "Sağlayıcınızın fon bilgi formu bu dağılımı gösterir. Geri kalanı, uzun vadeli hisseler için belirlediğiniz oranla sayılır.",
+      differ: "Âlimlerin farklı görüşte olduğu yerler ve kaynaklar",
+      views: {
+        CAD: [
+          "Yaygın bir görüş, RRSP hesabını çekim vergisinden sonra elinize geçecek tutarla sayar. Kimi bakiyenin tamamını sayar; kimi siz çekene kadar hiçbir şey saymaz.",
+          "TFSA hesabı istenildiği zaman vergisiz boşaltılabilir; bu yüzden birikimleriniz gibi sayılır.",
+          "RESP hesabına yatırdıklarınızı geri alma hakkınız vardır; devlet katkıları ve getiri çocuk içindir.",
+          "Zekât için vergi makbuzunu yalnızca kayıtlı hayır kurumları verebilir ve belirli bir aileye yönlendirilen bağış için genellikle makbuz verilemez.",
+        ],
+        USD: [
+          "401(k) ve IRA hakkındaki görüşler bakiyenin tamamından erişilebilir değere kadar uzanır: bakiyeden %10 erken çekim cezası ve gelir vergisi düşülmüş hâli. Kimi 59,5 yaşına kadar hiçbir şey saymaz.",
+          "Roth IRA hesabına yatırdıklarınız serbestçe çekilebilir, bu yüzden tamamı sayılır; getiri ise çekebileceğiniz kadarıyla sayılır.",
+        ],
+        GBP: [
+          "Çoğu emeklilik birikimi 55 yaşından önce çekilemez (2028’den itibaren 57) ve birçok âlim, çekilebilene kadar bunlara zekât düşmediğini söyler.",
+          "National Zakat Foundation, fonun zekâta tabi kısmını nasıl yatırıldığına göre hesaplar: nakdinin tamamını, hisselerinin ise zekâta tabi kısmını.",
+        ],
+      },
+      sources: {
+        CAD: ["lifemoney.ca: RRSP ve TFSA için zekât", "Canada Revenue Agency: bağışlar ve makbuzlar"],
+        USD: [
+          "AMJA: zekât ve 401(k) emeklilik planı hakkında fetva",
+          "Zakat Foundation of America: 401(k) planları ve IRA",
+          "HalalWallet: 401(k), IRA ve Roth için zekât (2026)",
+        ],
+        GBP: ["National Zakat Foundation: zekât hesaplayıcı", "Islamic Finance Guru: emeklilik birikimi ve SIPP için zekât"],
+      },
+      sourcesTitle: "Kaynaklar:",
+      unreviewed: "Bu satırları henüz hiçbir âlim gözden geçirmedi. Kendi hesabınızı güvendiğiniz bir âlime sorun.",
+    },
     optionsTitle: "Zekât nasıl hesaplanır",
     optionsHint: "En yaygın tercihlere ayarlıdır. Yalnızca farklı bir görüşü izliyorsanız değiştirin.",
     nextTitle: "Şimdi ne yapmalı",
@@ -331,7 +414,7 @@ const tr: Messages = {
     keepTitle: "Bunu bir deftere kaydedin",
     keepBody:
       "Ücretsiz bir hesap, havlinizi Hicri takvimle sayar, zekâtın ne zaman düştüğünü söyler, verdiklerinizi kaydeder ve her yılı bir dökümle kapatır. Bu rakamlar sizinle gelir.",
-    keepNote: "Defter şimdilik İngilizcedir.",
+    keepNote: "",
     share: "Hesaplayıcıyı paylaş",
     shareText: "Bugünkü altın ve gümüş fiyatlarıyla ücretsiz ve gizli zekât hesaplayıcı. Kayıt gerekmez.",
     keepCta: "Ücretsiz defter oluşturun",
@@ -2249,6 +2332,65 @@ const tr: Messages = {
         soFar: "Şimdiye kadar geri ödenen: {amount}.",
         end: "İkimiz de unutmayalım diye yazıldı (Kur'an 2:282).",
       },
+    },
+  },
+
+  donatePage: {
+    metaTitle: "Mizan’ın ücretsiz kalmasına yardım edin",
+    metaDescription:
+      "Mizan ücretsizdir; reklam yok, veri satışı yok. Sadaka-i câriye olarak verilen bağışlarla ayakta durur: insanlar faydalandıkça sevabı süren sadaka.",
+    eyebrow: "Destek",
+    title: "Mizan’ın ücretsiz kalmasına yardım edin",
+    lede: "Peygamber ﷺ şöyle buyurdu: “İnsan ölünce ameli kesilir, üç şey hariç: sadaka-i câriye, faydalanılan ilim ya da kendisine dua eden salih evlat.” (Sahîh-i Müslim, Ebû Hüreyre’den). Birinin her yıl zekâtını Mizan ile hesaplayıp ihtiyaç sahibine vermesi de böyle bir faydadır.",
+    paysTitle: "Bağışınız neyi karşılar",
+    pays: [
+      "Her cevabın âlimlerce, isimleriyle gözden geçirilmesi.",
+      "Sekiz dilin her birinin, o dili ana dili olarak konuşanlarca kontrol edilmesi.",
+      "Sunucu giderleri; böylece Mizan hızlı, ücretsiz ve reklamsız kalır.",
+      "Camilerdeki zekât danışma günleri için basılı hesap formları ve afişler.",
+    ],
+    notZakat: "Bu zekât değil, sadakadır. Zekâtınızı onu alabilecek kişilere verin: {link}",
+    give: "Sadaka-i câriye olarak verin",
+    noMoney: "Mizan hayır kurumlarından, camilerden veya reklam verenlerden para almaz. {link}",
+    why: "Neden bağımsız kalıyor",
+  },
+
+  independencePage: {
+    metaTitle: "Bağımsız ve öyle kalacak",
+    metaDescription:
+      "Mizan’da reklam yoktur; veri satmaz ve adını andığı hayır kurumlarından ya da camilerden para almaz. Verdiği sözler ve giderlerinin nasıl karşılandığı.",
+    eyebrow: "Bağımsızlık",
+    title: "Bağımsız ve öyle kalacak",
+    lede: "Neredeyse her zekât hesaplayıcısı, cevabınızdan çıkarı olan birine aittir: zekâtınızı isteyen bir hayır kurumuna ya da aboneliğinizi isteyen bir uygulamaya. Mizan sizden hiçbir şey istemez. Sözleri şunlardır.",
+    neverTitle: "Mizan’ın asla yapmayacakları",
+    ads: { lead: "Reklam yok.", text: "Hiçbir sayfada, uygulamada, hiçbir zaman." },
+    data: {
+      lead: "Veri satılmaz, paylaşılmaz.",
+      text: "Hesaplayıcı tarayıcınızda çalışır ve para biriminizin kodundan başka hiçbir şey göndermez. Hesabınız rakamlarınızı yalnızca sizin için saklar. Ayrıntılar: {link}.",
+    },
+    privacy: "gizlilik politikası",
+    money: {
+      lead: "Hayır kurumlarından veya camilerden para yok.",
+      text: "Kimse anılmak, listelenmek ya da önerilmek için para ödemez; Mizan hiçbir bağışa aracılık etmez ve hiçbirinden pay almaz.",
+    },
+    steering: {
+      lead: "Yönlendirme yok.",
+      text: "Mizan zekâtı kimlerin alabileceğini söyler; hangi kuruma vermeniz gerektiğini asla söylemez.",
+    },
+    reviewTitle: "Cevapların arkasında kim var",
+    reviewed: "Hükümler {date} tarihinde {name} tarafından gözden geçirildi.",
+    notReviewed:
+      "Mizan’ın hükümlerini henüz hiçbir âlim gözden geçirmedi. Gözden geçirene kadar her cevap, dayandığı görüşleri ve delilleri gösterir ve fetva olmadığını açıkça söyler.",
+    method: "Yöntem, sürümü ve nelerin değiştiği şu sayfada: {link}.",
+    runTitle: "Kim yürütüyor ve giderleri nasıl karşılanıyor",
+    runBy: {
+      named: "Mizan’ı {name} yürütüyor.",
+      nobody: "Mizan’ı bu Mizan hizmetini işleten kişi ya da kurum yürütüyor.",
+    },
+    code: "Kodu AGPL-3.0 lisansıyla açıktır; böylece herkes, yazdıklarınızla ne yaptığını kontrol edebilir.",
+    paidBy: {
+      gifts: "Sunucu, âlim incelemesi ve çeviri giderlerini Mizan’ı yürütenler ve sadaka-i câriye olarak verilen bağışlar karşılar.",
+      own: "Sunucu, âlim incelemesi ve çeviri giderlerini Mizan’ı yürütenler karşılar.",
     },
   },
 

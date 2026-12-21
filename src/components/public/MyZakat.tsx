@@ -460,13 +460,16 @@ export default function MyZakatHub({
   const currency = draft.currency;
   const money = (n: number) => formatMoney(n, currency, intl);
   const visitorMoney = (n: number) => formatMoney(n, visitorCurrency, intl);
-  // The calculator's names for what was counted; English keeps each line's own.
+  // The calculator's names for what was counted. A registered account is named
+  // as its line in the calculator is; in English the other lines keep their own.
   const lineLabel = (l: CalcLine) =>
-    locale === "en" || l.account
-      ? l.label
-      : l.key === "foreign" && l.currency
-        ? fmt(w.top.inCurrency, { currency: l.currency })
-        : (w.fields[l.key] ?? l.label);
+    l.account
+      ? (w.accounts[l.account] ?? l.label)
+      : locale === "en"
+        ? l.label
+        : l.key === "foreign" && l.currency
+          ? fmt(w.top.inCurrency, { currency: l.currency })
+          : (w.fields[l.key] ?? l.label);
   const { result, needsPrices } = outcome;
   const figures = started && !needsPrices;
   const given = parseAmount(draft.given, draft.decimal);

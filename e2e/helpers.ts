@@ -12,6 +12,8 @@ export const PUSH_OUTBOX = path.join(__dirname, "..", "e2e-push.jsonl");
 /** The accounts that see the admin pages. */
 export const ADMIN = "admin@mizan.test";
 export const ADMIN_TWO = "admin2@mizan.test";
+/** Somewhere to give, so the page for gifts (/donate) and its links are there. */
+export const DONATE_URL = "https://give.mizan.test/";
 
 export interface SentEmail {
   to: string;

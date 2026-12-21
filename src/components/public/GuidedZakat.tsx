@@ -18,7 +18,6 @@ import {
   weightUnitOf,
 } from "@/lib/calculator";
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
-import { accountKind } from "@/lib/accounts";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { MY_KEY, comingZakatDay, nextZakatDay, parseMy, zakatDayOf, type ZakatDay } from "@/lib/my-zakat";
@@ -1676,7 +1675,7 @@ function Result({
                 {outcome.lines.map((line) => (
                   <div key={line.account ?? line.key} className="flex justify-between gap-3">
                     <dt className="text-sage">
-                      {line.account ? accountKind(line.account).label : calc.fields[line.key].label}
+                      {line.account ? calc.accounts.kinds[line.account].label : calc.fields[line.key].label}
                       {line.zakatablePortion === 0 && line.key === "jewellery" ? (
                         <span className="block text-xs">{calc.jewelleryNo}</span>
                       ) : line.zakatablePortion < 1 ? (

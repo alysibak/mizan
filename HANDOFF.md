@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 657 unit tests
+npm run lint && npm run typecheck && npm test   # 662 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -60,12 +60,23 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   a note from `src/content/local-rules.ts`, in the reader's language where it
   is written and English elsewhere; the Give page says where the law has a say.
 - Registered accounts (RRSP, TFSA, RESP; 401(k), IRA, Roth; workplace pensions
-  and SIPPs) have their own calculator lines for CAD, USD and GBP, in English
-  for now (`src/lib/accounts.ts`, `src/components/AccountLines.tsx`), kept in
-  the draft's `accounts`. The general pension line stays for other pensions.
-- `/independence` (no ads, no data sold, no money from charities); the method
-  page is versioned (Method 1.0, with what changed) and names its reviewers
-  once they exist; `/donate` and its footer link appear only with `DONATE_URL`.
+  and SIPPs) have their own calculator lines for CAD, USD and GBP
+  (`src/lib/accounts.ts`, `src/components/AccountLines.tsx`), kept in the
+  draft's `accounts`. The general pension line stays for other pensions. Their
+  words are in every language (`messages.calc.accounts`); each account keeps
+  its own name (French puts REER, CELI and REEE first), and the English names
+  must match the code's, which a test checks. Arabic and Urdu wrap 401(k) and
+  403(b) in bidi isolates (`k401`, `b403` at the top of `ar.ts` and `ur.ts`),
+  or right to left they show as "(k)401". The translated names go into the
+  ledger at setup and into My zakat.
+- `/independence` (no ads, no data sold, no money from charities) and
+  `/donate` read in every language (`IndependenceView`, `DonateView`;
+  `messages.independencePage`, `messages.donatePage`), with `/[locale]/`
+  twins read at request time. Signed in, the English path draws them inside
+  the app in the account's language (`AboutFrame` takes a function of the
+  language for that). The method page is versioned (Method 1.0, with what
+  changed) and names its reviewers once they exist; `/donate` and its footer
+  link appear only with `DONATE_URL` (the end-to-end server sets one).
 - `/mosque-kit`: the kit at a glance, a clinic in three steps, five minutes of
   notes for the imam and a guide for volunteers. "Print this" prints one part
   alone (`PrintPart`; the `data-part` rules in `globals.css`), "Print the whole
@@ -394,7 +405,12 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    (`messages.debtsPage`: the note sent to the other person and the
    pay-back reminder; each line comes in two forms, with a name and
    without, so no language has to bend a name, and Turkish says
-   "{who} adlı kişi" for the same reason), the signed-in
+   "{who} adlı kişi" for the same reason), the registered accounts' lines
+   (`calc.accounts`: the tax and penalty words, "defined contribution" put
+   plainly, and the views behind each way of counting), the independence
+   and gifts pages (`independencePage`, `donatePage`: the hadith of the
+   three deeds that continue, and "sadaqah jariyah" in each language;
+   Bengali says সদকায়ে জারিয়া), the signed-in
    account's words (`src/i18n/app`; the calendar feed's Android line,
    `settings.calendar.androidHow`, names Google Calendar's own menu items,
    which should match what Google shows in that language; newest are the
@@ -406,9 +422,13 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
 2. **Translate the rest.** Still in English: the mosque desk (`/partner`,
-   `PartnerDesk`), the calculator's lines for registered accounts
-   (`AccountLines`, `src/lib/accounts.ts`), the mosque kit, `/independence`
-   and `/donate`. Every free tool now reads in every language, so
+   `PartnerDesk`), the mosque kit, `/neighbours`, `/guides` and `/method`
+   (their rulings wait on a scholar's sign-off; see 4), `/privacy` and
+   `/terms`, and the admin pages. The calculator is translated whole,
+   registered accounts included, and so are `/independence` and `/donate`
+   (an about page passes `AboutFrame` a function of the language, as
+   `IndependenceView` does, so signed in it reads in the account's language).
+   Every free tool now reads in every language, so
    `ENGLISH_TOOL_PATHS` is empty; a new tool that starts in English goes on
    it (footer links then say so in each language, and the home page's "pick
    up where you left off" card adds `common.inEnglish`). To translate one,

@@ -1,6 +1,6 @@
 import { createECDH } from "crypto";
 import { defineConfig, devices } from "@playwright/test";
-import { ADMIN, ADMIN_TWO, CRON_SECRET, OUTBOX, PUSH_OUTBOX } from "./e2e/helpers";
+import { ADMIN, ADMIN_TWO, CRON_SECRET, DONATE_URL, OUTBOX, PUSH_OUTBOX } from "./e2e/helpers";
 
 // End-to-end checks against a production build: `npm run build` first, then
 // `npm run test:e2e`. Each run starts from an empty database with the
@@ -50,6 +50,7 @@ export default defineConfig({
       VAPID_PRIVATE_KEY: vapid.getPrivateKey().toString("base64url"),
       PUSH_OUTBOX_FILE: PUSH_OUTBOX,
       ADMIN_EMAIL: `${ADMIN},${ADMIN_TWO}`,
+      DONATE_URL,
       // Real partners, set up by the tests themselves.
       NEIGHBOURS: "on",
       NEXT_TELEMETRY_DISABLED: "1",

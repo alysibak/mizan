@@ -5,6 +5,7 @@ import { appMessagesFor } from "@/i18n/app";
 import { appFormats } from "@/i18n/app/formats";
 import { messagesFor } from "@/i18n/messages";
 import type { CalcFieldKey, LedgerLabels } from "@/lib/calculator";
+import type { AccountKey } from "@/lib/accounts";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 
 /** The language this device last read Mizan in, if it has one. */
@@ -31,8 +32,14 @@ export async function accountText(saved?: string | null) {
  */
 export function ledgerLabels(locale: Locale): LedgerLabels {
   if (locale === "en") return {};
-  const fields = Object.fromEntries(
-    Object.entries(messagesFor(locale).calc.fields).map(([key, field]) => [key, field.label]),
-  ) as Partial<Record<CalcFieldKey, string>>;
-  return { fields, debts: appMessagesFor(locale).begin.debtsNow };
+  const { calc } = messagesFor(locale);
+  return {
+    fields: Object.fromEntries(Object.entries(calc.fields).map(([key, field]) => [key, field.label])) as Partial<
+      Record<CalcFieldKey, string>
+    >,
+    accounts: Object.fromEntries(Object.entries(calc.accounts.kinds).map(([key, kind]) => [key, kind.label])) as Partial<
+      Record<AccountKey, string>
+    >,
+    debts: appMessagesFor(locale).begin.debtsNow,
+  };
 }
