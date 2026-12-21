@@ -4,7 +4,8 @@ import { count, desc, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
-import { isAdmin } from "@/lib/admin";
+import { adminToConfirm, isAdmin } from "@/lib/admin";
+import ConfirmFirst from "../ConfirmFirst";
 import AdminTabs from "../AdminTabs";
 
 const PAGE_SIZE = 100;
@@ -31,6 +32,7 @@ export default async function AdminUsersPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const me = await getCurrentUser();
+  if (me && adminToConfirm(me)) return <ConfirmFirst email={me.email} />;
   if (!me || !isAdmin(me)) {
     redirect("/dashboard");
   }

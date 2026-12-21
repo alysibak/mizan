@@ -369,10 +369,6 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 9. Tailwind 4 / ESLint 10 majors are pending; each is its own change.
 10. TOTP secrets are stored as-is (like most apps). Encrypting them with a
    server key would protect them in a stolen database backup.
-11. `ADMIN_EMAIL` grants admin by email alone, so an account someone made with
-   that address, never confirmed, would count. Requiring a confirmed address
-   is the fix; first make sure the owner's own account is confirmed (sign in
-   with Google once, or follow an email link), or it locks the owner out.
 12. **A picture guide for each browser on "Put Mizan on your phone".**
     Paused part-way: see `docs/INSTALL-GUIDE-PLAN.md` for the look, the
     steps for each browser (with sources), and what is left.
