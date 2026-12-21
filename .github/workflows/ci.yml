@@ -25,14 +25,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # What ships to users must be clean at any severity. Build and test
-      # tools only fail the run on critical advisories: a dev-only advisory
-      # with no patched release (such as braces under Tailwind 3) would
-      # otherwise block every pull request, Dependabot's included.
-      - name: Audit runtime dependencies
-        run: npm run audit:prod
-      - name: Audit all dependencies (critical only)
-        run: npm audit --audit-level=critical
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -61,6 +53,28 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  # Its own job, so a newly published advisory fails CI where it is seen
+  # without stopping the tests: in December one moderate advisory left four
+  # days of changes untested.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # What ships to users must be clean at any severity. Build and test
+      # tools only fail the run on critical advisories: a dev-only advisory
+      # with no patched release (such as braces under Tailwind 3) would
+      # otherwise block every pull request, Dependabot's included.
+      - name: Audit runtime dependencies
+        run: npm run audit:prod
+      - name: Audit all dependencies (critical only)
+        run: npm audit --audit-level=critical
 
   docker:
     runs-on: ubuntu-latest
