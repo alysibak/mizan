@@ -91,8 +91,8 @@ down, and the bar to pass (8 of 10 finish without help).
 3. ~~One zakat day~~ Done 21 December: account setup asks it with the
    guide's answer's tiles (Today, or 1 Ramadan and when it next comes, and
    the day kept in My zakat), any other day under "Or another day". My
-   zakat's own choice still shows two buttons (1 Ramadan first), not the
-   same tiles.
+   zakat chooses its day with the same tiles (Today, then 1 Ramadan, and
+   the day kept before when changing it).
 4. ~~The calculator~~ Done 21 December: the currency is said once,
    "Amounts in … · Change", as in the guide, not asked as a step of its
    own. On a phone (390×844, today's prices loaded) the page is 5.2 screens,

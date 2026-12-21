@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 613 unit tests
+npm run lint && npm run typecheck && npm test   # 657 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -160,7 +160,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   messages (`haveText`). Kinds the account keeps no line for link to their
   pages. Setup's zakat day is the guide's answer's tiles
   (`ZakatDayTiles.tsx`), with the date under "Or another day" (`#hawl`,
-  opened by `#hawl-other`). The calculator shows its currency with
+  opened by `#hawl-other`); My zakat chooses its day with the same tiles. The calculator shows its currency with
   "Change" (`#calc-change-currency`) instead of asking it as a step; the e2e
   helper `calcCurrency` picks one.
 - Less to read, for people new to phones (December 2026). The guide's Back

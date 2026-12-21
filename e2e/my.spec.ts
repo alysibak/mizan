@@ -44,6 +44,12 @@ test("a newcomer sees two numbered steps: work it out, then a zakat day chosen w
   await page.reload();
   await expect(page.getByRole("region", { name: "Your zakat day" })).toContainText("1 Ramadan");
   await expect(page.getByRole("heading", { name: "Choose your zakat day" })).toHaveCount(0);
+
+  // Changing it shows the guide's and setup's tiles, the day kept marked.
+  await page.getByRole("button", { name: "Change the day" }).click();
+  const tiles = page.getByRole("group", { name: "Choose your zakat day" });
+  await expect(tiles.getByRole("button", { name: "1 Ramadan" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tiles.getByRole("button", { name: /^Today: / })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("what is worked out anywhere is here; payments are noted until it is all given, then kept in a record", async ({ page }) => {

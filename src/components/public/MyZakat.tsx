@@ -45,6 +45,7 @@ import {
 } from "@/lib/my-zakat";
 import { PHONE_KEYS, phoneDues, phoneLines } from "@/lib/phone-features";
 import ReminderButton from "@/components/ReminderButton";
+import ZakatDayTiles, { type ZakatDayTile } from "@/components/ZakatDayTiles";
 import { LOCALE_INFO, daysText, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
 
 /** Dates in the page's language. */
@@ -334,24 +335,28 @@ function ZakatDayStep({
     );
   }
 
-  const ramadanToday = todayDay.month === RAMADAN_DAY.month && todayDay.day === RAMADAN_DAY.day;
+  const same = (a: ZakatDay, b: ZakatDay) => a.month === b.month && a.day === b.day;
+  const nextOn = (zd: ZakatDay) =>
+    fmt(w.day.nextOn, { date: shortDay(nextZakatDay(zd, today).toISOString().slice(0, 10)) });
+  const kept = my.zakatDay;
+  const pick = (key: string, zd: ZakatDay, label: string, detail: string): ZakatDayTile => ({
+    key,
+    label,
+    detail,
+    on: kept ? same(kept, zd) : false,
+    onPick: () => choose(zd),
+  });
+  // The same tiles as the guide's answer and account setup: today, then
+  // 1 Ramadan; when changing it, the day kept before stays a choice.
+  const days = [
+    ...(kept && !same(kept, todayDay) && !same(kept, RAMADAN_DAY) ? [pick("kept", kept, named(kept), nextOn(kept))] : []),
+    ...(same(todayDay, RAMADAN_DAY) ? [] : [pick("today", todayDay, fmt(w.day.todayIs, { day: named(todayDay) }), w.day.same)]),
+    pick("ramadan", RAMADAN_DAY, named(RAMADAN_DAY), nextOn(RAMADAN_DAY)),
+  ];
   return (
     <Step id="zakat-day" n={n} title={w.day.choose}>
       <p className="text-base leading-relaxed text-ink">{w.day.body}</p>
-      <div className={"grid gap-2 " + (ramadanToday ? "" : "grid-cols-2")}>
-        <button type="button" className="btn-primary min-h-[3.75rem] flex-col px-3 text-base" onClick={() => choose(RAMADAN_DAY)}>
-          {named(RAMADAN_DAY)}
-          <span className="block text-sm font-normal opacity-90 nums">
-            {fmt(w.day.nextOn, { date: shortDay(nextZakatDay(RAMADAN_DAY, today).toISOString().slice(0, 10)) })}
-          </span>
-        </button>
-        {ramadanToday ? null : (
-          <button type="button" className="btn-ghost min-h-[3.75rem] flex-col px-3 text-base" onClick={() => choose(todayDay)}>
-            {fmt(w.day.todayIs, { day: named(todayDay) })}
-            <span className="block text-sm font-normal text-sage">{w.day.same}</span>
-          </button>
-        )}
-      </div>
+      <ZakatDayTiles label={w.day.choose} days={days} />
       <p className="text-sm text-sage">{w.day.note}</p>
       <details className="group border-t border-mist pt-1">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden">
