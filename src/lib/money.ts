@@ -37,8 +37,9 @@ export interface MoneyPart {
   text: string;
   quiet: boolean;
   /**
-   * The currency, kept whole in its own direction: in right-to-left text a
-   * symbol like "CA$" would otherwise come apart as "$CA".
+   * A currency written after the amount, kept whole in its own direction: in
+   * right-to-left text "CA$" would otherwise come apart as "$CA". Written
+   * before the amount, it stays in one run with it ("CA$558.01" in Urdu).
    */
   isolate?: boolean;
 }
@@ -75,7 +76,7 @@ export function moneyParts(
     if (p.type === "minusSign") p.value = "\u2212";
     const quiet =
       p.type === "currency" || p.type === "decimal" || p.type === "fraction" || (p.type === "literal" && /\s/.test(p.value));
-    if (p.type === "currency") {
+    if (p.type === "currency" && out.some((o) => /\d/.test(o.text))) {
       out.push({ text: p.value, quiet, isolate: true });
       continue;
     }

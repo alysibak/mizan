@@ -10,7 +10,8 @@ import { namedOperator } from "@/lib/legal";
 import { scholarReview } from "@/lib/review";
 
 const PATH = "/independence";
-const LINK = "text-pine hover:underline";
+// Underlined: in running text, colour alone does not set a link apart.
+const LINK = "text-pine underline decoration-1 underline-offset-[0.18em] hover:text-ink";
 
 export function independenceMetadata(locale: Locale): Metadata {
   const m = messagesFor(locale).independencePage;

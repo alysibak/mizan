@@ -120,7 +120,7 @@ export default function MethodPage() {
           <li>Every answer shows how it was worked out: tap “How it was worked out”.</li>
           <li>
             Every ruling links to its source in the Quran and Sunnah, on{" "}
-            <Link href="/sources" className="text-pine hover:underline">
+            <Link href="/sources" className="text-pine underline decoration-1 underline-offset-[0.18em] hover:text-ink">
               Where the rules come from
             </Link>
             .
