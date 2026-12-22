@@ -27,7 +27,29 @@ export interface MenuProps {
   account?: { signIn: string; register: string };
 }
 
-export default function SiteMenu({ labels, groups, search, largerText, report, account }: MenuProps) {
+/**
+ * How the "Menu" button looks where it sits: a framed button in the public
+ * header, a quiet word in the app's phone header, a line like the others in
+ * the app's sidebar.
+ */
+type MenuLook = "box" | "quiet" | "row";
+
+const TRIGGER: Record<MenuLook, string> = {
+  box: "inline-flex min-h-[44px] items-center gap-2 rounded-control border border-pine/40 px-3 text-label font-semibold text-pine transition hover:border-pine hover:bg-surface",
+  quiet:
+    "inline-flex min-h-[44px] items-center gap-2 rounded-control px-3 text-label font-semibold text-ink transition hover:bg-mist/60",
+  row: "flex min-h-[44px] w-full items-center gap-3 rounded-control px-3 text-start text-label font-medium text-sage transition hover:bg-mist/50 hover:text-ink",
+};
+
+export default function SiteMenu({
+  labels,
+  groups,
+  search,
+  largerText,
+  report,
+  account,
+  look = "box",
+}: MenuProps & { look?: MenuLook }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const signedIn = useSignedIn();
   // Signed in, the app has a Menu in its sidebar and in its phone header.
@@ -46,9 +68,9 @@ export default function SiteMenu({ labels, groups, search, largerText, report, a
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
-        className="inline-flex min-h-[44px] items-center gap-1.5 border border-pine/40 px-2.5 text-sm font-medium text-pine transition hover:border-pine hover:bg-pine/5"
+        className={TRIGGER[look]}
       >
-        <IconMenu className="h-5 w-5" />
+        <IconMenu className={look === "row" ? "h-5 w-5 shrink-0" : "h-5 w-5"} />
         {labels.open}
       </button>
       <dialog
@@ -58,7 +80,7 @@ export default function SiteMenu({ labels, groups, search, largerText, report, a
           // A tap on the dimmed backdrop, outside the panel, closes it.
           if (e.target === e.currentTarget) close();
         }}
-        className="m-0 h-full max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/50 sm:m-auto sm:h-auto sm:max-h-[88vh] sm:max-w-3xl sm:border sm:border-mist"
+        className="m-0 h-full max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/50 sm:m-auto sm:h-auto sm:max-h-[88vh] sm:max-w-3xl sm:rounded-sheet sm:border sm:border-mist sm:shadow-lift"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-mist bg-paper px-5 py-3">
           <h2 id={`${id}-title`} className="font-serif text-2xl text-ink">
@@ -109,12 +131,7 @@ export default function SiteMenu({ labels, groups, search, largerText, report, a
                         onClick={close}
                         className="card flex h-full min-h-[64px] items-center gap-3 px-3 py-2 transition hover:border-pine"
                       >
-                        <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-                          aria-hidden
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
+                        <Icon className="h-6 w-6 shrink-0 text-pine" />
                         <span className="text-sm font-medium leading-snug text-ink">{item.label}</span>
                       </Link>
                     </li>
