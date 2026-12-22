@@ -393,32 +393,21 @@ const app = {
   /** Home: the account's first page. */
   home: {
     checklist: {
-      zakatDay: "Set your zakat day",
-      addOwn: "Add what you own",
       pricesAgain: "Check gold and silver prices again",
       pricesToday: "Check today’s gold and silver prices",
       codeOrEmail: "Confirm your email, or save a code in case you forget your password",
       code: "Save a code in case you forget your password",
     },
-    belowTitle: "No zakat to pay right now.",
-    belowBody: "What counts for zakat, {net}, is below the minimum (nisab) of {nisab}.",
-    aboutTitle: "Your zakat would be about {amount}.",
-    dueOn: "Due on your zakat day, {date}.",
     dueAfterYear: "Due one lunar year after you first had the minimum (nisab). Set that day, and Mizan will tell you when.",
-    givenSoFar: "You have given {amount} so far.",
     nothingYet: "Nothing added yet",
-    giveNow: "Zakat to give now: {amount}",
     allGiven: "You have given all of this year’s zakat.",
-    yourZakat: "Your zakat",
     addIntro: "Add your savings, cash and gold, and Mizan works out your zakat.",
     addOwn: "Add what I own",
     setDay: "Set my zakat day",
-    dayHasCome: "Your zakat day has come, and you have more than the minimum (nisab).",
     closeIntro: "Close the year: Mizan keeps a copy and starts counting the next one.",
     desk: "Mosque desk: {name}",
     deskWhat: "Needs, payments to confirm, and reports",
     dayTitle: "Your zakat day",
-    seeYear: "See this year",
     setIt: "Set it",
     hasCome: "It has come",
     daysLeft: { one: "{count} day left", other: "{count} days left" } as Plural,
@@ -439,6 +428,41 @@ const app = {
       fasts: "Fasts I missed",
       ask: "Ask a question",
       debts: "Money lent and borrowed",
+    },
+    /** The night panel at the top of Home: this year's zakat, what is given, and the year. */
+    hero: {
+      thisYear: "Zakat this year",
+      soFar: "Zakat this year, so far",
+      estimate: "Zakat this year, an estimate",
+      nothingDue: "Nothing due",
+      given: "Given {amount}",
+      noneGiven: "Nothing given yet",
+      toGive: "{amount} to give",
+      note: "Note a gift",
+      today: "Your zakat day is today",
+      ago: { one: "Your zakat day was {count} day ago", other: "Your zakat day was {count} days ago" } as Plural,
+      noDay: "Your zakat day is not set yet.",
+    },
+    /** What counts against the minimum, under the night panel. */
+    balance: {
+      above: "Above the nisab",
+      below: "Below the nisab: no zakat due yet",
+      counts: "What counts",
+      /** {standard} is the word for silver or gold, under scale. */
+      nisab: "Nisab ({standard})",
+    },
+    /** What you own, summed by kind. */
+    own: {
+      title: "What you own",
+      cash: "Cash and bank",
+      metals: "Gold and silver",
+      investments: "Shares and funds",
+      owed: "Owed to you",
+      business: "Business",
+      other: "Something else",
+      debts: "Debts",
+      of: "of {amount}",
+      update: "Update your figures",
     },
   },
 
@@ -493,13 +517,8 @@ const app = {
 
   /** The balance: what counts against the minimum. */
   scale: {
-    counts: "What counts",
-    /** {standard} is the word for silver or gold below. */
-    minimum: "Minimum (nisab, {standard})",
     silver: "silver",
     gold: "gold",
-    above: "Above the minimum: zakat is due on your zakat day.",
-    below: "Below the minimum: no zakat is due.",
   },
 
   estimate: {

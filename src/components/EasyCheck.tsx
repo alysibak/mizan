@@ -33,10 +33,13 @@ export default function EasyCheck({
   page,
   locale,
   m,
+  quiet = false,
 }: {
   page: FeedbackPage;
   locale: Locale;
   m: Messages["common"]["easy"];
+  /** One small line, for a page whose own work comes first (Home). */
+  quiet?: boolean;
 }) {
   const hydrated = useHydrated();
   const asked = askedIn(useStoredValue(ASKED_KEY));
@@ -66,8 +69,50 @@ export default function EasyCheck({
     setStage("done");
   }
 
+  if (quiet) {
+    const answerButton = "inline-flex min-h-[44px] items-center gap-1.5 rounded-control px-2 font-semibold text-pine transition-colors hover:bg-mist/50 hover:text-ink";
+    return (
+      <section aria-label={m.question} data-easy={page} className="text-sm">
+        {stage === "ask" ? (
+          <div className="flex flex-wrap items-center gap-x-1">
+            <p className="me-2 text-sage">{m.question}</p>
+            <button type="button" className={answerButton} onClick={() => answer(true)}>
+              <IconSmile className="h-5 w-5" />
+              {m.yes}
+            </button>
+            <button type="button" className={answerButton} onClick={() => answer(false)}>
+              <IconPuzzled className="h-5 w-5" />
+              {m.no}
+            </button>
+          </div>
+        ) : stage === "more" ? (
+          <form onSubmit={send} className="max-w-xl space-y-2">
+            <label htmlFor={`easy-note-${page}`} className="label">
+              {easy ? m.askYes : m.askNo}
+            </label>
+            <textarea
+              id={`easy-note-${page}`}
+              rows={2}
+              maxLength={NOTE_MAX}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="field min-h-[4.5rem] resize-y"
+            />
+            <button type="submit" className="btn-ghost" disabled={sending}>
+              {m.send}
+            </button>
+          </form>
+        ) : (
+          <p role="status" className="py-3 text-sage">
+            {m.thanks}
+          </p>
+        )}
+      </section>
+    );
+  }
+
   return (
-    <section aria-label={m.question} className="border border-mist bg-paper/60 p-4" data-easy={page}>
+    <section aria-label={m.question} className="rounded-card border border-mist bg-surface p-4" data-easy={page}>
       {stage === "ask" ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <p className="text-base font-medium text-ink">{m.question}</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney } from "./money";
+import { formatMoney, moneyParts } from "./money";
 
 describe("formatMoney", () => {
   it("writes money as people do: whole amounts without .00, cents as two digits", () => {
@@ -26,5 +26,43 @@ describe("formatMoney", () => {
     expect(plus.replace("+", "-")).toBe(minus);
     // Urdu keeps the plus with the number, left to right, behind a mark.
     expect(formatMoney(3000, "PKR", "ur-PK-u-nu-latn", { signed: true })).toMatch(/^\u200e\+Rs\s3,000$/);
+  });
+});
+
+describe("moneyParts", () => {
+  const text = (parts: { text: string }[]) => parts.map((p) => p.text).join("");
+
+  it("sets the currency and the cents apart from the whole amount", () => {
+    expect(moneyParts(558.01, "CAD", "en-CA")).toEqual([
+      { text: "$", quiet: true, isolate: true },
+      { text: "558", quiet: false },
+      { text: ".01", quiet: true },
+    ]);
+  });
+
+  it("reads as formatMoney does, with a true minus", () => {
+    for (const [n, c, l] of [
+      [22320.52, "CAD", "fr-FR"],
+      [1500, "USD", "en-CA"],
+      [-1800, "CAD", "ar-u-nu-latn"],
+      [419896.8, "INR", "ur-PK-u-nu-latn"],
+    ] as const) {
+      expect(text(moneyParts(n, c, l))).toBe(formatMoney(n, c, l).replace("-", "\u2212"));
+    }
+  });
+
+  it("keeps the cents of a whole amount when asked, so a column lines up", () => {
+    expect(text(moneyParts(11000, "CAD", "en-CA", { cents: "always" }))).toBe("$11,000.00");
+    expect(moneyParts(11000, "CAD", "en-CA", { cents: "always" }).at(-1)).toEqual({ text: ".00", quiet: true });
+  });
+
+  it("keeps the currency whole, apart from a space beside it", () => {
+    const parts = moneyParts(-1800, "CAD", "ar-u-nu-latn");
+    expect(parts.filter((p) => p.isolate).map((p) => p.text)).toEqual(["CA$"]);
+    expect(parts.at(-2)).toEqual({ text: "\u00a0", quiet: true });
+  });
+
+  it("keeps a minus sign with the amount", () => {
+    expect(moneyParts(-1800, "CAD", "en-CA")[0]).toEqual({ text: "\u2212", quiet: false });
   });
 });
