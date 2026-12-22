@@ -47,8 +47,7 @@ export default function PhoneView({ locale }: { locale: Locale }) {
   }).replace("<svg", '<svg aria-hidden="true" focusable="false"');
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-porcelain bg-pine-wash">
-      <div className="pointer-events-none absolute inset-0 bg-grain opacity-80" aria-hidden />
+    <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader locale={locale} />
       {/* Wide enough for four phones side by side; the words keep to a narrower column. */}
       <main className="relative z-10 mx-auto max-w-5xl px-5 pb-20 pt-8 md:px-10">

@@ -17,38 +17,49 @@
     display: none !important;
   }
 
-  /* Theme tokens as "R G B" so Tailwind opacity modifiers (bg-pine/5) work. */
+  /* Theme tokens as "R G B" so Tailwind opacity modifiers (bg-pine/5) work.
+     Every text pair is measured: ink, sage, pine, brass-deep, gain, warn and
+     danger reach 4.5:1 on porcelain, paper and surface in both themes. */
   :root {
     color-scheme: light;
-    --c-porcelain: 243 245 241; /* page */
-    --c-paper: 250 251 248; /* cards */
-    --c-surface: 255 255 255; /* inputs */
-    --c-ink: 14 42 34;
-    --c-pine: 18 70 58;
-    --c-sage: 76 106 94; /* secondary text, 5.4:1 */
-    --c-mist: 216 224 218; /* rules and tracks only, never text */
-    --c-brass: 169 135 79; /* ornament */
-    --c-brass-deep: 127 98 50; /* brass text, 5.2:1 */
-    --c-gain: 26 107 72;
-    --c-warn: 181 133 42;
-    --c-danger: 159 59 54;
+    --c-porcelain: 246 243 236; /* page: warm paper */
+    --c-paper: 251 249 244; /* quiet panels */
+    --c-surface: 255 255 255; /* cards, fields, sheets */
+    --c-ink: 20 32 28;
+    --c-sage: 78 90 85; /* second text */
+    --c-mist: 226 221 210; /* hairlines and tracks only, never text */
+    --c-pine: 15 76 62; /* actions, links */
+    --c-on-pine: 255 255 255;
+    --c-brass: 168 118 31; /* gold in graphics, 3:1 on the page */
+    --c-brass-deep: 124 84 16; /* gold-ish text */
+    --c-gain: 29 107 76;
+    --c-warn: 143 82 0;
+    --c-danger: 168 35 28;
+    --c-edge: 133 141 135; /* field edges, 3:1 */
+    --c-night: 12 43 36; /* the one deep-green panel on a screen */
+    --c-gold: 235 192 106; /* the zakat figure, on night only */
+    --c-night-ink: 238 242 239;
+    --c-night-sage: 169 189 180;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --c-porcelain: 15 26 22;
-      --c-paper: 21 33 28;
-      --c-surface: 27 40 35;
-      --c-ink: 231 238 234;
-      --c-pine: 124 195 166;
-      --c-sage: 163 184 174;
-      --c-mist: 43 58 51;
-      --c-brass: 201 165 106;
-      --c-brass-deep: 210 174 114;
-      --c-gain: 108 201 154;
-      --c-warn: 224 176 79;
-      --c-danger: 242 148 138;
+      --c-porcelain: 13 21 18;
+      --c-paper: 17 27 23;
+      --c-surface: 22 34 29;
+      --c-ink: 234 230 220;
+      --c-sage: 163 174 168;
+      --c-mist: 38 51 45;
+      --c-pine: 116 199 163;
+      --c-on-pine: 16 46 38;
+      --c-brass: 211 162 74;
+      --c-brass-deep: 226 184 101;
+      --c-gain: 111 203 156;
+      --c-warn: 227 166 75;
+      --c-danger: 240 138 128;
+      --c-edge: 102 115 108;
+      --c-night: 16 46 38;
     }
   }
 
@@ -59,9 +70,29 @@
   }
 
   body {
-    @apply bg-porcelain text-ink font-sans antialiased;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-    background-blend-mode: multiply;
+    @apply bg-porcelain font-sans text-base text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  /* Headings are set in Newsreader where a page asks for the serif; their
+     weight is the scale's 500 unless a page says otherwise. */
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* A link inside a sentence is underlined: colour alone is not enough. */
+  p a:not([class*="btn"]):not([class*="no-underline"]) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
   }
 
   /* A folded question or section opens with a thumb-sized tap. */
@@ -75,57 +106,185 @@
     background-color: rgb(var(--c-brass) / 0.28);
   }
 
+  /* Figures line up in columns: lining and tabular, in every face. */
   .nums {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-pine));
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1rem);
+    }
   }
 }
 
 @layer components {
-  /* Ruled panel — hairline, almost no radius, no soft SaaS shadow. */
+  /* A card: white paper on the page, a hairline, no shadow. */
   .card {
-    @apply rounded-card border border-mist bg-paper;
+    @apply rounded-card border border-mist bg-surface;
   }
 
+  /* A part of a page set off by hairlines above and below, not a box. */
   .panel {
-    @apply border-y border-mist bg-transparent py-5;
+    @apply border-y border-mist bg-transparent py-6;
   }
 
-  /* A field's name, read before typing: full size, ordinary case. */
+  /* A field's name, read before typing: sentence case, never shouted. */
   .label {
-    @apply block text-base font-medium text-ink;
+    @apply block text-label font-semibold text-ink;
   }
 
-  /* A short section or topic name above a heading. Small, so it never
-     competes with the heading, but never below 13px. */
+  /* A short section or topic name above a heading: the label's size, in the
+     second colour, in sentence case. */
   .eyebrow {
-    @apply block text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-brassDeep;
+    @apply block text-label font-semibold text-sage;
   }
 
   .field {
-    @apply w-full rounded-card border border-mist bg-surface px-3 py-2 text-ink
-      outline-none transition focus:border-pine focus:ring-1 focus:ring-pine/20
-      placeholder:text-sage/80;
+    @apply block min-h-[56px] w-full rounded-control border-[1.5px] border-edge bg-surface px-4 py-3 text-base
+      text-ink outline-none transition-colors placeholder:text-sage/80;
+  }
+  .field:focus,
+  .field:focus-visible {
+    @apply border-pine;
+    outline: 2px solid rgb(var(--c-pine));
+    outline-offset: 2px;
+  }
+  textarea.field {
+    @apply min-h-[6rem];
   }
 
   /* Every button is at least 44px tall: easy to hit with a thumb. */
   .btn {
-    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-card px-4 py-2
-      text-sm font-medium transition focus-visible:outline-none
-      focus-visible:ring-2 focus-visible:ring-pine/30 disabled:opacity-50
-      disabled:pointer-events-none;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control px-4 py-2 text-label
+      font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50;
   }
 
+  /* The one action on a screen: 52px on a phone, 48px from tablet. */
   .btn-primary {
-    @apply btn bg-pine text-porcelain hover:bg-ink;
+    @apply btn min-h-[52px] bg-pine px-5 text-base text-onPine hover:bg-ink md:min-h-[48px];
   }
 
   .btn-ghost {
-    @apply btn border border-mist bg-paper text-ink hover:border-sage;
+    @apply btn min-h-[48px] border border-pine/40 bg-transparent text-pine hover:border-pine hover:bg-paper md:min-h-[44px];
   }
 
   .btn-danger {
-    @apply btn border border-danger/30 bg-paper text-danger hover:bg-danger/5;
+    @apply btn min-h-[48px] border border-danger/40 bg-transparent text-danger hover:bg-danger/5 md:min-h-[44px];
+  }
+
+  /* A tappable choice: a monoline pictogram over its name, no circle behind it. */
+  .tile {
+    @apply relative flex min-h-[96px] flex-col items-start justify-between gap-3 rounded-tile border border-mist bg-surface p-4
+      text-start text-base font-medium leading-snug text-ink transition-colors hover:border-edge;
+  }
+  .tile svg {
+    @apply h-8 w-8 shrink-0 text-pine;
+  }
+  /* Chosen: a 2px pine edge (without moving anything), a faint tint, and a
+     small check in the end corner. */
+  .tile-on {
+    @apply border-pine bg-pine/[0.06] hover:border-pine;
+    box-shadow: inset 0 0 0 1px rgb(var(--c-pine));
+  }
+  .tile-on::after {
+    content: "";
+    position: absolute;
+    top: 0.75rem;
+    inset-inline-end: 0.75rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: rgb(var(--c-pine));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  /* A line of the register: pictogram, the name over a detail, and the
+     figure at the end. The whole row is the button; hairlines between. */
+  .row {
+    @apply grid min-h-[64px] w-full grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-3 text-start;
+  }
+  .row + .row {
+    @apply border-t border-mist;
+  }
+  .row > svg {
+    @apply h-6 w-6 text-sage;
+  }
+  a.row,
+  button.row {
+    @apply transition-colors hover:bg-paper;
+  }
+  .row-title {
+    @apply block truncate text-base font-semibold text-ink;
+  }
+  .row-detail {
+    @apply block truncate text-sm text-sage;
+  }
+  .row-figure {
+    @apply text-end font-serif text-lg font-medium leading-tight text-ink nums;
+  }
+
+  /* The night panel: one per screen, for the figure that matters most. Inside
+     it the page's own colours are remapped, so links, buttons and second
+     text written for the page still read on night. */
+  .hero {
+    @apply relative rounded-hero bg-night p-6 text-nightInk;
+    --c-ink: 238 242 239;
+    --c-sage: 169 189 180;
+    --c-pine: 116 199 163;
+    --c-on-pine: 12 43 36;
+    --c-mist: 46 73 67;
+    --c-paper: 27 56 49;
+    --c-surface: 34 62 56;
+    --c-edge: 127 154 145;
+    --c-brass: 211 162 74;
+    --c-brass-deep: 235 192 106;
+    --c-gain: 116 199 163;
+  }
+
+  /* A big figure: the person's own number, the first thing seen. The
+     currency and the cents are quieter, at 0.55em on the same baseline. */
+  .figure {
+    @apply font-serif text-figure font-semibold nums md:text-figure-lg;
+    font-variation-settings: "opsz" 72;
+    letter-spacing: -0.015em;
+  }
+  .figure-quiet {
+    font-size: 0.55em;
+    letter-spacing: 0;
+  }
+
+  /* Progress: given against due, or the year passing. */
+  .bar {
+    @apply relative block h-2.5 w-full overflow-hidden rounded-[5px] bg-mist;
+  }
+  .bar-fill {
+    @apply block h-full rounded-[5px] bg-pine motion-safe:animate-bar-grow;
+    transform-origin: left center;
+  }
+  [dir="rtl"] .bar-fill {
+    transform-origin: right center;
+  }
+  .hero .bar {
+    background-color: rgb(255 255 255 / 0.14);
+  }
+  .hero .bar-fill {
+    @apply bg-gold;
+  }
+
+  /* The action bar at the foot of a phone screen. */
+  .bottom-bar {
+    @apply sticky bottom-0 z-30 border-t border-mist bg-surface px-5 pt-3 shadow-lift;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 
   .balance-rule {
@@ -134,24 +293,14 @@
   .balance-rule::after {
     content: "";
     @apply absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2
-      rotate-45 border border-brass bg-paper;
+      rotate-45 border border-brass bg-surface;
   }
 
   .ledger-row {
-    @apply flex items-center justify-between gap-4 border-b border-mist/80 py-3;
+    @apply flex items-center justify-between gap-4 border-b border-mist py-3;
   }
   .ledger-row:last-child {
     @apply border-b-0;
-  }
-
-  .bg-grain {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  }
-
-  .bg-pine-wash {
-    background-image:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgb(var(--c-pine) / 0.14), transparent 55%),
-      radial-gradient(ellipse 50% 40% at 100% 100%, rgb(var(--c-brass) / 0.08), transparent 45%);
   }
 }
 
@@ -162,30 +311,6 @@
   }
 }
 
-@layer base {
-  body {
-    -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: none;
-  }
-
-  @media (max-width: 767px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px;
-    }
-  }
-}
-
-@layer components {
-  .field {
-    @apply min-h-[44px];
-  }
-  .btn {
-    @apply min-h-[42px];
-  }
-}
-
 @media print {
   /* Paper is always light, whatever the screen theme. */
   :root {
@@ -193,14 +318,16 @@
     --c-porcelain: 255 255 255;
     --c-paper: 255 255 255;
     --c-surface: 255 255 255;
-    --c-ink: 14 42 34;
-    --c-pine: 18 70 58;
-    --c-sage: 76 106 94;
-    --c-mist: 216 224 218;
-    --c-brass: 169 135 79;
-    --c-brass-deep: 127 98 50;
-    --c-gain: 26 107 72;
-    --c-danger: 159 59 54;
+    --c-ink: 20 32 28;
+    --c-pine: 15 76 62;
+    --c-sage: 78 90 85;
+    --c-mist: 226 221 210;
+    --c-brass: 168 118 31;
+    --c-brass-deep: 124 84 16;
+    --c-gain: 29 107 76;
+    --c-warn: 143 82 0;
+    --c-danger: 168 35 28;
+    --c-edge: 133 141 135;
   }
   body {
     background: white !important;
@@ -214,7 +341,7 @@
     max-width: none !important;
   }
   .document-print header {
-    border-bottom: 1px solid #d8e0da;
+    border-bottom: 1px solid #e2ddd2;
     padding-bottom: 1rem;
     margin-bottom: 1.5rem;
   }
@@ -234,64 +361,63 @@
   }
 }
 
-/* Arabic and Urdu pages. Letter-spacing breaks the joins of Arabic script,
-   and capitals do not exist in it, so the small-caps labels are reset. */
+/* Pages in Arabic, Urdu and Bengali. Each script has its own faces (see
+   LanguageFrame); Latin letters and figures inside them stay in the site's
+   Latin faces, which come first, so every figure is tabular in every
+   language. Letter-spacing breaks the joins of Arabic script and the
+   conjuncts of Bengali, and neither script has capitals, so tracking and
+   small caps are reset. */
 @layer components {
   .script-arabic {
-    font-family: var(--font-naskh), var(--font-source), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-source), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
     line-height: 1.75;
   }
   .script-arabic .font-serif {
-    font-family: var(--font-naskh), var(--font-literata), Georgia, serif;
+    font-family: var(--font-newsreader), var(--font-markazi), Georgia, serif;
   }
-  .script-arabic .eyebrow,
-  .script-arabic [class*="tracking-"] {
+  :is(.script-arabic, .script-bengali) :is(.eyebrow, [class*="tracking-"], h1, h2, h3, .figure),
+  :is(.script-arabic, .script-bengali) .figure-quiet {
     letter-spacing: 0;
     text-transform: none;
   }
-  .script-arabic .eyebrow {
-    font-size: 0.9rem;
-  }
   .script-arabic h1,
   .script-arabic h2 {
-    line-height: 1.35;
+    line-height: 1.4;
   }
-  /* Nastaliq slopes and stacks, so it needs more room between lines. */
-  .script-urdu,
-  .script-urdu .font-serif {
-    font-family: var(--font-nastaliq), var(--font-naskh), var(--font-source), ui-sans-serif, system-ui,
-      sans-serif;
-  }
+  /* Urdu is read in Nastaliq: Gulzar for every Urdu word. It has one weight,
+     and a made-up bold smudges it, so emphasis comes from size and colour.
+     Nastaliq slopes and stacks, so it needs more room between lines. */
   .script-urdu {
-    line-height: 2.1;
+    font-family: var(--font-source), var(--font-gulzar), ui-sans-serif, system-ui, sans-serif;
+    font-synthesis-weight: none;
+    line-height: 1.9;
+  }
+  .script-urdu .font-serif {
+    font-family: var(--font-newsreader), var(--font-gulzar), Georgia, serif;
   }
   .script-urdu h1,
-  .script-urdu h2 {
-    line-height: 1.9;
+  .script-urdu h2,
+  .script-urdu h3 {
+    line-height: 1.6;
   }
   /* Tailwind's text sizes bring line heights made for Latin type, which
      squash Nastaliq; an explicit leading-* class still wins. */
   .script-urdu
-    :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl, .text-3xl):not([class*="leading-"]),
-  .script-urdu :is(.leading-snug, .leading-normal, .leading-relaxed) {
-    line-height: 1.95;
+    :is(.text-xs, .text-sm, .text-base, .text-label, .text-lg, .text-xl, .text-2xl, .text-3xl):not([class*="leading-"]),
+  .script-urdu :is(.leading-snug, .leading-normal, .leading-relaxed, .leading-tight) {
+    line-height: 1.9;
   }
-  .script-urdu .label {
-    font-size: 0.9rem;
+  .script-urdu :is(.text-h2, .text-h1, .text-h1-lg):not([class*="leading-"]) {
+    line-height: 1.6;
   }
   /* Bengali joins letters into conjuncts and hangs vowel signs above and
-     below, so it gets the same reset and a little more line height. Phones
-     carry a Bengali face (Noto Sans Bengali, Kohinoor Bangla, Nirmala UI). */
+     below, so it gets a little more line height. */
   .script-bengali {
+    font-family: var(--font-source), var(--font-noto-bengali), ui-sans-serif, system-ui, sans-serif;
     line-height: 1.75;
   }
-  .script-bengali .label,
-  .script-bengali [class*="tracking-"] {
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .script-bengali .label {
-    font-size: 0.85rem;
+  .script-bengali .font-serif {
+    font-family: var(--font-newsreader), var(--font-tiro-bangla), Georgia, serif;
   }
   /* A part of an Arabic or Urdu account page still in English keeps Latin
      type and spacing. */
@@ -300,11 +426,11 @@
     line-height: 1.5;
   }
   :is(.script-arabic, .script-urdu) .in-english .font-serif {
-    font-family: var(--font-literata), Georgia, serif;
+    font-family: var(--font-newsreader), Georgia, serif;
   }
   .script-urdu
     .in-english
-    :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl, .text-3xl, .leading-snug, .leading-normal, .leading-relaxed) {
+    :is(.text-xs, .text-sm, .text-base, .text-label, .text-lg, .text-xl, .text-2xl, .text-3xl, .leading-snug, .leading-normal, .leading-relaxed) {
     line-height: 1.5;
   }
 }

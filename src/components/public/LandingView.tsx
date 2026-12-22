@@ -91,8 +91,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-porcelain bg-pine-wash">
-      <div className="pointer-events-none absolute inset-0 bg-grain opacity-80" aria-hidden />
+    <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader locale={locale} />
 
       {/* One question and one button. Everything else is in the Menu. */}
@@ -191,7 +190,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
               />
             </div>
             {/* Other answers, as pictures to tap, below the one way in. */}
-            <h2 className="mt-10 text-sm font-semibold uppercase tracking-wide text-sage">{m.start.other}</h2>
+            <h2 className="eyebrow mt-10">{m.start.other}</h2>
             <nav aria-label={m.chooseTitle} className="animate-fade-up mt-3 max-w-xl" style={{ animationDelay: "140ms" }}>
               <ul className={"grid gap-2 " + (neighbours ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
                 {(

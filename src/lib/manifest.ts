@@ -30,7 +30,7 @@ export function appManifest(locale: Locale): MetadataRoute.Manifest {
     start_url: to("/"),
     scope: "/",
     display: "standalone",
-    background_color: "#F3F5F1",
+    background_color: "#F6F3EC",
     theme_color: "#0E2A22",
     categories: ["finance", "lifestyle", "education"],
     icons: [

@@ -58,7 +58,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
       <main className="mx-auto max-w-2xl px-5 pb-10 pt-4 md:px-10">
         {/* The first question is the page: a title, then straight to it. */}
         {/* Small, so each question, not the page title, is what is seen first. */}
-        <h1 className="text-sm font-semibold uppercase tracking-wide text-sage">{m.title}</h1>
+        <h1 className="eyebrow">{m.title}</h1>
         <div className="mt-3">
           <GetReady m={m.ready}>
           <GuidedZakat
