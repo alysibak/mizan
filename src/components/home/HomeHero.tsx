@@ -98,7 +98,7 @@ export default function HomeHero({
     <div className="hero">
       <h1>
         <span className="block text-label font-semibold text-nightSage">{label}</span>
-        <span className="mt-0.5 block text-gold">
+        <span className="mt-2 block text-gold">
           {counted ? (
             <BigFigure amount={zakatDue} currency={currency} locale={intl} />
           ) : (

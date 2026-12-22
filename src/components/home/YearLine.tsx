@@ -37,7 +37,7 @@ export default function YearLine({
   const night = tone === "night";
   // Today's dot stops short of the diamond rather than sit on it; once the
   // day has come, the full line and the words say so, and the dot goes.
-  const dot = hawl.isComplete ? null : `min(calc(${pct}% - 5px), calc(100% - 22px))`;
+  const dot = hawl.isComplete ? null : `min(calc(${pct}% - 5px), calc(100% - 34px))`;
 
   return (
     <div>
