@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Literata, Source_Sans_3 } from "next/font/google";
+import { Newsreader, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import PwaSetup from "@/components/PwaSetup";
 import Analytics from "@/components/Analytics";
@@ -7,9 +7,14 @@ import CrashReporter from "@/components/CrashReporter";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
 import { RETURNING_SCRIPT } from "@/lib/guide-state";
 
-const literata = Literata({
+// The two Latin faces, preloaded: Newsreader for headings and every figure
+// (its figures are lining and tabular, with a real tnum feature, and its
+// optical size runs to 72 for the big ones), Source Sans 3 for text and
+// controls. Each script's own faces load with its pages (LanguageFrame).
+const newsreader = Newsreader({
   subsets: ["latin"],
-  variable: "--font-literata",
+  axes: ["opsz"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -69,8 +74,8 @@ const TEXT_SIZE_SCRIPT = `try{if(localStorage.getItem("mizan-text-size")==="larg
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F5F1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1A16" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F3EC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1512" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -89,7 +94,7 @@ export default function RootLayout({
     // on <html> can differ from the server's.
     <html
       lang="en"
-      className={`${literata.variable} ${sourceSans.variable}`}
+      className={`${newsreader.variable} ${sourceSans.variable}`}
       suppressHydrationWarning
     >
       <head>

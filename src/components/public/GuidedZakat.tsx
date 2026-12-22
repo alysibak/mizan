@@ -1515,7 +1515,7 @@ function Result({
         <h2 id="guide-step" ref={headingRef} tabIndex={-1} className="mt-5 outline-none">
           {result.isDue ? (
             <>
-              <span className="block text-sm font-semibold uppercase tracking-wide text-sage">{m.result.yours}</span>{" "}
+              <span className="eyebrow">{m.result.yours}</span>{" "}
               <span
                 className={
                   "animate-fade-up mt-1 block font-serif leading-none text-pine nums [overflow-wrap:anywhere] " +

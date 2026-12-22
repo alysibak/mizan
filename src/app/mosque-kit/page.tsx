@@ -177,8 +177,7 @@ function Part({
 export default function MosqueKitPage() {
   const host = new URL(siteUrl()).host;
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-porcelain bg-pine-wash">
-      <div className="pointer-events-none absolute inset-0 bg-grain opacity-80 print:hidden" aria-hidden />
+    <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader />
       <main className="relative z-10 mx-auto max-w-3xl px-5 pb-20 pt-8 md:px-10 print:max-w-none print:p-0">
         <header className="print:hidden">

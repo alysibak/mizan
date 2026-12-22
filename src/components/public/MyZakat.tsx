@@ -692,7 +692,7 @@ export default function MyZakatHub({
   // The answer at the top, as large as the answer screen's.
   const top = figures ? (
     <section id="this-year" className="card scroll-mt-24 p-5 text-center sm:p-6" aria-labelledby="this-year-title">
-      <h2 id="this-year-title" className="text-sm font-semibold uppercase tracking-wide text-sage">
+      <h2 id="this-year-title" className="eyebrow">
         {w.top.title}
       </h2>
       <p
@@ -756,7 +756,7 @@ export default function MyZakatHub({
     </section>
   ) : signedIn && !started ? (
     <section id="this-year" className="card scroll-mt-24 p-5 text-center sm:p-6" aria-labelledby="this-year-title">
-      <h2 id="this-year-title" className="text-sm font-semibold uppercase tracking-wide text-sage">
+      <h2 id="this-year-title" className="eyebrow">
         {w.top.title}
       </h2>
       <p className="mt-2 text-base leading-relaxed text-ink">{w.top.inAccount}</p>
