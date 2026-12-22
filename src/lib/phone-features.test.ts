@@ -82,6 +82,23 @@ describe("the phone registry", () => {
     expect(phoneDues(reader({ "mizan-farm-v1": JSON.stringify(farm) }), ctx).farmDue).toBe(false);
   });
 
+  it("reads interest, fidya and missed years with the mark they were typed with", () => {
+    // "500.000" typed on the Indonesian page is half a million, wherever it is read.
+    const indonesian = {
+      "mizan-interest-v1": JSON.stringify({ balance: "20.000.000", interest: "500.000", given: false, decimal: "," }),
+      "mizan-fasts-v1": JSON.stringify({ fidyaDays: "3", perDay: "25.000", decimal: "," }),
+      "mizan-missed-v1": JSON.stringify({ years: "1", same: "40.000.000", given: "250.000", decimal: "," }),
+    };
+    expect(phoneDues(reader(indonesian), ctx)).toMatchObject({
+      interestToGive: 500_000,
+      fastsToGive: 75_000,
+      missedLeft: 750_000,
+    });
+    // Kept before its mark was, a figure was typed with ".".
+    const early = { "mizan-interest-v1": JSON.stringify({ balance: "1000", interest: "20.125", given: false }) };
+    expect(phoneDues(reader(early), ctx).interestToGive).toBe(20.125);
+  });
+
   it("says the lines in the page's language", () => {
     const fr = messagesFor("fr").my.lines;
     const store = { "mizan-fasts-v1": JSON.stringify({ owed: "10", madeUp: 3, fidyaDays: "", perDay: "", kaffarah: "" }) };

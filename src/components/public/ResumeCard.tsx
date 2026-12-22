@@ -5,9 +5,9 @@ import Link from "next/link";
 import { IconQuestion, IconYear } from "@/components/icons";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { useVisitorCurrency } from "@/components/public/VisitorCurrency";
-import { decimalMarkFor, parseAmount } from "@/lib/calculator";
+import { decimalMarkFor } from "@/lib/calculator";
 import { useHydrated, useStoredValue, useStoredValues } from "@/lib/client-store";
-import { MISSED_KEY, missedZakat, parseTally, tallyAmounts } from "@/lib/missed";
+import { MISSED_KEY, parseTally, tallyLeft } from "@/lib/missed";
 import { formatMoney } from "@/lib/money";
 import { PHONE_KEYS, phoneLines, type PhoneWords } from "@/lib/phone-features";
 import { LOCALE_INFO, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
@@ -51,27 +51,24 @@ export default function ResumeCard({ locale, labels }: { locale: Locale; labels:
 
   const intl = LOCALE_INFO[locale].intl;
   const rows: Row[] = [];
-  const left = (due: number, given: number, money: (n: number) => string) =>
-    due - given > 0.005 ? fmt(labels.stillToGive, { amount: money(due - given) }) : labels.allGiven;
+  const money = (n: number) => formatMoney(n, currency, intl);
+  const decimal = decimalMarkFor(intl);
 
   // Years being caught up on.
-  const tally = parseTally(missedRaw);
-  const decimal = decimalMarkFor(intl);
-  const missed = missedZakat(tallyAmounts(tally, decimal), tally.months);
-  if (missed.valid) {
-    const money = (n: number) => formatMoney(n, currency, intl);
+  const missed = tallyLeft(parseTally(missedRaw, decimal));
+  if (missed) {
     rows.push({
       key: "missed",
       Icon: IconYear,
       title: labels.missed,
-      status: left(missed.total, parseAmount(tally.given, decimal), money),
+      status: missed.left > 0.005 ? fmt(labels.stillToGive, { amount: money(missed.left) }) : labels.allGiven,
       href: localePath(locale, "/missed-years"),
     });
   }
 
   // The other tools that remember something, from the one registry, in My
   // zakat's words; a tool whose page is in English only says so.
-  const ctx = { today: new Date(), money: (n: number) => formatMoney(n, currency, intl), decimal, intl };
+  const ctx = { today: new Date(), money, decimal, intl };
   for (const line of phoneLines(phone, ctx, labels.lines)) {
     if (line.key === "missed") continue; // already above, in the page's words
     const translated = locale === "en" || isLocalizedPath(line.href);

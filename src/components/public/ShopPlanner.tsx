@@ -92,7 +92,7 @@ function Tile({ label, Icon, counted }: { label: string; Icon: typeof IconBox; c
 export default function ShopPlanner({ locale, words: w }: { locale: Locale; words: ShopWords }) {
   const intl = LOCALE_INFO[locale].intl;
   const [visitorCurrency, setVisitorCurrency] = useVisitorCurrency();
-  const { draft, outcome, started, ratesMissing, update } = useMyDraft(visitorCurrency);
+  const { draft, outcome, started, ratesMissing, update } = useMyDraft(visitorCurrency, intl);
   const currency = draft.currency;
   const prices = useMetalPrices(currency);
   const money = (n: number) => formatMoney(n, currency, intl);
@@ -173,7 +173,7 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
                   value={value(key)}
                   onChange={(v) => set(key, v)}
                   intl={intl}
-                  decimal={draft.decimal ?? "."}
+                  decimal={draft.decimal}
                 />
                 {w.fields[key].hint ? (
                   <p className="mt-1 text-xs leading-relaxed text-sage">{w.fields[key].hint}</p>

@@ -232,15 +232,22 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   `ShopView`; the planner's words in `shopPage.planner`). What else was
   counted is named with the calculator's words, as on My zakat, and nisab
   shows the tola where it is reckoned by the tola.
+- "500.000" is five hundred thousand to one reader and five hundred to
+  another. Every amount typed on the public pages is read with `readerMark`
+  (`src/lib/calculator.ts`): a comma for decimals where the page's language or
+  the browser's writes one, so an Indonesian page reads right on a phone set
+  to English. What the browser keeps says which mark it was typed with
+  (`decimal`), and a page read another way writes it again (`draftInMark`,
+  `withDecimalMark`) before anyone types beside it. Prices and rates Mizan
+  looks up go in through `typedNumber`, never as they came. A new tool that
+  keeps an amount keeps its mark too; `e2e/amounts.spec.ts` covers them.
 - Zakat for the family (`/family`) is in all eight languages
   (`messages.familyPage`, `FamilyView`; the planner's words in
   `familyPage.planner`). People are named inside sentences with
   `planner.say`, and a sentence that starts with a name gets its capital
   letter from the page's language. Where naming someone would mean changing
   the name itself (Urdu case endings), the sentence says "they" instead;
-  `MAY_LEAVE_OUT` in `messages.test.ts` allows that one blank. Figures are
-  read with the decimal mark of the language they were typed in (`decimal`
-  in what the browser keeps; before translations, always ".").
+  `MAY_LEAVE_OUT` in `messages.test.ts` allows that one blank.
 - The quiz (`/quiz`) is in all eight languages (`messages.quizPage`,
   `QuizView`). Its ten questions and answers are the ones on `applies` and
   `who` in the same language. The words above each picture carry their own
@@ -251,9 +258,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   `FarmView`; the planner's words in `farmPage.planner`). The animals to give
   are counted with `counted` (`planner.given`), so Arabic has its two, few
   and many, and two kinds are joined with the language's own "and"
-  (`Intl.ListFormat`). Its figures keep the decimal mark they were typed
-  with, as the family page's do (`decimal` in `src/lib/farm.ts`), and so does
-  the phone's reminder. The evidence under each part stays in English and
+  (`Intl.ListFormat`). The evidence under each part stays in English and
   says so.
 - "Ask a question" (`AskView`) searches, in every language, the questions
   on the tool pages that are translated (where to give, Ramadan, missed

@@ -6,7 +6,7 @@ import CalendarButton from "@/components/CalendarButton";
 import Bold from "@/components/public/Bold";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
-import { parseAmount } from "@/lib/calculator";
+import { parseAmount, readerMark, typedNumber } from "@/lib/calculator";
 import { useStoredState, useStoredValue } from "@/lib/client-store";
 import {
   FASTS_KEY,
@@ -14,6 +14,7 @@ import {
   KAFFARAH_PEOPLE,
   OATH_FAST_DAYS,
   OATH_PEOPLE,
+  costPerDay,
   count,
   fastsOwed,
   parseFasts,
@@ -92,8 +93,11 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
   const fitr = parseFitr(useStoredValue(FITR_KEY));
   const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null);
   const money = (n: number) => formatMoney(n, currency, intl);
-  const perDay = parseAmount(kept.perDay, ".");
-  const owed = fastsOwed(kept, perDay);
+  const owed = fastsOwed(kept, costPerDay(kept));
+  // The one amount typed here is kept with the decimal mark this reader types.
+  const pageMark = readerMark(intl);
+  // The Zakat al-Fitr page keeps its amount as a plain number.
+  const fitrEach = parseAmount(fitr.perPerson, ".");
   const total = count(kept.owed);
   const set = (patch: Partial<typeof kept>) => save({ ...kept, ...patch });
   const chosen = reason ? words.reasons[reason] : null;
@@ -231,14 +235,18 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
               label={w.perDay}
               currency={currency}
               value={kept.perDay}
-              onChange={(v) => set({ perDay: v })}
+              onChange={(v) => set({ perDay: v, decimal: pageMark })}
               intl={intl}
-              decimal="."
+              decimal={kept.decimal ?? "."}
             />
           </div>
-          {!kept.perDay && fitr.perPerson ? (
-            <button type="button" className="text-sm font-medium text-pine hover:underline" onClick={() => set({ perDay: fitr.perPerson })}>
-              {fmt(w.useFitr, { amount: money(parseAmount(fitr.perPerson, ".")) })}
+          {!kept.perDay && fitrEach > 0 ? (
+            <button
+              type="button"
+              className="text-sm font-medium text-pine hover:underline"
+              onClick={() => set({ perDay: typedNumber(fitrEach, pageMark), decimal: pageMark })}
+            >
+              {fmt(w.useFitr, { amount: money(fitrEach) })}
             </button>
           ) : null}
 

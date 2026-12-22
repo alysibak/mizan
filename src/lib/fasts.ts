@@ -5,6 +5,7 @@
  * phone like every other tool; My zakat counts what is left. Pure, so it is
  * tested.
  */
+import { keptMark, parseAmount, type DecimalMark } from "./calculator";
 import { toCents } from "./money";
 
 export const FASTS_KEY = "mizan-fasts-v1";
@@ -28,6 +29,8 @@ export interface FastsState {
   fidyaDays: string;
   /** What feeding one person for a day costs where the visitor lives. */
   perDay: string;
+  /** The decimal mark `perDay` was typed with; null from before it was kept, always ".". */
+  decimal: DecimalMark | null;
   fidyaGiven: boolean;
   /** Ramadan fasts broken on purpose. */
   kaffarah: string;
@@ -42,6 +45,7 @@ export const EMPTY_FASTS: FastsState = {
   madeUp: 0,
   fidyaDays: "",
   perDay: "",
+  decimal: null,
   fidyaGiven: false,
   kaffarah: "",
   kaffarahDone: false,
@@ -60,6 +64,7 @@ export function parseFasts(raw: string | null): FastsState {
       madeUp: made,
       fidyaDays: text(v.fidyaDays),
       perDay: text(v.perDay),
+      decimal: keptMark(v.decimal),
       fidyaGiven: v.fidyaGiven === true,
       kaffarah: text(v.kaffarah),
       kaffarahDone: v.kaffarahDone === true,
@@ -75,6 +80,11 @@ export function parseFasts(raw: string | null): FastsState {
 export function count(raw: string): number {
   const n = Number(raw.trim());
   return Number.isInteger(n) && n > 0 ? Math.min(MAX, n) : 0;
+}
+
+/** What feeding one person for a day costs, as a number. */
+export function costPerDay(s: Pick<FastsState, "perDay" | "decimal">): number {
+  return parseAmount(s.perDay, s.decimal ?? ".");
 }
 
 export interface FastsOwed {

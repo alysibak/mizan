@@ -8,7 +8,14 @@ import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import { withParts } from "@/i18n/app/formats";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { IconOpenHand, IconOwed } from "@/components/icons";
-import { CALC_STORAGE_KEY, emptyDraft, parseAmount, parseDraft, typedNumber } from "@/lib/calculator";
+import {
+  CALC_STORAGE_KEY,
+  emptyDraft,
+  parseAmount,
+  parseDraft,
+  readerMark,
+  typedNumber,
+} from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { hawlCalendar } from "@/lib/ics";
 import { formatMoney } from "@/lib/money";
@@ -278,6 +285,8 @@ function AddForm({
   const [due, setDue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { w, intl } = say;
+  // Typed the reader's way; kept as a plain number.
+  const mark = readerMark(intl);
 
   // Straight to the amount: the one thing that must be typed.
   useEffect(() => {
@@ -289,14 +298,15 @@ function AddForm({
       className="card space-y-4 p-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!(parseAmount(amount, ".") > 0)) {
+        const typed = parseAmount(amount, mark);
+        if (!(typed > 0)) {
           setError(w.mustType);
           return;
         }
-        onSave({ id: `d${Date.now().toString(36)}`, who, amount: String(parseAmount(amount, ".")), due });
+        onSave({ id: `d${Date.now().toString(36)}`, who, amount: typedNumber(typed, "."), due });
       }}
     >
-      <MoneyInput id="debt-amount" label={w.howMuch} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal="." />
+      <MoneyInput id="debt-amount" label={w.howMuch} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={mark} />
       <div>
         <label className="label mb-1.5" htmlFor="debt-who">
           {kind === "lent" ? w.whoOwesYou : w.whoDoYouOwe}
@@ -360,6 +370,7 @@ function NoteCard({
   const [part, setPart] = useState("");
   const [forgiving, setForgiving] = useState(false);
   const { w, intl, money, day } = say;
+  const mark = readerMark(intl);
   const state = dueState(note, today);
   const left = leftOn(note);
   const whole = parseAmount(note.amount, ".");
@@ -389,7 +400,7 @@ function NoteCard({
           className="mt-3 flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            const amount = parseAmount(part, ".");
+            const amount = parseAmount(part, mark);
             if (amount > 0) update(note.id, (n) => payPart(n, amount));
             setPaying(false);
             setPart("");
@@ -403,7 +414,7 @@ function NoteCard({
               value={part}
               onChange={setPart}
               intl={intl}
-              decimal="."
+              decimal={mark}
             />
           </div>
           <button type="submit" className="btn-primary">

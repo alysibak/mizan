@@ -7,7 +7,7 @@ import { BalanceScale } from "@/components/public/Visuals";
 import { MoneyInput, purityOptionsFor } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { decimalMarkFor, parseAmount, withDecimalMark, type DecimalMark } from "@/lib/calculator";
+import { keptMark, parseAmount, readerMark, withDecimalMark, type DecimalMark } from "@/lib/calculator";
 import { FAMILY_KEY } from "@/lib/phone-features";
 import { setStoredValue, useStoredValue } from "@/lib/client-store";
 import { useMetalPrices } from "@/components/public/useMetalPrices";
@@ -84,7 +84,7 @@ function parseFamily(raw: string | null): Family {
       members: members.length ? members : START.members,
       standard: v.standard === "gold" ? "gold" : "silver",
       unit: v.unit === "g" || v.unit === "tola" ? v.unit : null,
-      decimal: v.decimal === "," || v.decimal === "." ? v.decimal : null,
+      decimal: keptMark(v.decimal),
     };
   } catch {
     return START;
@@ -108,9 +108,9 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
   const unit = family.unit ?? (usesTola(currency) ? "tola" : "g");
   const money = (n: number) => formatMoney(n, currency, intl);
   // Figures are read with the decimal mark they were typed with (before
-  // other languages, always "."); new typing uses this page's, and what was
-  // typed before is written again in it.
-  const pageMark = decimalMarkFor(intl);
+  // other languages, always "."); new typing uses this reader's, and what
+  // was typed before is written again in it.
+  const pageMark = readerMark(intl);
   const mark = family.decimal ?? ".";
   const amount = (s: string) => parseAmount(s, mark);
   const karats = purityOptionsFor("gold", { karat: w.karatOption });
@@ -128,7 +128,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
 
   // The visitor's own figures, if they worked them out in the calculator or
   // guide: their card uses those rather than asking again.
-  const mine = useMyDraft(currency);
+  const mine = useMyDraft(currency, intl);
   const fromMine = mine.started && !mine.outcome.needsPrices && mine.draft.currency === currency;
   const result = familyOf(
     family.members.map((m) =>

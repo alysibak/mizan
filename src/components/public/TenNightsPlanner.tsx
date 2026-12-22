@@ -5,7 +5,7 @@ import CalendarButton from "@/components/CalendarButton";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { Choice, MoneyInput } from "@/components/ZakatCalculator";
 import { useHydrated } from "@/lib/client-store";
-import { decimalMarkFor, parseAmount } from "@/lib/calculator";
+import { parseAmount, readerMark } from "@/lib/calculator";
 import { ramadanStatus } from "@/lib/hijri";
 import { eveningsCalendar } from "@/lib/ics";
 import type { GoogleEvent } from "@/lib/google-calendar";
@@ -33,7 +33,8 @@ export default function TenNightsPlanner({
   const [amount, setAmount] = useState("");
   const [oddWeight, setOddWeight] = useState(2);
   const intl = LOCALE_INFO[locale].intl;
-  const total = parseAmount(amount, decimalMarkFor(intl));
+  const mark = readerMark(intl);
+  const total = parseAmount(amount, mark);
   const money = (n: number) => formatMoney(n, currency, intl);
 
   // Dates depend on today, so they are only drawn in the browser.
@@ -106,6 +107,7 @@ export default function TenNightsPlanner({
           value={amount}
           onChange={setAmount}
           intl={intl}
+          decimal={mark}
         />
       </div>
       <fieldset>

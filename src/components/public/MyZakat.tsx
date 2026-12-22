@@ -415,7 +415,7 @@ export default function MyZakatHub({
 }) {
   const hydrated = useHydrated();
   const [visitorCurrency] = useVisitorCurrency();
-  const mine = useMyDraft(visitorCurrency);
+  const mine = useMyDraft(visitorCurrency, LOCALE_INFO[locale].intl);
   const [my, save] = useStoredState(MY_KEY, parseMy);
   // Every other tool that remembers something, from the one registry.
   const phone = useStoredValues(PHONE_KEYS);
@@ -477,8 +477,7 @@ export default function MyZakatHub({
   const left = Math.max(0, due - given);
   const lastYear = comparedToLastYear(my.history, due, currency);
 
-  const decimal = decimalMarkFor(intl);
-  const phoneCtx = { today, money: visitorMoney, decimal, intl };
+  const phoneCtx = { today, money: visitorMoney, decimal: decimalMarkFor(intl), intl };
   const kept = phoneLines(phone, phoneCtx, w.lines);
   // Whether this phone keeps anything yet: until it does, there is nothing to
   // save, move or print.
@@ -532,7 +531,7 @@ export default function MyZakatHub({
 
   function addGiven(e: React.FormEvent) {
     e.preventDefault();
-    const n = parseAmount(amount, draft.decimal ?? decimal);
+    const n = parseAmount(amount, draft.decimal);
     if (!(n > 0)) return;
     save(addPayment(my, { day: when || isoToday(), amount: n, to: to.trim() }));
     update({ given: draftAmount(given + n, draft.decimal) });
@@ -831,7 +830,7 @@ export default function MyZakatHub({
             </div>
             {noting ? (
               <form className="grid gap-3 border border-mist bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:hidden" onSubmit={addGiven}>
-                <MoneyInput id="my-amount" label={w.give.amount} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={draft.decimal ?? decimal} />
+                <MoneyInput id="my-amount" label={w.give.amount} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={draft.decimal} />
                 <div>
                   <label className="label mb-1.5" htmlFor="my-to">
                     {w.give.to}

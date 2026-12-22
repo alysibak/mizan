@@ -238,6 +238,21 @@ export function decimalMarkFor(locale: string | null | undefined): DecimalMark {
 }
 
 /**
+ * The decimal mark this reader types: a comma where the page's language or
+ * the browser's writes one. An Indonesian page is typed in the Indonesian
+ * way on a phone set to English, and so is an English page on a German one.
+ */
+export function readerMark(intl: string): DecimalMark {
+  const browser = typeof navigator === "undefined" ? null : navigator.language;
+  return decimalMarkFor(intl) === "," ? "," : decimalMarkFor(browser);
+}
+
+/** The decimal mark kept beside figures in the browser, or null where none was kept. */
+export function keptMark(raw: unknown): DecimalMark | null {
+  return raw === "," || raw === "." ? raw : null;
+}
+
+/**
  * Western digits for Arabic-Indic (٠–٩) and Persian/Urdu (۰–۹) ones, and the
  * Arabic decimal and thousands marks for "." and ",".
  */
@@ -369,6 +384,39 @@ export function withPrices(
     goldPrice: typedNumber(prices.gold, draft.decimal),
     silverPrice: typedNumber(prices.silver, draft.decimal),
     pricesAsOf: prices.asOf,
+  };
+}
+
+/**
+ * The draft with every figure written again for a reader who types another
+ * decimal mark, so that what they type next is read beside it as they mean
+ * it. (Shares and fineness read the same with either mark.)
+ */
+export function draftInMark(draft: CalcDraft, to: DecimalMark): CalcDraft {
+  const from = draft.decimal ?? ".";
+  if (from === to) return draft.decimal ? draft : { ...draft, decimal: to };
+  const again = (s: string) => withDecimalMark(s, from, to);
+  const each = <K extends string>(figures: Partial<Record<K, string>>) =>
+    Object.fromEntries(
+      Object.entries<string | undefined>(figures).map(([k, v]) => [k, again(v ?? "")]),
+    ) as Partial<Record<K, string>>;
+  const accounts = Object.entries(draft.accounts ?? {}).map(([key, a]) => [
+    key,
+    { ...a, balance: again(a.balance ?? ""), contributions: again(a.contributions ?? "") },
+  ]);
+  return {
+    ...draft,
+    decimal: to,
+    goldPrice: again(draft.goldPrice),
+    silverPrice: again(draft.silverPrice),
+    amounts: each(draft.amounts),
+    grams: each(draft.grams),
+    debts: again(draft.debts),
+    given: again(draft.given),
+    ...(draft.accounts ? { accounts: Object.fromEntries(accounts) as CalcDraft["accounts"] } : {}),
+    ...(draft.foreign
+      ? { foreign: draft.foreign.map((f) => ({ ...f, amount: again(f.amount), rate: again(f.rate) })) }
+      : {}),
   };
 }
 
@@ -631,7 +679,7 @@ export function parseDraft(raw: string | null | undefined): CalcDraft | null {
   const byWeight: Partial<Record<WeighableKey, boolean>> = {};
   const rawWeight = (data.byWeight ?? {}) as Record<string, unknown>;
   for (const k of WEIGHABLE_KEYS) if (rawWeight[k] === true) byWeight[k] = true;
-  const decimal = data.decimal === "," || data.decimal === "." ? data.decimal : null;
+  const decimal = keptMark(data.decimal);
   const pricesAsOf = str(data.pricesAsOf, 40) || null;
   // Looked-up prices used to be kept with a point whatever the draft's own
   // mark; a typed price has no date, and is left as it was typed.

@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CALC_FIELDS,
   computeDraft,
   currencyForLocale,
   decimalMarkFor,
+  draftInMark,
   draftIsEmpty,
   draftToLedger,
   emptyDraft,
@@ -13,6 +14,7 @@ import {
   parsePercent,
   parsePurity,
   ratesNeeded,
+  readerMark,
   weightUnitOf,
   typedNumber,
   withDecimalMark,
@@ -418,6 +420,68 @@ describe("withDecimalMark", () => {
     expect(withDecimalMark("", ".", ",")).toBe("");
     expect(withDecimalMark("abc", ".", ",")).toBe("abc");
     expect(withDecimalMark("0", ".", ",")).toBe("0");
+  });
+});
+
+describe("readerMark", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is a comma where the page's language or the browser's writes one", () => {
+    const mark = (page: string, browser: string) => {
+      vi.stubGlobal("navigator", { language: browser });
+      return readerMark(page);
+    };
+    expect(mark("id-ID", "en-US")).toBe(",");
+    expect(mark("en-CA", "de-DE")).toBe(",");
+    expect(mark("tr-TR", "tr-TR")).toBe(",");
+    expect(mark("en-CA", "en-GB")).toBe(".");
+    expect(mark("ar-u-nu-latn", "en-US")).toBe(".");
+    // While the server draws the page there is no browser to ask.
+    vi.stubGlobal("navigator", undefined);
+    expect(readerMark("fr-FR")).toBe(",");
+    expect(readerMark("en-CA")).toBe(".");
+  });
+});
+
+describe("draftInMark", () => {
+  const typedInEnglish: CalcDraft = {
+    ...draft({
+      goldPrice: "119.5",
+      silverPrice: "1.526",
+      amounts: { bank: "20,000", cash: "1,500", gold: "" },
+      byWeight: { gold: true },
+      grams: { gold: "12.125" },
+      purity: { gold: "0.916" },
+      portions: { longterm: "25.5" },
+      debts: "2,250",
+      given: "99.5",
+      accounts: { tfsa: { balance: "8,000", cost: "10.5", cash: "2.5", contributions: "1,250" } },
+    }),
+    foreign: [{ currency: "USD", amount: "1,000", rate: "1.352" }],
+  };
+
+  it("keeps every figure what it was for a reader who types the other mark", () => {
+    const turkish = draftInMark(typedInEnglish, ",");
+    expect(turkish).toMatchObject({
+      decimal: ",",
+      goldPrice: "119,5",
+      silverPrice: "1,526",
+      amounts: { bank: "20000", cash: "1500", gold: "" },
+      grams: { gold: "12,125" },
+      debts: "2250",
+      given: "99,5",
+      accounts: { tfsa: { balance: "8000", cost: "10.5", cash: "2.5", contributions: "1250" } },
+      foreign: [{ currency: "USD", amount: "1000", rate: "1,352" }],
+    });
+    expect(computeDraft(turkish)).toEqual(computeDraft(typedInEnglish));
+    // And back again.
+    expect(computeDraft(draftInMark(turkish, "."))).toEqual(computeDraft(typedInEnglish));
+  });
+
+  it("changes nothing for the same mark, but notes it where none was kept", () => {
+    expect(draftInMark(typedInEnglish, ".")).toBe(typedInEnglish);
+    const early = { ...typedInEnglish, decimal: null };
+    expect(draftInMark(early, ".")).toEqual(typedInEnglish);
   });
 });
 

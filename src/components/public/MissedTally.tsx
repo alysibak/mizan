@@ -3,7 +3,7 @@
 import { setStoredValue, useStoredValue } from "@/lib/client-store";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { Choice, GivenTracker, MoneyInput } from "@/components/ZakatCalculator";
-import { decimalMarkFor } from "@/lib/calculator";
+import { decimalMarkFor, readerMark, withDecimalMark } from "@/lib/calculator";
 import {
   MAX_MISSED_YEARS,
   MISSED_KEY as KEY,
@@ -47,13 +47,23 @@ export default function MissedTally({
   locale: Locale;
 }) {
   const intl = LOCALE_INFO[locale].intl;
-  const decimal = decimalMarkFor(intl);
   const [currency, setCurrency] = useVisitorCurrency();
-  const tally = parseTally(useStoredValue(KEY));
+  // Shown and typed with this reader's decimal mark, whichever one the
+  // amounts were kept with.
+  const decimal = readerMark(intl);
+  const kept = parseTally(useStoredValue(KEY), decimalMarkFor(intl));
+  const again = (s: string) => withDecimalMark(s, kept.decimal, decimal);
+  const tally: Tally = {
+    ...kept,
+    same: again(kept.same),
+    each: kept.each.map(again),
+    given: again(kept.given),
+    decimal,
+  };
   const { years, same, different, each, months, given } = tally;
   const update = (patch: Partial<Tally>) => setStoredValue(KEY, JSON.stringify({ ...tally, ...patch }));
 
-  const amounts = tallyAmounts(tally, decimal);
+  const amounts = tallyAmounts(tally);
   const countOk = amounts.length > 0;
   const result = missedZakat(amounts, months);
   const money = (n: number) => formatMoney(n, currency, intl);
@@ -102,6 +112,7 @@ export default function MissedTally({
                       label={yearsAgo(i + 1, intl)}
                       currency={currency}
                       value={each[i] ?? ""}
+                      decimal={decimal}
                       onChange={(v) =>
                         update({
                           each: Array.from({ length: MAX_MISSED_YEARS }, (_, j) => (j === i ? v : (each[j] ?? ""))),
@@ -128,6 +139,7 @@ export default function MissedTally({
               label={fmt(m.sameLabel, { currency })}
               currency={currency}
               intl={intl}
+              decimal={decimal}
               value={same}
               onChange={(v) => update({ same: v })}
             />

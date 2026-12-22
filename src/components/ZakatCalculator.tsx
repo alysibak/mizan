@@ -21,10 +21,12 @@ import {
   computeDraft,
   currencyForLocale,
   decimalMarkFor,
+  draftInMark,
   emptyDraft,
   inCurrency,
   parseAmount,
   parseDraft,
+  readerMark,
   type CalcDraft,
   type CalcField,
   type CalcFieldKey,
@@ -168,7 +170,7 @@ function LiveCalculator({
   return (
     <Calculator
       key={`client-${applied ?? ""}`}
-      initial={storedOrFresh(applied)}
+      initial={storedOrFresh(applied, LOCALE_INFO[locale].intl)}
       live
       m={m}
       locale={locale}
@@ -179,18 +181,19 @@ function LiveCalculator({
   );
 }
 
-export function storedOrFresh(wanted: string | null): CalcDraft {
+/** The figures kept in this browser, written the way this page's reader types, or a fresh draft. */
+export function storedOrFresh(wanted: string | null, intl: string): CalcDraft {
   const locale = typeof navigator === "undefined" ? null : navigator.language;
   const stored = parseDraft(readStoredValue(CALC_STORAGE_KEY));
   if (stored) {
-    // A draft is read with the decimal mark of the browser it was typed in.
-    const draft = stored.decimal ? stored : { ...stored, decimal: decimalMarkFor(locale) };
+    // Early drafts kept no mark: they were typed with the browser's.
+    const draft = draftInMark({ ...stored, decimal: stored.decimal ?? decimalMarkFor(locale) }, readerMark(intl));
     return wanted ? inCurrency(draft, wanted) : draft;
   }
   // A currency picked on another page (the beginner's check, a tool) carries over.
   const picked = readStoredValue(VISITOR_CURRENCY_KEY);
   const known = picked && /^[A-Z]{3}$/.test(picked) ? picked : null;
-  return emptyDraft(wanted ?? known ?? currencyForLocale(locale), decimalMarkFor(locale));
+  return emptyDraft(wanted ?? known ?? currencyForLocale(locale), readerMark(intl));
 }
 
 type PriceState =

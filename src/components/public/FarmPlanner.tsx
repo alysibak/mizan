@@ -7,7 +7,7 @@ import Bold from "@/components/public/Bold";
 import { AmountWords } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, counted, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { decimalMarkFor, parseAmount, withDecimalMark } from "@/lib/calculator";
+import { parseAmount, readerMark, withDecimalMark } from "@/lib/calculator";
 import {
   CROP_NISAB_KG,
   FARM_KEY,
@@ -94,9 +94,9 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
   const [farm, saveFarm] = useStoredState(FARM_KEY, parseFarm);
   const { harvest, unit, watering, counts, grazing } = farm;
   // Figures are read with the decimal mark they were typed with (before
-  // other languages, always "."); new typing uses this page's, and what was
-  // typed before is written again in it.
-  const pageMark = decimalMarkFor(intl);
+  // other languages, always "."); new typing uses this reader's, and what
+  // was typed before is written again in it.
+  const pageMark = readerMark(intl);
   const mark = farm.decimal ?? ".";
   const amount = (s: string) => parseAmount(s, mark);
   function typed(change: (f: FarmState) => FarmState) {

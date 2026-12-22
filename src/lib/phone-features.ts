@@ -8,11 +8,11 @@
 import { counted, daysText, fmt, type Counted } from "@/i18n/config";
 import { parseAmount, type DecimalMark } from "./calculator";
 import { FARM_KEY, farmDues, parseFarm } from "./farm";
-import { FASTS_KEY, fastsKept, fastsOwed, parseFasts } from "./fasts";
+import { FASTS_KEY, costPerDay, fastsKept, fastsOwed, parseFasts } from "./fasts";
 import { DEBTS_KEY, debtTotals, parseDebts, repaymentsDue } from "./debts";
 import { FITR_KEY, parseFitr, zakatAlFitr } from "./fitr";
-import { INTEREST_KEY, parseInterest } from "./interest";
-import { MISSED_KEY, missedZakat, parseTally, tallyAmounts } from "./missed";
+import { INTEREST_KEY, interestFigures, parseInterest } from "./interest";
+import { MISSED_KEY, parseTally, tallyLeft } from "./missed";
 import { PLEDGES_KEY, parsePledges } from "./neighbours-phone";
 
 export const FAMILY_KEY = "mizan-family-v1";
@@ -21,7 +21,7 @@ export interface PhoneContext {
   today: Date;
   /** Amounts in the visitor's currency. */
   money: (n: number) => string;
-  /** How the visitor writes decimals, for the tallies typed in their own way. */
+  /** How the page's language writes decimals, for a tally kept from before its own mark was. */
   decimal: DecimalMark;
   /** For numbers in words, such as kilograms. */
   intl: string;
@@ -103,9 +103,7 @@ interface PhoneFeature {
 }
 
 function missedLeft(raw: string | null, ctx: PhoneContext) {
-  const tally = parseTally(raw);
-  const missed = missedZakat(tallyAmounts(tally, ctx.decimal), tally.months);
-  return missed.valid ? Math.max(0, missed.total - parseAmount(tally.given, ctx.decimal)) : null;
+  return tallyLeft(parseTally(raw, ctx.decimal))?.left ?? null;
 }
 
 /** What the farm page kept owes, read with the decimal mark it was typed with. */
@@ -154,20 +152,20 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
     key: "interest",
     storageKey: INTEREST_KEY,
     line(raw, ctx, w) {
-      const interest = parseInterest(raw);
-      const amount = parseAmount(interest.interest, ".");
+      const kept = parseInterest(raw);
+      const amount = interestFigures(kept).interest;
       if (!(amount > 0)) return null;
       return {
         key: "interest",
         icon: "interest",
         title: w.interest.title,
-        status: fmt(interest.given ? w.interest.given : w.interest.toGive, { amount: ctx.money(amount) }),
+        status: fmt(kept.given ? w.interest.given : w.interest.toGive, { amount: ctx.money(amount) }),
         href: "/interest",
       };
     },
     dues(raw) {
-      const interest = parseInterest(raw);
-      return { interestToGive: interest.given ? 0 : parseAmount(interest.interest, ".") || 0 };
+      const kept = parseInterest(raw);
+      return { interestToGive: kept.given ? 0 : interestFigures(kept).interest };
     },
   },
   {
@@ -209,7 +207,7 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
     line(raw, ctx, w) {
       const s = parseFasts(raw);
       if (!fastsKept(s)) return null;
-      const owed = fastsOwed(s, parseAmount(s.perDay, "."));
+      const owed = fastsOwed(s, costPerDay(s));
       const parts = [
         owed.left > 0 ? counted(w.fasts.left, owed.left, ctx.intl) : "",
         owed.toGive > 0.005 ? fmt(w.fasts.toGive, { amount: ctx.money(owed.toGive) }) : "",
@@ -225,7 +223,7 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
     },
     dues(raw) {
       const s = parseFasts(raw);
-      const owed = fastsOwed(s, parseAmount(s.perDay, "."));
+      const owed = fastsOwed(s, costPerDay(s));
       return { fastsLeft: owed.left, fastsToGive: owed.toGive };
     },
   },

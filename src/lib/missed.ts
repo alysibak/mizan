@@ -8,7 +8,7 @@
  * errs on the side of being sure the debt is covered.
  */
 
-import { parseAmount, type DecimalMark } from "./calculator";
+import { keptMark, parseAmount, type DecimalMark } from "./calculator";
 import { toCents } from "./money";
 
 export const MAX_MISSED_YEARS = 60;
@@ -49,13 +49,20 @@ export interface Tally {
   each: string[];
   months: number;
   given: string;
+  /** The decimal mark the amounts were typed with. */
+  decimal: DecimalMark;
 }
 
-export const EMPTY_TALLY: Tally = { years: "", same: "", different: false, each: [], months: 1, given: "" };
+const EMPTY_TALLY: Omit<Tally, "decimal"> = { years: "", same: "", different: false, each: [], months: 1, given: "" };
 
-/** What was kept in this browser, or a fresh tally if nothing (or nonsense) was. */
-export function parseTally(raw: string | null): Tally {
-  if (!raw) return EMPTY_TALLY;
+/**
+ * What was kept in this browser, or a fresh tally if nothing (or nonsense)
+ * was. A tally from before the decimal mark was kept is read with `page`,
+ * the mark of the page's language, as it was then.
+ */
+export function parseTally(raw: string | null, page: DecimalMark): Tally {
+  const empty = { ...EMPTY_TALLY, decimal: page };
+  if (!raw) return empty;
   try {
     const v = JSON.parse(raw) as Partial<Record<keyof Tally, unknown>>;
     const text = (x: unknown) => (typeof x === "string" ? x.slice(0, 40) : "");
@@ -66,17 +73,26 @@ export function parseTally(raw: string | null): Tally {
       each: Array.isArray(v.each) ? v.each.slice(0, MAX_MISSED_YEARS).map(text) : [],
       months: (PLAN_MONTHS as readonly unknown[]).includes(v.months) ? (v.months as number) : 1,
       given: text(v.given),
+      decimal: keptMark(v.decimal) ?? page,
     };
   } catch {
-    return EMPTY_TALLY;
+    return empty;
   }
 }
 
 /** Each year's savings from a tally, or none while the number of years is not a whole number in range. */
-export function tallyAmounts(tally: Tally, decimal: DecimalMark): number[] {
+export function tallyAmounts(tally: Tally): number[] {
   const count = Number(tally.years);
   if (!Number.isInteger(count) || count < 1 || count > MAX_MISSED_YEARS) return [];
   return Array.from({ length: count }, (_, i) =>
-    parseAmount(tally.different ? (tally.each[i] ?? "") : tally.same, decimal),
+    parseAmount(tally.different ? (tally.each[i] ?? "") : tally.same, tally.decimal),
   );
+}
+
+/** What is still to give toward the missed years, and what they owe in all; null while nothing is owed. */
+export function tallyLeft(tally: Tally): { due: number; left: number } | null {
+  const missed = missedZakat(tallyAmounts(tally), tally.months);
+  return missed.valid
+    ? { due: missed.total, left: Math.max(0, missed.total - parseAmount(tally.given, tally.decimal)) }
+    : null;
 }

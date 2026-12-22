@@ -1,4 +1,4 @@
-import type { DecimalMark } from "./calculator";
+import { keptMark, type DecimalMark } from "./calculator";
 
 /**
  * Zakat on what a farm produces: crops at harvest, and grazing animals
@@ -146,7 +146,7 @@ export interface FarmState {
   watering: Watering;
   counts: Record<Herd, string>;
   grazing: boolean;
-  /** The decimal mark the figures were typed with, from the page's language. */
+  /** The decimal mark the figures were typed with; null for those from before it was kept. */
   decimal: DecimalMark | null;
 }
 
@@ -171,7 +171,7 @@ export function parseFarm(raw: string | null): FarmState {
       watering: v.watering === "irrigated" || v.watering === "both" ? v.watering : "rain",
       counts: { sheep: text(v.counts?.sheep), cattle: text(v.counts?.cattle), camels: text(v.counts?.camels) },
       grazing: v.grazing !== false,
-      decimal: v.decimal === "," || v.decimal === "." ? v.decimal : null,
+      decimal: keptMark(v.decimal),
     };
   } catch {
     return EMPTY_FARM;

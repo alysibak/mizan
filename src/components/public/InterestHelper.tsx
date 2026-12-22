@@ -4,10 +4,10 @@ import Link from "next/link";
 import Bold from "@/components/public/Bold";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
-import { parseAmount } from "@/lib/calculator";
+import { readerMark, withDecimalMark } from "@/lib/calculator";
 import { formatMoney } from "@/lib/money";
 import { useStoredState } from "@/lib/client-store";
-import { INTEREST_KEY, parseInterest } from "@/lib/interest";
+import { INTEREST_KEY, interestFigures, parseInterest } from "@/lib/interest";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 
@@ -22,11 +22,16 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
   const [currency, setCurrency] = useVisitorCurrency();
   const [kept, save] = useStoredState(INTEREST_KEY, parseInterest);
   const { balance, interest, given } = kept;
-  const setBalance = (v: string) => save({ ...kept, balance: v });
-  const setInterest = (v: string) => save({ ...kept, interest: v, given: false });
+  // Read with the decimal mark they were typed with; new typing uses this
+  // reader's, and the other figure is written again in it.
+  const mark = kept.decimal ?? ".";
+  const pageMark = readerMark(intl);
+  const again = (s: string) => withDecimalMark(s, mark, pageMark);
+  const setBalance = (v: string) => save({ ...kept, balance: v, interest: again(interest), decimal: pageMark });
+  const setInterest = (v: string) =>
+    save({ ...kept, balance: again(balance), interest: v, decimal: pageMark, given: false });
   const money = (n: number) => formatMoney(n, currency, intl);
-  const total = parseAmount(balance, ".");
-  const paid = Math.min(parseAmount(interest, "."), total || Infinity);
+  const { balance: total, interest: paid } = interestFigures(kept);
   const yours = Math.max(0, total - paid);
   const share = total > 0 ? paid / total : 0;
   // What My zakat does next, around a link to it.
@@ -46,7 +51,7 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
           value={balance}
           onChange={setBalance}
           intl={intl}
-          decimal="."
+          decimal={mark}
         />
         <MoneyInput
           id="interest-paid"
@@ -55,7 +60,7 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
           value={interest}
           onChange={setInterest}
           intl={intl}
-          decimal="."
+          decimal={mark}
         />
       </div>
       <p className="text-xs text-sage">{w.statement}</p>

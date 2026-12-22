@@ -190,7 +190,7 @@ export default function GuidedZakat({
   return (
     <Guide
       key="client"
-      initial={storedOrFresh(null)}
+      initial={storedOrFresh(null, LOCALE_INFO[locale].intl)}
       live
       m={m}
       calc={calc}

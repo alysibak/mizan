@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
-import { calcCurrency, daysAgo, registerAndSetUp, uniqueEmail } from "./helpers";
+import { calcCurrency, daysAgo, registerAndSetUp, uniqueEmail, untilInteractive } from "./helpers";
+import idWords from "../src/i18n/messages/id";
 
 // The same digits mean different amounts in different places: "1.526" is one
 // and a half to one reader and fifteen hundred to another. These checks hold
@@ -80,6 +81,82 @@ test.describe("in a browser that writes decimals with a comma", () => {
       await expect(page.locator("#result")).toContainText(/1\s311\s914/);
       await expect(page.locator("#result")).toContainText(/32\s797,85/);
     });
+  });
+});
+
+// Half of Indonesia's phones are set to English: the page's language says how
+// its reader writes "five hundred thousand", whatever the phone's does.
+test.describe("on an Indonesian or Turkish page in an English browser", () => {
+  /** Someone who counts in this currency. */
+  const inCurrency = (page: Page, code: string) =>
+    page.addInitScript((c) => localStorage.setItem("mizan-visitor-currency", c), code);
+
+  test("the calculator reads thousands the Turkish way, and an English page the same figures", async ({ page }) => {
+    await metalPrices(page, { TRY: { gold: 6100, silver: 78.525 } });
+    await inCurrency(page, "TRY");
+    await page.goto("/tr/calculator");
+    await expect(page.locator("#calc-silver-price")).toHaveValue("78,525");
+    await page.locator("#calc-bank").fill("500.000");
+    await expect(page.locator("#result")).toContainText("12.500");
+
+    // In English the same money is written the English way, and typed so.
+    await page.goto("/calculator");
+    await expect(page.locator("#calc-bank")).toHaveValue("500000");
+    await expect(page.locator("#calc-silver-price")).toHaveValue("78.525");
+    await expect(page.locator("#result")).toContainText("12,500");
+    await page.locator("#calc-cash").fill("100,000");
+    await expect(page.locator("#result")).toContainText("15,000");
+  });
+
+  test("bank interest, money lent, and fidya are counted in full", async ({ page }) => {
+    await inCurrency(page, "IDR");
+    await page.goto("/id/interest");
+    await untilInteractive(page, "#interest-balance");
+    await page.locator("#interest-balance").fill("20.000.000");
+    await page.locator("#interest-paid").fill("500.000");
+    await expect(page.getByRole("checkbox")).toBeVisible();
+    await expect(page.locator("main")).toContainText(/Rp\s500\.000/);
+    await expect(page.locator("main")).toContainText(/Rp\s19\.500\.000/);
+
+    const w = idWords.debtsPage.helper;
+    await page.goto("/id/debts");
+    await untilInteractive(page, "#debts-add ~ div button");
+    await page.getByRole("button", { name: w.owesMe }).click();
+    await page.fill("#debt-amount", "500.000");
+    await page.getByRole("button", { name: w.add }).click();
+    const note = page.getByRole("listitem").filter({ hasText: w.owesYou.nobody });
+    await expect(note).toContainText(/Rp\s500\.000/);
+    await note.getByRole("button", { name: w.someBack }).click();
+    await note.getByLabel(w.howMuchBack).fill("125.000");
+    await note.getByRole("button", { name: w.save }).click();
+    await expect(note).toContainText(/Rp\s375\.000/);
+
+    await page.goto("/id/fasts");
+    await untilInteractive(page, "#why-title ~ div button");
+    await page.getByRole("button", { name: idWords.fastsPage.reasons.old.label }).click();
+    await page.fill("#fasts-per-day", "25.000");
+    await page.fill("#fasts-fidya-days", "3");
+    await expect(page.locator("main")).toContainText(/Rp\s75\.000/);
+
+    // My zakat, in English, asks for the same money.
+    await page.goto("/my");
+    await expect(page.locator("main")).toContainText(/IDR\s500,000|Rp\s500,000/);
+    await expect(page.locator("main")).toContainText(/IDR\s75,000|Rp\s75,000/);
+  });
+
+  test("missed years typed in English are the same years in French", async ({ page }) => {
+    await inCurrency(page, "USD");
+    await page.goto("/missed-years");
+    await untilInteractive(page, "#missed-years");
+    await page.fill("#missed-years", "2");
+    await page.fill("#missed-same", "8,500");
+    await expect(page.locator("main")).toContainText("$425");
+    await page.goto("/fr/missed-years");
+    await expect(page.locator("#missed-same")).toHaveValue("8500");
+    await expect(page.locator("main")).toContainText(/425\s\$/);
+    // The home page says what is left of them.
+    await page.goto("/fr");
+    await expect(page.locator("main")).toContainText(/425\s\$/);
   });
 });
 
@@ -164,7 +241,8 @@ test.describe("changing the main currency", () => {
     await metalPrices(page, { PKR: PRICES.PKR });
     await page.goto("/settings#how-counted");
     const part = page.locator("#how-counted");
-    if (!(await page.locator("#currency").isVisible())) await part.locator("summary").click();
+    // The link opens its part of the page once it is read.
+    await expect(page.locator("#currency")).toBeVisible();
     await page.selectOption("#currency", "PKR");
     await expect(part.getByRole("status")).toContainText(/gold \D*38,000, silver \D*540 a gram/);
 
@@ -185,7 +263,7 @@ test.describe("changing the main currency", () => {
 
     // No source for the next one: the boxes open, empty, to be typed.
     await page.goto("/settings#how-counted");
-    if (!(await page.locator("#currency").isVisible())) await part.locator("summary").click();
+    await expect(page.locator("#currency")).toBeVisible();
     await page.selectOption("#currency", "USD");
     await expect(page.locator("#goldPricePerGram")).toBeVisible();
     await expect(page.locator("#goldPricePerGram")).toHaveValue("");
