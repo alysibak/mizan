@@ -53,7 +53,8 @@ test.describe("dark mode", () => {
       const heading = getComputedStyle(document.querySelector("h1")!);
       return { bg: body.backgroundColor, text: heading.color };
     });
-    expect(colors.bg).toBe("rgb(15, 26, 22)");
-    expect(colors.text).toBe("rgb(231, 238, 234)");
+    // The dark page and its ink, as the colour tokens set them.
+    expect(colors.bg).toBe("rgb(13, 21, 18)");
+    expect(colors.text).toBe("rgb(234, 230, 220)");
   });
 });

@@ -34,7 +34,7 @@ describe("moneyParts", () => {
 
   it("sets the currency and the cents apart from the whole amount", () => {
     expect(moneyParts(558.01, "CAD", "en-CA")).toEqual([
-      { text: "$", quiet: true, isolate: true },
+      { text: "$", quiet: true },
       { text: "558", quiet: false },
       { text: ".01", quiet: true },
     ]);
@@ -56,10 +56,12 @@ describe("moneyParts", () => {
     expect(moneyParts(11000, "CAD", "en-CA", { cents: "always" }).at(-1)).toEqual({ text: ".00", quiet: true });
   });
 
-  it("keeps the currency whole, apart from a space beside it", () => {
+  it("keeps a currency written after the amount whole, apart from the space beside it", () => {
     const parts = moneyParts(-1800, "CAD", "ar-u-nu-latn");
     expect(parts.filter((p) => p.isolate).map((p) => p.text)).toEqual(["CA$"]);
     expect(parts.at(-2)).toEqual({ text: "\u00a0", quiet: true });
+    // Written before the amount, as in Urdu, it reads in one run with it.
+    expect(moneyParts(558.01, "CAD", "ur-PK-u-nu-latn").some((p) => p.isolate)).toBe(false);
   });
 
   it("keeps a minus sign with the amount", () => {
