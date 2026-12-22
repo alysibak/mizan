@@ -32,6 +32,60 @@ export function formatMoney(
   }
 }
 
+/** A piece of a written sum: the whole amount, or the quieter currency and cents. */
+export interface MoneyPart {
+  text: string;
+  quiet: boolean;
+  /**
+   * The currency, kept whole in its own direction: in right-to-left text a
+   * symbol like "CA$" would otherwise come apart as "$CA".
+   */
+  isolate?: boolean;
+}
+
+/**
+ * formatMoney's words in pieces, so a figure can set the currency and the
+ * cents quieter than the whole amount: "$" "558" ".01". With `cents: "always"`
+ * a whole amount keeps its ".00", so a column of sums lines up. A minus is
+ * written as a true minus sign.
+ */
+export function moneyParts(
+  amount: number,
+  currency = "CAD",
+  locale = "en-CA",
+  { cents = "auto" }: { cents?: "auto" | "always" } = {},
+): MoneyPart[] {
+  const value = amount || 0;
+  const noCents = cents === "auto" && Math.abs(value - Math.round(value)) < 0.005;
+  const digits = noCents ? 0 : 2;
+  let parts: Intl.NumberFormatPart[];
+  try {
+    parts = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).formatToParts(noCents ? Math.round(value) : value);
+  } catch {
+    return [{ text: formatMoney(value, currency, locale), quiet: false }];
+  }
+  const out: MoneyPart[] = [];
+  for (const p of parts) {
+    // A true minus, the width of a plus, rather than a hyphen.
+    if (p.type === "minusSign") p.value = "\u2212";
+    const quiet =
+      p.type === "currency" || p.type === "decimal" || p.type === "fraction" || (p.type === "literal" && /\s/.test(p.value));
+    if (p.type === "currency") {
+      out.push({ text: p.value, quiet, isolate: true });
+      continue;
+    }
+    const last = out[out.length - 1];
+    if (last && last.quiet === quiet && !last.isolate) last.text += p.value;
+    else out.push({ text: p.value, quiet });
+  }
+  return out;
+}
+
 export function formatPercent(fraction: number, digits = 1, locale?: string): string {
   if (!Number.isFinite(fraction)) return "n/a";
   if (!locale) return `${(fraction * 100).toFixed(digits)}%`;

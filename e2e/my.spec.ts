@@ -437,10 +437,20 @@ test("setup offers this phone's figures with one button, and Home asks for one t
   await page.click("text=Add and finish");
   await page.waitForURL(/\/dashboard\?welcome=1/);
 
-  // The figures still on this phone are the one thing asked; "You are set up" waits.
+  // The figures still on this phone are the one thing asked; "You are set up"
+  // and what is left of getting started wait their turn.
   await expect(page.getByText("You have figures on this phone")).toBeVisible();
   await expect(page.getByText("You are set up.")).toHaveCount(0);
-  // What is left to do comes before the rest of Mizan.
+  await expect(page.getByText("Getting started")).toHaveCount(0);
+
+  // With the phone's figures gone, the welcome is next; dismissed, what is
+  // left to do follows, before the rest of Mizan.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const welcome = page.getByRole("region", { name: "You are set up." });
+  await expect(welcome).toBeVisible();
+  await expect(page.getByText("Getting started")).toHaveCount(0);
+  await welcome.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByText("Getting started")).toBeVisible();
   const order = await page.evaluate(() => {
     const at = (text: string) =>

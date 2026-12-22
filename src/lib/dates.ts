@@ -49,3 +49,16 @@ export function readableDay(value: string | Date, locale = "en-GB"): string {
     timeZone: "UTC",
   });
 }
+
+/** A day with its weekday, as the language writes it: "Wed, 6 Jan 2027". */
+export function weekdayDay(value: string | Date, locale = "en-GB"): string {
+  const day = value instanceof Date ? isoDay(value) : value.slice(0, 10);
+  if (!isIsoDay(day)) return String(value);
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

@@ -224,7 +224,7 @@
     @apply transition-colors hover:bg-paper;
   }
   .row-title {
-    @apply block truncate text-base font-semibold text-ink;
+    @apply block text-base font-semibold leading-snug text-ink;
   }
   .row-detail {
     @apply block truncate text-sm text-sage;
@@ -237,7 +237,8 @@
      it the page's own colours are remapped, so links, buttons and second
      text written for the page still read on night. */
   .hero {
-    @apply relative rounded-hero bg-night p-6 text-nightInk;
+    @apply relative rounded-hero bg-night px-6 pb-3 pt-5 text-nightInk md:px-7 md:pb-4 md:pt-6;
+    container-type: inline-size;
     --c-ink: 238 242 239;
     --c-sage: 169 189 180;
     --c-pine: 116 199 163;
@@ -261,6 +262,17 @@
   .figure-quiet {
     font-size: 0.55em;
     letter-spacing: 0;
+    opacity: 0.72;
+  }
+  /* In a panel, a long sum steps down to stay on one line: --figure-em is
+     its width in ems, worked out where it is written. */
+  .figure-fit {
+    font-size: min(3.5rem, calc(100cqi / var(--figure-em, 4)));
+  }
+  @media (min-width: 768px) {
+    .figure-fit {
+      font-size: min(4.5rem, calc(100cqi / var(--figure-em, 4)));
+    }
   }
 
   /* Progress: given against due, or the year passing. */
@@ -274,8 +286,9 @@
   [dir="rtl"] .bar-fill {
     transform-origin: right center;
   }
+  /* An empty track still reads as a bar on night. */
   .hero .bar {
-    background-color: rgb(255 255 255 / 0.14);
+    background-color: rgb(255 255 255 / 0.2);
   }
   .hero .bar-fill {
     @apply bg-gold;

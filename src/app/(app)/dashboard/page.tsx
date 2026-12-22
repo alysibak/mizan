@@ -2,26 +2,29 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { isDemoUser } from "@/lib/demo";
 import { loadReckoning } from "@/lib/reckoning";
-import { formatHijri } from "@/lib/hijri";
-import { formatMoney } from "@/lib/money";
-import Scale from "@/components/Scale";
 import EstimateBanner from "@/components/EstimateBanner";
-import DashboardNotices from "@/components/DashboardNotices";
 import HawlCalendarLink from "@/components/HawlCalendarLink";
 import { phoneReminder } from "@/lib/phone-reminder";
-import CycleActions from "@/components/CycleActions";
-import LastLetterCard from "@/components/LastLetterCard";
 import { emailEnabled } from "@/lib/email";
 import { hasPassword } from "@/lib/api";
-import FromThisPhone, { FromThisPhoneNotice } from "@/components/FromThisPhone";
+import FromThisPhone from "@/components/FromThisPhone";
 import { membershipsOf, neighboursMode } from "@/lib/neighbours-store";
 import EverythingElse from "@/components/EverythingElse";
 import EasyCheck from "@/components/EasyCheck";
+import HomeHero from "@/components/home/HomeHero";
+import BalanceLine from "@/components/home/BalanceLine";
+import OwnSummary from "@/components/home/OwnSummary";
+import NextStep from "@/components/home/NextStep";
+import YearLine from "@/components/home/YearLine";
 import { messagesFor } from "@/i18n/messages";
 import { fmt } from "@/i18n/config";
-import { hijriWords, plural } from "@/i18n/app/formats";
 import { accountText, ledgerLabels } from "@/lib/account-locale";
 
+/**
+ * Home: the money first. This year's zakat on the night panel, what counts
+ * against the minimum, at most one next step, and what you own summed by
+ * kind; then the rest of Mizan, quietly.
+ */
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -29,13 +32,15 @@ export default async function DashboardPage({
 }) {
   const { welcome } = await searchParams;
   const user = (await getCurrentUser())!;
+  const demo = isDemoUser(user);
   const desks = neighboursMode() === "off" ? [] : await membershipsOf(user.id);
   const {
     settings,
     assets: assetRows,
+    liabilities,
     result,
     zakatPaid,
-    outstanding: zakatOutstanding,
+    outstanding,
     phase,
     hawl,
     latestFreeze,
@@ -44,259 +49,134 @@ export default async function DashboardPage({
     metals,
     today,
   } = await loadReckoning(user.id);
-  const { locale, t, intl } = await accountText(settings.locale);
+  const { locale, t, intl, dates } = await accountText(settings.locale);
   const h = t.home;
-
-  const lastLetter = latestFreeze?.payload?.letterToNextYear
-    ? {
-        id: latestFreeze.id,
-        takenAt: latestFreeze.takenAt,
-        letter: latestFreeze.payload.letterToNextYear,
-      }
-    : null;
-
-  const dueNow = phase === "payable" && zakatOutstanding > 0;
-  const metalsStale = metals.stale;
+  const c = settings.currency;
   // Nothing added yet: one thing to do, and nothing to weigh or price.
   const empty = assetRows.length === 0;
-  const latestSnapshotId = latestFreeze?.id ?? null;
 
+  const desk = desks.length ? { title: fmt(h.desk, { name: desks[0].partner.name }), detail: h.deskWhat } : null;
+  const after = (
+    <>
+      {/* The rest of Mizan, after everything to do here. */}
+      <EverythingElse currency={c} desk={desk} />
+      <div className="space-y-2 border-t border-mist pt-5">
+        <EasyCheck page="account" locale={locale} m={messagesFor(locale).common.easy} quiet />
+        <EstimateBanner />
+      </div>
+    </>
+  );
+
+  if (empty) {
+    const addWhatIOwn = (
+      <div>
+        <p className="max-w-prose text-base text-sage">{h.addIntro}</p>
+        <Link href="/assets" className="btn-primary mt-5 w-full sm:w-auto">
+          {h.addOwn}
+        </Link>
+      </div>
+    );
+    return (
+      <div className="space-y-12">
+        <div>
+          <h1 className="font-serif text-h1 text-ink md:text-h1-lg">{h.nothingYet}</h1>
+          {/* The first step: what this phone already worked out, in one tap, or
+              else adding by hand. The shared demo cannot be added to. */}
+          <div className="mt-3">
+            {demo ? addWhatIOwn : <FromThisPhone currency={c} place="home" fallback={addWhatIOwn} labels={ledgerLabels(locale)} />}
+          </div>
+        </div>
+
+        <section aria-labelledby="day-title" className="border-t border-mist pt-6">
+          <h2 id="day-title" className="font-serif text-h2 text-ink">
+            {h.dayTitle}
+          </h2>
+          {hawl ? (
+            <div className="mt-4">
+              <YearLine hawl={hawl} calendar={calendar} t={t} intl={intl} dates={dates} tone="page" />
+              <div className="mt-4">
+                <HawlCalendarLink dueDate={hawl.dueDate.toISOString().slice(0, 10)} {...phoneReminder(hawl.dueDate, today, locale)} />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2">
+              <p className="text-label font-semibold text-ink">{h.hero.noDay}</p>
+              <p className="mt-0.5 text-sm text-sage">{h.dueAfterYear}</p>
+              <Link href="/settings#zakat-day" className="btn-ghost mt-4">
+                {h.setDay}
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {after}
+      </div>
+    );
+  }
+
+  // What is left of getting started. The zakat day is not on it: the panel
+  // above asks for it while it is unset.
   const checklist = [
     {
-      done: Boolean(settings.hawlStartDate),
-      label: h.checklist.zakatDay,
-      href: "/settings#zakat-day",
+      done: !metals.stale,
+      label: metals.reason === "aged" ? h.checklist.pricesAgain : h.checklist.pricesToday,
+      href: "/settings#metal-prices",
     },
-    {
-      done: !empty,
-      label: h.checklist.addOwn,
-      href: "/assets",
-    },
-    // Prices only matter once there is something to weigh against the minimum.
-    ...(empty
-      ? []
-      : [
-          {
-            done: !metalsStale,
-            label: metals.reason === "aged" ? h.checklist.pricesAgain : h.checklist.pricesToday,
-            href: "/settings#metal-prices",
-          },
-        ]),
     {
       // Either is a way back in after a forgotten password; with Google,
       // Google is the way back in.
-      done:
-        !hasPassword(user) ||
-        Boolean(user.recoveryCodeHash) ||
-        (emailEnabled() && Boolean(user.emailVerifiedAt)),
+      done: !hasPassword(user) || Boolean(user.recoveryCodeHash) || (emailEnabled() && Boolean(user.emailVerifiedAt)),
       label: emailEnabled() ? h.checklist.codeOrEmail : h.checklist.code,
       href: "/settings#account",
     },
   ];
-
-  const c = settings.currency;
-  const money = (n: number) => formatMoney(n, c, intl);
-  const whole = (n: number) => formatMoney(n, c, intl, { whole: true });
-  const dueDay = hawl ? formatHijri(hawl.dueDate, calendar, hijriWords(t)) : null;
-  // One plain sentence first: do I owe zakat, how much, and when.
-  const answer =
-    phase === "unverified" || empty
-      ? null
-      : phase === "below_nisab"
-        ? {
-            title: h.belowTitle,
-            body: fmt(h.belowBody, { net: whole(result.netZakatable), nisab: whole(result.nisab) }),
-          }
-        : phase === "payable"
-          ? null
-          : {
-              title: fmt(h.aboutTitle, { amount: whole(result.zakatDue) }),
-              body:
-                (dueDay ? fmt(h.dueOn, { date: dueDay }) : h.dueAfterYear) +
-                (zakatPaid > 0 ? " " + fmt(h.givenSoFar, { amount: money(zakatPaid) }) : ""),
-            };
-
-  const allGiven = phase === "payable" && zakatOutstanding === 0 && result.isDue;
-  // The page's heading is the answer itself: what is owed, or what to do first.
-  const heading = empty
-    ? h.nothingYet
-    : dueNow
-      ? fmt(h.giveNow, { amount: money(zakatOutstanding) })
-      : allGiven
-        ? h.allGiven
-        : (answer?.title ?? h.yourZakat);
-
-  const addWhatIOwn = (
-    <div>
-      <p className="text-base text-sage">{h.addIntro}</p>
-      <Link href="/assets" className="btn-primary mt-4 w-full py-3 text-base sm:w-auto">
-        {h.addOwn}
-      </Link>
-    </div>
-  );
+  const dueNow = phase === "payable" && outstanding > 0;
+  const allGiven = phase === "payable" && outstanding <= 0 && result.isDue;
+  // Closing the year waits until the zakat day is near; once all is given,
+  // the panel above offers it.
+  const nearDay = hawl && !dueNow && !allGiven && (hawl.isComplete || hawl.remainingDays <= 30);
+  const letter = latestFreeze?.payload?.letterToNextYear
+    ? { id: latestFreeze.id, takenAt: latestFreeze.takenAt, text: latestFreeze.payload.letterToNextYear }
+    : null;
 
   return (
-    <div className="space-y-10">
-      <h1 className="font-serif text-3xl leading-tight text-ink nums sm:text-4xl">{heading}</h1>
-
-      {/* The first step: what this phone already worked out, in one tap, or
-          else adding by hand. The shared demo cannot be added to. */}
-      {empty ? (
-        <div className="-mt-6">
-          {isDemoUser(user) ? addWhatIOwn : <FromThisPhone currency={c} place="home" fallback={addWhatIOwn} labels={ledgerLabels(locale)} />}
-        </div>
-      ) : null}
-
-      {answer ? (
-        <section className="-mt-6">
-          <p className="text-base text-sage">{answer.body}</p>
-          {!hawl && phase !== "below_nisab" ? (
-            <Link href="/settings#zakat-day" className="btn-primary mt-4">
-              {h.setDay}
-            </Link>
-          ) : null}
-        </section>
-      ) : null}
-
-      {dueNow && (
-        <section className="-mt-6">
-          <p className="text-base text-sage">{h.dayHasCome}</p>
-          <CycleActions
-            currency={c}
-            outstanding={zakatOutstanding}
+    <div data-wide className="space-y-12">
+      <div className="space-y-10 lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-start lg:gap-10 lg:space-y-0">
+        <div className="space-y-7">
+          <HomeHero
             phase={phase}
-            latestSnapshotId={latestSnapshotId}
+            zakatDue={result.zakatDue}
+            zakatPaid={zakatPaid}
+            outstanding={outstanding}
+            hawl={hawl}
+            calendar={calendar}
+            today={today}
             frozenThisCycle={frozenThisCycle}
-          />
-        </section>
-      )}
-
-      {allGiven && (
-        <section className="-mt-6">
-          <p className="text-base text-sage">{h.closeIntro}</p>
-          <CycleActions
+            latestSnapshotId={latestFreeze?.id ?? null}
             currency={c}
-            outstanding={0}
-            phase="payable"
-            latestSnapshotId={latestSnapshotId}
-            frozenThisCycle={frozenThisCycle}
+            locale={locale}
+            t={t}
+            intl={intl}
+            dates={dates}
           />
-        </section>
-      )}
-
-      {/* The shared demo cannot be added to; with nothing added, the step above offers them. */}
-      {isDemoUser(user) || empty ? null : <FromThisPhoneNotice />}
-
-      {/* People who run a mosque's needs desk find it from Home. */}
-      {desks.length ? (
-        <Link href="/partner" className="flex min-h-[64px] items-center justify-between gap-3 border-2 border-pine/30 bg-pine/5 px-4 py-3 hover:border-pine">
-          <span>
-            <span className="block text-base font-medium text-ink">{fmt(h.desk, { name: desks[0].partner.name })}</span>
-            <span className="block text-sm text-sage">{h.deskWhat}</span>
-          </span>
-          <span aria-hidden className="text-xl text-pine rtl:rotate-180">
-            →
-          </span>
-        </Link>
-      ) : null}
-
-      {/* With nothing added, the first step above is the welcome, and prices can wait. */}
-      <DashboardNotices
-        items={checklist}
-        metalsStale={metalsStale && !empty}
-        metalsReason={metals.reason}
-        metalsAgeDays={metals.ageDays}
-        welcome={welcome === "1" && !empty}
-        hasAssets={!empty}
-        part="top"
-        currency={settings.currency}
-      />
-
-      {/* An empty scale would only say nothing is due, before anything is known. */}
-      {empty ? null : (
-        <Scale
-          net={result.netZakatable}
-          nisab={result.nisab}
-          currency={c}
-          standardLabel={settings.nisabStandard}
-          variant="panel"
-        />
-      )}
-
-      <section className="panel">
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-lg text-ink">{h.dayTitle}</h2>
-          <Link href={hawl ? "/year" : "/settings#zakat-day"} className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
-            {hawl ? h.seeYear : h.setIt}
-          </Link>
+          <BalanceLine net={result.netZakatable} nisab={result.nisab} standard={settings.nisabStandard} currency={c} t={t} intl={intl} />
         </div>
-        {hawl ? (
-          <div className="mt-4">
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="text-sage">{dueDay}</span>
-              <span className="font-medium text-ink">
-                {hawl.isComplete ? h.hasCome : plural(h.daysLeft, hawl.remainingDays, intl)}
-              </span>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden bg-mist">
-              <div
-                className="h-full bg-pine transition-all duration-700"
-                style={{ width: `${Math.round(hawl.progress * 100)}%` }}
-              />
-            </div>
-            <div className="mt-3">
-              <HawlCalendarLink
-                dueDate={hawl.dueDate.toISOString().slice(0, 10)}
-                {...phoneReminder(hawl.dueDate, today, locale)}
-              />
-            </div>
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-sage">{h.notSet}</p>
-        )}
-      </section>
-
-      {/* Only near the zakat day: until then it is one more thing to read. */}
-      {!empty && hawl && !dueNow && (hawl.isComplete || hawl.remainingDays <= 30) && (
-        <section className="border border-mist px-5 py-5">
-          <p className="eyebrow">{h.whenComes}</p>
-          <p className="mt-1 font-serif text-xl text-ink">{h.stepByStep}</p>
-          <p className="mt-1 text-sm text-sage">{h.stepsIntro}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/tools/reckoning-night" className="btn-primary">
-              {h.start}
-            </Link>
-            {phase === "payable" ? (
-              <Link href="/year#freeze-year" className="btn-ghost">
-                {h.lastStep}
-              </Link>
-            ) : null}
-          </div>
-        </section>
-      )}
-
-      {/* The demo is read-only: a to-do list there could not be done. */}
-      {isDemoUser(user) ? null : (
-        <DashboardNotices
-          items={checklist}
-          welcome={welcome === "1"}
-          part="bottom"
-        />
-      )}
-
-      {lastLetter ? (
-        <LastLetterCard
-          snapshotId={lastLetter.id}
-          takenAt={lastLetter.takenAt}
-          letter={lastLetter.letter}
-        />
-      ) : null}
-
-      {/* The rest of Mizan, after everything to do here. */}
-      <EverythingElse currency={c} />
-
-      <EasyCheck page="account" locale={locale} m={messagesFor(locale).common.easy} />
-      <EstimateBanner />
+        {/* What they own comes before any nudge: it is what Home is for. */}
+        <div className="space-y-10">
+          <OwnSummary lines={result.lines} liabilities={liabilities} currency={c} t={t} intl={intl} />
+          <NextStep
+            prices={metals.stale ? { reason: metals.reason, ageDays: metals.ageDays } : null}
+            offerPhone={!demo}
+            close={nearDay ? { payable: phase === "payable" } : null}
+            welcome={welcome === "1" ? { hasAssets: true } : null}
+            // The demo is read-only: a to-do list there could not be done.
+            checklist={demo ? null : checklist}
+            letter={letter}
+            currency={c}
+          />
+        </div>
+      </div>
+      {after}
     </div>
   );
 }

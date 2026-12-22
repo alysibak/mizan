@@ -6,7 +6,7 @@ import { decimalMarkFor } from "@/lib/calculator";
 import { formatMoney } from "@/lib/money";
 import { PHONE_KEYS, phoneLines } from "@/lib/phone-features";
 import { PAGE_ICONS } from "@/components/pageIcons";
-import { IconQuestion } from "@/components/icons";
+import { IconDome, IconQuestion } from "@/components/icons";
 import { localePath } from "@/i18n/config";
 import { useAppText } from "@/components/AppText";
 
@@ -29,7 +29,14 @@ const TRANSLATED = ["fitr", "missed", "who", "debts", "interest", "fasts", "ask"
  * keeping (from the one registry, with where each stands), then the tools
  * not used yet. Nothing here asks for anything to be typed.
  */
-export default function EverythingElse({ currency }: { currency: string }) {
+export default function EverythingElse({
+  currency,
+  desk = null,
+}: {
+  currency: string;
+  /** The mosque needs desk this person runs, found from Home. */
+  desk?: { title: string; detail: string } | null;
+}) {
   const hydrated = useHydrated();
   const phone = useStoredValues(PHONE_KEYS);
   const { locale, t } = useAppText();
@@ -59,30 +66,33 @@ export default function EverythingElse({ currency }: { currency: string }) {
 
   return (
     <section aria-labelledby="else-title">
-      <h2 id="else-title" className="font-serif text-xl text-ink">
+      <h2 id="else-title" className="font-serif text-h2 text-ink">
         {t.home.everythingElse}
       </h2>
-      {/* Two tiles to a row, even on a phone: half the scrolling of a list. */}
-      <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {/* A quiet list, two to a row even on a phone: every tool a tap away,
+          none of them asking for attention. */}
+      <ul className="mt-3 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
+        {desk ? (
+          <li className="col-span-2 border-t border-mist sm:col-span-3 lg:col-span-4">
+            <Link href="/partner" className="flex min-h-[56px] items-center gap-3 py-2.5 text-ink transition-colors hover:text-pine">
+              <IconDome className="h-5 w-5 shrink-0 text-pine" />
+              <span className="min-w-0">
+                <span className="block text-label font-semibold">{desk.title}</span>
+                <span className="block text-sm text-sage">{desk.detail}</span>
+              </span>
+            </Link>
+          </li>
+        ) : null}
         {rows.map(({ key, icon, title, status, href, kept: isKept }) => {
           const Icon = PAGE_ICONS[icon] ?? IconQuestion;
           return (
-            <li key={key}>
-              <Link
-                href={href}
-                className={
-                  "flex h-full min-h-[96px] flex-col gap-2 border px-3 py-3 transition hover:border-pine " +
-                  (isKept ? "border-pine/40 bg-pine/5" : "border-mist bg-surface")
-                }
-              >
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-                  aria-hidden
-                >
-                  <Icon className="h-5 w-5" />
+            <li key={key} className="border-t border-mist">
+              <Link href={href} className="flex min-h-[52px] items-start gap-3 py-3 text-ink transition-colors hover:text-pine">
+                <Icon className="mt-px h-5 w-5 shrink-0 text-sage" />
+                <span className="min-w-0">
+                  <span className="block text-label leading-snug">{title}</span>
+                  {isKept ? <span className="mt-0.5 block text-sm text-sage nums">{status}</span> : null}
                 </span>
-                <span className="block text-base font-medium leading-snug text-ink">{title}</span>
-                {isKept ? <span className="block text-sm text-sage nums">{status}</span> : null}
               </Link>
             </li>
           );
