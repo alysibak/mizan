@@ -400,6 +400,10 @@
   .script-urdu h3 {
     line-height: 1.6;
   }
+  /* Nastaliq hangs deep below the line: an underline sits lower to clear it. */
+  .script-urdu :is(p a, .underline) {
+    text-underline-offset: 0.42em;
+  }
   /* Tailwind's text sizes bring line heights made for Latin type, which
      squash Nastaliq; an explicit leading-* class still wins. */
   .script-urdu

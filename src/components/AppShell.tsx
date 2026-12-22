@@ -62,8 +62,10 @@ export default async function AppShell({
             <div className="print:hidden">
               <MobileHeader isAdmin={admin} menu={menu} />
             </div>
-            <main className="flex-1 px-5 pb-28 pt-5 md:px-10 md:py-10 print:p-0">
-              <div className="mx-auto max-w-3xl">
+            <main className="flex-1 px-5 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8 lg:px-12 print:p-0">
+              {/* One column for reading. A page that lays out side by side on
+                  a wide screen (the home's register) marks itself data-wide. */}
+              <div className="mx-auto max-w-3xl has-[[data-wide]]:max-w-5xl">
                 {demo ? <DemoBanner /> : null}
                 {english ? <InEnglish>{children}</InEnglish> : children}
                 <AppFooter locale={locale} />
