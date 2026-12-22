@@ -39,7 +39,11 @@ export async function PUT(request: Request) {
     madhhab: parsed.data.madhhab,
     updatedAt: now,
   };
+  const currencyChanged = parsed.data.currency !== current.currency;
   if (touchMetals) values.metalsUpdatedAt = now;
+  // The old currency's prices kept under a new one are nobody's prices: they
+  // are to be checked before anything is said to be due.
+  if (currencyChanged && !pricesChanged) values.metalsUpdatedAt = null;
   if (typeof parsed.data.setupComplete === "boolean") {
     values.setupComplete = parsed.data.setupComplete;
   }
@@ -58,7 +62,6 @@ export async function PUT(request: Request) {
 
   // Holdings entered by weight follow the metal price, and a foreign holding
   // whose currency becomes the base is a plain amount again, in the same write.
-  const currencyChanged = parsed.data.currency !== current.currency;
   if (pricesChanged || currencyChanged) {
     statements.push(
       ...(await assetRevaluations(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { nisabGrams } from "@/lib/nisab";
@@ -30,41 +30,71 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
   const [error, setError] = useState<{ part: string; text: string } | null>(null);
   const [part, setPart] = useState("zakat-day");
 
-  const [gold, setGold] = useState(settings.goldPricePerGram);
-  const [silver, setSilver] = useState(settings.silverPricePerGram);
+  // As typed; blank while another currency's prices are on their way.
+  const [gold, setGold] = useState(String(settings.goldPricePerGram));
+  const [silver, setSilver] = useState(String(settings.silverPricePerGram));
   const [currency, setCurrency] = useState(settings.currency);
   const [madhhab, setMadhhab] = useState<Madhhab>(parseMadhhab(settings.madhhab));
   const [priceHint, setPriceHint] = useState<PriceHint | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
+  // No source answered: the prices part opens, for them to be typed.
+  const [typePrices, setTypePrices] = useState(false);
+  /** The currency last asked about: an answer for an earlier one is dropped. */
+  const asked = useRef<string | null>(null);
 
+  const goldPrice = Number(gold) || 0;
+  const silverPrice = Number(silver) || 0;
+  const pricesMissing = !lookingUp && !(goldPrice > 0 && silverPrice > 0);
   // Rupees and taka are reckoned by the tola weights (nisabGrams).
-  const goldNisab = nisabGrams(currency).gold * gold;
-  const silverNisab = nisabGrams(currency).silver * silver;
+  const goldNisab = nisabGrams(currency).gold * goldPrice;
+  const silverNisab = nisabGrams(currency).silver * silverPrice;
   const freshness = metalsFreshness({
     gold: settings.goldPricePerGram,
     silver: settings.silverPricePerGram,
     metalsUpdatedAt: settings.metalsUpdatedAt,
   });
   const pricesDirty =
-    gold !== settings.goldPricePerGram || silver !== settings.silverPricePerGram;
+    goldPrice !== settings.goldPricePerGram || silverPrice !== settings.silverPricePerGram;
   // In English, How it works; the other languages have the sources page.
   const methodHref = locale === "en" ? "/method" : localePath(locale, "/sources");
 
-  async function suggestPrices() {
+  async function suggestPrices(code: string) {
+    asked.current = code;
     setLookingUp(true);
     setPriceHint(null);
-    const res = await fetch(`/api/metals?currency=${encodeURIComponent(currency)}`).catch(
+    const res = await fetch(`/api/metals?currency=${encodeURIComponent(code)}`).catch(
       () => null,
     );
     const data = (await res?.json().catch(() => ({}))) ?? {};
+    if (asked.current !== code) return;
     setLookingUp(false);
     if (!res?.ok) {
       setPriceHint({ error: data.error ? inAccountLanguage(data.error) : s.prices.couldNotSuggest });
+      setTypePrices(true);
       return;
     }
-    setGold(data.goldPricePerGram);
-    setSilver(data.silverPricePerGram);
+    setGold(String(data.goldPricePerGram));
+    setSilver(String(data.silverPricePerGram));
     setPriceHint({ source: String(data.source ?? ""), asOf: data.asOf ?? new Date().toISOString() });
+  }
+
+  /**
+   * A price is per gram in one currency, so another one needs its own:
+   * today's, or those saved when the currency they are in is chosen again.
+   */
+  function changeCurrency(code: string) {
+    setCurrency(code);
+    if (code === settings.currency) {
+      asked.current = null;
+      setLookingUp(false);
+      setPriceHint(null);
+      setGold(String(settings.goldPricePerGram));
+      setSilver(String(settings.silverPricePerGram));
+    } else {
+      setGold("");
+      setSilver("");
+      void suggestPrices(code);
+    }
   }
 
   async function saveSettings(payload: Record<string, unknown>, from = part) {
@@ -119,7 +149,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
   /** The Save button at the end of one part, with that part's result beside it. */
   const saveRow = (id: string, label: string) => (
     <div className="flex flex-wrap items-center gap-4">
-      <button type="submit" data-part={id} disabled={busy} className="btn-primary">
+      <button type="submit" data-part={id} disabled={busy || lookingUp} className="btn-primary">
         {busy && part === id ? t.common.saving : label}
       </button>
       {saved === id ? <span className="text-base text-gain">{s.saved}</span> : null}
@@ -133,7 +163,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
   const money = (n: number) => formatMoney(n, settings.currency, intl);
   /** The minimum at the prices in the boxes, in the money chosen above. */
   const minimum = (n: number) => (
-    <span className="text-brassDeep nums">{formatMoney(n, currency, intl)}</span>
+    <span className="text-brassDeep nums">{n > 0 ? formatMoney(n, currency, intl) : "—"}</span>
   );
   const standard = settings.nisabStandard === "gold" ? "gold" : "silver";
   const jewellery = madhhab === "general" || madhhab === "hanafi" ? madhhab : "others";
@@ -188,7 +218,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
           gold: money(settings.goldPricePerGram),
           silver: money(settings.silverPricePerGram),
         })}
-        open={freshness.stale}
+        open={freshness.stale || typePrices}
       >
         <p className="text-base text-sage">{s.prices.intro}</p>
         <p className="text-sm text-sage">
@@ -206,7 +236,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         <button
           type="button"
           className="btn-ghost"
-          onClick={suggestPrices}
+          onClick={() => void suggestPrices(currency)}
           disabled={lookingUp || currency.length !== 3}
         >
           {lookingUp ? s.prices.lookingUp : fmt(s.prices.getToday, { currency })}
@@ -238,7 +268,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               min="0.01"
               className="field nums"
               value={gold}
-              onChange={(e) => setGold(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setGold(e.target.value)}
             />
             <p className="mt-1.5 text-xs text-sage">
               {withParts(s.prices.byGold, { amount: minimum(goldNisab) })}
@@ -257,7 +287,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               min="0.0001"
               className="field nums"
               value={silver}
-              onChange={(e) => setSilver(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setSilver(e.target.value)}
             />
             <p className="mt-1.5 text-xs text-sage">
               {withParts(s.prices.bySilver, { amount: minimum(silverNisab) })}
@@ -297,11 +327,31 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               name="currency"
               className="field"
               value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
+              onChange={(e) => changeCurrency(e.target.value)}
             >
               <CurrencyOptions value={currency} locale={locale} />
             </select>
             <p className="mt-1.5 text-xs text-sage">{s.counted.notConverted}</p>
+            {/* The prices are in their own part of the page: said here what became of them. */}
+            {currency !== settings.currency ? (
+              <p className="mt-1.5 text-sm text-ink" role="status">
+                {lookingUp ? (
+                  s.prices.lookingUp
+                ) : pricesMissing ? (
+                  <>
+                    {s.prices.couldNotSuggest}{" "}
+                    <a href="#metal-prices" className="text-pine underline underline-offset-2">
+                      {s.prices.title}
+                    </a>
+                  </>
+                ) : (
+                  fmt(t.begin.todaysPrices, {
+                    gold: formatMoney(goldPrice, currency, intl),
+                    silver: formatMoney(silverPrice, currency, intl),
+                  })
+                )}
+              </p>
+            ) : null}
           </div>
           <div>
             <label className="label mb-1.5" htmlFor="nisabStandard">

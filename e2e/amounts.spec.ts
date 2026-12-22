@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { calcCurrency } from "./helpers";
+import { calcCurrency, daysAgo, registerAndSetUp, uniqueEmail } from "./helpers";
 
 // The same digits mean different amounts in different places: "1.526" is one
 // and a half to one reader and fifteen hundred to another. These checks hold
@@ -157,5 +157,44 @@ test.describe("changing the main currency", () => {
     await page.locator("#foreign-0-rate").fill("280");
     await expect(page.locator("#result")).not.toContainText("could not be loaded");
     await expect(page.locator("#result")).toContainText("2,800,000");
+  });
+
+  test("in Settings brings its own gold and silver prices", async ({ page }) => {
+    await registerAndSetUp(page, { email: uniqueEmail("rupees"), hawlStart: daysAgo(30), amount: "3000" });
+    await metalPrices(page, { PKR: PRICES.PKR });
+    await page.goto("/settings#how-counted");
+    const part = page.locator("#how-counted");
+    if (!(await page.locator("#currency").isVisible())) await part.locator("summary").click();
+    await page.selectOption("#currency", "PKR");
+    await expect(part.getByRole("status")).toContainText(/gold \D*38,000, silver \D*540 a gram/);
+
+    // Chosen by mistake: the saved prices come back with the saved currency.
+    await page.selectOption("#currency", "CAD");
+    await expect(page.locator("#goldPricePerGram")).toHaveValue("120");
+    await expect(page.locator("#silverPricePerGram")).toHaveValue("1.5");
+
+    // Kept at the Canadian price of silver, the minimum would be 919 rupees
+    // and 3,000 above it.
+    await page.selectOption("#currency", "PKR");
+    await expect(part.getByRole("status")).toContainText("38,000");
+    await part.getByRole("button", { name: "Save" }).click();
+    await expect(part.getByText("Saved.")).toBeVisible();
+    await page.goto("/zakat");
+    await expect(page.locator("main")).toContainText("330,674.40");
+    await expect(page.locator("main")).not.toContainText("918.54");
+
+    // No source for the next one: the boxes open, empty, to be typed.
+    await page.goto("/settings#how-counted");
+    if (!(await page.locator("#currency").isVisible())) await part.locator("summary").click();
+    await page.selectOption("#currency", "USD");
+    await expect(page.locator("#goldPricePerGram")).toBeVisible();
+    await expect(page.locator("#goldPricePerGram")).toHaveValue("");
+    await part.getByRole("button", { name: "Save" }).click();
+    await expect(part.getByRole("alert")).toHaveText("Enter a gold price");
+    await page.fill("#goldPricePerGram", "145.5");
+    await page.fill("#silverPricePerGram", "0.88");
+    await expect(page.locator("#silverPricePerGram")).toHaveValue("0.88");
+    await part.getByRole("button", { name: "Save" }).click();
+    await expect(part.getByText("Saved.")).toBeVisible();
   });
 });
