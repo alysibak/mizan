@@ -22,6 +22,7 @@ import {
   currencyForLocale,
   decimalMarkFor,
   emptyDraft,
+  inCurrency,
   parseAmount,
   parseDraft,
   type CalcDraft,
@@ -31,11 +32,13 @@ import {
   type WeightUnit,
   weightUnitOf,
   withPrices,
+  withRates,
 } from "@/lib/calculator";
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import type { AccountDraft, AccountKey } from "@/lib/accounts";
 import AccountLines from "@/components/AccountLines";
 import ForeignHoldings from "@/components/ForeignHoldings";
+import { useTodaysRates } from "@/components/public/useTodaysRates";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
@@ -182,9 +185,7 @@ export function storedOrFresh(wanted: string | null): CalcDraft {
   if (stored) {
     // A draft is read with the decimal mark of the browser it was typed in.
     const draft = stored.decimal ? stored : { ...stored, decimal: decimalMarkFor(locale) };
-    if (!wanted || wanted === draft.currency) return draft;
-    // Prices were per gram in the old currency; they are fetched again.
-    return { ...draft, currency: wanted, goldPrice: "", silverPrice: "", pricesAsOf: null };
+    return wanted ? inCurrency(draft, wanted) : draft;
   }
   // A currency picked on another page (the beginner's check, a tool) carries over.
   const picked = readStoredValue(VISITOR_CURRENCY_KEY);
@@ -238,10 +239,13 @@ function Calculator({
           !COMMON_FIELDS.has(f.key) &&
           (parseAmount(initial.amounts[f.key], initial.decimal) > 0 ||
             Boolean(f.portion && initial.portions[f.portion])),
-      ) || Object.values(initial.accounts ?? {}).some((a) => Boolean(a?.balance)),
+      ) ||
+      Object.values(initial.accounts ?? {}).some((a) => Boolean(a?.balance)) ||
+      Boolean(initial.foreign?.length),
   );
   const requested = useRef<string | null>(null);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
+  const ratesLooked = useTodaysRates(draft, live, setDraft);
   const { result } = outcome;
   const c = draft.currency;
   const money = (amount: number) => formatMoney(amount, c, intl);
@@ -338,8 +342,7 @@ function Calculator({
   }
 
   function changeCurrency(currency: string) {
-    // Prices are per gram in the old currency; they no longer apply.
-    update({ currency, goldPrice: "", silverPrice: "", pricesAsOf: null });
+    setDraft((d) => inCurrency(d, currency));
     fetchPrices(currency);
     // The other public pages follow the same choice.
     setStoredValue(VISITOR_CURRENCY_KEY, currency);
@@ -550,6 +553,7 @@ function Calculator({
             <ForeignHoldings
               rows={draft.foreign ?? []}
               onChange={(change) => setDraft((d) => ({ ...d, foreign: change(d.foreign ?? []) }))}
+              onRates={(to, rates) => setDraft((d) => withRates(d, to, rates))}
               currency={c}
               decimal={draft.decimal}
               locale={locale}
@@ -700,10 +704,11 @@ function Calculator({
 
           {!empty ? (
             <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
-              {outcome.lines.map((line) => (
-                <div key={line.account ?? line.key} className="flex justify-between gap-3">
+              {outcome.lines.map((line, i) => (
+                <div key={`${line.account ?? line.key}-${i}`} className="flex justify-between gap-3">
                   <dt className="text-sage">
                     {line.account ? m.accounts.kinds[line.account].label : m.fields[line.key].label}
+                    {line.currency ? ` (${line.currency})` : ""}
                     {line.zakatablePortion === 0 && line.key === "jewellery" ? (
                       <span className="block text-xs">{m.jewelleryNo}</span>
                     ) : line.zakatablePortion < 1 ? (
@@ -720,6 +725,15 @@ function Calculator({
                   </dd>
                 </div>
               ))}
+              {outcome.needsRates && ratesLooked ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-sage">
+                    {m.fields.foreign.label}
+                    <span className="block text-xs text-warn">{m.foreign.failed}</span>
+                  </dt>
+                  <dd className="text-ink">—</dd>
+                </div>
+              ) : null}
               {outcome.debts > 0 ? (
                 <div className="flex justify-between gap-3">
                   <dt className="text-sage">{m.debtsDueNow}</dt>

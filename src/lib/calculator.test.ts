@@ -7,14 +7,17 @@ import {
   draftIsEmpty,
   draftToLedger,
   emptyDraft,
+  inCurrency,
   parseAmount,
   parseDraft,
   parsePercent,
   parsePurity,
+  ratesNeeded,
   weightUnitOf,
   typedNumber,
   withDecimalMark,
   withPrices,
+  withRates,
   type CalcDraft,
 } from "./calculator";
 import { CATEGORIES } from "./categories";
@@ -347,6 +350,47 @@ describe("savings kept in another currency", () => {
     const { result, lines } = computeDraft(d);
     expect(lines.filter((l) => l.key === "foreign").map((l) => l.amount)).toEqual([500, 280]);
     expect(result.netZakatable).toBe(1780);
+  });
+
+  it("looks every rate and price up again in another currency", () => {
+    const cad = {
+      ...draft({ pricesAsOf: "2026-12-22T10:00:00.000Z", amounts: { bank: "1000" } }),
+      foreign: [
+        { currency: "USD", amount: "10000", rate: "1.35" },
+        { currency: "PKR", amount: "50000", rate: "0.0049" },
+      ],
+    };
+    const pkr = inCurrency(cad, "PKR");
+    expect(pkr).toMatchObject({ currency: "PKR", goldPrice: "", silverPrice: "", pricesAsOf: null, amounts: { bank: "1000" } });
+    // Dollars need a rate again, and are missed until they have it; rupees now count as they are.
+    expect(ratesNeeded(pkr)).toEqual(["USD"]);
+    expect(computeDraft(pkr).needsRates).toBe(true);
+    const counted = withRates(pkr, "PKR", { USD: 278.4321 });
+    expect(computeDraft(counted).needsRates).toBe(false);
+    expect(computeDraft(counted).lines.map((l) => [l.currency, l.amount])).toEqual([
+      [undefined, 1000],
+      ["USD", 2_784_320],
+      ["PKR", 50_000],
+    ]);
+    // The same currency again changes nothing; an answer for another one is not used.
+    expect(inCurrency(cad, "CAD")).toBe(cad);
+    expect(withRates(pkr, "CAD", { USD: 1.35 })).toBe(pkr);
+  });
+
+  it("keeps a typed rate, and replaces one an earlier version made a thousand times too high", () => {
+    const francs = (rate: string) => ({
+      ...emptyDraft("XOF", ","),
+      foreign: [{ currency: "EUR", amount: "100", rate }],
+    });
+    const rateAfter = (d: CalcDraft, today: Record<string, number>) => withRates(d, d.currency, today).foreign?.[0].rate;
+    expect(rateAfter(francs("650"), { EUR: 655.957 })).toBe("650");
+    expect(ratesNeeded(francs("650"))).toEqual([]);
+    expect(rateAfter(francs("655.957"), { EUR: 655.957 })).toBe("655,957");
+    // Typed in Indonesia with a point for thousands: right, and left as it is.
+    const rupiah = { ...emptyDraft("IDR", ","), foreign: [{ currency: "USD", amount: "100", rate: "16.250" }] };
+    expect(rateAfter(rupiah, { USD: 16312.5 })).toBe("16.250");
+    // No rate to be had: nothing is guessed.
+    expect(rateAfter(francs(""), {})).toBe("");
   });
 
   it("survives a round trip through storage, keeping at most six", () => {

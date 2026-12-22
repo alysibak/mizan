@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { calcCurrency } from "./helpers";
 
 // The same digits mean different amounts in different places: "1.526" is one
 // and a half to one reader and fifteen hundred to another. These checks hold
@@ -79,5 +80,82 @@ test.describe("in a browser that writes decimals with a comma", () => {
       await expect(page.locator("#result")).toContainText(/1\s311\s914/);
       await expect(page.locator("#result")).toContainText(/32\s797,85/);
     });
+  });
+});
+
+test.describe("changing the main currency", () => {
+  const PRICES = {
+    CAD: { gold: 200, silver: 2 },
+    PKR: { gold: 38000, silver: 540 },
+    USD: { gold: 145, silver: 1.5 },
+  };
+  /** Ten thousand US dollars, kept by someone who counts in Canadian ones. */
+  const inDollars = () =>
+    localStorage.setItem(
+      "mizan-calculator-v1",
+      JSON.stringify({
+        v: 1, currency: "CAD", decimal: ".", goldPrice: "200", silverPrice: "2", pricesAsOf: new Date().toISOString(),
+        standard: "silver", basis: "lunar", amounts: { bank: "5000" },
+        foreign: [{ currency: "USD", amount: "10000", rate: "1.35" }],
+      }),
+    );
+
+  test("asks again for the rate of savings kept abroad", async ({ page }) => {
+    await metalPrices(page, PRICES);
+    await exchangeRates(page, { "USD-CAD": 1.35, "USD-PKR": 278.4321 });
+    await page.goto("/calculator?currency=CAD");
+    await page.getByText("More kinds of wealth").click();
+    await page.getByRole("button", { name: "Add money in another currency" }).click();
+    await expect(page.locator("#foreign-0-rate")).toHaveValue("1.35");
+    await page.locator("#foreign-0-amount").fill("10000");
+    await expect(page.locator("#result")).toContainText("$13,500");
+
+    // At the old rate, ten thousand dollars would be 13,500 rupees.
+    await calcCurrency(page, "PKR");
+    await expect(page.locator("#foreign-0-rate")).toHaveValue("278.432");
+    await expect(page.locator("#result")).toContainText(/Money in another currency \(USD\)\D*2,784,320/);
+
+    // In dollars they are simply dollars: counted, with no rate to type.
+    await calcCurrency(page, "USD");
+    await expect(page.locator("#foreign-0-rate")).toHaveCount(0);
+    await expect(page.locator("#result")).toContainText(/Money in another currency \(USD\)\D*10,000/);
+    await expect(page.locator("#result").getByText("US$250", { exact: true })).toBeVisible();
+  });
+
+  test("on the shop page keeps no price or rate from the old one", async ({ page }) => {
+    await exchangeRates(page, { "USD-PKR": 278.4321 });
+    let answerPkr = () => {};
+    const asked = new Promise<void>((resolve) => (answerPkr = resolve));
+    await page.route("**/api/metals?*", async (route) => {
+      const currency = new URL(route.request().url()).searchParams.get("currency") as keyof typeof PRICES;
+      if (currency === "PKR") await asked;
+      const p = PRICES[currency];
+      await route.fulfill({ json: { currency, goldPricePerGram: p.gold, silverPricePerGram: p.silver, source: "test" } });
+    });
+    await page.addInitScript(inDollars);
+    await page.goto("/shop");
+    await expect(page.locator("#tool-currency")).toHaveValue("CAD");
+    await expect(page.getByText("$1,190").first()).toBeVisible();
+    await page.locator("#tool-currency").selectOption("PKR");
+
+    // Until the rupee prices arrive there are none: Canadian ones would put
+    // the nisab at 1,225 rupees, and zakat on almost anyone.
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("mizan-calculator-v1")!));
+    expect(await kept()).toMatchObject({ currency: "PKR", goldPrice: "", silverPrice: "", pricesAsOf: null });
+    answerPkr();
+    await expect(page.getByRole("listitem").filter({ hasText: "Money in USD" })).toContainText("2,784,320");
+    await expect.poll(async () => (await kept()).foreign).toEqual([{ currency: "USD", amount: "10000", rate: "278.432" }]);
+  });
+
+  test("says so where a rate cannot be had, rather than leaving the money out in silence", async ({ page }) => {
+    await metalPrices(page, PRICES);
+    await exchangeRates(page, {});
+    await page.addInitScript(inDollars);
+    await page.goto("/calculator?currency=PKR");
+    await expect(page.locator("#foreign-0-amount")).toHaveValue("10000");
+    await expect(page.locator("#result")).toContainText("Today's rate could not be loaded. Type the rate yourself.");
+    await page.locator("#foreign-0-rate").fill("280");
+    await expect(page.locator("#result")).not.toContainText("could not be loaded");
+    await expect(page.locator("#result")).toContainText("2,800,000");
   });
 });

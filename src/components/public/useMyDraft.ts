@@ -1,6 +1,7 @@
 "use client";
 
 import { useMetalPrices } from "@/components/public/useMetalPrices";
+import { useTodaysRates } from "@/components/public/useTodaysRates";
 import {
   CALC_STORAGE_KEY,
   computeDraft,
@@ -11,7 +12,7 @@ import {
   type CalcDraft,
   type CalcOutcome,
 } from "@/lib/calculator";
-import { readStoredValue, setStoredValue, useStoredValue } from "@/lib/client-store";
+import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 
 export interface MyDraft {
   /** The figures, priced at today's metal prices unless the visitor typed their own. */
@@ -19,8 +20,10 @@ export interface MyDraft {
   outcome: CalcOutcome;
   /** Whether anything has been entered yet. */
   started: boolean;
+  /** Money in another currency is left out of the answer: its rate could not be had. */
+  ratesMissing: boolean;
   /** Change some figures; every page reading them follows. */
-  update: (patch: Partial<CalcDraft>) => void;
+  update: (change: Partial<CalcDraft> | ((draft: CalcDraft) => CalcDraft)) => void;
 }
 
 /**
@@ -37,13 +40,25 @@ export function useMyDraft(fallbackCurrency: string): MyDraft {
   const today = !typed && prices.gold !== null && prices.silver !== null ? { gold: prices.gold, silver: prices.silver } : null;
   const draft: CalcDraft = today ? withPrices(base, { ...today, asOf: base.pricesAsOf }) : base;
 
-  function update(patch: Partial<CalcDraft>) {
+  const update: MyDraft["update"] = (change) => {
     // Read afresh, so two quick edits do not overwrite each other.
     const current = parseDraft(readStoredValue(CALC_STORAGE_KEY)) ?? base;
-    const changed: CalcDraft = { ...current, ...patch };
-    const next = today ? withPrices(changed, { ...today, asOf: new Date().toISOString() }) : changed;
+    const changed = typeof change === "function" ? change(current) : { ...current, ...change };
+    // Today's prices are kept with the figures, but only in the currency they are in.
+    const next =
+      today && changed.currency === base.currency
+        ? withPrices(changed, { ...today, asOf: new Date().toISOString() })
+        : changed;
     setStoredValue(CALC_STORAGE_KEY, JSON.stringify(next));
-  }
+  };
+  const ratesLooked = useTodaysRates(base, useHydrated(), update);
 
-  return { draft, outcome: computeDraft(draft), started: Boolean(stored) && !draftIsEmpty(base), update };
+  const outcome = computeDraft(draft);
+  return {
+    draft,
+    outcome,
+    started: Boolean(stored) && !draftIsEmpty(base),
+    ratesMissing: outcome.needsRates && ratesLooked,
+    update,
+  };
 }

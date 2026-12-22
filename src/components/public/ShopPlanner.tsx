@@ -20,7 +20,7 @@ import { useMyDraft } from "@/components/public/useMyDraft";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import type { CalcLine } from "@/lib/calculator";
+import { inCurrency, type CalcLine } from "@/lib/calculator";
 import { formatMoney } from "@/lib/money";
 import { TOLA_NISAB_TOLAS, gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 
@@ -30,6 +30,8 @@ export type ShopWords = Messages["shopPage"]["planner"] & {
   calcFields: Record<string, string>;
   /** "Money in {currency}". */
   inCurrency: string;
+  /** Said when money in another currency has no rate. */
+  rateMissing: string;
 };
 
 type Item = keyof ShopWords["items"];
@@ -90,7 +92,7 @@ function Tile({ label, Icon, counted }: { label: string; Icon: typeof IconBox; c
 export default function ShopPlanner({ locale, words: w }: { locale: Locale; words: ShopWords }) {
   const intl = LOCALE_INFO[locale].intl;
   const [visitorCurrency, setVisitorCurrency] = useVisitorCurrency();
-  const { draft, outcome, started, update } = useMyDraft(visitorCurrency);
+  const { draft, outcome, started, ratesMissing, update } = useMyDraft(visitorCurrency);
   const currency = draft.currency;
   const prices = useMetalPrices(currency);
   const money = (n: number) => formatMoney(n, currency, intl);
@@ -114,9 +116,8 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
   const value = (key: ShopField) => (key === "debts" ? draft.debts : (draft.amounts[key] ?? ""));
   const set = (key: ShopField, v: string) =>
     update(key === "debts" ? { debts: v } : { amounts: { ...draft.amounts, [key]: v } });
-  // Other things already entered elsewhere (gold, shares…), counted in the same answer.
-  const SHOP = new Set<string>(["business_inventory", "cash", "bank", "receivables"]);
-  const others = outcome.lines.filter((l) => !SHOP.has(l.category));
+  // Other things already entered elsewhere (gold, shares, money abroad…), counted in the same answer.
+  const others = outcome.lines.filter((l) => !FIELDS.some((f) => f.key === l.key));
 
   return (
     <div className="space-y-6">
@@ -146,8 +147,7 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
             value={currency}
             onChange={(c) => {
               setVisitorCurrency(c);
-              // Another currency's prices would be wrong: today's are fetched for the new one.
-              update({ currency: c, goldPrice: "", silverPrice: "", pricesAsOf: null });
+              update((d) => inCurrency(d, c));
             }}
             label={w.currency}
             locale={locale}
@@ -182,16 +182,21 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
             </div>
           ))}
         </div>
-        {others.length ? (
+        {others.length || ratesMissing ? (
           <div className="border-s-2 border-brass ps-3 text-sm">
             <p className="font-medium text-ink">{w.others}</p>
             <ul className="mt-1 space-y-0.5 text-sage">
-              {others.map((l) => (
-                <li key={l.key} className="flex justify-between gap-3">
+              {others.map((l, i) => (
+                <li key={`${l.account ?? l.key}-${i}`} className="flex justify-between gap-3">
                   <span>{lineLabel(l)}</span>
                   <span className="nums">{money(l.amount * l.zakatablePortion)}</span>
                 </li>
               ))}
+              {ratesMissing ? (
+                <li>
+                  {w.calcFields.foreign}: <span className="text-warn">{w.rateMissing}</span>
+                </li>
+              ) : null}
             </ul>
             <Link
               href={localePath(locale, "/calculator")}

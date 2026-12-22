@@ -22,6 +22,8 @@ export type MyWords = Messages["my"] & {
   fields: Record<string, string>;
   /** The calculator's name for each registered account (RRSP, 401(k)…), by its key. */
   accounts: Record<string, string>;
+  /** Said when money in another currency has no rate. */
+  rateMissing: string;
 };
 
 /** My zakat's words from a language's messages. Plain data, for the server to hand to the page. */
@@ -39,5 +41,6 @@ export function myWords(all: Messages): MyWords {
     dua: all.calc.acceptDua,
     fields: Object.fromEntries(Object.entries(all.calc.fields).map(([key, f]) => [key, f.label])),
     accounts: Object.fromEntries(Object.entries(all.calc.accounts.kinds).map(([key, a]) => [key, a.label])),
+    rateMissing: all.calc.foreign.failed,
   };
 }

@@ -1,20 +1,23 @@
 "use client";
 
+import { todaysRates } from "@/components/public/useTodaysRates";
 import { CurrencySelect } from "@/components/public/VisitorCurrency";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { MAX_FOREIGN, parseAmount, typedNumber, type DecimalMark, type ForeignHolding } from "@/lib/calculator";
+import { MAX_FOREIGN, parseAmount, type DecimalMark, type ForeignHolding } from "@/lib/calculator";
 import { formatMoney } from "@/lib/money";
 
 /**
  * Savings kept in another currency (money back home, a second account): a
  * currency, an amount and a rate to the reader's own currency, each row
  * counted like cash. Choosing a currency fills in today's rate where a free
- * source answers; the reader can always type their own.
+ * source answers; the reader can always type their own. A row in the
+ * reader's own currency, as after they change it, needs no rate.
  */
 export default function ForeignHoldings({
   rows,
   onChange,
+  onRates,
   currency,
   decimal,
   locale,
@@ -22,8 +25,10 @@ export default function ForeignHoldings({
   m,
 }: {
   rows: ForeignHolding[];
-  /** Applies a change to the latest rows (a rate can arrive after typing). */
+  /** Applies a change to the latest rows. */
   onChange: (update: (rows: ForeignHolding[]) => ForeignHolding[]) => void;
+  /** Today's rates into `to`, for the rows that have none (nobody typed one meanwhile). */
+  onRates: (to: string, rates: Record<string, number>) => void;
   currency: string;
   decimal: DecimalMark | null;
   locale: Locale;
@@ -37,11 +42,7 @@ export default function ForeignHoldings({
   /** Choose row i's currency, then fill in today's rate if a source answers. */
   async function pick(i: number, code: string) {
     set(i, { currency: code, rate: "" });
-    const res = await fetch(`/api/fx?from=${encodeURIComponent(code)}&to=${encodeURIComponent(currency)}`).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { rate?: number } | null;
-    const rate = res?.ok && data?.rate && data.rate > 0 ? typedNumber(Number(data.rate.toPrecision(6)), decimal) : "";
-    // Only if the row still has that currency and nobody typed a rate meanwhile.
-    if (rate) onChange((all) => all.map((r, j) => (j === i && r.currency === code && !r.rate ? { ...r, rate } : r)));
+    if (code !== currency) onRates(currency, await todaysRates([code], currency));
   }
 
   return (
@@ -51,8 +52,8 @@ export default function ForeignHoldings({
       <ul className="mt-3 space-y-4">
         {rows.map((r, i) => {
           const amount = parseAmount(r.amount, decimal);
-          const rate = parseAmount(r.rate, decimal);
-          const worth = amount > 0 && rate > 0 ? amount * rate : 0;
+          const own = r.currency === currency;
+          const worth = amount * (own ? 1 : parseAmount(r.rate, decimal));
           return (
             <li key={i} className="grid gap-3 border border-mist p-3 sm:grid-cols-3">
               <CurrencySelect
@@ -74,21 +75,23 @@ export default function ForeignHoldings({
                   onChange={(e) => set(i, { amount: e.target.value })}
                 />
               </div>
-              <div>
-                <label className="label mb-1.5" htmlFor={`foreign-${i}-rate`}>
-                  {fmt(m.rate, { from: r.currency, to: currency })}
-                </label>
-                <input
-                  id={`foreign-${i}-rate`}
-                  className="field"
-                  inputMode="decimal"
-                  value={r.rate}
-                  onChange={(e) => set(i, { rate: e.target.value })}
-                />
-              </div>
+              {own ? null : (
+                <div>
+                  <label className="label mb-1.5" htmlFor={`foreign-${i}-rate`}>
+                    {fmt(m.rate, { from: r.currency, to: currency })}
+                  </label>
+                  <input
+                    id={`foreign-${i}-rate`}
+                    className="field"
+                    inputMode="decimal"
+                    value={r.rate}
+                    onChange={(e) => set(i, { rate: e.target.value })}
+                  />
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
                 <p className="text-sm text-sage nums">
-                  {worth > 0 ? `≈ ${formatMoney(worth, currency, intl, { whole: true })}` : r.amount && !r.rate ? m.failed : m.rateHint}
+                  {worth > 0 ? `≈ ${formatMoney(worth, currency, intl, { whole: true })}` : own ? "" : r.amount && !r.rate ? m.failed : m.rateHint}
                 </p>
                 <button
                   type="button"

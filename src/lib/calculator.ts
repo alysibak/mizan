@@ -372,6 +372,63 @@ export function withPrices(
   };
 }
 
+/**
+ * The draft in another currency. Its prices were per gram in the old one and
+ * its rates led to it, so both go, to be looked up again.
+ */
+export function inCurrency(draft: CalcDraft, currency: string): CalcDraft {
+  if (draft.currency === currency) return draft;
+  return {
+    ...draft,
+    currency,
+    goldPrice: "",
+    silverPrice: "",
+    pricesAsOf: null,
+    ...(draft.foreign ? { foreign: draft.foreign.map((f) => ({ ...f, rate: "" })) } : {}),
+  };
+}
+
+/** Units of the draft's currency for one of this row's; 1 when they are the same, 0 while unknown. */
+function foreignRate(f: ForeignHolding, draft: Pick<CalcDraft, "currency" | "decimal">): number {
+  return f.currency === draft.currency ? 1 : parseAmount(f.rate, draft.decimal);
+}
+
+/**
+ * Whether a kept rate may have been filled in by an earlier version, which
+ * wrote "655.957" (francs to the euro) for a draft that reads it as 655,957.
+ */
+function maybeThousandfold(f: ForeignHolding, decimal: DecimalMark | null): boolean {
+  return decimal === "," && /^\d{1,3}\.\d{3}$/.test(f.rate.trim());
+}
+
+/** The other currencies in the draft whose rate is to be looked up. */
+export function ratesNeeded(draft: CalcDraft): string[] {
+  const needed = (draft.foreign ?? []).filter(
+    (f) => f.currency !== draft.currency && (!(foreignRate(f, draft) > 0) || maybeThousandfold(f, draft.decimal)),
+  );
+  return [...new Set(needed.map((f) => f.currency))];
+}
+
+/**
+ * The draft with today's rates into `to` where a row has none. A rate the
+ * person typed stays, unless it is one that ratesNeeded doubts and reads a
+ * hundred times today's or more. Nothing changes if the draft has moved to
+ * another currency since they were asked for.
+ */
+export function withRates(draft: CalcDraft, to: string, rates: Record<string, number>): CalcDraft {
+  if (draft.currency !== to || !draft.foreign) return draft;
+  return {
+    ...draft,
+    foreign: draft.foreign.map((f) => {
+      const today = rates[f.currency];
+      if (!(today > 0) || f.currency === to) return f;
+      const kept = foreignRate(f, draft);
+      if (kept > 0 && !(maybeThousandfold(f, draft.decimal) && kept > 100 * today)) return f;
+      return { ...f, rate: typedNumber(Number(today.toPrecision(6)), draft.decimal) };
+    }),
+  };
+}
+
 /** Each non-empty holding in the draft, valued and with its zakatable share. */
 export function draftLines(draft: CalcDraft): CalcLine[] {
   const prices = draftPrices(draft);
@@ -452,8 +509,8 @@ export function draftLines(draft: CalcDraft): CalcLine[] {
   // Money in other currencies counts like cash, at the reader's rate.
   for (const f of draft.foreign ?? []) {
     const amount = parseAmount(f.amount, draft.decimal);
-    const rate = parseAmount(f.rate, draft.decimal);
-    if (!(amount > 0) || !(rate > 0) || f.currency === draft.currency) continue;
+    const rate = foreignRate(f, draft);
+    if (!(amount > 0) || !(rate > 0)) continue;
     lines.push({
       key: "foreign",
       currency: f.currency,
@@ -477,6 +534,8 @@ export interface CalcOutcome {
   needsPrices: boolean;
   /** Something is weighed in grams but its metal price is missing. */
   needsWeightPrice: boolean;
+  /** Money in another currency is not counted, for want of its rate. */
+  needsRates: boolean;
 }
 
 export function computeDraft(draft: CalcDraft): CalcOutcome {
@@ -500,7 +559,10 @@ export function computeDraft(draft: CalcDraft): CalcOutcome {
     }
     return f.metal === "silver" ? !(prices.silverPricePerGram > 0) : !(prices.goldPricePerGram > 0);
   });
-  return { lines, debts, result, needsPrices, needsWeightPrice };
+  const needsRates = (draft.foreign ?? []).some(
+    (f) => parseAmount(f.amount, draft.decimal) > 0 && !(foreignRate(f, draft) > 0),
+  );
+  return { lines, debts, result, needsPrices, needsWeightPrice, needsRates };
 }
 
 /** True when nothing has been entered yet. */

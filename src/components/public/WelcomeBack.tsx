@@ -32,7 +32,7 @@ export interface WelcomeBackLabels {
   /** "Your zakat this year", above the figure. */
   yours: string;
   none: string;
-  /** For an answer that still needs today's prices. */
+  /** For an answer that still needs today's prices, or a rate. */
   saved: string;
   /** "Still to give: {amount}". */
   stillToGive: string;
@@ -256,9 +256,9 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
     status: null,
   };
   if (draft && hasFigures) {
-    const { result, needsPrices } = computeDraft(draft);
+    const { result, needsPrices, needsRates } = computeDraft(draft);
     const money = (n: number) => formatMoney(n, draft.currency, intl);
-    if (needsPrices) figure = { label: labels.saved, amount: null, status: null };
+    if (needsPrices || needsRates) figure = { label: labels.saved, amount: null, status: null };
     else if (result.isDue) {
       const left = result.zakatDue - parseAmount(draft.given, draft.decimal);
       figure = {

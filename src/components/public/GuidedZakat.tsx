@@ -11,6 +11,7 @@ import {
   computeDraft,
   draftIsEmpty,
   emptyDraft,
+  inCurrency,
   parseAmount,
   type CalcDraft,
   type CalcFieldKey,
@@ -37,6 +38,7 @@ import { hawlCalendar } from "@/lib/ics";
 import { countStep, track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
 import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
+import { useTodaysRates } from "@/components/public/useTodaysRates";
 import ReadAloud from "@/components/ReadAloud";
 import EasyCheck from "@/components/EasyCheck";
 import ReminderButton from "@/components/ReminderButton";
@@ -259,6 +261,7 @@ function Guide({
   const card = useRef<HTMLElement>(null);
   const moved = useRef(false);
   const outcome = useMemo(() => computeDraft(draft), [draft]);
+  const ratesLooked = useTodaysRates(draft, live, setDraft);
   // What they said they have; nothing picked asks about everything.
   // Kept from last time, with anything their figures hold since (added in
   // the calculator, say), so no figure is skipped over. Nothing picked still
@@ -430,7 +433,7 @@ function Guide({
   }
 
   function changeCurrency(currency: string) {
-    update({ currency, goldPrice: "", silverPrice: "", pricesAsOf: null });
+    setDraft((d) => inCurrency(d, currency));
     setPerDollar(null);
     setPrices("loading");
     void loadPrices(currency);
@@ -819,6 +822,7 @@ function Guide({
           money={money}
           onChange={() => go(1)}
           onGiven={(v) => update({ given: v })}
+          ratesMissing={outcome.needsRates && ratesLooked}
           share={share}
           easy={easy}
           phone={phone}
@@ -1274,6 +1278,7 @@ function Result({
   onGiven,
   onStandard,
   onJewellery,
+  ratesMissing,
   also,
   inEnglish,
   share,
@@ -1299,6 +1304,8 @@ function Result({
   onStandard: (standard: "silver" | "gold") => void;
   /** Count gold jewellery worn (the Hanafi view), or not. */
   onJewellery: (counted: boolean) => void;
+  /** Money in another currency is left out, for want of its rate. */
+  ratesMissing: boolean;
   /** What else they said they have, which other pages answer. */
   also: Set<Also>;
   /** After a link to a page in English only: "" in English. */
@@ -1537,6 +1544,14 @@ function Result({
           {fmt(m.result.guessed, { items: guessed.join(", ") })}
         </p>
       ) : null}
+      {ratesMissing ? (
+        <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3 text-base leading-relaxed text-ink">
+          {calc.fields.foreign.label}: {calc.foreign.failed}{" "}
+          <Link href={localePath(locale, "/calculator")} className="font-medium text-pine underline underline-offset-2">
+            {m.onePage}
+          </Link>
+        </p>
+      ) : null}
       {worn ? (
         // Gold jewellery they entered is never left out unsaid: whether it is
         // counted, what the other view gives, and the choice to change it.
@@ -1667,10 +1682,11 @@ function Result({
             </Link>
             {outcome.lines.length > 0 ? (
               <dl className="space-y-1.5 border-y border-mist py-4 text-sm">
-                {outcome.lines.map((line) => (
-                  <div key={line.account ?? line.key} className="flex justify-between gap-3">
+                {outcome.lines.map((line, i) => (
+                  <div key={`${line.account ?? line.key}-${i}`} className="flex justify-between gap-3">
                     <dt className="text-sage">
                       {line.account ? calc.accounts.kinds[line.account].label : calc.fields[line.key].label}
+                      {line.currency ? ` (${line.currency})` : ""}
                       {line.zakatablePortion === 0 && line.key === "jewellery" ? (
                         <span className="block text-xs">{calc.jewelleryNo}</span>
                       ) : line.zakatablePortion < 1 ? (

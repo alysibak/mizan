@@ -44,6 +44,7 @@ function shopWords(locale: Locale): ShopWords {
     ...all.shopPage.planner,
     calcFields: Object.fromEntries(Object.entries(all.calc.fields).map(([key, f]) => [key, f.label])),
     inCurrency: all.my.top.inCurrency,
+    rateMissing: all.calc.foreign.failed,
   };
 }
 

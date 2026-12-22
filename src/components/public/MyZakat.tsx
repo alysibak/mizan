@@ -456,7 +456,7 @@ export default function MyZakatHub({
   const { href: linkTo, suffix } = linksIn(locale, w.inEnglish);
   const named = (zd: ZakatDay) => fmt(w.dayMonth, { day: zd.day, month: w.months[zd.month - 1] });
   const myLink = () => `${window.location.origin}${localePath(locale, "/my")}`;
-  const { draft, outcome, started, update } = mine;
+  const { draft, outcome, started, ratesMissing, update } = mine;
   const currency = draft.currency;
   const money = (n: number) => formatMoney(n, currency, intl);
   const visitorMoney = (n: number) => formatMoney(n, visitorCurrency, intl);
@@ -518,7 +518,7 @@ export default function MyZakatHub({
 
   // The guide asks about everything typed; registered accounts and money in
   // other currencies are changed in the calculator.
-  const inGuide = !outcome.lines.some((l) => l.key === "account" || l.key === "foreign");
+  const inGuide = !draft.foreign?.length && !outcome.lines.some((l) => l.key === "account");
   const change = inGuide ? (
     // A whole-page visit, not <Link>: the guide reads ?change as it opens.
     <a href={linkTo("/guide?change")} className={QUIET}>
@@ -715,6 +715,11 @@ export default function MyZakatHub({
       ) : null}
       {jewellery ? (
         <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-2 text-start text-sm leading-relaxed text-ink nums">{jewellery}</p>
+      ) : null}
+      {ratesMissing ? (
+        <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-2 text-start text-sm leading-relaxed text-ink">
+          {w.fields.foreign}: {w.rateMissing}
+        </p>
       ) : null}
       {notes ? <div className="mt-4">{notes}</div> : null}
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 print:hidden">
