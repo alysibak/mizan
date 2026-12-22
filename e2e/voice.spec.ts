@@ -65,6 +65,17 @@ test("an amount can be said instead of typed, in the page's language, and what w
   await expect(page.locator("#guide-cash")).toHaveValue("150000");
 });
 
+test("the site itself lets its pages use the microphone, and nothing else it does not need", async ({ page }) => {
+  await page.goto("/guide");
+  // The other tests here stand in for the browser's listening, so they pass even
+  // if the page's own Permissions-Policy header turns the microphone off.
+  const allowed = await page.evaluate(() => {
+    const policy = (document as unknown as { featurePolicy: { allowsFeature(name: string): boolean } }).featurePolicy;
+    return ["microphone", "camera", "geolocation"].filter((name) => policy.allowsFeature(name));
+  });
+  expect(allowed).toEqual(["microphone"]);
+});
+
 test("in the guide, a lakh said in English goes in the box, said back in words", async ({ page }) => {
   await fakeSpeech(page);
   await page.goto("/guide");

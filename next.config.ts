@@ -69,9 +69,11 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // The microphone is for "Say the amount" (SpeakAmount.tsx), on this
+          // site's own pages only; the browser still asks the person first.
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(self), geolocation=(), interest-cohort=()",
           },
           // Ignored by browsers over plain http, so local Docker is unaffected.
           {
