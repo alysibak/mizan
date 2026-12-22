@@ -30,6 +30,7 @@ import {
   type WeighableKey,
   type WeightUnit,
   weightUnitOf,
+  withPrices,
 } from "@/lib/calculator";
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import type { AccountDraft, AccountKey } from "@/lib/accounts";
@@ -293,7 +294,8 @@ function Calculator({
     } | null;
     // A newer currency choice has asked again, or the user typed prices.
     if (requested.current !== currency) return;
-    if (!res?.ok || !data?.goldPricePerGram || !data.silverPricePerGram) {
+    const { goldPricePerGram: gold, silverPricePerGram: silver } = data ?? {};
+    if (!res?.ok || !data || !gold || !silver) {
       setPrice({
         status: "error",
         // The server's message is English; the page's own words are clearer.
@@ -304,14 +306,7 @@ function Calculator({
       return;
     }
     setDraft((d) =>
-      d.currency === currency
-        ? {
-            ...d,
-            goldPrice: String(data.goldPricePerGram),
-            silverPrice: String(data.silverPricePerGram),
-            pricesAsOf: data.asOf ?? new Date().toISOString(),
-          }
-        : d,
+      d.currency === currency ? withPrices(d, { gold, silver, asOf: data.asOf ?? new Date().toISOString() }) : d,
     );
     setPrice({ status: "ok", source: data.source ?? "a free public source" });
   }

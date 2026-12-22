@@ -12,7 +12,9 @@ import {
   parsePercent,
   parsePurity,
   weightUnitOf,
+  typedNumber,
   withDecimalMark,
+  withPrices,
   type CalcDraft,
 } from "./calculator";
 import { CATEGORIES } from "./categories";
@@ -372,5 +374,37 @@ describe("withDecimalMark", () => {
     expect(withDecimalMark("", ".", ",")).toBe("");
     expect(withDecimalMark("abc", ".", ",")).toBe("abc");
     expect(withDecimalMark("0", ".", ",")).toBe("0");
+  });
+});
+
+describe("prices Mizan looks up", () => {
+  // Three decimals after a single point is how Indonesian, Turkish and German
+  // write thousands, so this price is the one that shows the mistake.
+  const asOf = "2026-12-22T10:00:00.000Z";
+  const saved = { bank: "20000" };
+
+  it.each([",", ".", null] as const)("are read back as they are with decimal mark %s", (mark) => {
+    for (const n of [1.543, 35123.456, 0.881, 134.5, 38000, 0.00000071]) {
+      expect(parseAmount(typedNumber(n, mark), mark)).toBe(n);
+    }
+  });
+
+  it("give the same nisab however the visitor writes decimals", () => {
+    for (const mark of [",", "."] as const) {
+      const draft = withPrices({ ...emptyDraft("EUR", mark), amounts: saved }, { gold: 119.5, silver: 1.543, asOf });
+      const { result } = computeDraft(draft);
+      expect(result.nisab).toBeCloseTo(595 * 1.543, 6);
+      expect(result.zakatDue).toBe(500);
+    }
+  });
+
+  it("kept by an earlier version with a point are put right, and typed ones left alone", () => {
+    const kept = { ...emptyDraft("EUR", ","), amounts: saved, goldPrice: "119.5", silverPrice: "1.543" };
+    const looked = parseDraft(JSON.stringify({ ...kept, pricesAsOf: asOf }))!;
+    expect(computeDraft(looked).result.zakatDue).toBe(500);
+    // Typed in Indonesia: thirty-five thousand, not thirty-five.
+    const typed = parseDraft(JSON.stringify({ ...kept, silverPrice: "35.000", pricesAsOf: null }))!;
+    expect(typed.silverPrice).toBe("35.000");
+    expect(computeDraft(typed).result.nisab).toBe(595 * 35000);
   });
 });

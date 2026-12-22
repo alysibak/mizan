@@ -295,7 +295,19 @@ export function parseAmount(
 export function withDecimalMark(raw: string, from: DecimalMark, to: DecimalMark): string {
   if (from === to || !raw.trim()) return raw;
   const n = parseAmount(raw, from);
-  return n > 0 ? String(n).replace(".", to) : raw;
+  return n > 0 ? typedNumber(n, to) : raw;
+}
+
+/**
+ * A number Mizan fills in itself, such as a looked-up price, written with
+ * the decimal mark the draft is read with. A silver price of 1.543 left as
+ * "1.543" in a draft typed with decimal commas would be read back as 1,543:
+ * a nisab a thousand times too high, and no zakat due for anyone.
+ */
+export function typedNumber(n: number, decimal: DecimalMark | null): string {
+  // Written out in full: a tiny rate as a string would be "7.1e-7", read back as 7.17.
+  const s = n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 });
+  return decimal === "," ? s.replace(".", ",") : s;
 }
 
 /** A portion typed as a percentage, as a fraction 0..1. */
@@ -344,6 +356,19 @@ export function draftPrices(draft: CalcDraft): CalcPrices {
   return {
     goldPricePerGram: parseAmount(draft.goldPrice, draft.decimal),
     silverPricePerGram: parseAmount(draft.silverPrice, draft.decimal),
+  };
+}
+
+/** The draft at looked-up prices per gram, written so that it reads them back as they are. */
+export function withPrices(
+  draft: CalcDraft,
+  prices: { gold: number; silver: number; asOf: string | null },
+): CalcDraft {
+  return {
+    ...draft,
+    goldPrice: typedNumber(prices.gold, draft.decimal),
+    silverPrice: typedNumber(prices.silver, draft.decimal),
+    pricesAsOf: prices.asOf,
   };
 }
 
@@ -544,13 +569,19 @@ export function parseDraft(raw: string | null | undefined): CalcDraft | null {
   const byWeight: Partial<Record<WeighableKey, boolean>> = {};
   const rawWeight = (data.byWeight ?? {}) as Record<string, unknown>;
   for (const k of WEIGHABLE_KEYS) if (rawWeight[k] === true) byWeight[k] = true;
+  const decimal = data.decimal === "," || data.decimal === "." ? data.decimal : null;
+  const pricesAsOf = str(data.pricesAsOf, 40) || null;
+  // Looked-up prices used to be kept with a point whatever the draft's own
+  // mark; a typed price has no date, and is left as it was typed.
+  const price = (raw: unknown) =>
+    pricesAsOf && decimal === "," ? str(raw).replace(".", ",") : str(raw);
   return {
     v: 1,
     currency: /^[A-Z]{3}$/.test(currency) ? currency : "USD",
-    decimal: data.decimal === "," || data.decimal === "." ? data.decimal : null,
-    goldPrice: str(data.goldPrice),
-    silverPrice: str(data.silverPrice),
-    pricesAsOf: str(data.pricesAsOf, 40) || null,
+    decimal,
+    goldPrice: price(data.goldPrice),
+    silverPrice: price(data.silverPrice),
+    pricesAsOf,
     standard: data.standard === "gold" ? "gold" : "silver",
     basis: data.basis === "solar" ? "solar" : "lunar",
     jewelleryCounted: data.jewelleryCounted === true,

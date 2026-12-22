@@ -5,6 +5,7 @@
  * the payments made, and a record of past years. Pure, so it is unit-tested.
  */
 import { counted, daysText, fmt, type Counted } from "@/i18n/config";
+import { typedNumber, type DecimalMark } from "./calculator";
 import { gregorianToHijri, hijriToGregorian, type HijriCalendar } from "./hijri";
 import { toCents } from "./money";
 import { PHONE_KEYS } from "./phone-features";
@@ -340,9 +341,8 @@ export function readBackup(file: string): Record<string, string> | null {
 }
 
 /** A number written the way the figures were typed, so it reads back the same. */
-export function draftAmount(n: number, decimal: "." | "," | null): string {
-  const s = String(toCents(n));
-  return decimal === "," ? s.replace(".", ",") : s;
+export function draftAmount(n: number, decimal: DecimalMark | null): string {
+  return typedNumber(toCents(n), decimal);
 }
 
 /** The most recent zakat day, today included: when the current year began. */

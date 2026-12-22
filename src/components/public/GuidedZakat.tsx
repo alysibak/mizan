@@ -16,6 +16,7 @@ import {
   type CalcFieldKey,
   type WeighableKey,
   weightUnitOf,
+  withPrices,
 } from "@/lib/calculator";
 import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { formatMoney, formatPercent } from "@/lib/money";
@@ -335,19 +336,13 @@ function Guide({
       asOf?: string;
     } | null;
     if (requested.current !== currency) return;
-    if (!res?.ok || !data?.goldPricePerGram || !data.silverPricePerGram) {
+    const { goldPricePerGram: gold, silverPricePerGram: silver } = data ?? {};
+    if (!res?.ok || !data || !gold || !silver) {
       setPrices("error");
       return;
     }
     setDraft((d) =>
-      d.currency === currency
-        ? {
-            ...d,
-            goldPrice: String(data.goldPricePerGram),
-            silverPrice: String(data.silverPricePerGram),
-            pricesAsOf: data.asOf ?? new Date().toISOString(),
-          }
-        : d,
+      d.currency === currency ? withPrices(d, { gold, silver, asOf: data.asOf ?? new Date().toISOString() }) : d,
     );
     setPerDollar(typeof data.perDollar === "number" && data.perDollar > 0 ? data.perDollar : null);
     setPrices("ok");

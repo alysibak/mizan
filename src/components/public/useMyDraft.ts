@@ -7,6 +7,7 @@ import {
   draftIsEmpty,
   emptyDraft,
   parseDraft,
+  withPrices,
   type CalcDraft,
   type CalcOutcome,
 } from "@/lib/calculator";
@@ -33,20 +34,14 @@ export function useMyDraft(fallbackCurrency: string): MyDraft {
   const prices = useMetalPrices(base.currency);
   // Prices the visitor typed are theirs; otherwise today's are used.
   const typed = Boolean(base.goldPrice || base.silverPrice) && !base.pricesAsOf;
-  const live = !typed && prices.gold !== null && prices.silver !== null;
-  const draft: CalcDraft = live
-    ? { ...base, goldPrice: String(prices.gold), silverPrice: String(prices.silver) }
-    : base;
+  const today = !typed && prices.gold !== null && prices.silver !== null ? { gold: prices.gold, silver: prices.silver } : null;
+  const draft: CalcDraft = today ? withPrices(base, { ...today, asOf: base.pricesAsOf }) : base;
 
   function update(patch: Partial<CalcDraft>) {
     // Read afresh, so two quick edits do not overwrite each other.
     const current = parseDraft(readStoredValue(CALC_STORAGE_KEY)) ?? base;
-    const next: CalcDraft = { ...current, ...patch };
-    if (live) {
-      next.goldPrice = String(prices.gold);
-      next.silverPrice = String(prices.silver);
-      next.pricesAsOf = new Date().toISOString();
-    }
+    const changed: CalcDraft = { ...current, ...patch };
+    const next = today ? withPrices(changed, { ...today, asOf: new Date().toISOString() }) : changed;
     setStoredValue(CALC_STORAGE_KEY, JSON.stringify(next));
   }
 

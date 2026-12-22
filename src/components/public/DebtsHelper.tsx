@@ -8,7 +8,7 @@ import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import { withParts } from "@/i18n/app/formats";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { IconOpenHand, IconOwed } from "@/components/icons";
-import { CALC_STORAGE_KEY, emptyDraft, parseAmount, parseDraft } from "@/lib/calculator";
+import { CALC_STORAGE_KEY, emptyDraft, parseAmount, parseDraft, typedNumber } from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { hawlCalendar } from "@/lib/ics";
 import { formatMoney } from "@/lib/money";
@@ -512,8 +512,7 @@ function ForZakat({
 
   function use() {
     const d = draft ?? emptyDraft(currency, ".");
-    const decimal = d.decimal === "," ? "," : ".";
-    const asTyped = (n: number) => (decimal === "," ? String(n).replace(".", ",") : String(n));
+    const asTyped = (n: number) => typedNumber(n, d.decimal);
     setStoredValue(
       CALC_STORAGE_KEY,
       JSON.stringify({ ...d, amounts: { ...d.amounts, receivables: asTyped(owedToYou) }, debts: asTyped(youOwe) }),

@@ -3,7 +3,7 @@
 import { CurrencySelect } from "@/components/public/VisitorCurrency";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { MAX_FOREIGN, parseAmount, type DecimalMark, type ForeignHolding } from "@/lib/calculator";
+import { MAX_FOREIGN, parseAmount, typedNumber, type DecimalMark, type ForeignHolding } from "@/lib/calculator";
 import { formatMoney } from "@/lib/money";
 
 /**
@@ -39,7 +39,7 @@ export default function ForeignHoldings({
     set(i, { currency: code, rate: "" });
     const res = await fetch(`/api/fx?from=${encodeURIComponent(code)}&to=${encodeURIComponent(currency)}`).catch(() => null);
     const data = (await res?.json().catch(() => null)) as { rate?: number } | null;
-    const rate = res?.ok && data?.rate && data.rate > 0 ? String(Number(data.rate.toPrecision(6))) : "";
+    const rate = res?.ok && data?.rate && data.rate > 0 ? typedNumber(Number(data.rate.toPrecision(6)), decimal) : "";
     // Only if the row still has that currency and nobody typed a rate meanwhile.
     if (rate) onChange((all) => all.map((r, j) => (j === i && r.currency === code && !r.rate ? { ...r, rate } : r)));
   }
