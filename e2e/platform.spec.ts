@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { registerWithNothing, uniqueEmail } from "./helpers";
 
 test("security headers and cross-site write refusal", async ({ request }) => {
   const res = await request.get("/login");
@@ -12,6 +13,21 @@ test("security headers and cross-site write refusal", async ({ request }) => {
     data: {},
   });
   expect(crossSite.status()).toBe(403);
+});
+
+test("an old sign-in is cleared on the way to login; a link to that address signs nobody out", async ({ page }) => {
+  await registerWithNothing(page, uniqueEmail("stale"));
+  await page.goto("/api/auth/clear-stale");
+  await page.waitForURL("**/dashboard");
+  expect((await page.request.get("/api/settings")).status()).toBe(200);
+
+  // A session that ended on the server: the cookie is still here, and goes.
+  const context = page.context();
+  const session = (await context.cookies()).find((c) => c.name === "mizan_session")!;
+  await context.addCookies([{ ...session, value: "no-longer-there" }]);
+  await page.goto("/dashboard");
+  await page.waitForURL("**/login");
+  expect((await context.cookies()).some((c) => c.name === "mizan_session")).toBe(false);
 });
 
 test("installable: manifest, icons, service worker, offline page", async ({ page, request }) => {
