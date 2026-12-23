@@ -27,6 +27,17 @@ describe("formatMoney", () => {
     // Urdu keeps the plus with the number, left to right, behind a mark.
     expect(formatMoney(3000, "PKR", "ur-PK-u-nu-latn", { signed: true })).toMatch(/^\u200e\+Rs\s3,000$/);
   });
+
+  it("keeps a currency written after the amount whole when the language reads right to left", () => {
+    // Without the isolate, Arabic's "1,500 CA$" shows as "$CA 1,500".
+    expect(formatMoney(1500, "CAD", "ar-u-nu-latn")).toBe("\u200f1,500\u00a0\u2068CA$\u2069");
+    expect(formatMoney(2720.52, "SAR", "ar-u-nu-latn")).toBe("\u200f2,720.52\u00a0\u2068ر.س.\u2069\u200f");
+    // Written before the amount, as in Urdu, it already reads in one run.
+    expect(formatMoney(1500, "CAD", "ur-PK-u-nu-latn")).toBe("CA$1,500");
+    // Left to right, nothing is added.
+    expect(formatMoney(1500, "CAD", "fr-FR")).not.toMatch(/[\u2068\u2069]/);
+    expect(formatMoney(1500, "CAD", "bn-BD-u-nu-latn")).not.toMatch(/[\u2068\u2069]/);
+  });
 });
 
 describe("moneyParts", () => {
@@ -47,7 +58,8 @@ describe("moneyParts", () => {
       [-1800, "CAD", "ar-u-nu-latn"],
       [419896.8, "INR", "ur-PK-u-nu-latn"],
     ] as const) {
-      expect(text(moneyParts(n, c, l))).toBe(formatMoney(n, c, l).replace("-", "\u2212"));
+      // moneyParts marks the piece to keep whole; formatMoney writes the marks in.
+      expect(text(moneyParts(n, c, l))).toBe(formatMoney(n, c, l).replace("-", "\u2212").replace(/[\u2068\u2069]/g, ""));
     }
   });
 

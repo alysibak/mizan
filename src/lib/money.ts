@@ -1,4 +1,8 @@
 /** A sum in a currency. `locale` is a BCP 47 tag; the app itself uses en-CA. */
+
+/** Languages written right to left, by their BCP 47 language subtag. */
+const RIGHT_TO_LEFT = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)(-|$)/i;
+
 /**
  * Money as people write it: "$1,500", "$2,720.52". A whole amount drops its
  * ".00". `whole` rounds an estimate to whole money. `signed` writes a change
@@ -17,7 +21,7 @@ export function formatMoney(
   // rupee none, which printed 419,896.80 as "419,896.8").
   const digits = noCents ? 0 : 2;
   try {
-    return new Intl.NumberFormat(locale, {
+    const parts = new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
       minimumFractionDigits: digits,
@@ -25,7 +29,18 @@ export function formatMoney(
       // A change shows its plus or minus the way the language writes it, so
       // right to left "+" and "-" sit on the same side of the number.
       signDisplay: signed ? "exceptZero" : "auto",
-    }).format(noCents ? Math.round(value) : value);
+    }).formatToParts(noCents ? Math.round(value) : value);
+    // Right to left, a currency written after the amount, as Arabic writes
+    // "1,500 CA$", would come apart as "$CA": keep it whole in its own
+    // direction, as moneyParts does for a figure set in pieces.
+    const rtl = RIGHT_TO_LEFT.test(locale);
+    let seenDigit = false;
+    let text = "";
+    for (const p of parts) {
+      if (p.type === "integer" || p.type === "fraction") seenDigit = true;
+      text += rtl && p.type === "currency" && seenDigit ? `\u2068${p.value}\u2069` : p.value;
+    }
+    return text;
   } catch {
     const sign = signed && value > 0 ? "+" : "";
     return `${sign}${noCents ? Math.round(value) : value.toFixed(2)} ${currency}`;

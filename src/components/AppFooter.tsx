@@ -12,12 +12,13 @@ export default function AppFooter({ locale = "en" }: { locale?: Locale }) {
     { href: "/terms", label: nav.terms },
   ];
   return (
-    <footer className="mt-16 border-t border-mist pt-5 print:hidden">
+    <footer className="mt-16 border-t border-mist pt-2 print:hidden">
       <nav aria-label={nav.about}>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-sage">
+        {/* Small words, but each a full finger's height to tap. */}
+        <ul className="flex flex-wrap gap-x-5 text-xs text-sage">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="hover:text-ink">
+              <Link href={l.href} className="inline-flex min-h-[44px] items-center hover:text-ink">
                 {l.label}
               </Link>
             </li>

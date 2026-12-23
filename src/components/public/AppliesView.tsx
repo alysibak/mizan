@@ -122,7 +122,10 @@ export default function AppliesView({ locale }: { locale: Locale }) {
           <Link href={localePath(locale, "/guide")} className="btn-primary px-5 py-3 text-base">
             {all.start.ctaGuide}
           </Link>
-          <Link href={localePath(locale, "/who-can-receive")} className="text-sm text-pine hover:underline">
+          <Link
+            href={localePath(locale, "/who-can-receive")}
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-pine hover:underline"
+          >
             {all.who.nav}
           </Link>
         </div>
