@@ -37,6 +37,7 @@ export async function GET() {
       metalsUpdatedAt: settings.metalsUpdatedAt,
       hijriCalendar: settings.hijriCalendar,
       timezone: settings.timezone ?? undefined,
+      locale: settings.locale ?? undefined,
     },
     assets: assetRows.map((a) => ({
       category: a.category,

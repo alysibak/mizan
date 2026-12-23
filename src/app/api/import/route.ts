@@ -10,6 +10,7 @@ import {
   settings,
   yearSnapshots,
 } from "@/db/schema";
+import { LOCALES } from "@/i18n/config";
 import { MAX_BACKUP_BYTES, ROW_LIMITS, errorJson, readJson, writableUser } from "@/lib/api";
 import {
   assetSchema,
@@ -44,7 +45,11 @@ const snapshotBackupSchema = z.object({
 const backupSchema = z.object({
   app: z.literal("mizan").optional(),
   version: z.number().optional(),
-  settings: settingsSchema,
+  settings: settingsSchema.extend({
+    // None in an older backup, or one this copy of Mizan does not have: the
+    // account's language stays as it is.
+    locale: z.enum(LOCALES).optional().catch(undefined),
+  }),
   assets: z.array(assetSchema).max(ROW_LIMITS.assets),
   liabilities: z.array(liabilitySchema).max(ROW_LIMITS.liabilities),
   giving: z.array(givingSchema).max(ROW_LIMITS.giving),

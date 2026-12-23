@@ -141,6 +141,20 @@ test("a full zakat year on a phone", async ({ page }) => {
     }, backup);
     expect(restored).toMatchObject({ status: 200, body: { assets: 3, snapshots: 1 } });
 
+    // The account's language is in it too; a backup from before it was leaves the language alone.
+    const settings = page.request;
+    const language = async () => (await (await settings.get("/api/settings")).json()).locale;
+    await settings.post("/api/settings/language", { data: { locale: "fr" } });
+    const inFrench = await (await settings.get("/api/export")).json();
+    await settings.post("/api/settings/language", { data: { locale: "tr" } });
+    const { locale: _none, ...older } = inFrench.settings;
+    expect((await settings.post("/api/import", { data: { ...inFrench, settings: older } })).status()).toBe(200);
+    expect(await language()).toBe("tr");
+    expect((await settings.post("/api/import", { data: inFrench })).status()).toBe(200);
+    expect(await language()).toBe("fr");
+    await settings.post("/api/import", { data: backup });
+    await settings.post("/api/settings/language", { data: { locale: "en" } });
+
     const damaged = await page.evaluate(async (b) => {
       const broken = { ...b, snapshots: [{ ...b.snapshots[0], payload: '{"version":1}' }] };
       const r = await fetch("/api/import", {
