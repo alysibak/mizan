@@ -296,7 +296,14 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - Public `/calculator` with live prices (gold-api.com, frankfurter.app, and a
   currency-api fallback for non-ECB currencies), carried into a new ledger at
   setup. Static landing page, privacy, terms, sitemap, robots, social card,
-  JSON-LD, branded 404/error pages, optional Plausible on public pages.
+  JSON-LD, optional Plausible on public pages.
+- The pages shown when a page cannot be (`TroublePage`: not there, broken,
+  offline) speak the reader's language, lead home rather than to a sign-in,
+  and "Try again" loads the page anew. Every page carries their English
+  (`src/i18n/trouble.ts`); the other languages (`trouble-words.ts`) are in
+  the offline page itself and fetched for the other two. Change the date in
+  `public/sw.js` with them: phones fetch the offline page again only when
+  that file is new.
 - Read-only one-click demo (`DEMO_EMAIL`); seed resets it with real-looking
   prices.
 - `src/lib/api.ts` guards every route: `signedInUser`, `writableUser` (refuses

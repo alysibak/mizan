@@ -1,0 +1,87 @@
+import type { Locale } from "./config";
+import { TROUBLE_EN, type TroubleWords } from "./trouble";
+
+/**
+ * TroublePage's words in every language: inside the offline page, and
+ * fetched by the other two when they are shown.
+ */
+export const TROUBLE: Record<Locale, TroubleWords> = {
+  en: TROUBLE_EN,
+  ar: {
+    missing: "لا يوجد شيء في هذه الصفحة",
+    missingBody: "ربما كُتب العنوان خطأً، أو نُقلت الصفحة.",
+    broken: "تعذّر عرض هذه الصفحة",
+    brokenBody: "لم يضِع شيء مما حفظته. حاول مرة أخرى، أو عُد بعد بضع دقائق.",
+    offline: "أنت غير متصل بالإنترنت",
+    offlineBody: "تحتاج هذه الصفحة إلى الإنترنت. لم يضِع شيء مما حفظته، وقد تُفتح الصفحات التي فتحتها من قبل.",
+    again: "حاول مرة أخرى",
+    home: "الصفحة الرئيسية",
+    calculator: "حاسبة الزكاة",
+  },
+  ur: {
+    missing: "اس صفحے پر کچھ نہیں ہے",
+    missingBody: "شاید پتہ غلط لکھا گیا ہے، یا صفحہ کہیں اور چلا گیا ہے۔",
+    broken: "یہ صفحہ دکھایا نہیں جا سکا",
+    brokenBody: "آپ کا محفوظ کیا ہوا کچھ ضائع نہیں ہوا۔ دوبارہ کوشش کریں، یا چند منٹ بعد آئیں۔",
+    offline: "آپ آف لائن ہیں",
+    offlineBody: "اس صفحے کے لیے انٹرنیٹ چاہیے۔ آپ کا محفوظ کیا ہوا کچھ ضائع نہیں ہوا، اور جو صفحے آپ پہلے کھول چکے ہیں وہ شاید اب بھی کھل جائیں۔",
+    again: "دوبارہ کوشش کریں",
+    home: "ہوم پیج",
+    calculator: "زکوٰۃ کیلکولیٹر",
+  },
+  bn: {
+    missing: "এই পাতায় কিছু নেই",
+    missingBody: "ঠিকানাটি হয়তো ভুল লেখা হয়েছে, বা পাতাটি সরানো হয়েছে।",
+    broken: "এই পাতাটি দেখানো যায়নি",
+    brokenBody: "আপনার রাখা কিছুই হারায়নি। আবার চেষ্টা করুন, বা কয়েক মিনিট পরে আসুন।",
+    offline: "আপনি অফলাইনে আছেন",
+    offlineBody: "এই পাতার জন্য ইন্টারনেট লাগে। আপনার রাখা কিছুই হারায়নি, আর আগে খোলা পাতাগুলো হয়তো এখনও খুলবে।",
+    again: "আবার চেষ্টা করুন",
+    home: "হোম পেজ",
+    calculator: "যাকাত ক্যালকুলেটর",
+  },
+  id: {
+    missing: "Tidak ada apa-apa di halaman ini",
+    missingBody: "Mungkin alamatnya salah ketik, atau halamannya sudah dipindahkan.",
+    broken: "Halaman ini tidak dapat ditampilkan",
+    brokenBody: "Yang Anda simpan tidak ada yang hilang. Coba lagi, atau kembali beberapa menit lagi.",
+    offline: "Anda sedang offline",
+    offlineBody: "Halaman ini memerlukan internet. Yang Anda simpan tidak ada yang hilang, dan halaman yang pernah Anda buka mungkin masih bisa dibuka.",
+    again: "Coba lagi",
+    home: "Halaman utama",
+    calculator: "Kalkulator zakat",
+  },
+  ms: {
+    missing: "Tiada apa-apa di halaman ini",
+    missingBody: "Mungkin alamatnya tersilap taip, atau halaman ini sudah dipindahkan.",
+    broken: "Halaman ini tidak dapat dipaparkan",
+    brokenBody: "Tiada apa yang anda simpan hilang. Cuba lagi, atau kembali beberapa minit lagi.",
+    offline: "Anda di luar talian",
+    offlineBody: "Halaman ini memerlukan internet. Tiada apa yang anda simpan hilang, dan halaman yang pernah anda buka mungkin masih boleh dibuka.",
+    again: "Cuba lagi",
+    home: "Halaman utama",
+    calculator: "Kalkulator zakat",
+  },
+  tr: {
+    missing: "Bu sayfada bir şey yok",
+    missingBody: "Adres yanlış yazılmış ya da sayfa taşınmış olabilir.",
+    broken: "Bu sayfa gösterilemedi",
+    brokenBody: "Kaydettiğiniz hiçbir şey kaybolmadı. Tekrar deneyin ya da birkaç dakika sonra yeniden gelin.",
+    offline: "Çevrimdışısınız",
+    offlineBody: "Bu sayfa için internet gerekir. Kaydettiğiniz hiçbir şey kaybolmadı; daha önce açtığınız sayfalar yine açılabilir.",
+    again: "Tekrar deneyin",
+    home: "Ana sayfa",
+    calculator: "Zekât hesaplama",
+  },
+  fr: {
+    missing: "Il n’y a rien sur cette page",
+    missingBody: "L’adresse est peut-être mal tapée, ou la page a changé de place.",
+    broken: "Cette page n’a pas pu s’afficher",
+    brokenBody: "Rien de ce que vous avez enregistré n’est perdu. Réessayez, ou revenez dans quelques minutes.",
+    offline: "Vous êtes hors ligne",
+    offlineBody: "Cette page a besoin d’internet. Rien de ce que vous avez enregistré n’est perdu, et les pages déjà ouvertes s’ouvriront peut-être encore.",
+    again: "Réessayer",
+    home: "Page d’accueil",
+    calculator: "Calculateur de zakat",
+  },
+};

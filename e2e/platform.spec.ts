@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import urWords from "../src/i18n/messages/ur";
+import { TROUBLE } from "../src/i18n/trouble-words";
 import { registerWithNothing, uniqueEmail } from "./helpers";
 
 test("security headers and cross-site write refusal", async ({ request }) => {
@@ -57,6 +59,56 @@ test("installable: manifest, icons, service worker, offline page", async ({ page
     return Boolean(reg && reg.active);
   });
   expect(active).toBe(true);
+});
+
+test("a page that is not there says so in the reader's language, and leads home", async ({ page }) => {
+  const heading = page.getByRole("heading", { level: 1 });
+  expect((await page.goto("/ur/no-such-page"))?.status()).toBe(404);
+  await expect(heading).toHaveText(TROUBLE.ur.missing);
+  await expect(page.locator("main")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("link", { name: TROUBLE.ur.calculator })).toHaveAttribute("href", "/ur/calculator");
+
+  // No language in the address: the one last read here.
+  await page.goto("/fr");
+  await expect
+    .poll(async () => (await page.context().cookies()).find((c) => c.name === "mizan-lang")?.value)
+    .toBe("fr");
+  await page.goto("/no-such-page");
+  await expect(heading).toHaveText(TROUBLE.fr.missing);
+  await page.getByRole("link", { name: TROUBLE.fr.home }).click();
+  await page.waitForURL("**/fr");
+});
+
+test.describe("on a weak signal", () => {
+  // The service worker's own fetches cannot be stopped from here, and it keeps scripts.
+  test.use({ serviceWorkers: "block" });
+
+  test("offline, Try again opens the page that was asked for", async ({ page, request }) => {
+    // What the service worker answers with when a page cannot be fetched.
+    const body = await (await request.get("/offline")).text();
+    await page.route("**/ur/phone", (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body }));
+    await page.goto("/ur/phone");
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveText(TROUBLE.ur.offline);
+    await expect(page.getByRole("link", { name: TROUBLE.ur.home })).toHaveAttribute("href", "/ur");
+
+    await page.unroute("**/ur/phone");
+    await page.getByRole("link", { name: TROUBLE.ur.again }).click();
+    await expect(heading).toHaveText(urWords.phone.title);
+  });
+
+  test("a page whose scripts were lost on the way opens with Try again", async ({ page }) => {
+    await page.goto("/what-counts");
+    await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Crops and animals" }).click();
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveText(TROUBLE.en.broken);
+
+    await page.unroute("**/_next/static/chunks/**");
+    await page.getByRole("link", { name: "Try again" }).click();
+    await expect(heading).toHaveText("Zakat on crops and animals");
+  });
 });
 
 test.describe("dark mode", () => {
