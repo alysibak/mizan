@@ -43,12 +43,16 @@ export default function SourcesView({ locale }: { locale: Locale }) {
           <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
         </header>
         <ReviewNote locale={locale} m={m.review} />
-        <ol className="mt-10 space-y-6">
+        {/* A numbered register, each rule over the text it rests on. */}
+        <ol className="mt-10 border-t border-mist">
           {m.items.map((item, i) => (
-            <li key={item.rule} className="card p-5">
+            <li key={item.rule} className="flex gap-4 border-b border-mist py-6">
+              <span aria-hidden="true" className="w-6 shrink-0 font-serif text-2xl leading-none text-brassDeep nums">
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 <p className="font-serif text-xl leading-snug text-ink">
-                  <span className="text-brassDeep nums">{i + 1}. </span>
                   {item.rule}
                 </p>
                 <ReadAloud
@@ -61,6 +65,7 @@ export default function SourcesView({ locale }: { locale: Locale }) {
               <p className="mt-3 border-s-2 border-brass/60 ps-3 text-base leading-relaxed text-sage">
                 {item.source}
               </p>
+              </div>
             </li>
           ))}
         </ol>

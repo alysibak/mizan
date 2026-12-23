@@ -27,24 +27,26 @@ function Donate({ locale, url }: { locale: Locale; url: string }) {
   const to = (path: string) => localePath(locale, path);
   return (
     <>
-      <p className="eyebrow mt-4">{m.eyebrow}</p>
+      <p className="eyebrow">{m.eyebrow}</p>
       <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
       <p className="mt-4 text-base leading-relaxed text-sage">{m.lede}</p>
 
       <section className="mt-8 space-y-3">
-        <h2 className="font-serif text-2xl text-ink">{m.paysTitle}</h2>
-        <ul className="list-disc space-y-2 ps-5 text-base leading-relaxed text-sage">
+        <h2 className="font-serif text-h2 text-ink">{m.paysTitle}</h2>
+        <ul className="border-t border-mist">
           {m.pays.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line} className="border-b border-mist py-3 text-base leading-relaxed text-ink">
+              {line}
+            </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-8 border border-brass/40 bg-brass/5 px-5 py-4">
+      <section className="mt-8 border-s-2 border-brass py-1 ps-4">
         <p className="text-base leading-relaxed text-ink">
           {withParts(m.notZakat, {
             link: (
-              <Link href={to("/who-can-receive")} className="text-pine hover:underline">
+              <Link href={to("/who-can-receive")} className="font-medium text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine">
                 {all.who.title}
               </Link>
             ),
@@ -53,14 +55,14 @@ function Donate({ locale, url }: { locale: Locale; url: string }) {
       </section>
 
       <p className="mt-8">
-        <a href={url} className="btn-primary" rel="noopener">
+        <a href={url} className="btn-primary px-5" rel="noopener">
           {m.give}
         </a>
       </p>
       <p className="mt-3 text-sm text-sage">
         {withParts(m.noMoney, {
           link: (
-            <Link href={to("/independence")} className="text-pine hover:underline">
+            <Link href={to("/independence")} className="font-medium text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine">
               {m.why}
             </Link>
           ),

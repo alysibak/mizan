@@ -349,7 +349,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
               {known && r.owns > 0 ? (
                 // What this person has against the nisab, as the answer draws
                 // it, then what they owe: their figure, and whose money it is.
-                <div className="mt-auto border-t border-mist pt-4" aria-live="polite">
+                <div className="border-t border-mist pt-4" aria-live="polite">
                   <NisabLine
                     net={r.net}
                     nisab={nisab}
