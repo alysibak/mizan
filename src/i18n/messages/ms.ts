@@ -409,6 +409,7 @@ const ms: Messages = {
     nisabGold: "Nisab (emas)",
     balanceAbove: "Melebihi nisab",
     balanceBelow: "Di bawah nisab: belum wajib zakat",
+    rateOf: "{rate} daripada {net}",
     weightPriceMissing: "Ada harta yang dimasukkan mengikut berat, tetapi harga segramnya tiada.",
     hawlNote:
       "Zakat wajib ke atas harta yang kekal mencapai nisab selama setahun qamariah penuh (haul). Ini anggaran, bukan fatwa.",

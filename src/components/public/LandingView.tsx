@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { readNeighboursMode } from "@/lib/neighbours";
-import { IconQuestion } from "@/components/icons";
+import { IconChevron, IconQuestion } from "@/components/icons";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
@@ -218,16 +218,14 @@ export default function LandingView({ locale }: { locale: Locale }) {
 
 export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="mt-6 divide-y divide-mist border-y border-mist">
+    <div className="mt-4 divide-y divide-mist border-y border-mist">
       {items.map((f) => (
-        <details key={f.q} className="group py-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
+        <details key={f.q} className="group">
+          <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
             {f.q}
-            <span className="text-sage transition group-open:rotate-45" aria-hidden>
-              +
-            </span>
+            <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
           </summary>
-          <p className="mt-3 text-sm leading-relaxed text-sage">{f.a}</p>
+          <p className="max-w-2xl pb-5 text-base leading-relaxed text-sage">{f.a}</p>
         </details>
       ))}
     </div>

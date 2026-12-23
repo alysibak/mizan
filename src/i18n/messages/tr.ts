@@ -408,6 +408,7 @@ const tr: Messages = {
     nisabGold: "Nisap (altın)",
     balanceAbove: "Nisabın üzerinde",
     balanceBelow: "Nisabın altında: henüz verilecek zekât yok",
+    rateOf: "{net} tutarının {rate} kadarı",
     weightPriceMissing: "Bir varlık gramla girilmiş ama gram fiyatı eksik.",
     hawlNote:
       "Zekât, tam bir kameri yıl (havl) boyunca nisap seviyesinde veya üzerinde kalan servete düşer. Bu bir tahmindir, fetva değildir.",

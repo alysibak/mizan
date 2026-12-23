@@ -410,6 +410,7 @@ const fr: Messages = {
     nisabGold: "Nisab (or)",
     balanceAbove: "Au-dessus du nisab",
     balanceBelow: "Sous le nisab : pas encore de zakat à donner",
+    rateOf: "{rate} de {net}",
     weightPriceMissing: "Un bien est saisi au poids, mais son prix au gramme manque.",
     hawlNote:
       "La zakat est due sur les biens restés au niveau du nisab ou au-dessus pendant une année lunaire complète (le hawl). Ceci est une estimation, pas une fatwa.",

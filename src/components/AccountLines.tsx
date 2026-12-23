@@ -4,6 +4,7 @@ import { MoneyInput } from "@/components/MoneyInput";
 import { accountsFor, methodOf, type AccountDraft, type AccountKey } from "@/lib/accounts";
 import type { CalcDraft } from "@/lib/calculator";
 import type { Messages } from "@/i18n/messages/en";
+import { IconChevron } from "@/components/icons";
 
 /** Everything the lines say, in the page's language (`calc.accounts`). */
 export type AccountWords = Messages["calc"]["accounts"];
@@ -26,19 +27,19 @@ function Percent({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 text-xs text-sage">
+    <div className="flex items-center gap-3 text-sm text-sage">
       <label htmlFor={id}>{label}</label>
-      <div className="relative w-20">
+      <div className="relative w-24">
         <input
           id={id}
           type="text"
           inputMode="decimal"
-          className="field min-h-0 py-1 pe-6 text-sm nums"
+          className="field min-h-[44px] py-2 pe-7 nums"
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
-        <span className="pointer-events-none absolute inset-y-0 end-2 flex items-center">%</span>
+        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center">%</span>
       </div>
     </div>
   );
@@ -70,10 +71,10 @@ export default function AccountLines({
   const named: Record<AccountKey, KindWords> = words.kinds;
   return (
     <section aria-labelledby="calc-accounts" className="mt-2 border-t border-mist pt-4">
-      <h3 id="calc-accounts" className="text-sm font-medium text-ink">
+      <h3 id="calc-accounts" className="text-base font-semibold text-ink">
         {title}
       </h3>
-      <p className="mt-0.5 text-xs leading-relaxed text-sage">{note}</p>
+      <p className="mt-0.5 text-sm leading-relaxed text-sage">{note}</p>
       <div className="mt-2 divide-y divide-mist">
         {kinds.map((kind) => {
           const typed = draft.accounts?.[kind.key];
@@ -92,15 +93,15 @@ export default function AccountLines({
                 intl={intl}
                 decimal={draft.decimal}
               />
-              <p className="text-xs leading-relaxed text-sage">{own.hint}</p>
+              <p className="text-sm leading-relaxed text-sage">{own.hint}</p>
               {typed?.balance ? (
                 <div className="space-y-2">
                   {kind.methods.length > 1 ? (
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-sage">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-sage">
                       <label htmlFor={`${id}-method`}>{words.countAs}</label>
                       <select
                         id={`${id}-method`}
-                        className="field min-h-0 w-auto max-w-full py-1 text-sm"
+                        className="field min-h-[44px] w-auto max-w-full py-2"
                         value={method}
                         onChange={(e) => onChange(kind.key, { method: e.target.value as AccountDraft["method"] })}
                       >
@@ -132,7 +133,7 @@ export default function AccountLines({
                         value={typed.cost ?? ""}
                         onChange={(v) => onChange(kind.key, { cost: v })}
                       />
-                      {own.costHint ? <p className="text-xs leading-relaxed text-sage">{own.costHint}</p> : null}
+                      {own.costHint ? <p className="text-sm leading-relaxed text-sage">{own.costHint}</p> : null}
                     </>
                   ) : null}
                   {method === "fund" ? (
@@ -144,7 +145,7 @@ export default function AccountLines({
                         value={typed.cash ?? ""}
                         onChange={(v) => onChange(kind.key, { cash: v })}
                       />
-                      <p className="text-xs leading-relaxed text-sage">{words.cashHint}</p>
+                      <p className="text-sm leading-relaxed text-sage">{words.cashHint}</p>
                     </>
                   ) : null}
                 </div>
@@ -153,16 +154,17 @@ export default function AccountLines({
           );
         })}
       </div>
-      <details className="mt-1 border border-mist bg-paper/60">
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-center px-3 py-2 text-sm font-medium text-pine [&::-webkit-details-marker]:hidden">
+      <details className="group mt-1 border-s-2 border-brass/60 ps-3">
+        <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-pine [&::-webkit-details-marker]:hidden">
           {words.differ}
+          <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="space-y-2 border-t border-mist px-3 pb-3 pt-2 text-sm leading-relaxed text-sage">
+        <div className="space-y-2 pb-2 text-sm leading-relaxed text-sage">
           {words.views[currency].map((v) => (
             <p key={v}>{v}</p>
           ))}
           {/* One to a line, so no language needs its own way of joining them. */}
-          <div className="text-xs">
+          <div>
             <p>{words.sourcesTitle}</p>
             <ul className="mt-0.5 list-disc space-y-0.5 ps-4">
               {words.sources[currency].map((s) => (
@@ -170,7 +172,7 @@ export default function AccountLines({
               ))}
             </ul>
           </div>
-          <p className="text-xs">{words.unreviewed}</p>
+          <p>{words.unreviewed}</p>
         </div>
       </details>
     </section>

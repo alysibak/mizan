@@ -408,6 +408,7 @@ const id: Messages = {
     nisabGold: "Nisab (emas)",
     balanceAbove: "Di atas nisab",
     balanceBelow: "Di bawah nisab: belum wajib zakat",
+    rateOf: "{rate} dari {net}",
     weightPriceMissing:
       "Ada harta yang dimasukkan menurut berat, tetapi harga per gramnya belum diisi.",
     hawlNote:
