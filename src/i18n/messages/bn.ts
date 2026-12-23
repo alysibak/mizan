@@ -827,6 +827,8 @@ const bn: Messages = {
       "অ্যাপ স্টোর লাগে না",
       "ইন্টারনেট ছাড়াও চলে",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "এটি বিনামূল্যে, অ্যাপ স্টোর লাগে না, আর ইন্টারনেট ছাড়াও চলে।",
     installButton: "মিযান আমার ফোনে আনুন",
     installHint: "আপনার ফোন একবার জিজ্ঞেস করবে। “Install” ছুঁয়ে দিন।",
     installed: "মিযান আপনার ফোনে আছে। যখন খুশি হোম স্ক্রিন থেকে খুলুন।",

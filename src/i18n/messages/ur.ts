@@ -802,6 +802,8 @@ const ur: Messages = {
       "کوئی ایپ اسٹور نہیں",
       "انٹرنیٹ کے بغیر بھی چلتا ہے",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "یہ مفت ہے، اس کے لیے ایپ اسٹور کی ضرورت نہیں، اور یہ انٹرنیٹ کے بغیر بھی چلتا ہے۔",
     installButton: "میزان کو میرے فون پر لائیں",
     installHint: "آپ کا فون ایک بار پوچھے گا۔ “Install” پر ٹیپ کریں۔",
     installed: "میزان آپ کے فون پر ہے۔ جب چاہیں ہوم اسکرین سے کھولیں۔",

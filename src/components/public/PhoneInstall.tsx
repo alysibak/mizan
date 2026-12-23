@@ -118,24 +118,22 @@ export default function PhoneInstall({
         </section>
       ) : (
         <>
-          <section
-            className={
-              "card mt-8 max-w-2xl flex-col items-center gap-6 p-6 text-center sm:flex-row sm:p-8 sm:text-start " + ON_COMPUTER
-            }
-          >
-            {code("h-44 w-44")}
+          {/* On a computer: the code to open this page on the phone, start-aligned beside its words. */}
+          <section className={"card mt-8 max-w-2xl flex-col items-start gap-6 p-5 sm:flex-row sm:items-center sm:p-7 " + ON_COMPUTER}>
+            {code("h-40 w-40")}
             <div className="min-w-0">
-              <p className="font-serif text-h2 leading-snug text-ink">{m.onComputer}</p>
-              <p className="mt-2 break-all font-mono text-sm text-sage" dir="ltr">
+              <p className="font-serif text-h2 text-ink">{m.onComputer}</p>
+              <p className="mt-2 break-all text-sm text-sage" dir="ltr">
                 {shown}
               </p>
               {shareLink}
             </div>
           </section>
 
+          {/* Where the browser has its own install button, that is the one thing to tap. */}
           {event ? (
-            <section className="card mt-8 max-w-2xl p-5 text-center sm:p-6">
-              <button type="button" className="btn-primary w-full gap-3 py-4 text-lg" onClick={() => void install()}>
+            <section className="mt-8 max-w-2xl">
+              <button type="button" className="btn-primary w-full gap-3 sm:w-auto sm:px-6" onClick={() => void install()}>
                 <IconAddPhone className="h-6 w-6" />
                 {m.installButton}
               </button>
@@ -185,7 +183,8 @@ export default function PhoneInstall({
 
       {standalone || installedNow ? null : (
         <div className="mt-12 border-t border-mist pt-8">
-          <Link href={guideHref} className="btn-primary px-6">
+          {/* One main button a screen: the install button, where the browser offers one. */}
+          <Link href={guideHref} className={event ? "btn-ghost px-6" : "btn-primary px-6"}>
             {m.start}
             <IconArrow />
           </Link>

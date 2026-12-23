@@ -102,7 +102,9 @@ export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string;
         ) : null}
         <IconChevron className="h-4 w-4 shrink-0 text-pine transition-transform group-open/ev:rotate-180" />
       </summary>
-      <div className="space-y-4 pb-3 pt-2">
+      {/* The sources are in English on every page: set as English, so its
+          full stops and brackets fall in place on a right-to-left page. */}
+      <div className="in-english space-y-4 pb-3 pt-2" lang="en" dir="ltr">
         {data.evidence.length ? (
           <ul className="space-y-3">
             {data.evidence.map((e) => (
@@ -143,14 +145,14 @@ export function EvidenceKey({ suffix = "" }: { suffix?: string }) {
   const review = gradesReview();
   if (!review) {
     return (
-      <p className="text-sm leading-relaxed text-sage">
+      <p className="in-english text-sm leading-relaxed text-sage" lang="en" dir="ltr">
         <span className="font-medium text-ink">The evidence{suffix}:</span> each answer shows its sources. How strong
         each hadith is will be shown once a scholar has checked the gradings.
       </p>
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm leading-relaxed text-sage">
+    <div className="in-english flex flex-wrap items-center gap-x-4 gap-y-2 text-sm leading-relaxed text-sage" lang="en" dir="ltr">
       <span className="font-medium text-ink">
         How strong the evidence is{suffix}, as checked by {review.by}:
       </span>

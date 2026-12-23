@@ -57,8 +57,8 @@ export default function WhoView({ locale }: { locale: Locale }) {
         <div className="mt-4">
           <EvidenceKey suffix={all.common.inEnglish} />
         </div>
-        <div className="mt-10">
-          <EightGroups groups={m.groups} label={m.eight} />
+        <div className="mt-12">
+          <EightGroups title={all.give.eight.title} groups={m.groups} label={m.eight} />
         </div>
         <p className="mt-4 text-sm text-sage">
           {m.ask}{" "}

@@ -48,26 +48,15 @@ export default function PhoneView({ locale }: { locale: Locale }) {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader locale={locale} />
-      {/* Wide enough for four phones side by side; the words keep to a narrower column. */}
-      <main className="relative z-10 mx-auto max-w-5xl px-5 pb-20 pt-8 md:px-10">
+      {/* As wide as the top bar, so the page lines up under the name; the words keep to a narrower column. */}
+      <main className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-8 md:px-10">
         <header className="flex max-w-2xl items-end gap-8">
           <div className="min-w-0 flex-1">
             <p className="eyebrow">{m.eyebrow}</p>
             <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
-            <p className="mt-3 text-lg leading-relaxed text-sage">{m.lede}</p>
-            {/* Three plain facts, said in one quiet line. */}
-            <ul className="mt-3 flex flex-wrap gap-x-2 text-label font-medium text-ink">
-              {m.benefits.map((b, i) => (
-                <li key={b}>
-                  {i > 0 ? (
-                    <span className="me-2 text-sage" aria-hidden>
-                      ·
-                    </span>
-                  ) : null}
-                  {b}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-3 text-lg leading-relaxed text-sage">
+              {m.lede} {m.benefitsLine}
+            </p>
           </div>
           <HomeScreenPicture className="hidden w-32 shrink-0 sm:block" />
         </header>

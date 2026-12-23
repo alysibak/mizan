@@ -795,6 +795,8 @@ const fr: Messages = {
       "Sans boutique d’applications",
       "Fonctionne sans internet",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "C’est gratuit, sans boutique d’applications, et cela fonctionne sans internet.",
     installButton: "Ajouter Mizan à mon téléphone",
     installHint: "Votre téléphone vous le demandera une fois. Touchez « Installer ».",
     installed: "Mizan est sur votre téléphone. Ouvrez-le depuis l’écran d’accueil quand vous voulez.",

@@ -799,6 +799,8 @@ const tr: Messages = {
       "Uygulama mağazası gerekmez",
       "İnternetsiz de çalışır",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "Ücretsizdir, uygulama mağazası gerekmez ve internetsiz de çalışır.",
     installButton: "Mizan’ı telefonuma ekle",
     installHint: "Telefonunuz bir kez soracak. “Yükle”ye dokunun.",
     installed: "Mizan telefonunuzda. İstediğiniz zaman ana ekrandan açın.",

@@ -797,6 +797,8 @@ const id: Messages = {
       "Tanpa toko aplikasi",
       "Bisa tanpa internet",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "Gratis, tanpa toko aplikasi, dan bisa dipakai tanpa internet.",
     installButton: "Pasang Mizan di ponsel saya",
     installHint: "Ponsel Anda akan bertanya sekali. Ketuk “Instal”.",
     installed: "Mizan sudah ada di ponsel Anda. Buka dari layar utama kapan saja.",

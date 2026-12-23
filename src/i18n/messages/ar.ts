@@ -799,6 +799,8 @@ const ar: Messages = {
       "بلا متجر تطبيقات",
       "يعمل دون إنترنت",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "إنه مجاني، ولا يحتاج إلى متجر تطبيقات، ويعمل دون إنترنت.",
     installButton: "أضف ميزان إلى هاتفي",
     installHint: "سيسألك هاتفك مرة واحدة. اضغط «تثبيت».",
     installed: "ميزان على هاتفك. افتحه من الشاشة الرئيسية متى شئت.",

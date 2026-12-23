@@ -797,6 +797,8 @@ const ms: Messages = {
       "Tanpa gedung aplikasi",
       "Boleh tanpa internet",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "Percuma, tanpa gedung aplikasi, dan boleh digunakan tanpa internet.",
     installButton: "Tambah Mizan ke telefon saya",
     installHint: "Telefon anda akan bertanya sekali. Sentuh “Pasang”.",
     installed: "Mizan sudah ada di telefon anda. Bukalah dari skrin utama bila-bila masa.",

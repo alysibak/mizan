@@ -872,6 +872,8 @@ const en = {
       "No app store",
       "Works without the internet",
     ],
+    /** The same three facts, said as one sentence under the title. */
+    benefitsLine: "It is free, needs no app store, and works without the internet.",
     installButton: "Add Mizan to my phone",
     installHint: "Your phone will ask you once. Tap “Install”.",
     installed: "Mizan is on your phone. Open it from your home screen any time.",
