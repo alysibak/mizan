@@ -1,24 +1,21 @@
-import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
+import WaysBack from "@/components/public/WaysBack";
 
+/**
+ * Any address Mizan does not have. The same page for everyone: the way on
+ * below it is the account for someone signed in, else the home page.
+ */
 export default function NotFound() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto flex max-w-xl flex-col px-6 py-24">
-        <p className="eyebrow">404</p>
-        <h1 className="mt-2 font-serif text-4xl text-ink">Nothing on this page</h1>
-        <p className="mt-4 leading-relaxed text-sage">
-          The address may be mistyped, or the page has moved. Your ledger is
-          untouched.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/dashboard" className="btn-primary">
-            Go to your balance
-          </Link>
-          <Link href="/calculator" className="btn-ghost">
-            Zakat calculator
-          </Link>
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-9 md:px-10 md:pt-16">
+        <div className="max-w-xl">
+          <h1 className="font-serif text-h1 text-ink sm:text-h1-lg">Nothing on this page</h1>
+          <p className="mt-3 text-base leading-relaxed text-sage">
+            The address may be mistyped, or the page has moved. Nothing you have saved has changed.
+          </p>
+          <WaysBack />
         </div>
       </main>
     </div>
