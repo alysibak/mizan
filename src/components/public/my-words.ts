@@ -15,6 +15,10 @@ export type MyWords = Messages["my"] & {
   who: string;
   jewellery: { in: string; out: string; ifCounted: string; ifNone: string };
   noneDue: string;
+  /** "{rate} of {net}", under the zakat. */
+  of: string;
+  /** The line of what counts against the nisab, as the answer and the calculator name it. */
+  balance: { above: string; below: string; counts: string; nisabGold: string; nisabSilver: string };
   debts: string;
   /** Under the prayer for acceptance, once all is given. */
   dua: string;
@@ -35,6 +39,14 @@ export function myWords(all: Messages): MyWords {
     who: r.who,
     jewellery: { in: r.jewelleryIn, out: r.jewelleryOut, ifCounted: r.jewelleryIf, ifNone: r.jewelleryIfNone },
     noneDue: all.calc.noneDue,
+    of: r.of,
+    balance: {
+      above: all.calc.balanceAbove,
+      below: all.calc.balanceBelow,
+      counts: all.calc.netWealth,
+      nisabGold: all.calc.nisabGold,
+      nisabSilver: all.calc.nisabSilver,
+    },
     debts: all.calc.debtsDueNow,
     dua: all.calc.acceptDua,
     fields: Object.fromEntries(Object.entries(all.calc.fields).map(([key, f]) => [key, f.label])),

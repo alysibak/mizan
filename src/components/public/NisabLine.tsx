@@ -1,4 +1,5 @@
 import { Money } from "@/components/home/Money";
+import { formatMoney } from "@/lib/money";
 
 export interface NisabLineLabels {
   /** "Above the nisab". */
@@ -32,8 +33,8 @@ export default function NisabLine({
   currency: string;
   intl: string;
   labels: NisabLineLabels;
-  /** The same in words: what was counted, against which nisab, and so what is due. */
-  description: string;
+  /** The same in words. Without one, the figures and the verdict are read out. */
+  description?: string;
   className?: string;
 }) {
   const above = net >= nisab;
@@ -42,9 +43,12 @@ export default function NisabLine({
   const tick = Math.min(100, (nisab / top) * 100);
   // The nisab's name sits at its tick, reading away from the nearer end.
   const fromStart = tick <= 50;
+  const said =
+    description ??
+    `${labels.counts}: ${formatMoney(net, currency, intl)}. ${labels.nisab}: ${formatMoney(nisab, currency, intl)}. ${above ? labels.above : labels.below}.`;
 
   return (
-    <figure role="img" aria-label={description} className={className}>
+    <figure role="img" aria-label={said} className={className}>
       <div aria-hidden>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className={"text-label font-semibold " + (above ? "text-gain" : "text-warn")}>{above ? labels.above : labels.below}</p>
