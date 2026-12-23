@@ -76,7 +76,7 @@ export default async function AdminFeedbackPage({
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-3xl text-ink">What people said</h1>
+        <h1 className="font-serif text-h1 text-ink md:text-h1-lg">What people said</h1>
         <AdminTabs current="/admin/feedback" />
       </header>
 
@@ -145,7 +145,7 @@ export default async function AdminFeedbackPage({
               <ProblemDone id={p.id} done={p.status === "done"} />
             </li>
           ))}
-          {problems.length === 0 ? <li className="py-6 text-center text-sage">Nothing reported.</li> : null}
+          {problems.length === 0 ? <li className="py-6 text-sage">Nothing reported.</li> : null}
         </ul>
       </section>
 
@@ -173,7 +173,7 @@ export default async function AdminFeedbackPage({
                 </p> : null}
             </li>
           ))}
-          {notes.length === 0 ? <li className="py-6 text-center text-sage">Nothing yet.</li> : null}
+          {notes.length === 0 ? <li className="py-6 text-sage">Nothing yet.</li> : null}
         </ul>
       </section>
     </div>

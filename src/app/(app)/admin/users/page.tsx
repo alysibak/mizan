@@ -66,9 +66,9 @@ export default async function AdminUsersPage({
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-3xl text-ink">Who has entered</h1>
+        <h1 className="font-serif text-h1 text-ink md:text-h1-lg">Who has entered</h1>
         <AdminTabs current="/admin/users" />
-        <p className="max-w-xl text-sm text-sage">
+        <p className="max-w-prose text-base text-sage">
           Accounts that registered on Mizan, with when they signed up and when
           they last signed in (UTC). Only visible to you. Ledgers stay private:
           nothing here shows what anyone holds or gives.
@@ -97,25 +97,25 @@ export default async function AdminUsersPage({
           </span>
           <span className="flex gap-4">
             {page > 1 ? (
-              <Link href={`/admin/users?page=${page - 1}`} className="text-pine hover:underline">
+              <Link href={`/admin/users?page=${page - 1}`} className="font-semibold text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine">
                 Newer
               </Link>
             ) : null}
             {page < pages ? (
-              <Link href={`/admin/users?page=${page + 1}`} className="text-pine hover:underline">
+              <Link href={`/admin/users?page=${page + 1}`} className="font-semibold text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine">
                 Older
               </Link>
             ) : null}
           </span>
         </div>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Accounts">
-          <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead className="border-b border-mist bg-mist/30 text-xs uppercase tracking-wide text-sage">
+          <table className="w-full min-w-[32rem] text-start text-sm">
+            <thead className="border-b border-mist text-sm text-sage">
               <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Signed up</th>
-                <th className="px-4 py-3 font-medium">Last signed in</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">Name</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">Email</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">Signed up</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">Last signed in</th>
               </tr>
             </thead>
             <tbody>
@@ -135,7 +135,7 @@ export default async function AdminUsersPage({
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-4 py-8 text-center text-sage"
+                    className="px-4 py-8 text-start text-sage"
                   >
                     No accounts yet.
                   </td>

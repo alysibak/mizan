@@ -32,7 +32,7 @@ export default function AdminConfirmFirst({
 
   return (
     <section aria-labelledby="confirm-first" className="card space-y-5 p-5 sm:p-6">
-      <h1 id="confirm-first" className="font-serif text-3xl text-ink">
+      <h1 id="confirm-first" className="font-serif text-h1 text-ink md:text-h1-lg">
         Confirm your email first
       </h1>
       <p className="text-base text-ink">

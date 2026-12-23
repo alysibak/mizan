@@ -33,7 +33,7 @@ export default async function AdminPartnersPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-3xl text-ink">Mosques on Neighbours</h1>
+        <h1 className="font-serif text-h1 text-ink md:text-h1-lg">Mosques on Neighbours</h1>
         <AdminTabs current="/admin/partners" />
         <p className="max-w-xl text-base text-sage">
           {mode === "off"
