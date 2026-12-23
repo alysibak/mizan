@@ -441,6 +441,9 @@ const en = {
     netWealth: "What counts",
     nisabSilver: "Nisab (silver)",
     nisabGold: "Nisab (gold)",
+    /** Over the balance line: whether what counts reaches the nisab. */
+    balanceAbove: "Above the nisab",
+    balanceBelow: "Below the nisab: no zakat due yet",
     weightPriceMissing: "Something is entered by weight, but its price per gram is missing.",
     hawlNote:
       "Zakat is due on wealth that stayed at or above nisab for a full lunar year (the hawl). This is an estimate, not a ruling.",

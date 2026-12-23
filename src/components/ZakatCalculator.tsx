@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { IconChevron } from "@/components/icons";
 import { BalanceScale } from "@/components/public/Visuals";
 import { useSearchParams } from "next/navigation";
 import {
@@ -979,12 +980,15 @@ export function GivenTracker({
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className={className}
+      className={"group " + className}
       open={opened || given > 0}
       onToggle={(e) => setOpened(e.currentTarget.open)}
     >
-      <summary className="text-base font-medium text-pine">{m.givenFold}</summary>
-      <div className="mt-2 max-w-[15rem]">
+      <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine [&::-webkit-details-marker]:hidden">
+        {m.givenFold}
+        <IconChevron className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="mt-2 max-w-[16rem]">
         <MoneyInput
           id={id}
           label={m.givenTitle}
@@ -995,21 +999,22 @@ export function GivenTracker({
           decimal={decimal}
         />
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-sage">{m.givenHint}</p>
+      <p className="mt-1.5 text-sm text-sage">{m.givenHint}</p>
       {given > 0 ? (
         <>
-          <div className="mt-3 h-2 overflow-hidden bg-mist" aria-hidden>
-            <div className="h-full bg-pine transition-all" style={{ width: `${Math.round(share * 100)}%` }} />
+          <div className="bar mt-4" aria-hidden>
+            <span className="bar-fill transition-[width] duration-300" style={{ width: `${Math.max(share * 100, 1.5)}%` }} />
           </div>
-          <p className="mt-2 text-sm font-medium text-ink nums" aria-live="polite">
+          <p className="mt-2 text-label font-semibold text-ink nums" aria-live="polite">
             {left > 0 ? fmt(m.stillToGive, { amount: money(left) }) : m.allGiven}
           </p>
           {left === 0 ? (
-            <figure className="mt-3 border border-brass/40 bg-brass/5 px-4 py-4 text-center">
+            // A prayer for acceptance, set as a verse, not boxed.
+            <figure className="mt-4 border-t border-mist pt-4 text-center">
               <blockquote lang="ar" dir="rtl" className="quran text-2xl text-pine sm:text-3xl">
                 رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
               </blockquote>
-              <figcaption className="mt-2 text-sm leading-relaxed text-sage">{m.acceptDua}</figcaption>
+              <figcaption className="mt-2 text-sm text-sage">{m.acceptDua}</figcaption>
             </figure>
           ) : null}
         </>

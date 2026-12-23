@@ -406,6 +406,8 @@ const id: Messages = {
     netWealth: "Harta bersih wajib zakat",
     nisabSilver: "Nisab (perak)",
     nisabGold: "Nisab (emas)",
+    balanceAbove: "Di atas nisab",
+    balanceBelow: "Di bawah nisab: belum wajib zakat",
     weightPriceMissing:
       "Ada harta yang dimasukkan menurut berat, tetapi harga per gramnya belum diisi.",
     hawlNote:

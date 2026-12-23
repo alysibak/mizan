@@ -39,10 +39,12 @@ import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import ReadAloud from "@/components/ReadAloud";
 import EasyCheck from "@/components/EasyCheck";
 import ReminderButton from "@/components/ReminderButton";
-import { BalanceScale } from "@/components/public/BalanceScale";
+import NisabLine from "@/components/public/NisabLine";
+import { BigFigure } from "@/components/home/Money";
 import GoldPicker from "@/components/public/GoldPicker";
 import PhoneLink from "@/components/public/PhoneLink";
 import {
+  IconArrow,
   IconBalance,
   IconCheckCircle,
   IconChevron,
@@ -1217,28 +1219,20 @@ function MoreKinds({
   );
 }
 
-/** Big enough to be the screen, small enough to fit a phone, whatever the currency. */
-function bigFigure(text: string): string {
-  if (text.length <= 8) return "text-6xl";
-  if (text.length <= 11) return "text-5xl";
-  if (text.length <= 14) return "text-4xl";
-  return "text-3xl";
-}
-
-/** One of the answer's numbered things to do. */
+/**
+ * One of the answer's numbered things to do: its number hanging quietly in
+ * Newsreader, a hairline above, no box and no disc.
+ */
 function ToDo({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <li className="border-2 border-mist bg-surface p-4 sm:p-5">
-      <div className="flex items-center gap-3">
-        <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine text-lg font-semibold text-porcelain nums"
-          aria-hidden
-        >
+    <li className="border-t border-mist pb-8 pt-6">
+      <div className="flex items-baseline gap-3.5">
+        <span className="w-5 shrink-0 font-serif text-[1.75rem] leading-none text-brassDeep nums" aria-hidden>
           {n}
         </span>
-        <h3 className="font-serif text-2xl leading-tight text-ink">{title}</h3>
+        <h3 className="font-serif text-h2 text-ink">{title}</h3>
       </div>
-      <div className="mt-3 space-y-3">{children}</div>
+      <div className="mt-4 space-y-4 sm:ps-[2.125rem]">{children}</div>
     </li>
   );
 }
@@ -1247,9 +1241,9 @@ const RAMADAN_DAY: ZakatDay = { month: 9, day: 1 };
 const sameDay = (a: ZakatDay, b: ZakatDay) => a.month === b.month && a.day === b.day;
 
 /**
- * The answer, as a screen of its own: the scale tips, the zakat in large
- * type, then what to do, numbered: give it, remember next year, keep it on
- * this phone. The zakat day chosen here is the one My zakat keeps, so the
+ * The answer, as a screen of its own: the zakat in gold on the night panel,
+ * what counts against the nisab, then what to do, numbered: give it,
+ * remember next year, keep it on this phone. The zakat day chosen here is the one My zakat keeps, so the
  * guide and My zakat end the same way. The sums and the rest come after.
  */
 function Result({
@@ -1318,13 +1312,6 @@ function Result({
   const weights = nisabGrams(draft.currency);
   const silverNisab = weights.silver * parseAmount(draft.silverPrice, draft.decimal);
   const goldNisab = weights.gold * parseAmount(draft.goldPrice, draft.decimal);
-  // The scale arrives level, then tips: the answer is seen being weighed.
-  const [weighed, setWeighed] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setWeighed(true), 250);
-    return () => clearTimeout(t);
-  }, []);
-
   // The guide and My zakat keep one zakat day: the one already chosen, or
   // today until another is picked.
   const now = new Date();
@@ -1416,14 +1403,15 @@ function Result({
       ? fmt(m.result.debts, { debts: money(outcome.debts), net: money(result.netZakatable) })
       : null,
   ].filter((s): s is string => s !== null);
-  const figure = money(result.zakatDue);
   const spoken = [sentence, ...(result.isDue ? calc.nextSteps : [])].join(". ");
-  const link = "flex min-h-[44px] items-center text-base font-medium text-pine hover:underline";
+  /** A way on, as a line: its words, then an arrow at the end. */
+  const link = "group flex min-h-[48px] items-center justify-between gap-4 text-base font-semibold text-pine";
+  const arrow = <IconArrow className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />;
 
   // Remember next year: the day, then the calendar.
   const remember = (
     <>
-      <p className="text-base leading-relaxed text-ink">{m.result.dayBody}</p>
+      <p className="text-base text-ink">{m.result.dayBody}</p>
       <ZakatDayTiles
         label={m.result.dayTitle}
         days={days.map((d) => ({
@@ -1454,7 +1442,7 @@ function Result({
             calendar: fmt(zakatDay ? m.result.reminderHintDay : m.result.reminderHint, { date: nextYearText }),
           }}
           onRemind={reminded}
-          className="btn-primary w-full gap-3 py-3 text-base"
+          className="btn-ghost w-full gap-3 text-base sm:w-auto sm:px-6"
         >
           <IconYear className="h-5 w-5" />
           {m.result.reminder}
@@ -1466,75 +1454,80 @@ function Result({
   // Keep it: on this phone, and in the account for those signed in.
   const keep = (
     <>
-      <p className="text-base leading-relaxed text-ink">{m.result.keepBody}</p>
-      <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
+      <p className="text-base text-ink">{m.result.keepBody}</p>
+      <div className="divide-y divide-mist border-y border-mist">
+        <PhoneLink href={localePath(locale, "/phone")} label={phone.label} body={phone.body} />
+        {signedIn ? null : (
+          <Link href={localePath(locale, "/my")} className={link + " py-2"}>
+            <span>{phone.my}</span>
+            {arrow}
+          </Link>
+        )}
+      </div>
       {signedIn ? (
-        <div className="border border-pine/40 bg-pine/5 p-4">
-          <Link href="/assets#from-phone" className="btn-ghost w-full sm:w-auto">
+        <div>
+          <Link href="/assets#from-phone" className="btn-ghost w-full sm:w-auto sm:px-6">
             {calc.keepMineCta}
           </Link>
           <p className="mt-2 text-sm text-sage">{calc.keepMineBody}</p>
         </div>
-      ) : (
-        <Link href={localePath(locale, "/my")} className={link}>
-          {phone.my} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-        </Link>
-      )}
+      ) : null}
     </>
   );
 
   return (
     <div>
-      {/* The answer, large: the scale tips, then the zakat itself. */}
-      <div className="text-center">
-        <figure role="img" aria-label={[...working, verdict].join(" ")}>
-          <BalanceScale
-            net={result.netZakatable}
-            nisab={result.nisab}
-            money={money}
-            labels={{
-              you: outcome.debts > 0 ? calc.netWealth : calc.ownTitle,
-              nisab: draft.standard === "gold" ? calc.nisabGold : calc.nisabSilver,
-            }}
-            width="max-w-[14rem] sm:max-w-xs"
-            level={!weighed}
-          />
-        </figure>
-        <h2 id="guide-step" ref={headingRef} tabIndex={-1} className="mt-5 outline-none">
+      {/* The answer as Home shows it: the zakat in gold on the night panel. */}
+      <div className="hero pb-5 md:pb-6">
+        <h2 id="guide-step" ref={headingRef} tabIndex={-1} className="outline-none">
           {result.isDue ? (
             <>
-              <span className="eyebrow">{m.result.yours}</span>{" "}
-              <span
-                className={
-                  "animate-fade-up mt-1 block font-serif leading-none text-pine nums [overflow-wrap:anywhere] " +
-                  bigFigure(figure)
-                }
-              >
-                {figure}
+              <span className="block text-label font-semibold text-nightSage">{m.result.yours}</span>{" "}
+              <span className="mt-2 block animate-fade-up text-gold">
+                <BigFigure amount={result.zakatDue} currency={draft.currency} locale={intl} />
               </span>
             </>
           ) : (
-            <span className="block font-serif text-4xl leading-tight text-pine">{m.result.none}</span>
+            <span className="block py-1 font-serif text-[2.25rem] font-medium leading-tight text-nightInk md:text-[2.75rem]">
+              {m.result.none}
+            </span>
           )}
         </h2>
-        <p className="mt-3 text-base text-sage nums">
-          {result.isDue ? fmt(m.result.of, { rate, net: money(result.netZakatable) }) : verdict}
-        </p>
-        <div className="mt-1 flex justify-center">
-          <ReadAloud text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} />
+        {result.isDue ? (
+          <p className="mt-3 text-base text-nightSage nums">{fmt(m.result.of, { rate, net: money(result.netZakatable) })}</p>
+        ) : null}
+        {/* Listen, where the device has a voice for the language. */}
+        <div className="mt-2 empty:hidden">
+          <ReadAloud text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} withLabel />
         </div>
       </div>
 
+      {/* What counts against the nisab: the picture of the sums, described in words. */}
+      <NisabLine
+        net={result.netZakatable}
+        nisab={result.nisab}
+        currency={draft.currency}
+        intl={intl}
+        labels={{
+          above: calc.balanceAbove,
+          below: calc.balanceBelow,
+          counts: calc.netWealth,
+          nisab: draft.standard === "gold" ? calc.nisabGold : calc.nisabSilver,
+        }}
+        description={[...working, verdict].join(" ")}
+        className="mt-6"
+      />
+
       {guessed.length ? (
-        <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3 text-base leading-relaxed text-ink">
+        <p className="mt-6 border-s-2 border-brass ps-4 text-base text-ink">
           {fmt(m.result.guessed, { items: guessed.join(", ") })}
         </p>
       ) : null}
       {worn ? (
         // Gold jewellery they entered is never left out unsaid: whether it is
         // counted, what the other view gives, and the choice to change it.
-        <div className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-3">
-          <p className="text-base leading-relaxed text-ink nums">
+        <div className="mt-6 border-s-2 border-brass ps-4">
+          <p className="text-base text-ink nums">
             {draft.jewelleryCounted
               ? fmt(m.result.jewelleryIn, { amount: money(worn.amount) })
               : `${fmt(m.result.jewelleryOut, { amount: money(worn.amount) })} ${
@@ -1543,7 +1536,7 @@ function Result({
                     : m.result.jewelleryIfNone
                 }`}
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={m.steps.jewellery.question}>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2" role="group" aria-label={m.steps.jewellery.question}>
             {(
               [
                 [true, calc.jewelleryYes],
@@ -1555,12 +1548,7 @@ function Result({
                 type="button"
                 aria-pressed={draft.jewelleryCounted === value}
                 onClick={() => onJewellery(value)}
-                className={
-                  "min-h-[48px] border px-3 py-2 text-start text-sm font-medium transition " +
-                  (draft.jewelleryCounted === value
-                    ? "border-pine bg-pine/10 text-ink"
-                    : "border-mist bg-surface text-ink hover:border-pine")
-                }
+                className={"tile min-h-[56px] justify-center px-4 py-3 pe-9 " + (draft.jewelleryCounted === value ? "tile-on" : "")}
               >
                 {label}
               </button>
@@ -1568,29 +1556,33 @@ function Result({
           </div>
         </div>
       ) : null}
-      {result.isDue ? null : <p className="mt-4 text-base leading-relaxed text-sage">{calc.belowNext}</p>}
+      {result.isDue ? null : <p className="mt-6 text-base text-sage">{calc.belowNext}</p>}
 
       {/* What to do now, numbered. */}
-      <ol className="mt-6 space-y-4">
+      <ol className="mt-8">
         {result.isDue ? (
           <ToDo n={1} title={m.result.giveTitle}>
-            <p className="text-base leading-relaxed text-ink">{calc.nextSteps[0]}</p>
-            <p className="text-sm leading-relaxed text-sage">{calc.nextSteps[1]}</p>
-            <Link href={localePath(locale, "/who-can-receive")} className="btn-primary w-full gap-3 py-3 text-base">
+            <div className="space-y-1">
+              <p className="text-base text-ink">{calc.nextSteps[0]}</p>
+              <p className="text-sm text-sage">{calc.nextSteps[1]}</p>
+            </div>
+            <Link href={localePath(locale, "/who-can-receive")} className="btn-primary w-full gap-3 sm:w-auto sm:px-6">
               <IconHeart className="h-5 w-5" />
               {m.result.who}
             </Link>
-            <ul>
+            <ul className="divide-y divide-mist border-y border-mist">
               <li>
                 <Link href={localePath(locale, "/give")} className={link}>
-                  {phone.give} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
+                  <span>{phone.give}</span>
+                  {arrow}
                 </Link>
               </li>
               {/* Needs near you are in English only so far. */}
               {neighbours ? (
                 <li>
                   <Link href="/neighbours?zakat=1" className={link}>
-                    Give it to a family near you →
+                    <span>Give it to a family near you</span>
+                    {arrow}
                   </Link>
                 </li>
               ) : null}
@@ -1605,7 +1597,7 @@ function Result({
               onChange={onGiven}
               m={calc}
               intl={intl}
-              className="border-t border-mist pt-2"
+              className=""
             />
           </ToDo>
         ) : null}
@@ -1618,109 +1610,121 @@ function Result({
       </ol>
 
       {alsoNext.length ? (
-        <div className="mt-6">
-          <h3 className="font-serif text-xl text-ink">{m.result.alsoTitle}</h3>
-          <ul className="mt-2 space-y-1.5">
+        <section aria-labelledby="guide-also" className="mb-8">
+          <h3 id="guide-also" className="font-serif text-h2 text-ink">
+            {m.result.alsoTitle}
+          </h3>
+          <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {alsoNext.map((a) => {
               const translated = isLocalizedPath(a.href);
               return (
                 <li key={a.key}>
-                  <Link
-                    href={translated ? localePath(locale, a.href) : a.href}
-                    className="text-base font-medium text-pine hover:underline"
-                  >
-                    {m.result.also[a.key]}
-                    {translated ? "" : inEnglish} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
+                  <Link href={translated ? localePath(locale, a.href) : a.href} className={link + " py-2"}>
+                    <span className="flex items-center gap-3">
+                      <a.Icon className="h-6 w-6 shrink-0 text-sage" />
+                      <span>
+                        {m.result.also[a.key]}
+                        {translated ? "" : inEnglish}
+                      </span>
+                    </span>
+                    {arrow}
                   </Link>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </section>
       ) : null}
 
       {/* Folded: the sums, and the nisab to use. */}
-      <div className="mt-6 border-y border-mist">
-        <details>
-          <summary className="cursor-pointer py-3 text-base font-medium text-pine">{m.howWorked}</summary>
-          <div className="mb-4 mt-1 space-y-4">
-            <div className="space-y-2 text-base leading-relaxed text-ink">
-              {working.map((s) => (
-                <p key={s}>{s}</p>
-              ))}
-              <p>{verdict}</p>
-              <p className="text-sm text-sage">{m.result.hawl}</p>
-            </div>
-            {/* The calculator: every question on one page, for anyone who wants it. */}
-            <Link
-              href={localePath(locale, "/calculator")}
-              className="inline-flex min-h-[44px] items-center text-base font-medium text-pine hover:underline"
-            >
-              {m.onePage} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-            </Link>
-            {outcome.lines.length > 0 ? (
-              <dl className="space-y-1.5 border-y border-mist py-4 text-sm">
-                {outcome.lines.map((line) => (
-                  <div key={line.account ?? line.key} className="flex justify-between gap-3">
-                    <dt className="text-sage">
-                      {line.account ? calc.accounts.kinds[line.account].label : calc.fields[line.key].label}
-                      {line.zakatablePortion === 0 && line.key === "jewellery" ? (
-                        <span className="block text-xs">{calc.jewelleryNo}</span>
-                      ) : line.zakatablePortion < 1 ? (
-                        <span className="block text-xs">
-                          {fmt(calc.shareOf, {
-                            share: formatPercent(line.zakatablePortion, 0, intl),
-                            amount: money(line.amount),
-                          })}
-                        </span>
-                      ) : null}
-                    </dt>
-                    <dd className="text-ink nums">
-                      {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
-                    </dd>
-                  </div>
-                ))}
-                {outcome.debts > 0 ? (
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-sage">{calc.debtsDueNow}</dt>
-                    <dd className="text-danger nums">−{money(outcome.debts)}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            ) : null}
-            <fieldset>
-              <legend className="text-sm font-medium text-ink">{m.steps.nisab.title}</legend>
-              <p className="mt-1 text-sm text-sage">{m.steps.nisab.body}</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                <Choice
-                  name="guide-result-standard"
-                  checked={draft.standard === "silver"}
-                  onChange={() => onStandard("silver")}
-                  title={fmt(calc.silverTitle, { grams: gramsText(weights.silver, intl) })}
-                  detail={
-                    silverNisab > 0
-                      ? fmt(calc.silverDetailWithValue, { amount: money(silverNisab) })
-                      : calc.silverDetail
-                  }
-                />
-                <Choice
-                  name="guide-result-standard"
-                  checked={draft.standard === "gold"}
-                  onChange={() => onStandard("gold")}
-                  title={fmt(calc.goldTitle, { grams: gramsText(weights.gold, intl) })}
-                  detail={goldNisab > 0 ? money(goldNisab) : calc.goldDetail}
-                />
-              </div>
-            </fieldset>
+      <details className="group border-y border-mist">
+        <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-pine [&::-webkit-details-marker]:hidden">
+          {m.howWorked}
+          <IconChevron className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+        </summary>
+        <div className="mb-6 mt-1 space-y-5">
+          <div className="space-y-2 text-base text-ink">
+            {working.map((s) => (
+              <p key={s}>{s}</p>
+            ))}
+            <p>{verdict}</p>
+            <p className="text-sm text-sage">{m.result.hawl}</p>
           </div>
-        </details>
-      </div>
+          {outcome.lines.length > 0 ? (
+            <dl className="divide-y divide-mist border-y border-mist">
+              {outcome.lines.map((line) => (
+                <div key={line.account ?? line.key} className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-base text-ink">
+                    {line.account ? calc.accounts.kinds[line.account].label : calc.fields[line.key].label}
+                    {line.zakatablePortion === 0 && line.key === "jewellery" ? (
+                      <span className="block text-sm text-sage">{calc.jewelleryNo}</span>
+                    ) : line.zakatablePortion < 1 ? (
+                      <span className="block text-sm text-sage nums">
+                        {fmt(calc.shareOf, {
+                          share: formatPercent(line.zakatablePortion, 0, intl),
+                          amount: money(line.amount),
+                        })}
+                      </span>
+                    ) : null}
+                  </dt>
+                  <dd className="shrink-0 font-serif text-lg text-ink nums">
+                    {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
+                  </dd>
+                </div>
+              ))}
+              {outcome.debts > 0 ? (
+                <div className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-base text-ink">{calc.debtsDueNow}</dt>
+                  <dd className="shrink-0 font-serif text-lg text-danger nums">−{money(outcome.debts)}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
+          <fieldset>
+            <legend className="text-base font-semibold text-ink">{m.steps.nisab.title}</legend>
+            <p className="mt-1 text-sm text-sage">{m.steps.nisab.body}</p>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              <Choice
+                name="guide-result-standard"
+                checked={draft.standard === "silver"}
+                onChange={() => onStandard("silver")}
+                title={fmt(calc.silverTitle, { grams: gramsText(weights.silver, intl) })}
+                detail={
+                  silverNisab > 0
+                    ? fmt(calc.silverDetailWithValue, { amount: money(silverNisab) })
+                    : calc.silverDetail
+                }
+              />
+              <Choice
+                name="guide-result-standard"
+                checked={draft.standard === "gold"}
+                onChange={() => onStandard("gold")}
+                title={fmt(calc.goldTitle, { grams: gramsText(weights.gold, intl) })}
+                detail={goldNisab > 0 ? money(goldNisab) : calc.goldDetail}
+              />
+            </div>
+          </fieldset>
+          {/* The calculator: every question on one page, for anyone who wants it. */}
+          <Link href={localePath(locale, "/calculator")} className={link + " border-t border-mist pt-2"}>
+            <span>{m.onePage}</span>
+            {arrow}
+          </Link>
+        </div>
+      </details>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-6 text-base">
-        <button type="button" className="inline-flex min-h-[44px] items-center text-pine hover:underline" onClick={onChange}>
+      <div className="mt-3 flex flex-wrap items-center gap-x-8">
+        <button
+          type="button"
+          className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
+          onClick={onChange}
+        >
           {m.result.change}
         </button>
-        <button type="button" className="inline-flex min-h-[44px] items-center text-pine hover:underline" onClick={() => window.print()}>
+        <button
+          type="button"
+          className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
+          onClick={() => window.print()}
+        >
           {m.result.print}
         </button>
       </div>
