@@ -29,8 +29,8 @@ test("the home page has one way in: Start, what to have ready, then the guide", 
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
   await expectNoHorizontalScroll(page);
   await expectUniqueIds(page);
-  // The question and the "Other questions" below it: no feature lists, no second sign-up pitch.
-  await expect(page.getByRole("main").getByRole("heading")).toHaveCount(2);
+  // The question, what to have ready, and "Other questions": no feature lists, no second sign-up pitch.
+  await expect(page.getByRole("main").getByRole("heading")).toHaveCount(3);
   await expect(page.getByRole("main").getByRole("link", { name: "Make a free account" })).toHaveCount(0);
   // One door: Start, with what to have ready, then one question at a time;
   // under it, the guide playing itself for anyone who would rather watch.

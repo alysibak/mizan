@@ -2,13 +2,12 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { BalanceScale } from "@/components/public/BalanceScale";
 import ReadAloud, { useDeviceVoice, voiceFor } from "@/components/ReadAloud";
 import {
   IconArrow,
   IconBank,
   IconCash,
-  IconCheckCircle,
+  IconClose,
   IconGoldBar,
   IconPause,
   IconPlay,
@@ -17,6 +16,7 @@ import {
 } from "@/components/icons";
 import { fmt } from "@/i18n/config";
 import { formatMoney } from "@/lib/money";
+import { Money } from "@/components/home/Money";
 
 export interface WatchLabels {
   open: string;
@@ -39,8 +39,9 @@ export interface WatchLabels {
     bank: string;
     next: string;
     see: string;
-    due: string;
     dueHint: string;
+    /** "Your zakat this year", above the figure. */
+    yours: string;
   };
 }
 
@@ -80,7 +81,7 @@ const TYPE_FROM = 1300;
 const TYPE_EVERY = 300;
 /** Cash, then the bank: 20,000 in all, and 2.5% of it is 500. */
 const TYPED = ["2000", "18000"];
-const EXAMPLE = { net: 20000, zakat: 500, nisab: 714 };
+const EXAMPLE = { net: 20000, zakat: 500 };
 
 function partAt(ms: number): number {
   let part = 0;
@@ -123,18 +124,13 @@ export default function WatchHow({ labels, guideHref, locale, intl, className = 
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={"group flex min-h-[56px] items-center gap-3 text-start " + className}
+        className={"group inline-flex min-h-[44px] items-center gap-2.5 text-start " + className}
       >
-        <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pine text-porcelain shadow-sm transition group-hover:bg-ink"
-          aria-hidden
-        >
-          <IconPlay className="h-5 w-5 translate-x-px" />
+        <IconPlay className="h-4 w-4 shrink-0 text-pine" />
+        <span className="text-label font-semibold text-pine underline decoration-pine/30 decoration-1 underline-offset-[0.25em] group-hover:decoration-pine">
+          {labels.open}
         </span>
-        <span>
-          <span className="block font-medium text-ink underline-offset-4 group-hover:underline">{labels.open}</span>
-          <span className="block text-sm text-sage">{labels.length}</span>
-        </span>
+        <span className="text-sm text-sage">{labels.length}</span>
       </button>
       <dialog
         ref={dialog}
@@ -144,7 +140,7 @@ export default function WatchHow({ labels, guideHref, locale, intl, className = 
           // A tap on the dimmed backdrop, outside the panel, closes it.
           if (e.target === e.currentTarget) close();
         }}
-        className="m-0 h-full max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:h-auto sm:max-h-[92vh] sm:max-w-md sm:border sm:border-mist"
+        className="m-0 h-full max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:h-auto sm:max-h-[92vh] sm:max-w-md sm:rounded-sheet sm:border sm:border-mist sm:shadow-lift"
       >
         {open ? (
           <>
@@ -156,9 +152,9 @@ export default function WatchHow({ labels, guideHref, locale, intl, className = 
                 type="button"
                 onClick={close}
                 aria-label={labels.close}
-                className="flex h-11 w-11 items-center justify-center text-3xl leading-none text-sage hover:text-ink"
+                className="-me-2 flex h-11 w-11 items-center justify-center text-sage hover:text-ink"
               >
-                ×
+                <IconClose className="h-6 w-6" />
               </button>
             </div>
             <div className="px-5 pb-8 pt-4">
@@ -226,7 +222,7 @@ function Player({ labels, guideHref, locale, intl }: Props) {
           </li>
         ))}
       </ol>
-      <div className="card pointer-events-none mt-3 select-none overflow-hidden p-4" aria-hidden>
+      <div className="pointer-events-none mt-3 select-none overflow-hidden rounded-card border border-mist bg-porcelain p-4" aria-hidden>
         <Stage part={part} t={t} live={running} labels={labels.stage} intl={intl} money={money} />
       </div>
       {/* Room for the longest line, so the buttons under it stay put. */}
@@ -286,16 +282,13 @@ function Storyboard({ labels, guideHref, locale, intl }: Props) {
       <ol className="space-y-6">
         {labels.captions.map((caption, i) => (
           <li key={i}>
-            <p className="flex items-start gap-3 text-lg leading-snug text-ink">
-              <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine text-sm font-semibold text-porcelain"
-                aria-hidden
-              >
+            <p className="flex items-baseline gap-3 text-lg leading-snug text-ink">
+              <span className="w-5 shrink-0 font-serif text-xl text-sage nums" aria-hidden>
                 {i + 1}
               </span>
               {caption}
             </p>
-            <div className="card pointer-events-none mt-2 select-none p-4" aria-hidden>
+            <div className="pointer-events-none mt-2 select-none rounded-card border border-mist bg-porcelain p-4" aria-hidden>
               <Stage part={i} t={Number.POSITIVE_INFINITY} live={false} still labels={labels.stage} intl={intl} money={money} />
             </div>
           </li>
@@ -353,18 +346,10 @@ function Stage({
             return (
               <li
                 key={i}
-                className={
-                  "relative flex min-h-[88px] flex-col items-center justify-center gap-1.5 border-2 px-1 py-2 text-center transition " +
-                  (picked ? "border-pine bg-pine/10" : "border-mist bg-surface")
-                }
+                className={"tile min-h-[84px] gap-2 p-2.5 text-xs " + (picked ? "tile-on" : "")}
               >
-                <Icon className={"h-7 w-7 " + (picked ? "text-pine" : "text-sage")} />
+                <Icon className="!h-6 !w-6" />
                 <span className="text-xs font-medium leading-snug text-ink">{labels.kinds[i]}</span>
-                {picked ? (
-                  <span className="absolute end-1 top-1 text-pine">
-                    <IconCheckCircle className="h-4 w-4" />
-                  </span>
-                ) : null}
                 {on ? touch(on) : null}
               </li>
             );
@@ -384,18 +369,18 @@ function Stage({
     const Icon = part === 1 ? IconCash : IconBank;
     return (
       <div className={frame}>
-        <div className="flex items-start gap-2">
-          <Icon className="mt-0.5 h-7 w-7 shrink-0 text-pine" />
-          <p className="font-serif text-xl leading-snug text-ink">{part === 1 ? labels.cash : labels.bank}</p>
-        </div>
+        <p className="flex items-start gap-2 font-serif text-xl leading-snug text-ink">
+          <Icon className="mt-1 h-5 w-5 shrink-0 text-pine" />
+          {part === 1 ? labels.cash : labels.bank}
+        </p>
         <div
           className={
-            "relative mt-4 flex min-h-[52px] items-center gap-3 rounded-card border bg-surface px-3 " +
-            (focused && !touched("next") ? "border-pine ring-1 ring-pine/20" : "border-mist")
+            "relative mt-4 flex min-h-[56px] items-center gap-3 rounded-control border-[1.5px] bg-surface px-3 " +
+            (focused && !touched("next") ? "border-pine outline outline-2 outline-offset-2 outline-pine" : "border-edge")
           }
         >
-          <span className="text-xs text-sage">USD</span>
-          <span className="nums text-lg text-ink" dir="ltr">
+          <span className="text-sm font-medium text-sage">USD</span>
+          <span className="nums font-serif text-2xl text-ink" dir="ltr">
             {typed ? new Intl.NumberFormat(intl).format(Number(typed)) : ""}
             {live && focused && !touched("next") ? (
               <span className="ms-px inline-block h-5 w-px animate-pulse bg-ink align-middle" />
@@ -410,23 +395,28 @@ function Stage({
     );
   }
 
+  // The answer as the guide shows it: the zakat in gold on the night panel,
+  // rising into place as it arrives.
   return (
     <div className={frame}>
-      <div className="flex items-start gap-2">
-        <IconCheckCircle className="mt-1 h-7 w-7 shrink-0 text-pine" />
-        <p className="font-serif text-3xl leading-tight text-pine nums">{fmt(labels.due, { amount: money(EXAMPLE.zakat) })}</p>
+      <div className="hero px-4 pb-4 pt-4">
+        <p className="text-sm font-semibold text-nightSage">{labels.yours}</p>
+        <p
+          className={
+            "mt-1.5 text-gold transition duration-300 ease-out motion-reduce:transition-none " +
+            (t >= 300 ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")
+          }
+        >
+          <Money
+            amount={EXAMPLE.zakat}
+            currency="USD"
+            locale={intl}
+            quiet="figure-quiet"
+            className="block font-serif text-[2.75rem] font-semibold leading-none"
+          />
+        </p>
+        <p className="mt-2.5 text-sm text-nightSage">{fmt(labels.dueHint, { amount: money(EXAMPLE.net) })}</p>
       </div>
-      {/* The balance tips as the answer arrives. */}
-      <BalanceScale
-        net={t >= 400 ? EXAMPLE.net : 0}
-        nisab={EXAMPLE.nisab}
-        money={money}
-        labels={{ you: "", nisab: "" }}
-        width="max-w-[12rem]"
-        className="mt-2"
-        bare
-      />
-      <p className="mt-1 text-sm text-sage">{fmt(labels.dueHint, { amount: money(EXAMPLE.net) })}</p>
     </div>
   );
 }

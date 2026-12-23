@@ -122,7 +122,7 @@ const ms: Messages = {
     start: {
       button: "Mula: kira zakat saya",
       time: "Lebih kurang 3 minit. Satu soalan pada satu masa.",
-      promises: ["Percuma", "Tanpa daftar", "Kekal di telefon anda"],
+      privacy: "Percuma, tanpa daftar. Apa yang anda taip kekal di telefon anda.",
       other: "Soalan lain",
     },
     back: {
@@ -133,6 +133,7 @@ const ms: Messages = {
       saved: "Angka anda disimpan.",
       day: "Hari zakat anda: {day}. Seterusnya: {date}.",
       fresh: "Bukan anda? Mula semula",
+      given: "Sudah diberi {amount}",
     },
     quick: {
       label: "Simpanan, wang tunai dan emas anda, semuanya",

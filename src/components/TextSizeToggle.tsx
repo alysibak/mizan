@@ -33,8 +33,14 @@ export default function TextSizeToggle({
       title={label}
       onClick={toggle}
       className={
-        "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border px-2 font-serif leading-none transition " +
-        (large ? "border-pine bg-pine/10 text-pine" : "border-mist text-sage hover:text-ink") +
+        "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-control border px-2 font-serif leading-none transition-colors " +
+        // On, it is framed in pine. Off, it is a quiet mark in a top bar, or a
+        // plain button among the Menu's.
+        (large
+          ? "border-pine bg-pine/10 text-pine"
+          : withLabel
+            ? "border-mist text-ink hover:border-pine"
+            : "border-transparent text-sage hover:text-ink") +
         " " +
         className
       }

@@ -252,6 +252,33 @@
     --c-gain: 116 199 163;
   }
 
+  /* The home page's question: the largest words on the site, start-aligned,
+     in Newsreader at its display size. Tightened a little, in Latin only
+     (the script rules below reset it). */
+  .landing-title {
+    @apply font-serif font-medium leading-[1.04] text-ink;
+    /* 46px on a phone, a little less on the narrowest, so "How much zakat"
+       still fits on one line at 320px; 60px, then 72px, on larger screens. */
+    font-size: clamp(2.5rem, calc((100vw - 2.5rem) / 6.8), 2.875rem);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  @media (min-width: 640px) {
+    .landing-title {
+      font-size: 3.75rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .landing-title {
+      font-size: 4.5rem;
+    }
+  }
+
+  /* The night panel's one action: a light button on the dark panel. */
+  .btn-night {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-3 rounded-control bg-nightInk px-5 text-base font-semibold text-night transition-colors hover:bg-white;
+  }
+
   /* A big figure: the person's own number, the first thing seen. The
      currency and the cents are quieter, at 0.55em on the same baseline. */
   .figure {
@@ -304,6 +331,18 @@
   .bottom-bar {
     @apply sticky bottom-0 z-30 border-t border-mist bg-surface px-5 pt-3 shadow-lift;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  /* A bar that is the foot of the screen on a phone and, from 640px, simply
+     the end of the content (the markup undoes its phone-width margins). */
+  @media (min-width: 640px) {
+    .bottom-bar-inline {
+      position: static;
+      border-top-width: 0;
+      background-color: transparent;
+      padding: 0;
+      box-shadow: none;
+    }
   }
 
   .balance-rule {

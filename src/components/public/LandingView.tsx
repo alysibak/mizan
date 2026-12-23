@@ -12,7 +12,7 @@ import ResumeCard from "@/components/public/ResumeCard";
 import StartCard from "@/components/public/StartCard";
 import WatchHow from "@/components/public/WatchHow";
 import WelcomeBack from "@/components/public/WelcomeBack";
-import { BalanceScale } from "@/components/public/Visuals";
+import { ReadyList } from "@/components/public/GetReady";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/lib/site";
@@ -40,71 +40,32 @@ export default function LandingView({ locale }: { locale: Locale }) {
   const all = messagesFor(locale);
   const m = all.landing;
   const intl = LOCALE_INFO[locale].intl;
-  // The example beside the question is plain numbers: this page is the same
-  // for everyone, so it cannot know the visitor's currency, and a fixed one
-  // (with a fixed nisab) read as a wrong answer next to their own.
-  const plain = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 2 }).format(n);
   // Needs near you, once real partners are listed (English for now).
   const neighbours = locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on";
   // The main button opens the one-question-at-a-time guide: someone new is
   // asked one thing at a time instead of meeting every field at once. The
-  // full calculator is a tap away in the header and from the guide.
+  // full calculator is a tap away in the Menu and from the guide.
   const guide = localePath(locale, "/guide");
-
-  const rows: [string, string, boolean][] = [
-    [m.sample.cash, plain(18400), false],
-    [m.sample.gold, plain(6450), false],
-    [fmt(m.sample.funds, { amount: plain(12000) }), plain(3000), false],
-    [m.sample.debts, `−${plain(1800)}`, true],
-  ];
-
-  // A worked example, on a wide screen beside the question.
-  const sample = (
-    <figure
-                className="animate-fade-up card relative z-10 p-6"
-                style={{ animationDelay: "220ms" }}
-                aria-label={m.sample.aria}
-              >
-                {/* Said first and plainly, so it is never read as the visitor's own answer. */}
-                <p className="mb-3 inline-block bg-brass/15 px-2 py-1 text-sm font-semibold text-brassDeep">
-                  {m.sample.caption}
-                </p>
-                {/* The balance that gives Mizan its name, on the example's figures. */}
-                <BalanceScale
-                  net={26050}
-                  nisab={1725}
-                  money={plain}
-                  labels={{ you: all.calc.netWealth, nisab: all.calc.nisabSilver }}
-                />
-                <p className="eyebrow mt-2 text-pine">{m.sample.due}</p>
-                <p className="mt-1 font-serif text-4xl text-pine nums">{plain(651.25)}</p>
-                <p className="mt-1 text-xs text-sage">{fmt(m.sample.summary, { net: plain(26050) })}</p>
-                <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
-                  {rows.map(([label, value, debt]) => (
-                    <div key={label} className="flex justify-between gap-3">
-                      <dt className="text-sage">{label}</dt>
-                      <dd className={"nums " + (debt ? "text-danger" : "text-ink")}>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </figure>
-  );
+  const others = [
+    ...(neighbours ? ([["/neighbours", "Help a family near you", "neighbours"]] as const) : []),
+    ["/who-can-receive", m.choose.who, "who"],
+    ["/zakat-al-fitr", m.choose.fitr, "fitr"],
+    ["/ask", m.choose.ask, "ask"],
+  ] as const;
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader locale={locale} />
 
-      {/* One question and one button. Everything else is in the Menu. */}
+      {/* The question, one door in, and what to have ready. Everything else is in the Menu. */}
       <main>
-        <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-16">
-          <div>
-            {/* The question people arrive with; the box under it answers it. */}
-            <h1 className="animate-fade-up font-serif text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-6xl">
-              {m.question}
-            </h1>
+        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-5 pb-14 pt-9 md:px-10 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-20">
+          <div className="min-w-0">
+            {/* The question people arrive with. */}
+            <h1 className="landing-title animate-fade-up">{m.question}</h1>
             {/* Someone coming back: their answer, or the question they
                 stopped at, instead of the door for someone new. */}
-            <div className="returning-only animate-fade-up mt-6 max-w-xl">
+            <div className="returning-only mt-8 max-w-xl animate-fade-up">
               <WelcomeBack
                 locale={locale}
                 labels={{
@@ -130,42 +91,15 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 }}
               />
             </div>
-            <div className="mt-6 max-w-xl empty:hidden">
-              <ResumeCard
-                locale={locale}
-                labels={{
-                  title: all.common.resume.title,
-                  continue: all.common.resume.continue,
-                  stillToGive: all.calc.stillToGive,
-                  allGiven: all.calc.allGiven,
-                  missed: m.choose.missed,
-                  seeAll: all.my.seeAll,
-                  lines: all.my.lines,
-                  inEnglish: all.common.inEnglish,
-                }}
-              />
-            </div>
-            {/* The balance that gives Mizan its name, on a phone too: what you
-                own on one side, the nisab on the other. A picture, no numbers. */}
-            <BalanceScale
-              net={26050}
-              nisab={1725}
-              money={plain}
-              labels={{ you: "", nisab: "" }}
-              bare
-              width="max-w-[13rem]"
-              className="first-visit animate-fade-up mt-4 lg:hidden"
-            />
             {/* One door for someone new: Start, which opens with what to have
                 ready and then one question at a time. Everything else waits. */}
-            <div className="first-visit animate-fade-up mt-6 max-w-xl" style={{ animationDelay: "80ms" }}>
+            <div className="first-visit mt-5 animate-fade-up md:mt-6" style={{ animationDelay: "60ms" }}>
               <StartCard
                 m={m.start}
                 href={`${guide}?start`}
                 watch={
                   // Thirty seconds of the guide playing itself, for someone who would rather watch than read.
                   <WatchHow
-                    className="mx-auto"
                     locale={locale}
                     intl={intl}
                     guideHref={`${guide}?start`}
@@ -181,7 +115,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
                         bank: all.guide.steps.bank.title,
                         next: all.guide.next,
                         see: all.guide.seeResult,
-                        due: all.guide.result.due,
+                        yours: all.guide.result.yours,
                         dueHint: m.quick.dueHint,
                       },
                     }}
@@ -189,44 +123,71 @@ export default function LandingView({ locale }: { locale: Locale }) {
                 }
               />
             </div>
-            {/* Other answers, as pictures to tap, below the one way in. */}
-            <h2 className="eyebrow mt-10">{m.start.other}</h2>
-            <nav aria-label={m.chooseTitle} className="animate-fade-up mt-3 max-w-xl" style={{ animationDelay: "140ms" }}>
-              <ul className={"grid gap-2 " + (neighbours ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
-                {(
-                  [
-                    ...(neighbours ? ([["/neighbours", "Help a family near you", "neighbours"]] as const) : []),
-                    ["/who-can-receive", m.choose.who, "who"],
-                    ["/zakat-al-fitr", m.choose.fitr, "fitr"],
-                    ["/ask", m.choose.ask, "ask"],
-                  ] as const
-                ).map(([path, label, icon]) => {
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-12 lg:mt-3">
+            {/* What the questions will ask about, to have near before starting. */}
+            <section
+              aria-labelledby="have-ready"
+              className="first-visit animate-fade-up border-t border-mist pt-6"
+              style={{ animationDelay: "120ms" }}
+            >
+              <h2 id="have-ready" className="text-label font-semibold text-sage">
+                {all.guide.ready.title}
+              </h2>
+              <ReadyList items={all.guide.ready.items} className="mt-4" />
+              <p className="mt-5 text-sm text-sage">{all.guide.ready.guess}</p>
+            </section>
+            {/* For someone coming back: the other tools that remember something. */}
+            <ResumeCard
+              locale={locale}
+              labels={{
+                title: all.common.resume.title,
+                continue: all.common.resume.continue,
+                stillToGive: all.calc.stillToGive,
+                allGiven: all.calc.allGiven,
+                missed: m.choose.missed,
+                seeAll: all.my.seeAll,
+                lines: all.my.lines,
+                inEnglish: all.common.inEnglish,
+              }}
+            />
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-6xl px-5 pb-16 md:px-10 md:pb-24">
+          {/* Other answers, as a quiet list, like the tools on Home. */}
+          <section aria-labelledby="other-questions">
+            <h2 id="other-questions" className="font-serif text-h2 text-ink">
+              {m.start.other}
+            </h2>
+            <nav aria-label={m.chooseTitle} className="mt-3">
+              <ul className="grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
+                {others.map(([path, label, icon]) => {
                   const Icon = PAGE_ICONS[icon] ?? IconQuestion;
                   return (
-                    <li key={path}>
+                    <li key={path} className="border-t border-mist">
                       <Link
                         href={localePath(locale, path)}
-                        className="card flex h-full min-h-[96px] flex-col items-center justify-center gap-2 px-2 py-3 text-center transition hover:border-pine"
+                        className="flex min-h-[56px] items-start gap-3 py-3.5 text-ink transition-colors hover:text-pine"
                       >
-                        <span
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-                          aria-hidden
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="text-sm font-medium leading-snug text-ink">{label}</span>
+                        <Icon className="mt-px h-5 w-5 shrink-0 text-sage" />
+                        <span className="text-label leading-snug">{label}</span>
                       </Link>
                     </li>
                   );
                 })}
               </ul>
             </nav>
+          </section>
+          {/* Two quiet lines: keep Mizan for next year, and when Ramadan comes. */}
+          <div className="mt-8 grid items-start gap-x-20 gap-y-8 lg:mt-12 lg:grid-cols-2">
             {/* Next year starts from the home screen, not a search. */}
             <PhoneLink
               href={localePath(locale, "/phone")}
               label={all.phone.nav}
               body={all.phone.benefits.join(" · ")}
-              className="mt-3 max-w-xl"
+              className="border-y border-mist"
             />
             <RamadanCountdown
               m={all.ramadan}
@@ -234,13 +195,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
               locale={locale}
               planLink={false}
               compact
-              className="mt-6 max-w-xl"
+              className="lg:pt-3"
             />
           </div>
-
-          {/* A worked example beside the question, on a wide screen only. */}
-          <div className="hidden lg:block">{sample}</div>
-        </section>
+        </div>
       </main>
 
       <SiteFooter locale={locale} path="/" />
