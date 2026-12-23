@@ -625,7 +625,11 @@ export const GUIDES: Guide[] = [
           <p>
             Cash, bank savings, gold and silver, shares, crypto and business stock count. Your home, car,
             furniture and clothes do not. Debts due now are taken off. If what is left reaches nisab, 2.5%
-            of it is your zakat. {calc("The step-by-step guide on the calculator")} asks one question at a time.
+            of it is your zakat.{" "}
+            <Link href="/guide" className="text-pine hover:underline">
+              The step-by-step guide
+            </Link>{" "}
+            asks one question at a time.
           </p>
         ),
       },

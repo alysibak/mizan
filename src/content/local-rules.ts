@@ -59,7 +59,7 @@ export const LOCAL_RULES: Record<LocalCurrency, LocalRule> = {
     region: "CA",
     en: "RRSPs, TFSAs and RESPs have their own lines in the calculator, each with the views scholars hold. Only registered charities can issue tax receipts, and a gift directed to a named family generally cannot be receipted.",
     in: {
-      fr: "Les REER, CELI et REEE ont leurs propres lignes dans le calculateur, avec les avis des savants (en anglais pour l’instant). Seuls les organismes de bienfaisance enregistrés peuvent délivrer un reçu fiscal, et un don destiné à une famille nommée ne peut généralement pas en recevoir.",
+      fr: "Les REER, CELI et REEE ont leurs propres lignes dans le calculateur, avec les avis des savants. Seuls les organismes de bienfaisance enregistrés peuvent délivrer un reçu fiscal, et un don destiné à une famille nommée ne peut généralement pas en recevoir.",
     },
   },
   USD: {
