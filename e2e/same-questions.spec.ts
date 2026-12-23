@@ -57,7 +57,7 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
     await page.fill("#hawl", daysAgo(100));
     await expect(today).toHaveAttribute("aria-pressed", "false");
     await expect(ramadan).toHaveAttribute("aria-pressed", "false");
-    await expect(page.getByText(/Zakat is due a year later, around/)).toBeVisible();
+    await expect(page.getByText(/Your next zakat day: about/)).toBeVisible();
     await page.click("button:has-text('Continue')");
   });
 

@@ -17,7 +17,6 @@ import { plural, useAppText, withParts } from "@/components/AppText";
 import { HaveElsewhere, HaveTiles } from "@/components/HaveTiles";
 import ZakatDayTiles from "@/components/ZakatDayTiles";
 import AmountField from "@/components/AmountField";
-import BottomBar from "@/components/BottomBar";
 import { IconYear } from "@/components/icons";
 import { QUIET_LINK } from "@/components/quiet-link";
 import { haveKind, isGuideAlso, type HaveKind, type HaveText } from "@/lib/have-kinds";
@@ -161,6 +160,9 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   }
   const tileStarts = dayTiles.map((d) => isoDay(lastZakatDay(d.zd, now)));
   // Another day, typed: open from the start when the one saved is none of the tiles.
+  // One lunar year on from the day the year began: the next zakat day for
+  // every tile, and for a day typed long ago, a zakat day already come.
+  const dueDay = hawlStartDate ? nextYear(hawlStartDate) : null;
   const [otherDay, setOtherDay] = useState(() => Boolean(hawlStartDate) && !tileStarts.includes(hawlStartDate));
   const [pickCurrency, setPickCurrency] = useState(false);
   const [editPrices, setEditPrices] = useState(false);
@@ -446,7 +448,9 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
             {mine.zakatDay
               ? fmt(t.begin.fromMy, { date: `${mine.zakatDay.day} ${t.hijriMonths[mine.zakatDay.month - 1]}` })
               : t.begin.mostPeople}{" "}
-            {hawlStartDate ? fmt(t.begin.dueAround, { date: readableDay(nextYear(hawlStartDate), dates) }) : null}
+            {dueDay
+              ? fmt(dueDay < isoDay(now) ? t.begin.dayCame : t.begin.nextDay, { date: readableDay(dueDay, dates) })
+              : null}
           </p>
           <div className="mt-4">
             <button
@@ -515,14 +519,14 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
           ) : null}
 
           <Spacer />
-          <BottomBar>
+          <div className={BAR}>
             {errorLine}
             <div className="flex gap-3">
               <button type="submit" className={NEXT} disabled={busy || lookup === "loading"}>
                 {t.common.continue}
               </button>
             </div>
-          </BottomBar>
+          </div>
         </form>
       ) : step === 1 && offerCarry && carry ? (
         <div className="flex flex-1 flex-col">
@@ -562,7 +566,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
             </button>
           </div>
           <Spacer />
-          <BottomBar>
+          <div className={BAR}>
             {errorLine}
             <div className="flex gap-3">
               <button type="button" className={BACK} onClick={() => go(0)}>
@@ -572,7 +576,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
                 {busy ? t.common.saving : t.begin.bringIn}
               </button>
             </div>
-          </BottomBar>
+          </div>
         </div>
       ) : step === 1 ? (
         <form
@@ -622,7 +626,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
             </div>
           ) : null}
           <Spacer />
-          <BottomBar>
+          <div className={BAR}>
             {errorLine}
             <div className="flex gap-3">
               <button
@@ -637,7 +641,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
                 {assetCategory ? t.common.continue : busy ? t.common.saving : t.begin.skip}
               </button>
             </div>
-          </BottomBar>
+          </div>
         </form>
       ) : (
         <form
@@ -676,7 +680,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
             </button>
           </div>
           <Spacer />
-          <BottomBar>
+          <div className={BAR}>
             {errorLine}
             <div className="flex gap-3">
               <button type="button" className={BACK} onClick={() => go(1)}>
@@ -686,7 +690,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
                 {busy ? t.common.saving : t.begin.addFinish}
               </button>
             </div>
-          </BottomBar>
+          </div>
         </form>
       )}
     </div>
@@ -694,8 +698,11 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
 }
 
 /** Back stays small at the start of the bar; the main action takes the rest. */
+// The guide's own bar: at the foot of a phone screen, under the thumb, the
+// main button filling it; from 640px simply the end of the question.
+const BAR = "bottom-bar bottom-bar-inline -mx-5 mt-8 sm:mx-0 sm:mt-10";
 const BACK = "btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]";
-const NEXT = "btn-primary min-w-0 flex-1 px-6 md:min-w-[12rem] md:flex-none";
+const NEXT = "btn-primary min-w-0 flex-1 px-6 sm:min-w-[12rem] sm:flex-none";
 
 /** Where someone is in setup, as short segments: those reached filled. The words above say the same aloud. */
 function Segments({ n, total }: { n: number; total: number }) {
@@ -752,7 +759,7 @@ function Line({ name, amount }: { name: string; amount: string }) {
 
 /** On a phone, the bar sits at the foot of the screen, under the thumb, however short the question. */
 function Spacer() {
-  return <div className="min-h-8 flex-1 md:hidden" aria-hidden />;
+  return <div className="min-h-8 flex-1 sm:hidden" aria-hidden />;
 }
 
 /** A small chevron that turns when "Or another day" opens. */
