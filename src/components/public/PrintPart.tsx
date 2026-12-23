@@ -30,7 +30,7 @@ export default function PrintPart({
   return (
     <button
       type="button"
-      className={(primary ? "btn-primary px-5 py-3 text-base" : "btn-ghost") + " print:hidden"}
+      className={(primary ? "btn-primary px-6" : "btn-ghost") + " print:hidden"}
       onClick={print}
     >
       <IconPrinter className="h-5 w-5" />

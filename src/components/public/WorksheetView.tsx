@@ -120,7 +120,7 @@ export default function WorksheetView({ locale }: { locale: Locale }) {
                 <p>{m.jewellery}</p>
                 <p>{m.tola}</p>
                 <p className="pt-1 font-semibold">{m.help}</p>
-                <p className="break-all font-mono text-xs" dir="ltr">
+                <p className="break-all text-sm font-semibold" dir="ltr">
                   {shown}
                 </p>
               </div>

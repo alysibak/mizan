@@ -112,7 +112,7 @@ function FromLine({ label }: { label: string }) {
   const page = fromPage(useSearchParams().get("from"));
   return page ? (
     <p className="text-sm text-sage">
-      {label}: <span dir="ltr" className="font-mono">{page}</span>
+      {label}: <bdi className="font-semibold text-ink">{page}</bdi>
     </p>
   ) : null;
 }

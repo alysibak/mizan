@@ -78,7 +78,7 @@ export default function PosterView({ locale }: { locale: Locale }) {
               <div>
                 <p className="font-serif text-2xl print:text-3xl">{m.scan}</p>
                 <p className="mt-2 text-base">{m.orVisit}</p>
-                <p className="mt-1 break-all font-mono text-lg" dir="ltr">
+                <p className="mt-1 break-all text-lg font-semibold" dir="ltr">
                   {shown}
                 </p>
               </div>
