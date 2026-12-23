@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { daysAgo, registerAndSetUp, uniqueEmail } from "./helpers";
+import { daysAgo, registerAndSetUp, uniqueEmail, untilInteractive } from "./helpers";
 
 // A visitor never has to scroll to the footer to find their way: the menu is
 // at the top of every page, a returning visitor is offered what they started,
@@ -261,6 +261,26 @@ test("a near zakat day is announced on every page until dismissed", async ({ pag
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
   await page.reload();
   await expect(page.getByText("Your zakat day is in")).toHaveCount(0);
+});
+
+test("on the zakat day the announcement goes once that year is closed, not an older one", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-02-08T10:00:00"));
+  await page.goto("/what-counts");
+  const closedToday = (hijriYear: number) =>
+    page.evaluate((year) => {
+      const history = [{ hijriYear: year, currency: "USD", due: 250, given: 250, closed: "2027-02-08" }];
+      localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 }, history }));
+    }, hijriYear);
+
+  // Last year's, put in the record late: today's is still to be given.
+  await closedToday(1447);
+  await page.reload();
+  await expect(page.getByText("Today is your zakat day.")).toBeVisible();
+
+  await closedToday(1448);
+  await page.reload();
+  await untilInteractive(page, "button");
+  await expect(page.getByText("Today is your zakat day.")).toHaveCount(0);
 });
 
 test("signed in, Mizan knows you: the logo keeps you in your account, and the home page greets you", async ({ page }) => {

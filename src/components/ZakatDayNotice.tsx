@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
-import { MY_KEY, daysUntil, nextZakatDay, parseMy } from "@/lib/my-zakat";
+import { MY_KEY, daysUntil, hijriYearOf, nextZakatDay, parseMy } from "@/lib/my-zakat";
 import { LOCALE_INFO, daysText, fmt, localePath, splitLocale, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
 
@@ -21,7 +21,8 @@ const AHEAD = 14;
 /**
  * A line at the top of every page once the visitor's zakat day is near, so
  * the site reminds them rather than waiting to be opened. Dismissed until
- * the next zakat day. In the page's language.
+ * the next zakat day, and gone once this one's zakat is given and the year
+ * closed. In the page's language.
  */
 export default function ZakatDayNotice({
   locale = "en",
@@ -39,7 +40,8 @@ export default function ZakatDayNotice({
   const next = nextZakatDay(my.zakatDay, today);
   const day = next.toISOString().slice(0, 10);
   const left = daysUntil(next, today);
-  if (left > AHEAD || dismissed === day) return null;
+  const closed = my.history.some((h) => h.closed === day && h.hijriYear === hijriYearOf(today));
+  if (left > AHEAD || closed || dismissed === day) return null;
 
   return (
     <div className="relative z-40 flex items-center gap-3 bg-pine px-5 py-2.5 text-sm text-surface print:hidden" role="status">
