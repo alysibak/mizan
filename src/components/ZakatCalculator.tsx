@@ -887,8 +887,8 @@ export function Choice({
   return (
     <label
       className={
-        "flex cursor-pointer gap-3 border px-3 py-2.5 transition " +
-        (checked ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
+        "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-tile border bg-surface px-4 py-3 transition-colors " +
+        (checked ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist hover:border-edge")
       }
     >
       <input
@@ -896,11 +896,11 @@ export function Choice({
         name={name}
         checked={checked}
         onChange={onChange}
-        className="mt-1 accent-[rgb(var(--c-pine))]"
+        className="mt-[0.2rem] h-[1.125rem] w-[1.125rem] shrink-0 accent-[rgb(var(--c-pine))]"
       />
-      <span>
-        <span className="block text-sm font-medium text-ink">{title}</span>
-        {detail ? <span className="block text-xs text-sage">{detail}</span> : null}
+      <span className="min-w-0">
+        <span className="block text-base font-medium leading-snug text-ink">{title}</span>
+        {detail ? <span className="mt-0.5 block text-sm leading-snug text-sage nums">{detail}</span> : null}
       </span>
     </label>
   );
@@ -919,27 +919,26 @@ export function WeightUnitSwitch({
   className?: string;
 }) {
   return (
-    <div className={"flex items-center gap-1.5 text-sm " + className} role="group" aria-label={m.weighIn}>
+    <div className={"flex items-center gap-3 text-sm " + className} role="group" aria-label={m.weighIn}>
       <span className="text-sage">{m.weighIn}</span>
-      {(
-        [
-          ["g", m.unitGrams],
-          ["tola", m.unitTola],
-        ] as const
-      ).map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={unit === value}
-          onClick={() => onUnit(value)}
-          className={
-            "min-h-[44px] min-w-[44px] border px-3 transition " +
-            (unit === value ? "border-pine bg-pine/10 font-medium text-pine" : "border-mist text-ink hover:border-sage")
-          }
-        >
-          {label}
-        </button>
-      ))}
+      <span className="segmented">
+        {(
+          [
+            ["g", m.unitGrams],
+            ["tola", m.unitTola],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={unit === value}
+            onClick={() => onUnit(value)}
+            className="segment min-w-[44px] px-3"
+          >
+            {label}
+          </button>
+        ))}
+      </span>
     </div>
   );
 }

@@ -45,10 +45,12 @@ import PhoneLink from "@/components/public/PhoneLink";
 import {
   IconBalance,
   IconCheckCircle,
+  IconChevron,
   IconHeart,
   IconReceipt,
   IconYear,
 } from "@/components/icons";
+import Stepper from "@/components/public/Stepper";
 import {
   Choice,
   GivenTracker,
@@ -498,8 +500,8 @@ function Guide({
     const options = purityOptionsFor(key, calc);
     const value = lineValue(key);
     return (
-      <div className="mt-5 space-y-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label={calc.fields[key].label}>
+      <div className="mt-6 space-y-5">
+        <div className="segmented" role="group" aria-label={calc.fields[key].label}>
           {(
             [
               [true, m.byWeight],
@@ -511,12 +513,7 @@ function Guide({
               type="button"
               aria-pressed={byWeight === weight}
               onClick={() => updateIn("byWeight", { [key]: weight })}
-              className={
-                "min-h-[44px] border px-4 text-sm transition " +
-                (byWeight === weight
-                  ? "border-pine bg-pine/10 font-medium text-pine"
-                  : "border-mist bg-paper text-ink hover:border-sage")
-              }
+              className="segment"
             >
               {label}
             </button>
@@ -550,7 +547,7 @@ function Guide({
                 m={calc}
                 className="mt-2"
               />
-              {key !== "silver" ? <p className="mt-1 text-xs text-sage">{m.tolaHint}</p> : null}
+              {key !== "silver" ? <p className="mt-1 text-sm text-sage">{m.tolaHint}</p> : null}
             </div>
             <div>
               <label className="label mb-1.5" htmlFor={`guide-${key}-purity`}>
@@ -603,7 +600,7 @@ function Guide({
           </div>
         )}
         {byWeight && value > 0 ? (
-          <p className="text-sm text-ink" aria-live="polite">
+          <p className="text-base text-ink nums" aria-live="polite">
             {fmt(m.worth, { amount: money(value) })}
           </p>
         ) : null}
@@ -624,9 +621,9 @@ function Guide({
         : fmt(m.have.body, { next: m.next });
       fields = (
         <>
-          <p className="mt-3 border-s-2 border-brass ps-3 text-sm text-ink">{m.have.yours}</p>
+          <p className="mt-3 border-s-2 border-brass/60 ps-4 text-sm text-ink">{m.have.yours}</p>
           {/* The one list of kinds, as setup and What I own show it too. */}
-          <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {HAVE_KINDS.map(({ value, Icon }) => {
               const pick = value;
               return isGuideAlso(pick) ? (
@@ -688,8 +685,8 @@ function Guide({
       fields = (
         <>
           <fieldset>
-            <legend className="text-base font-medium text-ink">{m.steps.jewellery.question}</legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <legend className="text-base font-semibold text-ink">{m.steps.jewellery.question}</legend>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               <Choice
                 name="guide-jewellery"
                 checked={draft.jewelleryCounted}
@@ -764,9 +761,9 @@ function Guide({
               </div>
             </div>
           ) : null}
-          <fieldset className="mt-5">
+          <fieldset className="mt-6">
             <legend className="sr-only">{calc.nisabStandard}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2.5 sm:grid-cols-2">
               <Choice
                 name="guide-standard"
                 checked={draft.standard === "silver"}
@@ -853,23 +850,24 @@ function Guide({
   const answered = step === "result" && !outcome.needsPrices;
 
   return (
-    <section ref={card} aria-labelledby="guide-step" className="card p-5 sm:p-8">
+    // No card: the question is the screen. On a phone it fills the screen, so
+    // Back and Next sit at its foot, under the thumb.
+    <section
+      ref={card}
+      aria-labelledby="guide-step"
+      className={"scroll-mt-20 " + (answered ? "" : "flex flex-col max-sm:flex-1")}
+    >
       {step !== "result" ? (
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            {/* Where they are, said plainly, and a bar that fills as they go. */}
-            <div className="min-w-[8rem]">
-              <p className="text-base font-medium text-pine">{fmt(m.stepOf, { n: at + 1, total })}</p>
-              <div className="mt-1 h-2 w-32 overflow-hidden rounded-full bg-mist" aria-hidden>
-                <div className="h-full bg-pine transition-all" style={{ width: `${Math.round(((at + 1) / total) * 100)}%` }} />
-              </div>
-            </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            {/* Where they are, said plainly, and a row of short segments that fills as they go. */}
+            <p className="text-label font-semibold text-ink nums">{fmt(m.stepOf, { n: at + 1, total })}</p>
             <p className="text-sm text-sage">
               {fmt(m.amountsIn, { currency: c })} ·{" "}
               <button
                 id="guide-change-currency"
                 type="button"
-                className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
+                className="inline-flex min-h-[44px] items-center font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
                 aria-expanded={pickCurrency}
                 onClick={() => setPickCurrency((p) => !p)}
               >
@@ -877,8 +875,9 @@ function Guide({
               </button>
             </p>
           </div>
+          <Stepper n={at + 1} total={total} className="mt-1" />
           {pickCurrency ? (
-            <div className="mt-2 sm:max-w-sm">
+            <div className="mt-4 sm:max-w-sm">
               <label className="sr-only" htmlFor="guide-currency">
                 {calc.yourCurrency}
               </label>
@@ -897,7 +896,7 @@ function Guide({
           ) : null}
           {/* Without today's prices, the minimum is asked for before the answer. */}
           {prices === "error" && at === 0 ? (
-            <p className="mt-2 text-sm text-sage" role="status">
+            <p className="mt-3 text-sm text-sage" role="status">
               {m.steps.currency.unavailable}
             </p>
           ) : null}
@@ -909,51 +908,47 @@ function Guide({
         fields
       ) : (
         <>
-          {/* Each question as a screen of its own: its picture, large, then the question. */}
-          <div className={"text-center " + (step === "result" ? "" : "mt-6")}>
-            <span
-              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-pine/10 text-pine"
-              aria-hidden
-            >
-              <Icon className="h-11 w-11" />
-            </span>
+          {/* The question, start-aligned, under the same small picture as its tile. */}
+          <div className={step === "result" ? "" : "mt-8 sm:mt-10"}>
+            {step !== "have" && step !== "result" ? <Icon className="mb-3 h-8 w-8 text-pine" /> : null}
             <h2
               id="guide-step"
               ref={heading}
               tabIndex={-1}
-              className="mt-4 font-serif text-[1.75rem] leading-tight text-ink outline-none sm:text-4xl"
+              className="font-serif text-h1 leading-[1.15] text-ink outline-none sm:text-h1-lg"
             >
               {title}
             </h2>
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-6">
               {folded ? (
                 <button
                   type="button"
                   aria-expanded={helpOpen}
                   onClick={() => setHelpFor(helpOpen ? null : step)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-base font-medium text-pine"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-label font-semibold text-pine hover:text-ink"
                 >
                   {m.help}
-                  <span aria-hidden className={"inline-block transition-transform " + (helpOpen ? "rotate-180" : "")}>
-                    ▾
-                  </span>
+                  <IconChevron className={"h-4 w-4 transition-transform duration-200 " + (helpOpen ? "rotate-180" : "")} />
                 </button>
               ) : null}
-              <ReadAloud text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} />
+              <ReadAloud text={spoken} lang={locale} listen={speech.listen} stop={speech.stop} withLabel />
             </div>
           </div>
           {helpOpen ? (
-            <div className="mt-2 space-y-3 border-s-2 border-brass/60 ps-3 text-base leading-relaxed text-sage">
+            <div className="mt-2 max-w-prose space-y-3 border-s-2 border-brass/60 ps-4 text-base text-sage">
               {body ? <p>{body}</p> : null}
               {difference ? <p>{difference}</p> : null}
             </div>
           ) : !folded ? (
             <>
-              {body ? <p className="mt-3 text-center text-base leading-relaxed text-sage">{body}</p> : null}
+              {body ? <p className="mt-2 max-w-prose text-base text-sage">{body}</p> : null}
               {difference ? (
-                <details className="mt-4 border-s-2 border-brass/60 ps-3">
-                  <summary className="cursor-pointer text-sm font-medium text-pine">{m.difference}</summary>
-                  <p className="mt-2 text-base leading-relaxed text-sage">{difference}</p>
+                <details className="group mt-4 max-w-prose">
+                  <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine [&::-webkit-details-marker]:hidden">
+                    {m.difference}
+                    <IconChevron className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-1 border-s-2 border-brass/60 ps-4 text-base text-sage">{difference}</p>
                 </details>
               ) : null}
             </>
@@ -964,8 +959,8 @@ function Guide({
       {step === "result" ? (
         // Without the prices, there is no answer yet: back to where they are asked.
         outcome.needsPrices ? (
-          <div className="mt-6 text-center">
-            <button type="button" className="btn-primary px-8 py-3 text-base" onClick={() => go(at - 1)}>
+          <div className="mt-6">
+            <button type="button" className="btn-primary px-8" onClick={() => go(at - 1)}>
               {m.back}
             </button>
           </div>
@@ -974,6 +969,7 @@ function Guide({
         // A form, so the keyboard's own Go key does what Next does.
         <form
           noValidate
+          className="flex flex-col max-sm:flex-1"
           onSubmit={(e) => {
             e.preventDefault();
             go(at + 1);
@@ -983,12 +979,12 @@ function Guide({
           {fields}
 
           {guessNote ? (
-            <div className="mt-5 space-y-2 border-s-4 border-brass bg-brass/5 px-4 py-3" role="note">
-              <p className="flex flex-wrap items-center gap-x-3 text-base">
-                <span className="font-medium text-brassDeep">✓ {m.guess.marked}</span>
+            <div className="mt-6 max-w-prose space-y-1.5 border-s-2 border-brass ps-4" role="note">
+              <p className="flex flex-wrap items-center gap-x-4 text-base">
+                <span className="font-semibold text-brassDeep">✓ {m.guess.marked}</span>
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
                   onClick={() => {
                     const next = new Set(guessed);
                     next.delete(step);
@@ -999,35 +995,32 @@ function Guide({
                   {m.guess.undo}
                 </button>
               </p>
-              <p className="text-base leading-relaxed text-ink">{m.unsure[step]}</p>
+              <p className="text-base text-ink">{m.unsure[step]}</p>
               {/* With amounts to tap, the tap was the guess; without them, a guess is typed. */}
-              {rough.length ? null : <p className="text-base leading-relaxed text-sage">{m.guess.tip}</p>}
+              {rough.length ? null : <p className="text-base text-sage">{m.guess.tip}</p>}
             </div>
           ) : null}
 
           {/* The other answers to the question: not sure (where there are no
               amounts to tap), or none. */}
-          {skippable ? (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8">
+          {skippable && ((isUnsure(step) && !rough.length && !guessNote) || offerSkip) ? (
+            <div className="mt-5 flex flex-wrap items-center gap-x-8">
               {isUnsure(step) && !rough.length && !guessNote ? (
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center gap-2 text-base font-medium text-pine underline-offset-4 hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
                   onClick={() => {
                     setGuessed(new Set(guessed).add(step));
                     setUnsureOpen(step);
                   }}
                 >
-                  <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-pine text-sm">
-                    ?
-                  </span>
                   {m.notSure}
                 </button>
               ) : null}
               {offerSkip ? (
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center text-base font-medium text-pine underline underline-offset-4"
+                  className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
                   onClick={skip}
                 >
                   {m.skip}
@@ -1037,14 +1030,15 @@ function Guide({
           ) : null}
 
           {/* Back and Next stay under the thumb on a phone, however long the
-              question; on a wider screen they sit at the end of the card. */}
-          <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex gap-3 border-t border-mist bg-paper px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:mt-8 sm:items-center sm:px-0 sm:pb-0 sm:pt-5">
+              question; on a wider screen they end the question. */}
+          <div className="min-h-8 flex-1 sm:hidden" aria-hidden />
+          <div className="bottom-bar bottom-bar-inline -mx-5 flex gap-3 sm:mx-0 sm:mt-10">
             {at > 0 ? (
-              <button type="button" className="btn-ghost shrink-0 px-5" onClick={() => go(at - 1)}>
+              <button type="button" className="btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]" onClick={() => go(at - 1)}>
                 {m.back}
               </button>
             ) : null}
-            <button type="submit" className="btn-primary min-w-0 flex-1 px-6 py-3 text-base sm:flex-none">
+            <button type="submit" className="btn-primary min-w-0 flex-1 px-6 sm:min-w-[12rem] sm:flex-none">
               {steps[at + 1] === "result" ? m.seeResult : m.next}
             </button>
           </div>
@@ -1114,28 +1108,22 @@ function BigAmount({
     <div className="mt-6">
       <MoneyInput big id={id} label={label} currency={currency} intl={intl} decimal={decimal} value={value} onChange={onChange} />
       {rough.length ? (
-        <div className="mt-5" role="group" aria-labelledby={`${id}-rough`}>
-          <p id={`${id}-rough`} className="text-base font-medium text-ink">
+        <div className="mt-6" role="group" aria-labelledby={`${id}-rough`}>
+          <p id={`${id}-rough`} className="text-label text-sage">
             {roughLabel}
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {rough.map((n) => {
-              const on = typed === n;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => onRough(n)}
-                  className={
-                    "min-h-[3.5rem] border-2 px-2 text-lg font-medium nums transition " +
-                    (on ? "border-pine bg-pine/10 text-pine" : "border-mist bg-surface text-ink hover:border-sage")
-                  }
-                >
-                  {money(n)}
-                </button>
-              );
-            })}
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {rough.map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={typed === n}
+                onClick={() => onRough(n)}
+                className={"tile min-h-[56px] justify-center px-4 py-3 pe-9 nums " + (typed === n ? "tile-on" : "")}
+              >
+                {money(n)}
+              </button>
+            ))}
           </div>
         </div>
       ) : null}
@@ -1160,16 +1148,16 @@ function MoreKinds({
     () => new Set(MORE_FIELDS.filter((k) => draft.amounts[k])),
   );
   return (
-    <ul className="mt-5 divide-y divide-mist border-y border-mist">
+    <ul className="mt-6 divide-y divide-mist border-y border-mist">
       {MORE_FIELDS.map((key) => {
         const field = CALC_FIELDS.find((f) => f.key === key)!;
         const on = ticked.has(key);
         return (
-          <li key={key} className="py-3">
-            <label className="flex cursor-pointer items-start gap-3">
+          <li key={key} className="py-3.5">
+            <label className="flex min-h-[44px] cursor-pointer items-start gap-3.5">
               <input
                 type="checkbox"
-                className="mt-1 h-5 w-5 accent-[rgb(var(--c-pine))]"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--c-pine))]"
                 checked={on}
                 onChange={(e) => {
                   const next = new Set(ticked);
@@ -1183,13 +1171,13 @@ function MoreKinds({
               />
               <span>
                 <span className="block text-base text-ink">{calc.fields[key].label}</span>
-                <span className="block text-xs leading-relaxed text-sage">
+                <span className="mt-0.5 block text-sm leading-snug text-sage">
                   {calc.fields[key].hint}
                 </span>
               </span>
             </label>
             {on ? (
-              <div className="mt-3 grid gap-3 ps-8 sm:grid-cols-[14rem_auto] sm:items-end">
+              <div className="mt-3 grid gap-3 ps-[2.125rem] sm:grid-cols-[14rem_auto] sm:items-end">
                 <MoneyInput
                   id={`guide-${key}`}
                   label={calc.fields[key].label}
@@ -1200,7 +1188,7 @@ function MoreKinds({
                   onChange={(v) => updateIn("amounts", { [key]: v })}
                 />
                 {field.portion ? (
-                  <div className="flex items-center gap-2 text-xs text-sage">
+                  <div className="flex items-center gap-2 text-sm text-sage">
                     <label htmlFor={`guide-${key}-portion`}>{calc.countedShare}</label>
                     <div className="relative w-20">
                       <input

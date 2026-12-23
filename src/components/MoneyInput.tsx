@@ -58,7 +58,7 @@ export function MoneyInput({
           <span
             className={
               "pointer-events-none absolute inset-y-0 flex items-center text-sage " +
-              (big ? "start-4 text-lg font-medium" : "start-3 text-xs")
+              (big ? "start-5 text-lg font-medium" : "start-3 text-sm")
             }
           >
             {currency}
@@ -72,8 +72,10 @@ export function MoneyInput({
           placeholder="0"
           className={
             "field nums " +
+            // The big box sets the amount in Newsreader, as large as the
+            // figures it adds up to.
             (big
-              ? "h-[4.5rem] ps-[4.75rem] text-4xl font-medium tracking-tight"
+              ? "h-[5rem] ps-[5.25rem] font-serif text-[2.5rem] font-medium leading-none"
               : currencyButton
                 ? "ps-[5.25rem]"
                 : "ps-12") +
@@ -96,7 +98,7 @@ export function MoneyInput({
 export function AmountWords({ id, words, big = false }: { id: string; words: string | null; big?: boolean }) {
   if (!words) return null;
   return (
-    <p id={id} className={(big ? "mt-2 text-base" : "mt-1 text-sm") + " text-pine nums"}>
+    <p id={id} className={(big ? "mt-2.5 text-base" : "mt-1.5 text-sm") + " text-pine nums"}>
       {words.startsWith("≈") ? words : `= ${words}`}
     </p>
   );

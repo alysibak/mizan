@@ -8,6 +8,10 @@ const token = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
+  // Hover colours only where there is a pointer that hovers: on a phone a
+  // tapped button would otherwise keep its hover colour, so the next
+  // screen's Next button, in the same place, came up black.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {
