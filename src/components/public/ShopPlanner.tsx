@@ -57,17 +57,15 @@ type ShopField = keyof ShopWords["fields"];
 
 const FIELDS: ShopField[] = ["business", "cash", "bank", "receivables", "debts"];
 
-/** One thing in the shop: its pictogram and its name, pine if it is counted. */
-function Tile({ label, Icon, counted }: { label: string; Icon: typeof IconBox; counted: boolean }) {
+/**
+ * One thing in the shop, as a line of a list: its pictogram and its name,
+ * to read, not to tap. What is not counted is set a step quieter.
+ */
+function Thing({ label, Icon, counted }: { label: string; Icon: typeof IconBox; counted: boolean }) {
   return (
-    <li
-      className={
-        "flex min-h-[6.5rem] flex-col justify-between gap-3 rounded-tile border p-3.5 " +
-        (counted ? "border-mist bg-surface" : "border-transparent bg-paper")
-      }
-    >
-      <Icon className={"h-8 w-8 " + (counted ? "text-pine" : "text-sage")} />
-      <span className={"text-sm leading-snug " + (counted ? "font-medium text-ink" : "text-sage")}>{label}</span>
+    <li className={"flex items-start gap-3.5 text-base leading-snug " + (counted ? "text-ink" : "text-sage")}>
+      <Icon className="mt-px h-6 w-6 shrink-0 text-sage" />
+      <span>{label}</span>
     </li>
   );
 }
@@ -114,29 +112,36 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
 
   return (
     <div className="space-y-6">
-      {/* What counts, in pictures: the lede above says the same in words. */}
+      {/* What counts and what does not: two short lists to read at a glance,
+          like the home page's "Before you start", not tiles to tap. */}
       <section aria-labelledby="shop-what">
         <h2 id="shop-what" className="font-serif text-h2 text-ink">
           {w.whatTitle}
         </h2>
-        <p id="shop-counted" className="mt-4 flex items-center gap-2 text-label font-semibold text-gain">
-          <IconTick className="h-5 w-5" />
-          {w.counted}
-        </p>
-        <ul className="mt-2.5 grid grid-cols-3 gap-2.5" aria-labelledby="shop-counted">
-          {COUNTED.map(({ key, Icon }) => (
-            <Tile key={key} label={w.items[key]} Icon={Icon} counted />
-          ))}
-        </ul>
-        <p id="shop-not-counted" className="mt-6 flex items-center gap-2 text-label font-semibold text-sage">
-          <IconClose className="h-5 w-5" />
-          {w.notCounted}
-        </p>
-        <ul className="mt-2.5 grid grid-cols-3 gap-2.5 sm:grid-cols-5" aria-labelledby="shop-not-counted">
-          {NOT_COUNTED.map(({ key, Icon }) => (
-            <Tile key={key} label={w.items[key]} Icon={Icon} counted={false} />
-          ))}
-        </ul>
+        <div className="mt-4 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          <div>
+            <h3 id="shop-counted" className="flex items-center gap-2 text-label font-semibold text-gain">
+              <IconTick className="h-5 w-5 shrink-0" />
+              {w.counted}
+            </h3>
+            <ul className="mt-3.5 space-y-3.5" aria-labelledby="shop-counted">
+              {COUNTED.map(({ key, Icon }) => (
+                <Thing key={key} label={w.items[key]} Icon={Icon} counted />
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 id="shop-not-counted" className="flex items-center gap-2 text-label font-semibold text-sage">
+              <IconClose className="h-5 w-5 shrink-0" />
+              {w.notCounted}
+            </h3>
+            <ul className="mt-3.5 space-y-3.5" aria-labelledby="shop-not-counted">
+              {NOT_COUNTED.map(({ key, Icon }) => (
+                <Thing key={key} label={w.items[key]} Icon={Icon} counted={false} />
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="shop-figures">
@@ -222,7 +227,7 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
                   {dueAfter.trim() ? <span className="mt-2 block text-base text-nightSage">{dueAfter}</span> : null}
                 </>
               ) : (
-                <span className="block font-serif text-[1.75rem] font-medium leading-tight text-nightInk">{w.none}</span>
+                <span className="block font-serif text-display-sm font-medium leading-tight text-nightInk">{w.none}</span>
               )}
             </h2>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-nightSage">{result.isDue ? w.dueBody : w.noneBody}</p>

@@ -27,32 +27,36 @@ const GROUP_ICONS = [
 ];
 
 /**
- * The eight groups who receive zakat (Quran 9:60) as numbered picture tiles:
- * the number in Newsreader, a monoline pictogram, the group's name. `label`
- * is the same list as one sentence, for screen readers.
+ * The eight groups who receive zakat (Quran 9:60), as a numbered list in the
+ * register's lines: the number in Newsreader, a monoline pictogram, the
+ * group's name; two columns on a wider screen. `label` is the same list as
+ * one sentence, for screen readers.
  */
-export function EightGroups({ groups, label }: { groups: readonly string[]; label: string }) {
+export function EightGroups({ title, groups, label }: { title: string; groups: readonly string[]; label: string }) {
   return (
-    <figure>
-      <ol aria-label={label} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {groups.map((group, i) => {
-          const Icon = GROUP_ICONS[i] ?? IconOpenHand;
-          return (
-            <li key={group} className="flex min-h-[8.5rem] flex-col gap-3 rounded-tile border border-mist bg-surface p-4">
-              <span className="flex items-start justify-between gap-2">
-                <Icon className="h-8 w-8 shrink-0 text-pine" />
-                <span className="font-serif text-xl leading-none text-brassDeep nums" aria-hidden>
+    <section aria-labelledby="eight-groups">
+      <h2 id="eight-groups" className="font-serif text-h2 text-ink">
+        {title}
+      </h2>
+      <figure className="mt-3">
+        <ol aria-label={label} className="grid border-t border-mist sm:grid-cols-2 sm:gap-x-8">
+          {groups.map((group, i) => {
+            const Icon = GROUP_ICONS[i] ?? IconOpenHand;
+            return (
+              <li key={group} className="flex min-h-[60px] items-center gap-4 border-b border-mist py-3">
+                <span className="w-5 shrink-0 font-serif text-xl leading-none text-brassDeep nums" aria-hidden>
                   {i + 1}
                 </span>
-              </span>
-              <span className="mt-auto text-base leading-snug text-ink">{group}</span>
-            </li>
-          );
-        })}
-      </ol>
-      <figcaption className="mt-2 text-end text-sm text-sage nums" dir="ltr">
-        (9:60)
-      </figcaption>
-    </figure>
+                <Icon className="h-6 w-6 shrink-0 text-sage" />
+                <span className="text-base leading-snug text-ink">{group}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <figcaption className="mt-2 text-end text-sm text-sage nums" dir="ltr">
+          (9:60)
+        </figcaption>
+      </figure>
+    </section>
   );
 }

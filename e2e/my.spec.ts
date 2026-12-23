@@ -344,7 +344,7 @@ test("everything moves to a new phone with a code, once, without an account", as
   await move.getByRole("button", { name: "Move to a new phone" }).click();
   const shown = move.getByRole("status");
   await expect(shown).toContainText("Works once");
-  const code = (await shown.locator(".font-mono").innerText()).trim();
+  const code = (await shown.locator("[data-code]").innerText()).trim();
   expect(code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
   await expect(shown.getByRole("img", { name: /A picture to scan/ })).toBeVisible();
 

@@ -118,24 +118,22 @@ export default function PhoneInstall({
         </section>
       ) : (
         <>
-          <section
-            className={
-              "card mt-8 max-w-2xl flex-col items-center gap-6 p-6 text-center sm:flex-row sm:p-8 sm:text-start " + ON_COMPUTER
-            }
-          >
-            {code("h-44 w-44")}
+          {/* On a computer: the code to open this page on the phone, start-aligned beside its words. */}
+          <section className={"card mt-8 max-w-2xl flex-col items-start gap-6 p-5 sm:flex-row sm:items-center sm:p-7 " + ON_COMPUTER}>
+            {code("h-40 w-40")}
             <div className="min-w-0">
-              <p className="font-serif text-h2 leading-snug text-ink">{m.onComputer}</p>
-              <p className="mt-2 break-all font-mono text-sm text-sage" dir="ltr">
+              <p className="font-serif text-h2 text-ink">{m.onComputer}</p>
+              <p className="mt-2 break-all text-sm text-sage" dir="ltr">
                 {shown}
               </p>
               {shareLink}
             </div>
           </section>
 
+          {/* Where the browser has its own install button, that is the one thing to tap. */}
           {event ? (
-            <section className="card mt-8 max-w-2xl p-5 text-center sm:p-6">
-              <button type="button" className="btn-primary w-full gap-3 py-4 text-lg" onClick={() => void install()}>
+            <section className="mt-8 max-w-2xl">
+              <button type="button" className="btn-primary w-full gap-3 sm:w-auto sm:px-6" onClick={() => void install()}>
                 <IconAddPhone className="h-6 w-6" />
                 {m.installButton}
               </button>
@@ -147,18 +145,20 @@ export default function PhoneInstall({
             {m.inApp}
           </p>
 
-          <div data-guide-pick className="mt-8">
-            <p id="phone-pick" className="text-lg text-ink">
+          <div data-guide-pick className="mt-8 max-w-2xl">
+            <p id="phone-pick" className="text-base font-semibold text-ink">
               {m.pick}
             </p>
-            <div role="group" aria-labelledby="phone-pick" className="mt-3 flex flex-wrap gap-2">
+            {/* Equal tiles, two to a line (one, when the text is very large), as the
+                guide's choices are; the browser found is the one chosen. */}
+            <div role="group" aria-labelledby="phone-pick" className="tiles-2 mt-3">
               {GUIDES.map((g) => (
                 <button
                   key={g}
                   type="button"
                   aria-pressed={guide === g}
                   onClick={() => document.documentElement.setAttribute(GUIDE_ATTRIBUTE, g)}
-                  className="min-h-[44px] rounded-control border border-mist bg-surface px-3.5 py-1.5 text-label font-medium text-ink transition-colors hover:border-edge aria-pressed:border-pine aria-pressed:bg-pine/[0.06] aria-pressed:font-semibold aria-pressed:text-pine aria-pressed:shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]"
+                  className={"tile min-h-[56px] justify-center px-4 py-3 pe-9 " + (guide === g ? "tile-on" : "")}
                 >
                   {m.browsers[g]}
                 </button>
@@ -185,7 +185,8 @@ export default function PhoneInstall({
 
       {standalone || installedNow ? null : (
         <div className="mt-12 border-t border-mist pt-8">
-          <Link href={guideHref} className="btn-primary px-6">
+          {/* One main button a screen: the install button, where the browser offers one. */}
+          <Link href={guideHref} className={event ? "btn-ghost px-6" : "btn-primary px-6"}>
             {m.start}
             <IconArrow />
           </Link>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Need, Partner } from "@/db/schema";
 import { MoneyInput } from "@/components/MoneyInput";
 import { NeedIcon } from "@/components/neighbours/NeedBits";
+import { IconChevron } from "@/components/icons";
 import { parseAmount } from "@/lib/calculator";
 import { sendJson } from "@/lib/client-fetch";
 import { COMMON_CURRENCIES } from "@/lib/currencies";
@@ -133,43 +134,43 @@ export default function PartnerDesk({
   return (
     <Desk.Provider value={{ partner, role, userId, readOnly, members, busy, money, act }}>
       <div className="space-y-8">
-        <header className="space-y-2">
+        <header>
           <p className="eyebrow">Mosque desk</p>
-          <h1 className="font-serif text-3xl leading-tight text-ink">{partner.name}</h1>
-          <p className="flex flex-wrap gap-x-5 text-base">
-            <Link href={`/neighbours/at/${partner.slug}`} className="inline-flex min-h-[44px] items-center text-pine hover:underline">
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{partner.name}</h1>
+          <div className="mt-2 flex flex-wrap gap-x-6 text-label font-semibold">
+            <Link href={`/neighbours/at/${partner.slug}`} className={DESK_LINK}>
               Your page
             </Link>
-            <Link href={`/neighbours/at/${partner.slug}/poster`} className="inline-flex min-h-[44px] items-center text-pine hover:underline">
+            <Link href={`/neighbours/at/${partner.slug}/poster`} className={DESK_LINK}>
               Poster
             </Link>
-            <Link href="/neighbours/for-mosques" className="inline-flex min-h-[44px] items-center text-pine hover:underline">
+            <Link href="/neighbours/for-mosques" className={DESK_LINK}>
               What you agreed to
             </Link>
             <a
               href={`/api/neighbours/manage/partner/${partner.id}/received`}
               download
-              className="inline-flex min-h-[44px] items-center text-pine hover:underline"
+              className={DESK_LINK}
             >
               Download what was received
             </a>
-          </p>
+          </div>
         </header>
 
         {readOnly ? (
-          <p role="note" className="border border-mist bg-paper px-4 py-3 text-base text-ink">
+          <p role="note" className="border-s-2 border-brass ps-4 text-base text-ink">
             This is the shared example. You can look around, but nothing can be changed.
           </p>
         ) : null}
 
-        <ul className="grid gap-3 sm:grid-cols-3" aria-label="To do">
+        <ul className="grid grid-cols-3 border-y border-mist" aria-label="To do">
           <ToDo count={toCheck} label={toCheck === 1 ? "need to check" : "needs to check"} />
           <ToDo count={toConfirm} label={toConfirm === 1 ? "payment to confirm" : "payments to confirm"} />
           <ToDo count={reports} label={reports === 1 ? "report to answer" : "reports to answer"} />
         </ul>
 
         {error ? (
-          <p role="alert" className="border border-danger/40 bg-danger/5 px-4 py-3 text-base text-danger">
+          <p role="alert" className="border-s-2 border-danger ps-4 text-base text-danger">
             {error}
           </p>
         ) : null}
@@ -185,7 +186,7 @@ export default function PartnerDesk({
               }}
             />
           ) : (
-            <button id="write" type="button" className="btn-primary w-full py-3 text-base sm:w-auto" onClick={() => setWriting(true)} disabled={readOnly}>
+            <button id="write" type="button" className="btn-primary w-full sm:w-auto sm:px-6" onClick={() => setWriting(true)} disabled={readOnly}>
               Write a new need
             </button>
           )}
@@ -194,8 +195,11 @@ export default function PartnerDesk({
         <NeedGroup title="Waiting for a check" items={drafts} empty="Nothing is waiting." />
         <NeedGroup title="Listed" items={listed} empty="Nothing is listed right now." />
         {finished.length ? (
-          <details>
-            <summary className="font-serif text-xl text-ink">Met or closed ({finished.length})</summary>
+          <details className="group/fold border-t border-mist">
+            <summary className={FOLD}>
+              <span className="font-serif text-h2 text-ink">Met or closed ({finished.length})</span>
+              <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open/fold:rotate-180" />
+            </summary>
             <NeedGroup title="" items={finished} empty="" />
           </details>
         ) : null}
@@ -206,18 +210,23 @@ export default function PartnerDesk({
   );
 }
 
+const DESK_LINK = "inline-flex min-h-[44px] items-center text-pine underline-offset-[0.2em] hover:underline";
+/** A fold's line: its heading at the start, the chevron at the end. */
+const FOLD =
+  "flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden";
+
 function NeedGroup({ title, items, empty }: { title: string; items: DeskItem[]; empty: string }) {
   return (
-    <section aria-label={title || undefined} className="space-y-3">
-      {title ? <h2 className="font-serif text-2xl text-ink">{title}</h2> : null}
+    <section aria-label={title || undefined}>
+      {title ? <h2 className="font-serif text-h2 text-ink">{title}</h2> : null}
       {items.length ? (
-        <ul className="space-y-3">
+        <ul className={(title ? "mt-3 " : "") + "border-t border-mist"}>
           {items.map((d) => (
             <NeedRow key={d.need.id} item={d} />
           ))}
         </ul>
       ) : empty ? (
-        <p className="text-base text-sage">{empty}</p>
+        <p className="mt-3 border-y border-mist py-4 text-base text-sage">{empty}</p>
       ) : null}
     </section>
   );
@@ -235,12 +244,12 @@ function NeedRow({ item }: { item: DeskItem }) {
   const attention = waiting.length > 0 || item.reports.length > 0 || state === "draft";
 
   return (
-    <li className="border-2 border-mist" data-need={need.title}>
-      <details open={attention}>
-        <summary className="flex items-center gap-3 px-4">
+    <li className="border-b border-mist" data-need={need.title}>
+      <details open={attention} className="group">
+        <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
           <NeedIcon kind={need.kind} />
           <span className="min-w-0 flex-1">
-            <span className="block font-medium text-ink">{need.title}</span>
+            <span className="block text-base font-semibold leading-snug text-ink">{need.title}</span>
             <span className="block text-sm text-sage nums">
               {STATE_LABELS[state]} · {money(progress.received)} of {money(need.amount)}
               {progress.pledged > 0 ? ` · ${money(progress.pledged)} promised` : ""}
@@ -251,8 +260,9 @@ function NeedRow({ item }: { item: DeskItem }) {
                 : ""}
             </span>
           </span>
+          <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="space-y-4 border-t border-mist px-4 py-4">
+        <div className="space-y-5 pb-6 sm:ps-10">
           {editing ? (
             <NeedForm
               currency={partner.currency}
@@ -381,9 +391,9 @@ function NeedRow({ item }: { item: DeskItem }) {
           {item.reports.length ? (
             <div>
               <h3 className="label">Reports from visitors</h3>
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-2 space-y-4">
                 {item.reports.map((r) => (
-                  <li key={r.id} className="border border-brass/40 bg-brass/5 p-3">
+                  <li key={r.id} className="border-s-2 border-brass py-1 ps-4">
                     <p className="text-base text-ink">
                       {REPORT_REASONS.find((x) => x.key === r.reason)?.label ?? r.reason}
                       <span className="text-sm text-sage"> · {day(r.createdAt)}</span>
@@ -414,8 +424,11 @@ function NeedRow({ item }: { item: DeskItem }) {
           ) : null}
 
           {item.events.length ? (
-            <details>
-              <summary className="text-sm text-sage">What happened</summary>
+            <details className="group/log">
+              <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-sm text-sage hover:text-ink [&::-webkit-details-marker]:hidden">
+                What happened
+                <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open/log:rotate-180" />
+              </summary>
               <ul className="space-y-1 pb-2 text-sm text-sage">
                 {item.events.map((e) => (
                   <li key={e.id}>
@@ -447,7 +460,10 @@ function PledgeRow({ p }: { p: DeskPledge }) {
   return (
     <li className="space-y-2 py-3" data-code={p.code}>
       <p className="text-base text-ink">
-        <span className="font-mono">{showPledgeCode(p.code)}</span> · {money(p.amount)}
+        <span className="font-semibold tabular-nums" dir="ltr">
+          {showPledgeCode(p.code)}
+        </span>{" "}
+        · {money(p.amount)}
         {p.name ? ` · ${p.name}` : ""}
         {p.contact ? <span className="text-sage"> · {p.contact}</span> : null}
       </p>
@@ -499,9 +515,12 @@ function Settings() {
     setForm({ ...form, [k]: e.target.value });
 
   return (
-    <details className="border-t border-mist pt-2">
-      <summary className="font-serif text-xl text-ink">Your mosque’s page and people</summary>
-      <div className="space-y-6 pt-3">
+    <details className="group/fold border-y border-mist">
+      <summary className={FOLD}>
+        <span className="font-serif text-h2 text-ink">Your mosque’s page and people</span>
+        <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open/fold:rotate-180" />
+      </summary>
+      <div className="space-y-8 pb-6 pt-2">
         {!lead ? <p className="text-base text-sage">Only the lead can change these.</p> : null}
         <form
           className="space-y-3"
@@ -511,8 +530,8 @@ function Settings() {
             if (await act(`/api/neighbours/manage/partner/${partner.id}`, "PATCH", form)) setSaved(true);
           }}
         >
-          <fieldset disabled={!lead || readOnly} className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <fieldset disabled={!lead || readOnly} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label mb-1.5" htmlFor="p-name">Name</label>
                 <input id="p-name" className="field" value={form.name} onChange={set("name")} maxLength={80} />
@@ -553,7 +572,7 @@ function Settings() {
               Save
             </button>
             {saved ? (
-              <p role="status" className="text-base text-pine">
+              <p role="status" className="text-base font-semibold text-gain">
                 Saved.
               </p>
             ) : null}
@@ -561,10 +580,10 @@ function Settings() {
         </form>
 
         <div className="space-y-3">
-          <h3 className="font-serif text-lg text-ink">People at this desk</h3>
+          <h3 className="text-base font-semibold text-ink">People at this desk</h3>
           <ul className="divide-y divide-mist border-y border-mist">
             {members.map((m) => (
-              <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 py-2 text-base">
+              <li key={m.userId} className="flex min-h-[56px] flex-wrap items-center justify-between gap-2 py-2 text-base">
                 <span>
                   {m.name} <span className="text-sage">· {m.email}{m.role === "lead" ? " · lead" : ""}</span>
                 </span>
@@ -604,11 +623,14 @@ function Settings() {
   );
 }
 
+/** One figure of the to-do line: ink when there is something to do, quiet at nought. */
 function ToDo({ count, label }: { count: number; label: string }) {
   return (
-    <li className={"border-2 p-3 " + (count > 0 ? "border-brass/60 bg-brass/5" : "border-mist")}>
-      <span className="block font-serif text-3xl text-ink nums">{count}</span>
-      <span className="text-base text-ink">{label}</span>
+    <li className="py-4 pe-3 [&+&]:border-s [&+&]:border-mist [&+&]:ps-4">
+      <span className={"block font-serif text-[2rem] font-medium leading-none nums " + (count > 0 ? "text-ink" : "text-sage")}>
+        {count}
+      </span>
+      <span className={"mt-1.5 block text-sm leading-snug " + (count > 0 ? "font-semibold text-ink" : "text-sage")}>{label}</span>
     </li>
   );
 }
@@ -637,30 +659,28 @@ function NeedForm({
 
   return (
     <form
-      className="space-y-4 border-2 border-pine/40 p-4"
+      className="card space-y-5 p-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         onSave({ kind, title, story, amount: parseAmount(amount, "."), zakat, days });
       }}
     >
-      <h2 className="font-serif text-xl text-ink">{initial ? "Change this need" : "Write a new need"}</h2>
-      <p className="border-s-4 border-brass bg-brass/5 px-3 py-2 text-base text-ink">
+      <h2 className="font-serif text-h2 text-ink">{initial ? "Change this need" : "Write a new need"}</h2>
+      <p className="border-s-2 border-brass ps-4 text-base text-ink">
         Never write a name, an address, a phone number, or anything that could show who the family is. Say what is
         needed, not who needs it.
       </p>
       <fieldset>
         <legend className="label">What is it for?</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {/* The guide's tiles: a pictogram over its name, the one chosen marked. */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {NEED_KINDS.map((k) => (
             <button
               key={k.key}
               type="button"
               aria-pressed={kind === k.key}
               onClick={() => setKind(k.key)}
-              className={
-                "flex min-h-[84px] flex-col items-center justify-center gap-2 border-2 px-2 py-2 text-center text-sm font-medium text-ink " +
-                (kind === k.key ? "border-pine bg-pine/10" : "border-mist bg-surface hover:border-sage")
-              }
+              className={"tile min-h-[88px] pe-9 " + (kind === k.key ? "tile-on" : "")}
             >
               <NeedIcon kind={k.key} />
               {k.label}
@@ -721,8 +741,8 @@ function NeedForm({
           ))}
         </select>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-primary" disabled={busy}>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="btn-primary px-6" disabled={busy}>
           {initial ? "Save the change" : "Save it"}
         </button>
         <button type="button" className="btn-ghost" onClick={onCancel}>

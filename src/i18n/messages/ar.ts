@@ -794,11 +794,8 @@ const ar: Messages = {
     eyebrow: "على هاتفك",
     title: "ضع ميزان على هاتفك",
     lede: "عندها يُفتح بلمسة واحدة مثل أي تطبيق، في العام القادم وكل عام.",
-    benefits: [
-      "مجاني",
-      "بلا متجر تطبيقات",
-      "يعمل دون إنترنت",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "إنه مجاني، ولا يحتاج إلى متجر تطبيقات، ويعمل دون إنترنت.",
     installButton: "أضف ميزان إلى هاتفي",
     installHint: "سيسألك هاتفك مرة واحدة. اضغط «تثبيت».",
     installed: "ميزان على هاتفك. افتحه من الشاشة الرئيسية متى شئت.",

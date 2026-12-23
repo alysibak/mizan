@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { IconArrow, IconChevron, IconTick } from "@/components/icons";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { formatMoney } from "@/lib/money";
 import { PLEDGE_HOLD_DAYS, readTime, showPledgeCode } from "@/lib/neighbours";
@@ -54,14 +55,18 @@ export default function MyPromises() {
 
   if (!hydrated) return null;
   if (!list.length) {
+    // Nothing yet: said plainly, at the start, with the way to the needs.
     return (
-      <p className="border border-dashed border-mist px-5 py-8 text-center text-base text-sage">
-        Nothing promised on this phone yet.{" "}
-        <Link href="/neighbours" className="text-pine underline underline-offset-2">
+      <div className="border-y border-mist py-6">
+        <p className="text-base font-semibold text-ink">Nothing promised on this phone yet.</p>
+        <Link
+          href="/neighbours"
+          className="group mt-2 inline-flex min-h-[44px] items-center gap-2 text-label font-semibold text-pine hover:text-ink"
+        >
           See the needs near you
+          <IconArrow className="h-5 w-5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
         </Link>
-        .
-      </p>
+      </div>
     );
   }
 
@@ -77,49 +82,68 @@ export default function MyPromises() {
   }
 
   return (
-    <ul className="space-y-4">
+    <ul className="border-t border-mist">
       {[...list].reverse().map((p) => {
         const s = statuses[p.code];
         const known = s && s !== "unknown" ? s : null;
         return (
-          <li key={p.code} className="space-y-2 border-2 border-mist p-4" data-code={p.code}>
-            <Link href={`/neighbours/${p.needId}`} className="font-serif text-lg text-ink hover:underline">
+          <li key={p.code} className="space-y-2 border-b border-mist py-5" data-code={p.code}>
+            <Link
+              href={`/neighbours/${p.needId}`}
+              className="text-base font-semibold leading-snug text-ink underline-offset-[0.2em] hover:text-pine hover:underline"
+            >
               {p.title}
             </Link>
-            <p className="text-base text-sage">
+            <p className="text-base text-sage nums">
               {formatMoney(p.amount, p.currency)} to {p.partner} · code{" "}
-              <span className="font-mono text-ink">{showPledgeCode(p.code)}</span>
+              <span className="font-semibold text-ink tabular-nums" dir="ltr">
+                {showPledgeCode(p.code)}
+              </span>
             </p>
-            <p className={"text-base font-medium " + (known?.status === "received" ? "text-pine" : "text-ink")} aria-live="polite">
+            <p className={"text-base font-semibold " + (known?.status === "received" ? "text-gain" : "text-ink")} aria-live="polite">
               {known ? WORDS[known.status] : s === "unknown" ? "Could not check just now" : "Checking…"}
             </p>
             {known?.status === "pledged" ? (
               <p className="text-base text-sage">{payWithin(known.createdAt)}</p>
             ) : null}
             {known?.status === "received" && known.need.thanks ? (
-              <blockquote className="border-s-4 border-brass bg-brass/5 px-3 py-2 text-base text-ink">
+              <blockquote className="border-s-2 border-brass ps-4 text-base leading-relaxed text-ink">
                 {known.need.thanks}
               </blockquote>
             ) : null}
             {known?.status === "pledged" && known.partner.howToGive ? (
-              <details>
-                <summary className="text-base text-pine">How to pay {p.partner}</summary>
+              <details className="group">
+                <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-label font-semibold text-pine hover:text-ink [&::-webkit-details-marker]:hidden">
+                  How to pay {p.partner}
+                  <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                </summary>
                 <p className="whitespace-pre-line pb-2 text-base text-ink">{known.partner.howToGive}</p>
               </details>
             ) : null}
-            <div className="flex flex-wrap gap-2">
-              {known?.status === "received" && p.zakat && !p.noted ? (
-                <button type="button" className="btn-primary" onClick={() => noteInMyZakat(p, known)}>
-                  Count it as zakat given
-                </button>
-              ) : null}
-              {p.noted ? <span className="text-base text-sage">Counted in My zakat</span> : null}
-              {known && known.status !== "pledged" ? (
-                <button type="button" className="btn-ghost" onClick={() => save(forgetPledge(list, p.code))}>
-                  Remove from this phone
-                </button>
-              ) : null}
-            </div>
+            {(known?.status === "received" && p.zakat && !p.noted) || p.noted || (known && known.status !== "pledged") ? (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
+                {known?.status === "received" && p.zakat && !p.noted ? (
+                  <button type="button" className="btn-primary px-6" onClick={() => noteInMyZakat(p, known)}>
+                    Count it as zakat given
+                  </button>
+                ) : null}
+                {p.noted ? (
+                  <span className="inline-flex items-center gap-1.5 text-label font-semibold text-gain">
+                    <IconTick className="h-4 w-4" />
+                    Counted in My zakat
+                  </span>
+                ) : null}
+                {known && known.status !== "pledged" ? (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-[44px] items-center text-label text-sage underline decoration-mist underline-offset-[0.2em] hover:text-ink"
+                    onClick={() => save(forgetPledge(list, p.code))}
+                  >
+                    Remove from this phone
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </li>
         );
       })}

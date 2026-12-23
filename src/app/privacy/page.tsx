@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage, { LegalSection } from "@/components/LegalPage";
+import LegalPage, { LEGAL_LINK, LegalSection } from "@/components/LegalPage";
 import { LEGAL_UPDATED, contactEmail, operatorName } from "@/lib/legal";
 import { analyticsConfig } from "@/lib/analytics";
 import { CONTACT_KEEP_DAYS } from "@/lib/neighbours";
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
   const mail = emailEnabled();
   const push = pushEnabled();
   return (
-    <LegalPage eyebrow="Privacy" title="Privacy policy" updated={LEGAL_UPDATED}>
+    <LegalPage title="Privacy policy" updated={LEGAL_UPDATED}>
       <p className="text-base text-ink">
         Mizan holds figures about your wealth and your giving. It keeps only
         what it needs to show them back to you, never sells or shares them, and
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           {email ? (
             <>
               , who can be reached at{" "}
-              <a className="text-pine hover:underline" href={`mailto:${email}`}>
+              <a className={LEGAL_LINK} href={`mailto:${email}`}>
                 {email}
               </a>
             </>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="The calculator">
         <p>
-          The <Link href="/calculator" className="text-pine hover:underline">zakat calculator</Link>{" "}
+          The <Link href="/calculator" className={LEGAL_LINK}>zakat calculator</Link>{" "}
           works in your browser. What you type is kept in your browser’s own
           storage so a refresh does not lose it, and is never sent to Mizan’s
           servers. To suggest today’s metal prices, your browser sends only the
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="What an account stores">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-2 ps-5">
           <li>Your name and email address, to sign you in.</li>
           <li>
             Your password, only as a one-way bcrypt hash. Nobody, including the
@@ -106,11 +106,11 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies and browser storage">
         <p>
-          One cookie, <code className="font-mono text-xs">mizan_session</code>,
+          One cookie, <code className="font-mono text-[0.9em] text-ink">mizan_session</code>,
           keeps you signed in. It is strictly necessary, HttpOnly, and holds a
           random token whose hash is stored on the server. While you are signed
           in, a second cookie,{" "}
-          <code className="font-mono text-xs">mizan_signed_in</code>, holds only
+          <code className="font-mono text-[0.9em] text-ink">mizan_signed_in</code>, holds only
           the value 1, so the public pages can offer a link to your ledger
           instead of “Sign in”. There are no advertising or tracking cookies.
         </p>
@@ -241,7 +241,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="Your choices">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-2 ps-5">
           <li>
             Download everything as a backup file, or your giving as a
             spreadsheet, from Settings.
@@ -260,7 +260,7 @@ export default function PrivacyPage() {
             <>
               {" "}
               Write to{" "}
-              <a className="text-pine hover:underline" href={`mailto:${email}`}>
+              <a className={LEGAL_LINK} href={`mailto:${email}`}>
                 {email}
               </a>{" "}
               about any of them.

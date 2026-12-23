@@ -790,11 +790,8 @@ const fr: Messages = {
     eyebrow: "Sur votre téléphone",
     title: "Mettez Mizan sur votre téléphone",
     lede: "Il s’ouvre ensuite d’un seul geste, comme une application, l’an prochain et chaque année.",
-    benefits: [
-      "Gratuit",
-      "Sans boutique d’applications",
-      "Fonctionne sans internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "C’est gratuit, sans boutique d’applications, et cela fonctionne sans internet.",
     installButton: "Ajouter Mizan à mon téléphone",
     installHint: "Votre téléphone vous le demandera une fois. Touchez « Installer ».",
     installed: "Mizan est sur votre téléphone. Ouvrez-le depuis l’écran d’accueil quand vous voulez.",

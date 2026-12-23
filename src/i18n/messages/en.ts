@@ -867,11 +867,8 @@ const en = {
     eyebrow: "On your phone",
     title: "Put Mizan on your phone",
     lede: "Then it opens with one tap, like an app, next year and every year.",
-    benefits: [
-      "Free",
-      "No app store",
-      "Works without the internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "It is free, needs no app store, and works without the internet.",
     installButton: "Add Mizan to my phone",
     installHint: "Your phone will ask you once. Tap “Install”.",
     installed: "Mizan is on your phone. Open it from your home screen any time.",

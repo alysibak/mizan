@@ -79,9 +79,9 @@ export function TodaysDeed({
     <section className="card p-5 sm:p-8" aria-labelledby="today-deed">
       <div className="flex items-start justify-between gap-4">
         <p className="eyebrow">{skip === 0 ? words.today : words.orThis}</p>
-        {Icon ? <Icon className="h-12 w-12 shrink-0 text-brassDeep" /> : null}
+        {Icon ? <Icon className="h-10 w-10 shrink-0 text-sage" /> : null}
       </div>
-      <h2 id="today-deed" className="mt-2 font-serif text-[1.75rem] font-medium leading-tight text-ink sm:text-[2rem]" aria-live="polite">
+      <h2 id="today-deed" className="mt-2 font-serif text-display-sm font-medium leading-tight text-ink sm:text-display" aria-live="polite">
         {w.title}
       </h2>
       <p className="mt-3 max-w-xl text-base leading-relaxed text-ink">{w.text}</p>
@@ -97,29 +97,27 @@ export function TodaysDeed({
 }
 
 /**
- * Every deed as a picture card that opens to its source.
+ * Every deed as a line of the register: its pictogram and its name, opening
+ * to the words and where they are found.
  * `graded`: a scholar has checked the gradings, so each deed shows its strength.
  */
 export function DeedCards({ words, graded = false }: { words: Words; graded?: boolean }) {
   return (
-    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+    <ul className="border-t border-mist">
       {DEEDS.map((d) => {
         const Icon = DEED_ICONS[d.key];
         const w = words.deeds[d.key];
         return (
-          <li key={d.key} id={d.key}>
-            {/* A picture tile, as the guide's, that opens to the words and where they are found. */}
-            <details className="group h-full rounded-tile border border-mist bg-surface p-4 transition-colors hover:border-edge open:border-edge">
-              <summary className="flex min-h-[6.5rem] cursor-pointer list-none flex-col justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                <span className="flex items-start justify-between gap-2">
-                  {Icon ? <Icon className="h-8 w-8 shrink-0 text-pine" /> : <span />}
-                  <IconChevron className="h-4 w-4 shrink-0 text-sage transition-transform group-open:rotate-180" />
-                </span>
-                <span className="text-base font-medium leading-snug text-ink">{w.title}</span>
+          <li key={d.key} id={d.key} className="scroll-mt-20 border-b border-mist">
+            <details className="group">
+              <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                {Icon ? <Icon className="h-6 w-6 shrink-0 text-sage" /> : <span className="w-6 shrink-0" />}
+                <span className="min-w-0 flex-1 text-base font-semibold leading-snug text-ink">{w.title}</span>
                 {graded ? <TierTag tier={STRENGTH[d.strength].tier} /> : null}
+                <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
               </summary>
-              <div className="mt-3 border-t border-mist pt-3">
-                <p className="text-sm leading-relaxed text-ink">{w.text}</p>
+              <div className="pb-5 sm:ps-10">
+                <p className="text-base leading-relaxed text-ink">{w.text}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-sage">{graded ? w.ref : withoutGrade(w.ref)}</p>
               </div>
             </details>

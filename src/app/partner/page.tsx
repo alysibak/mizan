@@ -20,11 +20,14 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
   const mine = await membershipsOf(user.id);
   if (!mine.length) {
     return (
-      <div className="space-y-4">
-        <h1 className="font-serif text-3xl text-ink">Mosque desk</h1>
-        <p className="text-base text-ink">
+      <div>
+        <h1 className="font-serif text-h1 text-ink sm:text-h1-lg">Mosque desk</h1>
+        <p className="mt-3 text-base leading-relaxed text-sage">
           Your account is not part of a mosque on Mizan Neighbours yet. If your mosque would like to take part, read{" "}
-          <Link href="/neighbours/for-mosques" className="text-pine underline underline-offset-2">
+          <Link
+            href="/neighbours/for-mosques"
+            className="text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine"
+          >
             what taking part means
           </Link>
           . If it already does, ask its lead to add you with the email you signed in with.
@@ -41,13 +44,14 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       {current.partner.example ? <ExampleBanner /> : null}
       {mine.length > 1 ? (
-        <nav aria-label="Your mosques" className="flex flex-wrap gap-2">
+        // Which desk: names in a line, the open one in ink and underlined.
+        <nav aria-label="Your mosques" className="flex flex-wrap gap-x-6 border-b border-mist">
           {mine.map((m) => (
             <Link
               key={m.partner.id}
               href={`/partner?p=${m.partner.slug}`}
               aria-current={m.partner.id === current.partner.id ? "page" : undefined}
-              className={m.partner.id === current.partner.id ? "btn-primary" : "btn-ghost"}
+              className="-mb-px inline-flex min-h-[48px] items-center border-b-2 border-transparent text-label font-semibold text-pine hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink"
             >
               {m.partner.name}
             </Link>

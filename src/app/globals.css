@@ -188,6 +188,12 @@
   .tile svg {
     @apply h-8 w-8 shrink-0 text-pine;
   }
+  /* Tiles of equal width, two to a line; one to a line where two would not
+     fit their words (a narrow phone, or text made very large). */
+  .tiles-2 {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(auto-fill, minmax(max(8rem, calc(50% - 0.3125rem)), 1fr));
+  }
   /* Chosen: a 2px pine edge (without moving anything), a faint tint, and a
      small check in the end corner. */
   .tile-on {
@@ -293,18 +299,18 @@
     @apply font-serif font-medium leading-[1.04] text-ink;
     /* 46px on a phone, a little less on the narrowest, so "How much zakat"
        still fits on one line at 320px; 60px, then 72px, on larger screens. */
-    font-size: clamp(2.5rem, calc((100vw - 2.5rem) / 6.8), 2.875rem);
+    font-size: calc(clamp(2.5rem, calc((100vw - 2.5rem) / 6.8), 2.875rem) * var(--display-scale, 1));
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
   @media (min-width: 640px) {
     .landing-title {
-      font-size: 3.75rem;
+      font-size: calc(3.75rem * var(--display-scale, 1));
     }
   }
   @media (min-width: 1024px) {
     .landing-title {
-      font-size: 4.5rem;
+      font-size: calc(4.5rem * var(--display-scale, 1));
     }
   }
 
@@ -317,7 +323,8 @@
     @apply inline-flex min-h-[42px] items-center justify-center rounded-[7px] px-4 text-label font-medium text-sage
       transition-colors hover:text-ink;
   }
-  .segment[aria-pressed="true"] {
+  .segment[aria-pressed="true"],
+  .segment[aria-current="page"] {
     @apply bg-pine/[0.07] font-semibold text-pine;
     box-shadow: inset 0 0 0 1.5px rgb(var(--c-pine));
   }
@@ -489,6 +496,20 @@
   .script-arabic h1,
   .script-arabic h2 {
     line-height: 1.4;
+  }
+  /* Markazi draws its letters small for their size: an alif stands about as
+     tall as a Latin x. So in Arabic every display size on words set in it
+     (headings, the home page's question, the words beside a figure) is
+     scaled by 1.3, which brings its letters level with the Latin capitals
+     and gives an Arabic heading the weight of the English one. Only the
+     display sizes read the scale (see tailwind.config); figures, which are
+     Latin in every language, and the name in the top bar keep their size.
+     Urdu has its own face, already scaled (fonts/gulzar). */
+  .script-arabic:not(.script-urdu) :is([class*="font-serif"], .landing-title) {
+    --display-scale: 1.3;
+  }
+  .script-arabic:not(.script-urdu) :is(.nums, .figure, .figure-quiet, .in-english, a[href="/"], a[href="/ar"]) {
+    --display-scale: 1;
   }
   /* Urdu is read in Nastaliq: Gulzar for every Urdu word, its glyphs scaled
      up to stand level with Latin type (fonts/gulzar). It has one weight, and a

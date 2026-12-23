@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IconChevron } from "@/components/icons";
 import { REPORT_REASONS, type ReportReason } from "@/lib/neighbours";
 
 /** "Something wrong with this?": goes to the mosque, and enough reports take it off the list. */
@@ -22,14 +23,17 @@ export default function ReportNeed({ needId }: { needId: string }) {
   }
 
   return (
-    <details className="border-t border-mist pt-2">
-      <summary className="text-base text-sage">Something wrong with this?</summary>
+    <details className="group">
+      <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-label text-sage hover:text-ink [&::-webkit-details-marker]:hidden">
+        Something wrong with this?
+        <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+      </summary>
       {state === "sent" ? (
         <p role="status" className="mt-2 text-base text-ink">
           Thank you. The mosque will look at it.
         </p>
       ) : (
-        <form onSubmit={send} className="mt-2 space-y-3">
+        <form onSubmit={send} className="mt-2 max-w-xl space-y-4 pb-2">
           <fieldset>
             <legend className="label">What is wrong?</legend>
             <div className="mt-2 space-y-1">

@@ -792,11 +792,8 @@ const ms: Messages = {
     eyebrow: "Di telefon anda",
     title: "Letak Mizan di telefon anda",
     lede: "Selepas itu ia dibuka dengan satu sentuhan, seperti aplikasi, tahun depan dan setiap tahun.",
-    benefits: [
-      "Percuma",
-      "Tanpa gedung aplikasi",
-      "Boleh tanpa internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "Percuma, tanpa gedung aplikasi, dan boleh digunakan tanpa internet.",
     installButton: "Tambah Mizan ke telefon saya",
     installHint: "Telefon anda akan bertanya sekali. Sentuh “Pasang”.",
     installed: "Mizan sudah ada di telefon anda. Bukalah dari skrin utama bila-bila masa.",
