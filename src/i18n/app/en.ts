@@ -976,7 +976,7 @@ const app = {
     zakatYear: "Zakat year",
     /** {start} and {end} are Islamic dates. */
     hawl: "{start} → {end}",
-    hawlCome: "the zakat day has come",
+    hawlCome: "The zakat day has come",
     daysLeft: { one: "{count} day left", other: "{count} days left" } as Plural,
     notSet: "Not set",
     counts: "What counts for zakat",

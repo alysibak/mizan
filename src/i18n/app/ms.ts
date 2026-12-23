@@ -899,7 +899,7 @@ const app: AppMessages = {
     prices: "Emas / perak (segram)",
     zakatYear: "Tahun zakat",
     hawl: "{start} → {end}",
-    hawlCome: "hari zakat sudah tiba",
+    hawlCome: "Hari zakat sudah tiba",
     daysLeft: {
       one: "{count} hari lagi",
       other: "{count} hari lagi",

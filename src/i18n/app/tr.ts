@@ -898,7 +898,7 @@ const app: AppMessages = {
     prices: "Altın / gümüş (gram başına)",
     zakatYear: "Zekât yılı",
     hawl: "{start} → {end}",
-    hawlCome: "zekât günü geldi",
+    hawlCome: "Zekât günü geldi",
     daysLeft: {
       one: "{count} gün kaldı",
       other: "{count} gün kaldı",

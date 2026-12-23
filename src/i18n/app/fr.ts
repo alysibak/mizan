@@ -903,7 +903,7 @@ const app: AppMessages = {
     prices: "Or / argent (par gramme)",
     zakatYear: "Année de zakat",
     hawl: "{start} → {end}",
-    hawlCome: "le jour de zakat est arrivé",
+    hawlCome: "Le jour de zakat est arrivé",
     daysLeft: {
       one: "{count} jour restant",
       other: "{count} jours restants",

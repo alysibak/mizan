@@ -20,10 +20,29 @@ import { ASNAF } from "@/lib/asnaf";
 import { accountTitle } from "@/i18n/app/page-title";
 
 const HEADING = SHEET_HEADING;
+const Line = RuledLine;
+
+/*
+ * The sheet's tables answer to their own width in ems, so large text counts
+ * as narrow as well as a small phone does. Under 26em the quieter columns
+ * fold under the first one; under 13.5em each row stacks, its figure under
+ * its name, so nothing needs scrolling sideways. The explicit roles keep a
+ * restacked table a table to screen readers.
+ */
+const REGION = "overflow-x-auto [container-type:inline-size]";
+const TABLE = "w-full text-start [@container(max-width:13.5em)]:block";
+const HEAD = "[@container(max-width:13.5em)]:sr-only";
+const BODY = "[@container(max-width:13.5em)]:block";
+const ROW = "border-b border-mist last:border-b-0 [@container(max-width:13.5em)]:block [@container(max-width:13.5em)]:py-3";
 /** A column heading: plain words over a hairline, never capitals. */
 const TH = "py-2 text-sm font-semibold text-sage";
-const TD = "py-3 align-baseline";
-const Line = RuledLine;
+const CELL = "py-3 align-baseline";
+/** A cell that stacks under the one before it when the table is very narrow. */
+const TD =
+  CELL +
+  " [@container(max-width:13.5em)]:block [@container(max-width:13.5em)]:pe-0 [@container(max-width:13.5em)]:ps-0 [@container(max-width:13.5em)]:py-0.5 [@container(max-width:13.5em)]:text-start";
+/** A quieter column, folded under the first when the table is narrow. */
+const FOLDS = "[@container(max-width:26em)]:hidden";
 
 export async function generateMetadata() {
   return accountTitle((t) => t.statement.eyebrow);
@@ -175,32 +194,48 @@ export default async function StatementPage() {
           {r.lines.length === 0 ? (
             <p className="border-t border-mist py-3 text-base text-sage">{k.nothing}</p>
           ) : (
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.counts}>
-              <table className="w-full min-w-[18rem] text-start">
-                <thead>
-                  <tr className="border-b border-mist">
-                    <th scope="col" className={TH + " pe-3 text-start"}>
+            <div className={REGION} tabIndex={0} role="region" aria-label={k.counts}>
+              <table role="table" className={TABLE}>
+                <thead role="rowgroup" className={HEAD}>
+                  <tr role="row" className="border-b border-mist">
+                    <th role="columnheader" scope="col" className={TH + " pe-3 text-start"}>
                       {k.what}
                     </th>
-                    <th scope="col" className={TH + " px-3 text-end"}>
+                    {/* Narrow, the value moves under the name, where only part counts. */}
+                    <th role="columnheader" scope="col" className={TH + " px-3 text-end " + FOLDS}>
                       {k.value}
                     </th>
-                    <th scope="col" className={TH + " ps-3 text-end"}>
+                    <th role="columnheader" scope="col" className={TH + " ps-3 text-end"}>
                       {k.counted}
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup" className={BODY}>
                   {r.lines.map((line, i) => (
-                    <tr key={i} className="border-b border-mist last:border-b-0">
-                      <td className={TD + " pe-3"}>
+                    <tr role="row" key={i} className={ROW}>
+                      <td role="cell" className={TD + " pe-3"}>
                         <span className="block break-words text-base text-ink" dir="auto">
                           {line.label}
                         </span>
-                        <span className="block text-sm text-sage">{categoryWords(t, line.category, madhhab).label}</span>
+                        <span className="block text-sm text-sage">
+                          {categoryWords(t, line.category, madhhab).label}
+                          {line.zakatablePortion < 1 ? (
+                            <span className="hidden [@container(max-width:26em)]:inline">
+                              {" · "}
+                              {withParts(t.zakat.portionOf, {
+                                percent: formatPercent(line.zakatablePortion, 0, intl),
+                                amount: <Money amount={line.amount} currency={c} locale={intl} quiet="" />,
+                              })}
+                            </span>
+                          ) : null}
+                        </span>
                       </td>
-                      <td className={TD + " px-3 text-end"}>{figure(line.amount, "font-serif text-base text-sage")}</td>
-                      <td className={TD + " ps-3 text-end"}>{figure(line.zakatableAmount)}</td>
+                      <td role="cell" className={CELL + " px-3 text-end " + FOLDS}>
+                        {figure(line.amount, "font-serif text-base text-sage")}
+                      </td>
+                      <td role="cell" className={TD + " ps-3 text-end"}>
+                        {figure(line.zakatableAmount)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -214,29 +249,33 @@ export default async function StatementPage() {
             <h2 id="statement-debts" className={HEADING}>
               {k.debts}
             </h2>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.debts}>
-              <table className="w-full min-w-[18rem] text-start">
-                <thead>
-                  <tr className="border-b border-mist">
-                    <th scope="col" className={TH + " pe-3 text-start"}>
+            <div className={REGION} tabIndex={0} role="region" aria-label={k.debts}>
+              <table role="table" className={TABLE}>
+                <thead role="rowgroup" className={HEAD}>
+                  <tr role="row" className="border-b border-mist">
+                    <th role="columnheader" scope="col" className={TH + " pe-3 text-start"}>
                       {k.what}
                     </th>
-                    <th scope="col" className={TH + " px-3 text-end"}>
+                    <th role="columnheader" scope="col" className={TH + " px-3 text-end"}>
                       {k.amount}
                     </th>
-                    <th scope="col" className={TH + " ps-3 text-end"}>
+                    <th role="columnheader" scope="col" className={TH + " ps-3 text-end"}>
                       {k.counted}
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup" className={BODY}>
                   {liabilityRows.map((l) => (
-                    <tr key={l.id} className="border-b border-mist last:border-b-0">
-                      <td className={TD + " pe-3 text-base text-ink"} dir="auto">
+                    <tr role="row" key={l.id} className={ROW}>
+                      <td role="cell" className={TD + " pe-3 text-base text-ink"} dir="auto">
                         {l.label}
                       </td>
-                      <td className={TD + " px-3 text-end"}>{figure(l.amount)}</td>
-                      <td className={TD + " ps-3 text-end text-sm text-sage"}>{l.deductible ? k.takenOff : k.notTakenOff}</td>
+                      <td role="cell" className={TD + " px-3 text-end"}>
+                        {figure(l.amount)}
+                      </td>
+                      <td role="cell" className={TD + " ps-3 text-end text-sm text-sage"}>
+                        {l.deductible ? k.takenOff : k.notTakenOff}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -305,45 +344,53 @@ export default async function StatementPage() {
             <h2 id="statement-gave" className={HEADING}>
               {fmt(k.gave, { window: windowLabel })}
             </h2>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.gaveLabel}>
-              <table className="w-full min-w-[18rem] text-start">
-                <thead>
-                  <tr className="border-b border-mist">
-                    <th scope="col" className={TH + " pe-3 text-start"}>
+            <div className={REGION} tabIndex={0} role="region" aria-label={k.gaveLabel}>
+              <table role="table" className={TABLE}>
+                <thead role="rowgroup" className={HEAD}>
+                  <tr role="row" className="border-b border-mist">
+                    {/* Narrow, the day and who it went to sit under the kind. */}
+                    <th role="columnheader" scope="col" className={TH + " pe-3 text-start " + FOLDS}>
                       {k.date}
                     </th>
-                    <th scope="col" className={TH + " px-3 text-start"}>
+                    <th role="columnheader" scope="col" className={TH + " px-3 text-start [@container(max-width:26em)]:ps-0"}>
                       {k.kind}
                     </th>
-                    {/* On a phone who it went to sits under the kind. */}
-                    <th scope="col" className={TH + " hidden px-3 text-start sm:table-cell"}>
+                    <th role="columnheader" scope="col" className={TH + " px-3 text-start " + FOLDS}>
                       {k.to}
                     </th>
-                    <th scope="col" className={TH + " ps-3 text-end"}>
+                    <th role="columnheader" scope="col" className={TH + " ps-3 text-end"}>
                       {k.amount}
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup" className={BODY}>
                   {yearGiving.map((g) => {
                     const to = g.recipient || g.note || null;
                     return (
-                      <tr key={g.id} className="border-b border-mist last:border-b-0">
-                        <td className={TD + " whitespace-nowrap pe-3 text-sm text-sage nums"}>{day(g.date)}</td>
-                        <td className={TD + " px-3"}>
+                      <tr role="row" key={g.id} className={ROW}>
+                        <td role="cell" className={CELL + " whitespace-nowrap pe-3 text-sm text-sage nums " + FOLDS}>
+                          {day(g.date)}
+                        </td>
+                        <td role="cell" className={TD + " px-3 [@container(max-width:26em)]:ps-0"}>
                           <span className="block text-base text-ink">
                             {g.type === "zakat" && g.asnaf ? fmt(k.zakatTo, { group: groupName(g.asnaf) }) : giftType(g.type)}
                           </span>
-                          {to ? (
-                            <span className="block text-sm text-sage sm:hidden" dir="auto">
-                              {to}
-                            </span>
-                          ) : null}
+                          <span className="hidden text-sm text-sage [@container(max-width:26em)]:block">
+                            <span className="nums">{day(g.date)}</span>
+                            {to ? (
+                              <>
+                                {" · "}
+                                <bdi>{to}</bdi>
+                              </>
+                            ) : null}
+                          </span>
                         </td>
-                        <td className={TD + " hidden px-3 text-base text-sage sm:table-cell"} dir="auto">
+                        <td role="cell" className={CELL + " px-3 text-base text-sage " + FOLDS} dir="auto">
                           {to ?? "—"}
                         </td>
-                        <td className={TD + " ps-3 text-end"}>{figure(g.amount)}</td>
+                        <td role="cell" className={TD + " ps-3 text-end"}>
+                          {figure(g.amount)}
+                        </td>
                       </tr>
                     );
                   })}

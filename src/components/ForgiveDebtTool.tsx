@@ -3,13 +3,25 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatMoney, toCents } from "@/lib/money";
+import { moneyParts, toCents } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
 import { fmt } from "@/i18n/config";
 import { IconTick } from "@/components/icons";
 
 type Receivable = { id: string; label: string; amount: number };
+
+/**
+ * A line and its sum as the plain words of an <option>, which cannot hold
+ * <bdi>: Unicode isolates keep a Latin name and the currency whole in right
+ * to left text, as Money does, so Arabic shows "CA$ 1,500", never "$CA".
+ */
+function optionText(label: string, amount: number, currency: string, locale: string): string {
+  const sum = moneyParts(amount, currency, locale)
+    .map((p) => (p.isolate ? `\u2068${p.text}\u2069` : p.text))
+    .join("");
+  return `\u2068${label}\u2069 (${sum})`;
+}
 
 /**
  * Forgiving a debt someone owed you: it comes off what you are owed, so it is
@@ -98,7 +110,7 @@ export default function ForgiveDebtTool({
           <select id="asset" className="field" value={assetId} onChange={(e) => setAssetId(e.target.value)}>
             {receivables.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.label} ({formatMoney(r.amount, currency, intl)})
+                {optionText(r.label, r.amount, currency, intl)}
               </option>
             ))}
           </select>
