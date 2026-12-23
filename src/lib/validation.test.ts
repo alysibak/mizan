@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   assetSchema,
+  givingChangeSchema,
   givingSchema,
   liabilityPatchSchema,
   liabilitySchema,
@@ -71,6 +72,17 @@ describe("givingSchema", () => {
 
   it("accepts Zakat al-Fitr", () => {
     expect(givingSchema.parse({ amount: 15, type: "fitr", date: "2026-03-30" }).type).toBe("fitr");
+  });
+});
+
+describe("givingChangeSchema", () => {
+  it("wants the whole gift, its kind included", () => {
+    expect(givingChangeSchema.safeParse({ amount: 10, date: "2026-01-01" }).success).toBe(false);
+    expect(givingChangeSchema.safeParse({ amount: 10, type: "zakat" }).success).toBe(false);
+    expect(givingChangeSchema.parse({ amount: "10.5", type: "zakat", date: "2026-01-01" })).toMatchObject({
+      amount: 10.5,
+      type: "zakat",
+    });
   });
 });
 

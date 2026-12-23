@@ -95,7 +95,9 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await page.getByRole("link", { name: ur.nav.assets }).first().click();
   await page.waitForURL(/\/assets/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.assets.title);
-  await expect(page.getByText(ur.home.nothingYet)).toBeVisible();
+  // In the page itself: Home's heading said the same words, and the route
+  // announcer may still be saying them.
+  await expect(page.getByRole("main").getByText(ur.home.nothingYet)).toBeVisible();
   await page.getByRole("link", { name: ur.home.addOwn }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.assets.whatIsIt);
   // The tiles are the guide's, in the guide's words.
@@ -175,28 +177,37 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   expect(asked).toBe(ur.copy.deleteConfirm);
   await expect(page.getByRole("heading", { name: ur.year.kept })).toHaveCount(0);
 
-  // What you gave, in Urdu: a gift noted for one of the eight groups, shown
-  // in the list in Urdu, and taken out again after a question in Urdu.
+  // Give, in Urdu: a gift noted for one of the eight groups on its own page,
+  // shown in the list in Urdu, and taken out again on its own page after a
+  // question in Urdu.
   await page.getByRole("link", { name: ur.nav.give }).first().click();
   await page.waitForURL(/\/giving/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.give.title);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(ur.give.toGive);
+  await expect(page.getByRole("heading", { level: 2, name: ur.give.title })).toBeVisible();
   await expect(page.getByText(ur.give.empty)).toBeVisible();
+  await page.getByRole("link", { name: ur.home.hero.note }).click();
+  await page.waitForURL(/\/giving\/new$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.home.hero.note);
   await untilInteractive(page, "#amount");
   await page.fill("#amount", "250");
   await page.getByText(ur.give.more).click();
   await page.fill("#recipient", "محلے کی مسجد");
   await page.selectOption("#asnaf", "miskin");
   await page.getByRole("button", { name: ur.give.save }).click();
-  const gift = page.getByRole("listitem").filter({ hasText: "محلے کی مسجد" });
+  await page.waitForURL(/\/giving\?done=noted/);
+  await expect(page.getByRole("status").filter({ hasText: lineOf(ur.give.done.noted) })).toBeAttached();
+  const gift = page.getByRole("link", { name: /محلے کی مسجد/ });
   await expect(gift).toContainText(ur.give.groups.miskin);
-  await expect(gift).toContainText(ur.give.types.zakat);
   await expect(page.locator(".in-english")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
+  await gift.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("محلے کی مسجد");
   page.once("dialog", (dialog) => {
     asked = dialog.message();
     void dialog.accept();
   });
-  await gift.getByRole("button", { name: lineOf(ur.give.removeLabel) }).click();
+  await page.getByRole("button", { name: ur.give.remove }).click();
+  await page.waitForURL(/\/giving\?done=removed/);
   await expect(page.getByText(ur.give.empty)).toBeVisible();
   expect(asked).toMatch(lineOf(ur.give.removeConfirm));
 

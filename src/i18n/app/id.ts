@@ -831,17 +831,22 @@ const app: AppMessages = {
 
   give: {
     title: "Yang sudah Anda berikan",
-    given: "{amount} sudah dibayar",
-    left: "{amount} masih harus dibayar",
-    allYears: "{amount} zakat dari semua tahun",
-    interestTotal: "{amount} bunga yang dilepaskan (bukan zakat)",
-    fitrTotal: "{amount} zakat fitrah",
-    also: "Juga: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Sisa zakat tahun ini",
+    toGiveSoFar: "Sisa zakat tahun ini, sejauh ini",
+    toGiveEstimate: "Sisa zakat tahun ini, perkiraan",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Sudah diberikan {given} dari {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Dari semua tahun",
+    /** At the end of a gift’s own page. */
+    remove: "Hapus catatan ini",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} dicatat", saved: "Tersimpan", removed: "Dihapus" },
     download: "Unduh daftar ini",
     workOutFitr: "Hitung zakat fitrah",
     covered: "Dengan ini seluruh zakat tahun ini sudah dibayar. Semoga Allah menerimanya dari Anda.",
     stillLeft: "{amount} dari zakat tahun ini masih harus dibayar.",
-    noteTitle: "Catat yang Anda berikan",
     amount: "Jumlah ({currency})",
     what: "Jenisnya",
     options: {
@@ -872,7 +877,6 @@ const app: AppMessages = {
       ibn_sabil: "Ibnu sabil (musafir yang kehabisan bekal)",
     },
     save: "Simpan",
-    history: "Riwayat",
     empty: "Belum ada yang dicatat. Yang Anda catat muncul di sini, yang terbaru di atas.",
     types: {
       zakat: "Zakat",
@@ -881,7 +885,6 @@ const app: AppMessages = {
       fitr: "Zakat fitrah",
     },
     removeConfirm: "Hapus catatan ini ({amount})?",
-    removeLabel: "Hapus {type} sebesar {amount} pada {date}",
     couldNotSave: "Tidak dapat mencatat pemberian ini",
     couldNotRemove: "Tidak dapat menghapus catatan ini",
   },

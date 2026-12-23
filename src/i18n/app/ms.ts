@@ -832,17 +832,22 @@ const app: AppMessages = {
 
   give: {
     title: "Yang telah anda berikan",
-    given: "{amount} sudah dibayar",
-    left: "{amount} masih perlu dibayar",
-    allYears: "{amount} zakat bagi semua tahun",
-    interestTotal: "{amount} faedah yang dilepaskan (bukan zakat)",
-    fitrTotal: "{amount} zakat fitrah",
-    also: "Juga: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Baki zakat tahun ini",
+    toGiveSoFar: "Baki zakat tahun ini, setakat ini",
+    toGiveEstimate: "Baki zakat tahun ini, anggaran",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Sudah diberi {given} daripada {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Bagi semua tahun",
+    /** At the end of a gift’s own page. */
+    remove: "Buang catatan ini",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} dicatat", saved: "Disimpan", removed: "Dibuang" },
     download: "Muat turun senarai ini",
     workOutFitr: "Kira zakat fitrah",
     covered: "Dengan ini semua zakat tahun ini sudah dibayar. Semoga Allah menerimanya daripada anda.",
     stillLeft: "{amount} daripada zakat tahun ini masih perlu dibayar.",
-    noteTitle: "Catat apa yang anda berikan",
     amount: "Jumlah ({currency})",
     what: "Jenisnya",
     options: {
@@ -873,7 +878,6 @@ const app: AppMessages = {
       ibn_sabil: "Ibnu sabil (musafir yang terkandas)",
     },
     save: "Simpan",
-    history: "Sejarah",
     empty: "Belum ada yang dicatat. Apa yang anda catat muncul di sini, yang terbaru dahulu.",
     types: {
       zakat: "Zakat",
@@ -882,7 +886,6 @@ const app: AppMessages = {
       fitr: "Zakat fitrah",
     },
     removeConfirm: "Buang catatan ini ({amount})?",
-    removeLabel: "Buang {type} sebanyak {amount} pada {date}",
     couldNotSave: "Tidak dapat mencatat pemberian ini",
     couldNotRemove: "Tidak dapat membuang catatan ini",
   },

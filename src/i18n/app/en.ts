@@ -901,22 +901,25 @@ const app = {
   },
 
   give: {
-    /** What you gave: this year's zakat, everything noted, and the form to note more. */
+    /** Give: what is left of this year's zakat, then every gift noted, under this heading. */
     title: "What you gave",
-    /** The line under the title: what this year's zakat given comes to, then what is left. */
-    given: "{amount} given",
-    left: "{amount} still to give",
-    /** Everything else given, all years, joined into one line: Also: a · b · c. */
-    allYears: "{amount} zakat in all years",
-    interestTotal: "{amount} interest given away (not zakat)",
-    fitrTotal: "{amount} Zakat al-Fitr",
-    also: "Also: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "To give this year",
+    toGiveSoFar: "To give this year, so far",
+    toGiveEstimate: "To give this year, an estimate",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Given {given} of {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "In all years",
+    /** At the end of a gift’s own page. */
+    remove: "Remove this gift",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} noted", saved: "Saved", removed: "Removed" },
     download: "Download this list",
     workOutFitr: "Work out Zakat al-Fitr",
     covered: "That covers all of this year’s zakat. May Allah accept it from you.",
     /** {amount} is shown darker. */
     stillLeft: "{amount} of this year’s zakat is still to give.",
-    noteTitle: "Note what you gave",
     amount: "Amount ({currency})",
     what: "What it was",
     options: {
@@ -950,7 +953,6 @@ const app = {
       ibn_sabil: "Stranded travellers (ibn al-sabil)",
     },
     save: "Save it",
-    history: "History",
     empty: "Nothing noted yet. What you note shows here, newest first.",
     /** Each kind of gift, in the list. */
     types: {
@@ -960,7 +962,6 @@ const app = {
       fitr: "Zakat al-Fitr",
     },
     removeConfirm: "Remove this gift ({amount})?",
-    removeLabel: "Remove {type} of {amount} on {date}",
     couldNotSave: "Could not record this gift",
     couldNotRemove: "Could not remove this gift",
   },

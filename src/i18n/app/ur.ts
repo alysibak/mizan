@@ -831,17 +831,22 @@ const app: AppMessages = {
 
   give: {
     title: "آپ نے کیا دیا",
-    given: "{amount} دیا گیا",
-    left: "{amount} ابھی دینا باقی",
-    allYears: "تمام سالوں میں {amount} زکوٰۃ",
-    interestTotal: "{amount} سود دے دیا (زکوٰۃ نہیں)",
-    fitrTotal: "{amount} صدقۂ فطر",
-    also: "اس کے علاوہ: {list}۔",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "اس سال دینا باقی",
+    toGiveSoFar: "اس سال دینا باقی، اب تک",
+    toGiveEstimate: "اس سال دینا باقی، اندازاً",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "{due} میں سے {given} دے دیے",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "تمام سالوں میں",
+    /** At the end of a gift’s own page. */
+    remove: "یہ ادائیگی ہٹائیں",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} درج ہو گیا", saved: "محفوظ ہو گیا", removed: "ہٹا دیا گیا" },
     download: "یہ فہرست ڈاؤن لوڈ کریں",
     workOutFitr: "صدقۂ فطر کا حساب لگائیں",
     covered: "اس سے اس سال کی پوری زکوٰۃ ادا ہو گئی۔ اللہ قبول فرمائے۔",
     stillLeft: "اس سال کی زکوٰۃ میں سے {amount} ابھی دینا باقی ہے۔",
-    noteTitle: "جو دیا، لکھ لیں",
     amount: "رقم ({currency})",
     what: "یہ کیا تھا",
     options: {
@@ -872,7 +877,6 @@ const app: AppMessages = {
       ibn_sabil: "مسافر (ابن السبیل)",
     },
     save: "محفوظ کریں",
-    history: "ریکارڈ",
     empty: "ابھی کچھ درج نہیں۔ جو آپ لکھیں گے یہاں نظر آئے گا، سب سے نیا پہلے۔",
     types: {
       zakat: "زکوٰۃ",
@@ -881,7 +885,6 @@ const app: AppMessages = {
       fitr: "صدقۂ فطر",
     },
     removeConfirm: "یہ ادائیگی ({amount}) ہٹا دیں؟",
-    removeLabel: "{date} کی {amount} کی {type} ہٹائیں",
     couldNotSave: "یہ ادائیگی درج نہیں ہو سکی",
     couldNotRemove: "یہ ادائیگی ہٹائی نہیں جا سکی",
   },

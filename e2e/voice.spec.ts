@@ -82,7 +82,7 @@ test("in the guide, a lakh said in English goes in the box, said back in words",
 test("what was given can be said too", async ({ page }) => {
   await fakeSpeech(page);
   await registerWithNothing(page, uniqueEmail("voice-give"));
-  await page.goto("/giving");
+  await page.goto("/giving/new");
   await untilInteractive(page, "#amount");
   await say(page, "fifteen hundred");
   await page.getByRole("button", { name: en.common.voice.speak }).click();

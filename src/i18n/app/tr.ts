@@ -831,17 +831,22 @@ const app: AppMessages = {
 
   give: {
     title: "Verdikleriniz",
-    given: "{amount} verildi",
-    left: "{amount} daha verilecek",
-    allYears: "tüm yıllarda {amount} zekât",
-    interestTotal: "elden çıkarılan {amount} faiz (zekât değil)",
-    fitrTotal: "{amount} fitre",
-    also: "Ayrıca: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Bu yıl kalan zekât",
+    toGiveSoFar: "Bu yıl kalan zekât, şimdilik",
+    toGiveEstimate: "Bu yıl kalan zekât, tahmini",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "{due} içinden {given} verildi",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Tüm yıllarda",
+    /** At the end of a gift’s own page. */
+    remove: "Bu kaydı sil",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} kaydedildi", saved: "Kaydedildi", removed: "Silindi" },
     download: "Bu listeyi indir",
     workOutFitr: "Fitreyi hesapla",
     covered: "Böylece bu yılın zekâtının tamamı verildi. Allah kabul etsin.",
     stillLeft: "Bu yılın zekâtından {amount} daha verilecek.",
-    noteTitle: "Verdiğinizi kaydedin",
     amount: "Tutar ({currency})",
     what: "Ne olduğu",
     options: {
@@ -872,7 +877,6 @@ const app: AppMessages = {
       ibn_sabil: "Yolda kalmışlar (ibnü’s-sebîl)",
     },
     save: "Kaydet",
-    history: "Geçmiş",
     empty: "Henüz bir şey kaydedilmedi. Kaydettikleriniz burada görünür, en yenisi önce.",
     types: {
       zakat: "Zekât",
@@ -881,7 +885,6 @@ const app: AppMessages = {
       fitr: "Fitre",
     },
     removeConfirm: "Bu kayıt ({amount}) silinsin mi?",
-    removeLabel: "{date} tarihli {amount} {type} kaydını sil",
     couldNotSave: "Bu kayıt eklenemedi",
     couldNotRemove: "Bu kayıt silinemedi",
   },

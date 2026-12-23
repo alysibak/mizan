@@ -831,17 +831,22 @@ const app: AppMessages = {
 
   give: {
     title: "আপনি যা দিয়েছেন",
-    given: "{amount} দেওয়া হয়েছে",
-    left: "{amount} এখনও দিতে বাকি",
-    allYears: "সব বছর মিলিয়ে {amount} যাকাত",
-    interestTotal: "{amount} সুদ দিয়ে দেওয়া (যাকাত নয়)",
-    fitrTotal: "{amount} ফিতরা",
-    also: "এছাড়া: {list}।",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "এ বছর দেওয়া বাকি",
+    toGiveSoFar: "এ বছর দেওয়া বাকি, এ পর্যন্ত",
+    toGiveEstimate: "এ বছর দেওয়া বাকি, আনুমানিক",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "{due}-এর মধ্যে দেওয়া হয়েছে {given}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "সব বছর মিলিয়ে",
+    /** At the end of a gift’s own page. */
+    remove: "এই দান সরান",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} লেখা হয়েছে", saved: "সংরক্ষিত হয়েছে", removed: "সরানো হয়েছে" },
     download: "এই তালিকা ডাউনলোড করুন",
     workOutFitr: "ফিতরার হিসাব করুন",
     covered: "এতে এ বছরের সব যাকাত দেওয়া হয়ে গেল। আল্লাহ কবুল করুন।",
     stillLeft: "এ বছরের যাকাতের {amount} এখনও দিতে বাকি।",
-    noteTitle: "যা দিয়েছেন লিখে রাখুন",
     amount: "পরিমাণ ({currency})",
     what: "কী দিয়েছেন",
     options: {
@@ -872,7 +877,6 @@ const app: AppMessages = {
       ibn_sabil: "বিপদে পড়া মুসাফির (ইবনুস সাবিল)",
     },
     save: "সংরক্ষণ করুন",
-    history: "আগের দান",
     empty: "এখনও কিছু লেখা হয়নি। যা লিখবেন তা এখানে দেখা যাবে, নতুনটি আগে।",
     types: {
       zakat: "যাকাত",
@@ -881,7 +885,6 @@ const app: AppMessages = {
       fitr: "ফিতরা",
     },
     removeConfirm: "এই দান ({amount}) সরাবেন?",
-    removeLabel: "{date} তারিখের {amount} {type} সরান",
     couldNotSave: "এই দান লেখা যায়নি",
     couldNotRemove: "এই দান সরানো যায়নি",
   },

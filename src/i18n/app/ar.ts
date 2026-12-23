@@ -840,17 +840,22 @@ const app: AppMessages = {
 
   give: {
     title: "ما أعطيتَه",
-    given: "أخرجتَ {amount}",
-    left: "بقي عليك {amount}",
-    allYears: "{amount} زكاةً في كل السنوات",
-    interestTotal: "{amount} فوائدَ تخلّصتَ منها (ليست زكاة)",
-    fitrTotal: "{amount} زكاةَ فطر",
-    also: "وأيضًا: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "المتبقّي من زكاة هذا العام",
+    toGiveSoFar: "المتبقّي من زكاة هذا العام حتى الآن",
+    toGiveEstimate: "المتبقّي من زكاة هذا العام، تقديرًا",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "أعطيتَ {given} من {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "في كل السنوات",
+    /** At the end of a gift’s own page. */
+    remove: "احذف هذا العطاء",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "سُجِّل {amount}", saved: "حُفظ", removed: "حُذف" },
     download: "نزّل هذه القائمة",
     workOutFitr: "احسب زكاة الفطر",
     covered: "بهذا أخرجتَ زكاة هذا العام كلها. تقبّل الله منك.",
     stillLeft: "بقي عليك {amount} من زكاة هذا العام.",
-    noteTitle: "سجّل ما أعطيتَه",
     amount: "المبلغ ({currency})",
     what: "نوعه",
     options: {
@@ -881,7 +886,6 @@ const app: AppMessages = {
       ibn_sabil: "ابن السبيل",
     },
     save: "احفظ",
-    history: "السجلّ",
     empty: "لم تسجّل شيئًا بعد. ما تسجّله يظهر هنا، الأحدث أولًا.",
     types: {
       zakat: "زكاة",
@@ -890,7 +894,6 @@ const app: AppMessages = {
       fitr: "زكاة الفطر",
     },
     removeConfirm: "أتحذف هذا العطاء ({amount})؟",
-    removeLabel: "احذف {type} بمبلغ {amount} في {date}",
     couldNotSave: "تعذّر تسجيل هذا العطاء",
     couldNotRemove: "تعذّر حذف هذا العطاء",
   },

@@ -163,6 +163,7 @@ for (const scheme of ["light", "dark"] as const) {
         "/assets/import",
         "/year",
         "/giving",
+        "/giving/new",
         "/zakat",
         "/statement",
         "/settings",
@@ -185,6 +186,21 @@ for (const scheme of ["light", "dark"] as const) {
       await page.waitForURL(/\/assets\/[^/]+$/);
       await page.waitForTimeout(250);
       found.push(...(await violations(page, "/assets/[id]")));
+      // Give with a gift noted, and the gift on its own page.
+      const gift = await page.evaluate(async () => {
+        const res = await fetch("/api/giving", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ amount: 50, type: "zakat", date: "2026-01-15", recipient: "Food bank" }),
+        });
+        return ((await res.json()) as { id: string }).id;
+      });
+      await page.goto("/giving");
+      await page.waitForTimeout(250);
+      found.push(...(await violations(page, "/giving with a gift")));
+      await page.goto(`/giving/${gift}`);
+      await page.waitForTimeout(250);
+      found.push(...(await violations(page, "/giving/[id]")));
       expect(found).toEqual([]);
     });
 

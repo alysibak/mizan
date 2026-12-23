@@ -393,8 +393,11 @@ export default function AssetForm({
             </Option>
           ) : null}
 
-          <details open={Boolean(asset?.hawlStartDate || asset?.note) || undefined}>
-            <summary className="flex items-center text-base text-pine hover:text-ink">{a.noteOrDate}</summary>
+          <details open={Boolean(asset?.hawlStartDate || asset?.note) || undefined} className="group">
+            <summary className="flex list-none items-center justify-between gap-4 text-base text-pine hover:text-ink [&::-webkit-details-marker]:hidden">
+              {a.noteOrDate}
+              <span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">+</span>
+            </summary>
             <div className="mb-2 ms-2.5 mt-2 space-y-4 border-s-2 border-mist ps-5">
               <div>
                 <label className="label mb-1.5" htmlFor={`${idPrefix}-note`}>

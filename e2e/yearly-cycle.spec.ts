@@ -52,12 +52,17 @@ test("a full zakat year on a phone", async ({ page }) => {
     const cta = page.locator("a", { hasText: /I gave .*zakat/ }).first();
     await expect(cta).toContainText("308.64");
     await cta.click();
-    await page.waitForURL("**/giving?**");
+    // Home's link asks Give for the amount; noting it has its own page.
+    await page.waitForURL(/\/giving\/new\?/);
     await expect(page.locator("#amount")).toHaveValue("308.64");
+    await expect(page.getByRole("radio", { name: "Zakat (the yearly 2.5%)" })).toBeChecked();
     await expect(page.locator("#date")).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-    expect(await page.$eval("form", (f) => (f as HTMLFormElement).checkValidity())).toBe(true);
+    expect(await page.locator("main form").evaluate((f) => (f as HTMLFormElement).checkValidity())).toBe(true);
     await page.click("button:has-text('Save it')");
-    await expect(page.getByText("That covers all of this year’s zakat")).toBeVisible();
+    await page.waitForURL(/\/giving\?done=noted/);
+    await expect(page.getByRole("status").filter({ hasText: "That covers all of this year’s zakat" })).toBeAttached();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("All given");
+    await expect(page.getByRole("link", { name: "Close this year" })).toBeVisible();
     await page.goto("/dashboard");
     await expect(page.getByText("You have given all of this year’s zakat.")).toBeVisible();
   });
@@ -219,7 +224,8 @@ test("a full zakat year on a phone", async ({ page }) => {
 
   await test.step("Zakat al-Fitr is noted as its own type", async () => {
     await page.goto("/giving?type=fitr&amount=60");
-    await expect(page.locator("#type")).toHaveValue("fitr");
+    await page.waitForURL(/\/giving\/new\?/);
+    await expect(page.getByRole("radio", { name: "Zakat al-Fitr (before Eid)" })).toBeChecked();
     expect(Number(await page.inputValue("#amount"))).toBe(60);
   });
 

@@ -68,8 +68,11 @@ export default function DebtForm({ debt, onSaved }: { debt?: Liability; onSaved:
             />
             {a.takeOff}
           </label>
-          <details>
-            <summary className="flex items-center text-base text-pine hover:text-ink">{a.longLoan}</summary>
+          <details className="group">
+            <summary className="flex list-none items-center justify-between gap-4 text-base text-pine hover:text-ink [&::-webkit-details-marker]:hidden">
+              {a.longLoan}
+              <span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">+</span>
+            </summary>
             <p className="mb-2 ms-2.5 mt-1 border-s-2 border-mist ps-5 text-base text-sage">
               {fmt(a.longLoanBody, { takeOff: a.takeOff })}
             </p>

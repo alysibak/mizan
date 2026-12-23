@@ -836,17 +836,22 @@ const app: AppMessages = {
 
   give: {
     title: "Ce que vous avez donné",
-    given: "{amount} donnés",
-    left: "{amount} encore à donner",
-    allYears: "{amount} de zakat sur toutes les années",
-    interestTotal: "{amount} d’intérêts donnés (pas de la zakat)",
-    fitrTotal: "{amount} de Zakat al-Fitr",
-    also: "Aussi : {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Reste à donner cette année",
+    toGiveSoFar: "Reste à donner cette année, pour l’instant",
+    toGiveEstimate: "Reste à donner cette année, estimation",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Donné : {given} sur {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Sur toutes les années",
+    /** At the end of a gift’s own page. */
+    remove: "Retirer ce don",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "Don de {amount} noté", saved: "Enregistré", removed: "Retiré" },
     download: "Télécharger cette liste",
     workOutFitr: "Calculer la Zakat al-Fitr",
     covered: "Cela couvre toute la zakat de cette année. Qu’Allah l’accepte de vous.",
     stillLeft: "Il reste {amount} de la zakat de cette année à donner.",
-    noteTitle: "Noter ce que vous avez donné",
     amount: "Montant ({currency})",
     what: "De quoi il s’agit",
     options: {
@@ -877,7 +882,6 @@ const app: AppMessages = {
       ibn_sabil: "Le voyageur en difficulté (ibn al-sabil)",
     },
     save: "Enregistrer",
-    history: "Historique",
     empty: "Rien de noté pour l’instant. Ce que vous notez s’affiche ici, le plus récent d’abord.",
     types: {
       zakat: "Zakat",
@@ -886,7 +890,6 @@ const app: AppMessages = {
       fitr: "Zakat al-Fitr",
     },
     removeConfirm: "Retirer ce don ({amount}) ?",
-    removeLabel: "Retirer {type} de {amount} du {date}",
     couldNotSave: "Impossible de noter ce don",
     couldNotRemove: "Impossible de retirer ce don",
   },
