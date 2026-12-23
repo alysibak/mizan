@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
+import NumberBox from "@/components/NumberBox";
 import type { Settings } from "@/db/schema";
 import { categoryForMadhhab, parseMadhhab, type Madhhab } from "@/lib/madhhab";
 import { formatMoney } from "@/lib/money";
@@ -131,12 +131,15 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const nisabStandard = fromCalc?.standard ?? settings.nisabStandard;
   const calendarBasis = fromCalc?.basis ?? settings.calendarBasis;
   const madhhab: Madhhab = parseMadhhab(settings.madhhab);
-  const [gold, setGold] = useState(
-    starter ? (carry?.ledger.prices.goldPricePerGram ?? 0) : settings.goldPricePerGram,
+  // As typed; blank while nobody has said.
+  const [goldPrice, setGoldPrice] = useState(() =>
+    String((starter ? carry?.ledger.prices.goldPricePerGram : settings.goldPricePerGram) || ""),
   );
-  const [silver, setSilver] = useState(
-    starter ? (carry?.ledger.prices.silverPricePerGram ?? 0) : settings.silverPricePerGram,
+  const [silverPrice, setSilverPrice] = useState(() =>
+    String((starter ? carry?.ledger.prices.silverPricePerGram : settings.silverPricePerGram) || ""),
   );
+  const gold = Number(goldPrice) || 0;
+  const silver = Number(silverPrice) || 0;
   // What the visitor kept in My zakat: their zakat day starts the hawl, and
   // what they noted giving comes along as zakat records. Without one, the
   // year is taken to start on the last 1 Ramadan, the day most people keep.
@@ -175,8 +178,6 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
 
   const [assetLabel, setAssetLabel] = useState("");
   const [assetAmount, setAssetAmount] = useState("");
-  // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
-  const voice = useSpokenAmount(".", setAssetAmount);
   // The first holding, picked from the same tiles as the guide's. Money in
   // the bank is what most people have, so it starts picked.
   const [kind, setKind] = useState<HaveKind>("bank");
@@ -224,8 +225,8 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
       setLookup("failed");
       return;
     }
-    setGold(data.goldPricePerGram);
-    setSilver(data.silverPricePerGram);
+    setGoldPrice(String(data.goldPricePerGram));
+    setSilverPrice(String(data.silverPricePerGram));
     setLookup("idle");
   }
 
@@ -239,8 +240,8 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   function changeCurrency(code: string) {
     setCurrency(code);
     setPickCurrency(false);
-    setGold(0);
-    setSilver(0);
+    setGoldPrice("");
+    setSilverPrice("");
     void lookUpPrices(code);
   }
 
@@ -424,31 +425,13 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
                     <label className="label mb-1.5" htmlFor="gold">
                       {fmt(t.begin.goldGram, { currency })}
                     </label>
-                    <input
-                      id="gold"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      className="field nums"
-                      value={gold || ""}
-                      onChange={(e) => setGold(parseFloat(e.target.value) || 0)}
-                    />
+                    <NumberBox id="gold" value={goldPrice} onChange={setGoldPrice} />
                   </div>
                   <div>
                     <label className="label mb-1.5" htmlFor="silver">
                       {fmt(t.begin.silverGram, { currency })}
                     </label>
-                    <input
-                      id="silver"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.0001"
-                      min="0"
-                      className="field nums"
-                      value={silver || ""}
-                      onChange={(e) => setSilver(parseFloat(e.target.value) || 0)}
-                    />
+                    <NumberBox id="silver" value={silverPrice} onChange={setSilverPrice} />
                   </div>
                 </div>
               </div>
@@ -634,22 +617,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
                     <label id="aamount-label" className="label mb-1.5" htmlFor="aamount">
                       {fmt(t.begin.howMuch, { currency })}
                     </label>
-                    <div className="relative">
-                      <input
-                        id="aamount"
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
-                        min="0"
-                        className={"field nums" + (voice.supported ? " pe-12" : "")}
-                        value={assetAmount}
-                        onChange={(e) => setAssetAmount(e.target.value)}
-                        placeholder="0"
-                        aria-describedby={voice.message ? "aamount-heard" : undefined}
-                      />
-                      <SpeakButton voice={voice} labelId="aamount-label" />
-                    </div>
-                    <SpeakStatus voice={voice} id="aamount-heard" />
+                    <NumberBox id="aamount" speak placeholder="0" value={assetAmount} onChange={setAssetAmount} />
                   </div>
                   <div>
                     <label className="label mb-1.5" htmlFor="alabel">

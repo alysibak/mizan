@@ -1,5 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
-import { calcCurrency, daysAgo, registerAndSetUp, uniqueEmail, untilInteractive } from "./helpers";
+import {
+  PASSWORD,
+  asNewVisitor,
+  calcCurrency,
+  daysAgo,
+  registerAndSetUp,
+  setPrices,
+  uniqueEmail,
+  untilInteractive,
+} from "./helpers";
+import idAccount from "../src/i18n/app/id";
 import idWords from "../src/i18n/messages/id";
 
 // The same digits mean different amounts in different places: "1.526" is one
@@ -173,6 +183,151 @@ test.describe("on an Indonesian or Turkish page in an English browser", () => {
     // The home page says what is left of them.
     await page.goto("/fr");
     await expect(page.locator("main")).toContainText(/425\s\$/);
+  });
+});
+
+// The account's own forms go by the language it is read in, too.
+test.describe("in an account", () => {
+  test("every box takes amounts typed the Indonesian way, in an English browser", async ({ page }) => {
+    const w = idAccount;
+    const saved = async (path: string) => (await page.request.get(path)).json();
+    await metalPrices(page, { IDR: { gold: 2_100_000, silver: 26_500 } });
+    await page.addInitScript(() => localStorage.setItem("mizan-visitor-currency", "IDR"));
+    await asNewVisitor(page);
+    await page.goto("/id");
+    await expect
+      .poll(async () => (await page.context().cookies()).find((c) => c.name === "mizan-lang")?.value)
+      .toBe("id");
+    await page.goto("/register");
+    await page.fill("#name", "Budi");
+    await page.fill("#email", uniqueEmail("rupiah"));
+    await page.fill("#password", PASSWORD);
+    await page.click("button[type=submit]");
+    await page.waitForURL("**/begin");
+
+    // Setup: the prices, and the first holding.
+    await setPrices(page, "2.150.000", "27.000");
+    await page.getByRole("button", { name: w.common.continue }).click();
+    await page.fill("#aamount", "20.000.000");
+    await page.getByRole("button", { name: w.begin.addFinish }).click();
+    await page.waitForURL(/\/dashboard/);
+    await expect(page.locator("main")).toContainText(/Rp\s500\.000/);
+    expect(await saved("/api/settings")).toMatchObject({ goldPricePerGram: 2_150_000, silverPricePerGram: 27_000 });
+
+    // What I own: added by hand, and opened again to change.
+    await page.goto("/assets");
+    await untilInteractive(page, "#asset-new-label");
+    await page.fill("#asset-new-label", "Dompet");
+    const addForm = page.locator("form", { has: page.locator("#asset-new-label") });
+    await page.fill("#asset-new-amount", "-500.000");
+    await addForm.getByRole("button", { name: w.assets.addIt }).click();
+    await expect(addForm.getByRole("alert")).toHaveText(w.errors["Amount cannot be negative"]);
+    await page.fill("#asset-new-amount", "1.500.000");
+    await addForm.getByRole("button", { name: w.assets.addIt }).click();
+    const row = page.getByRole("button", { name: /Dompet/ });
+    await expect(row).toContainText(/Rp\s1\.500\.000/);
+    await expect(page.locator("#asset-new-amount")).toHaveValue("");
+    await row.click();
+    await expect(page.locator("form", { has: page.locator("input[value=Dompet]") }).locator("[id$='-amount']")).toHaveValue(
+      "1500000",
+    );
+
+    // What I owe.
+    await page.fill("#liability-new-label", "Cicilan");
+    await page.fill("#liability-new-amount", "500.000");
+    await page.locator("form", { has: page.locator("#liability-new-label") }).getByRole("button").click();
+    await expect(page.locator("#debts li")).toContainText(/Rp\s500\.000/);
+    await expect(page.locator("#liability-new-amount")).toHaveValue("");
+
+    // Rows from a spreadsheet.
+    await page.locator("summary", { hasText: w.importSheet.title }).click();
+    await page.getByRole("textbox", { name: w.importSheet.pasteLabel }).fill("Tabungan haji\t750.000");
+    await page.getByRole("button", { name: w.importSheet.preview }).click();
+    await expect(page.getByRole("cell", { name: /Rp\s750\.000/ })).toBeVisible();
+
+    // Zakat given.
+    await page.goto("/giving");
+    await untilInteractive(page, "#amount");
+    await page.fill("#amount", "250.000");
+    await page.getByRole("button", { name: w.give.save }).click();
+    await expect.poll(async () => (await saved("/api/giving"))[0]?.amount).toBe(250_000);
+    await expect(page.locator("#amount")).toHaveValue("");
+
+    // The amount to give out, as the year is closed.
+    await page.goto("/tools/envelopes");
+    await untilInteractive(page, "#total");
+    await page.fill("#total", "300.000");
+    await expect(page.locator("a[href^='/giving?']")).toHaveAttribute("href", "/giving?type=zakat&amount=300000.00");
+
+    // Part of a debt let go, and never more than all of it.
+    await page.request.post("/api/assets", {
+      data: { category: "receivables", label: "Pinjaman Sari", amount: 900_000, zakatablePortion: 1 },
+    });
+    await page.goto("/tools/forgive");
+    await untilInteractive(page, "#amount");
+    await expect(page.locator("#amount")).toHaveValue("900000");
+    await page.fill("#amount", "9.000.000");
+    await page.getByRole("button", { name: w.closeYear.forgive.button }).click();
+    await expect(page.locator("main").getByRole("alert")).toHaveText(w.errors["That amount is too large"]);
+    await page.fill("#amount", "300.000");
+    await page.getByRole("button", { name: w.closeYear.forgive.button }).click();
+    await expect(page.getByText(w.closeYear.forgive.done)).toBeVisible();
+    const owed = ((await saved("/api/assets")) as { label: string; amount: number }[]).find(
+      (a) => a.label === "Pinjaman Sari",
+    );
+    expect(owed?.amount).toBe(600_000);
+
+    // Prices, in Settings.
+    await page.goto("/settings#metal-prices");
+    await untilInteractive(page, "#goldPricePerGram");
+    await page.fill("#goldPricePerGram", "2.200.000");
+    await page.fill("#silverPricePerGram", "27.500");
+    await page.getByRole("button", { name: w.settings.prices.save }).click();
+    await expect(page.locator("#metal-prices").getByText(w.settings.saved)).toBeVisible();
+    expect(await saved("/api/settings")).toMatchObject({ goldPricePerGram: 2_200_000, silverPricePerGram: 27_500 });
+  });
+
+  test("weights, rates and shares take a decimal comma on a French page", async ({ page }) => {
+    await registerAndSetUp(page, { email: uniqueEmail("virgule"), hawlStart: daysAgo(30), amount: "3000" });
+    await page.request.post("/api/settings/language", { data: { locale: "fr" } });
+    const add = page.locator("form", { has: page.locator("#asset-new-label") }).locator("button[type=submit]");
+
+    // 10.5 g of 22 carat gold at 120 a gram.
+    await page.goto("/assets?category=gold");
+    await untilInteractive(page, "#asset-new-label");
+    await page.fill("#asset-new-label", "Pièces");
+    await page.locator("form", { has: page.locator("#asset-new-label") }).getByRole("checkbox").first().check();
+    await page.fill("#asset-new-grams", "10,5");
+    await page.fill("#asset-new-purity", "0,916");
+    await add.click();
+    await expect(page.getByRole("button", { name: /Pièces/ })).toContainText(/1\s154,16/);
+
+    // A thousand dollars at 1.3725, half of it counted.
+    await page.goto("/assets?category=stocks_longterm");
+    await untilInteractive(page, "#asset-new-label");
+    await page.fill("#asset-new-label", "Actions");
+    await page.locator("form", { has: page.locator("#asset-new-label") }).getByRole("checkbox").first().check();
+    await page.fill("#asset-new-famount", "1 000,50");
+    await page.fill("#asset-new-rate", "1,3725");
+    await page.fill("#asset-new-portion", "0,5");
+    await add.click();
+    const stocks = page.getByRole("button", { name: /Actions/ });
+    await expect(stocks).toContainText(/1\s373,19/);
+    await expect(stocks).toContainText(/50\s%/);
+  });
+
+  test.describe("read in English in a German browser", () => {
+    test.use({ locale: "de-DE" });
+
+    test("a figure is typed and shown the German way", async ({ page }) => {
+      await registerAndSetUp(page, { email: uniqueEmail("komma"), hawlStart: daysAgo(30), amount: "3.000,50" });
+      await page.goto("/assets");
+      await expect(page.getByRole("button", { name: /Chequing/ })).toContainText("3,000.50");
+      await page.getByRole("button", { name: /Chequing/ }).click();
+      await expect(page.locator("form", { has: page.locator("input[value=Chequing]") }).locator("[id$='-amount']")).toHaveValue(
+        "3000,5",
+      );
+    });
   });
 });
 

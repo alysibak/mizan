@@ -10,6 +10,7 @@ import {
   emptyDraft,
   inCurrency,
   parseAmount,
+  plainNumber,
   parseDraft,
   parsePercent,
   parsePurity,
@@ -75,6 +76,29 @@ describe("parseAmount", () => {
     ["1,055", ",", 1.055],
   ] as const)("%s with decimal mark %s → %s", (raw, mark, expected) => {
     expect(parseAmount(raw, mark)).toBe(expected);
+  });
+});
+
+describe("plainNumber", () => {
+  it.each([
+    ["500.000", ",", "500000"],
+    ["1.250.000,75", ",", "1250000.75"],
+    ["400,50", ",", "400.5"],
+    ["1,500", ".", "1500"],
+    ["1,500", ",", "1.5"],
+    ["৫০০", ".", "500"],
+    ["0", ".", "0"],
+    // Nothing to send yet, not a zero.
+    ["", ".", ""],
+    ["-", ".", ""],
+    [",", ",", ""],
+    // The server says what is wrong with these.
+    ["-500", ".", "-500"],
+    ["9,999,999,999,999", ".", "9999999999999"],
+    // A tiny rate, not "7.1e-7".
+    ["0.00000071", ".", "0.00000071"],
+  ] as const)("%s with decimal mark %s → %s", (raw, mark, expected) => {
+    expect(plainNumber(raw, mark)).toBe(expected);
   });
 });
 

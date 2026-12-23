@@ -10,7 +10,7 @@ import { localIsoDay, readableDay } from "@/lib/dates";
 import { sendJson } from "@/lib/client-fetch";
 import { useHydrated } from "@/lib/client-store";
 import { useAppText, withParts } from "@/components/AppText";
-import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
+import NumberBox from "@/components/NumberBox";
 import { fmt, localePath } from "@/i18n/config";
 import type { GivingRecord } from "@/db/schema";
 
@@ -59,7 +59,6 @@ export default function GivingManager({
   }, [justCleared]);
   const [type, setType] = useState<GivingType>(defaultType);
   const [amount, setAmount] = useState(defaultAmount != null ? String(defaultAmount) : "");
-  const voice = useSpokenAmount(".", setAmount);
   // The viewer's own calendar day, set after mount so the server render (UTC)
   // never pre-fills tomorrow's date for someone west of Greenwich.
   const hydrated = useHydrated();
@@ -77,14 +76,14 @@ export default function GivingManager({
     setJustCleared(false);
     const formEl = e.currentTarget;
     const form = new FormData(formEl);
-    const given = Number(form.get("amount"));
+    const given = Number(amount);
     const giftType = String(form.get("type"));
     const asnafRaw = String(form.get("asnaf") || "");
     const res = await sendJson(
       "/api/giving",
       "POST",
       {
-        amount: form.get("amount"),
+        amount,
         type: giftType,
         asnaf: giftType === "zakat" && asnafRaw ? asnafRaw : null,
         recipient: form.get("recipient"),
@@ -169,24 +168,7 @@ export default function GivingManager({
               <label id="amount-label" className="label mb-1.5" htmlFor="amount">
                 {fmt(g.amount, { currency })}
               </label>
-              <div className="relative">
-                <input
-                  id="amount"
-                  name="amount"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.01"
-                  min="0.01"
-                  className={"field nums" + (voice.supported ? " pe-12" : "")}
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  aria-describedby={voice.message ? "amount-heard" : undefined}
-                  required
-                />
-                <SpeakButton voice={voice} labelId="amount-label" />
-              </div>
-              <SpeakStatus voice={voice} id="amount-heard" />
+              <NumberBox id="amount" speak placeholder="0" value={amount} onChange={setAmount} required />
             </div>
             <div>
               <label className="label mb-1.5" htmlFor="type">

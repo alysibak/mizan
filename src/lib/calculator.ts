@@ -296,21 +296,17 @@ export function bareFigure(raw: string): string {
 }
 
 /**
- * A typed amount as a number. Forgiving: "12,500", "12 500", "$12,500.50",
- * "Rs. 5,000", "0,88", and "1.234,56" all read as people mean them. A lone
- * separator followed by exactly three digits ("1,500", "1.500") is the one
- * ambiguous case; `decimal`, the writer's locale mark, settles it. Without it
- * a comma groups thousands and a dot is a decimal point. Blank, negative, or
- * nonsense reads as 0.
+ * A typed figure as a number, or null when there is none in it. Forgiving:
+ * "12,500", "12 500", "$12,500.50", "Rs. 5,000", "0,88", and "1.234,56" all
+ * read as people mean them. A lone separator followed by exactly three digits
+ * ("1,500", "1.500") is the one ambiguous case; `decimal`, the writer's
+ * locale mark, settles it. Without it a comma groups thousands and a dot is a
+ * decimal point.
  */
-export function parseAmount(
-  raw: string | null | undefined,
-  decimal: DecimalMark | null = null,
-): number {
-  if (!raw) return 0;
-  let s = bareFigure(raw);
-  if (s.startsWith("-")) return 0;
-  s = s.replace(/-/g, "");
+function readFigure(raw: string, decimal: DecimalMark | null): number | null {
+  const bare = bareFigure(raw);
+  let s = bare.replace(/-/g, "");
+  if (!/\d/.test(s)) return null;
   const lastComma = s.lastIndexOf(",");
   const lastDot = s.lastIndexOf(".");
   if (lastComma >= 0 && lastDot >= 0) {
@@ -328,7 +324,27 @@ export function parseAmount(
     s = isDecimal ? s.replace(mark, ".") : s.split(mark).join("");
   }
   const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? Math.min(n, MAX) : 0;
+  if (!Number.isFinite(n)) return null;
+  return bare.startsWith("-") ? 0 - n : n;
+}
+
+/** A typed amount as a number, read as `readFigure` does. Blank, negative, or nonsense reads as 0. */
+export function parseAmount(
+  raw: string | null | undefined,
+  decimal: DecimalMark | null = null,
+): number {
+  const n = raw ? readFigure(raw, decimal) : null;
+  return n && n > 0 ? Math.min(n, MAX) : 0;
+}
+
+/**
+ * A figure typed in an account's form, as the plain number to send: "500.000"
+ * typed the Indonesian way is "500000". Blank when there is no number in it.
+ * One below zero or far too large stays as it is, for the server to refuse.
+ */
+export function plainNumber(raw: string, decimal: DecimalMark): string {
+  const n = readFigure(raw, decimal);
+  return n === null ? "" : typedNumber(n, ".");
 }
 
 /**

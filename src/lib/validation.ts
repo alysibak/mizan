@@ -185,9 +185,9 @@ export const assetSchema = z.object({
   hawlStartDate: optionalDay,
   note: optionalText(400),
   /** Weight in grams, for gold, silver, and jewellery valued from settings prices. */
-  grams: numeric(z.number().positive().max(1e7)).nullish(),
+  grams: positive("Enter the weight in grams", 1e7).nullish(),
   /** Fineness 0..1 (e.g. 0.916 for 22k). Used with grams. */
-  purity: numeric(z.number().positive().max(1)).nullish(),
+  purity: positive("Use a purity from 0 to 1", 1).nullish(),
   /** Which price a weighed jewellery holding follows. */
   metal: z.enum(["gold", "silver"]).nullish(),
   /** A holding kept in another currency, converted at the user's own rate. */
@@ -198,7 +198,7 @@ export const assetSchema = z.object({
   foreignAmount: z
     .preprocess((v) => (v === "" ? null : v), amount("Enter the amount").nullish()),
   /** Units of the base currency for one unit of the foreign currency. */
-  fxRate: numeric(z.number().positive("Enter the exchange rate").max(1e7)).nullish(),
+  fxRate: positive("Enter the exchange rate", 1e7).nullish(),
 });
 
 const liabilityFields = {

@@ -252,7 +252,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   (`decimal`), and a page read another way writes it again (`draftInMark`,
   `withDecimalMark`) before anyone types beside it. Prices and rates Mizan
   looks up go in through `typedNumber`, never as they came. A new tool that
-  keeps an amount keeps its mark too; `e2e/amounts.spec.ts` covers them.
+  keeps an amount keeps its mark too. The account's forms hold plain numbers
+  ("500000") and take them from `NumberBox`, never from `type="number"`, which
+  goes by the browser's language alone. Rows pasted from a spreadsheet
+  (`import-csv.ts`) go by the mark the figures themselves show, where one
+  does. `e2e/amounts.spec.ts` covers all of them.
 - Zakat for the family (`/family`) is in all eight languages
   (`messages.familyPage`, `FamilyView`; the planner's words in
   `familyPage.planner`). People are named inside sentences with
@@ -346,8 +350,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   on:** `node scripts/vapid-keys.cjs`, and set both keys (and `CRON_SECRET`)
   in Vercel. Changing the keys later means each phone turns it on again.
 - A microphone in every amount box where the browser can listen
-  (`SpeakAmount.tsx`, in `MoneyInput`, the setup's first amount and the asset
-  form). `src/lib/spoken-amount.ts` reads the number in the words heard, in
+  (`SpeakAmount.tsx`, in `MoneyInput`, and in the account's `NumberBox` with
+  `speak`). `src/lib/spoken-amount.ts` reads the number in the words heard, in
   the page's language plus English: digits in any script, sizes (lakh, crore,
   ribu, juta, bin, mille, ألف), and halves and quarters (ڈیڑھ, ساڑھے, buçuk,
   setengah, demi). The browser's speech service hears the sound; Mizan gets

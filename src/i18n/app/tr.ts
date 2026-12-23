@@ -544,7 +544,7 @@ const app: AppMessages = {
       silver: "Ağırlıkla, bugünkü gümüş fiyatından değerle",
     },
     grams: "Gram",
-    purity: "Saflık (22 ayar = 0.916)",
+    purity: "Saflık (22 ayar = 0,916)",
     sterling: "Sterlin gümüş (925)",
     metal: "Maden",
     metals: {
@@ -573,7 +573,7 @@ const app: AppMessages = {
     rateNeeded: "1 {foreign} kaç {currency} ediyor, girin.",
     receivablesHint: "Size ödeneceğinden emin değil misiniz? Dahil olan kısmı azaltın: pek çoğu onu ancak ödenince sayar.",
     businessHint: "Malın bugün satılacağı fiyatı girin, ödediğiniz fiyatı değil.",
-    portion: "Dahil olan kısım (1 = tamamı, 0.5 = yarısı)",
+    portion: "Dahil olan kısım (1 = tamamı, 0,5 = yarısı)",
     noteOrDate: "Not ya da hatırlatma tarihi ekleyin (isteğe bağlı)",
     reminderDate: "Hatırlatma tarihi",
     reminderHelp: "Yalnızca bir hatırlatma; örneğin sonradan gelen para için. Zekâtınız yine zekât gününüzde hesaplanır.",

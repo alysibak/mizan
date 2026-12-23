@@ -549,7 +549,7 @@ const app: AppMessages = {
       silver: "Évaluer au poids, au prix de l’argent du jour",
     },
     grams: "Grammes",
-    purity: "Pureté (22 carats = 0.916)",
+    purity: "Pureté (22 carats = 0,916)",
     sterling: "Argent sterling (925)",
     metal: "Métal",
     metals: {
@@ -578,7 +578,7 @@ const app: AppMessages = {
     rateNeeded: "Indiquez combien de {currency} vaut 1 {foreign}.",
     receivablesHint: "Pas sûr d’être remboursé ? Baissez la part qui compte : beaucoup ne la comptent qu’une fois payée.",
     businessHint: "Indiquez le prix de vente des marchandises aujourd’hui, pas ce que vous avez payé.",
-    portion: "Part qui compte (1 = tout, 0.5 = moitié)",
+    portion: "Part qui compte (1 = tout, 0,5 = moitié)",
     noteOrDate: "Ajouter une note ou une date de rappel (facultatif)",
     reminderDate: "Date de rappel",
     reminderHelp: "Un simple rappel, par exemple pour de l’argent arrivé plus tard. Votre zakat est toujours calculée à votre jour de zakat.",

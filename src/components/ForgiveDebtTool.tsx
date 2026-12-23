@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatMoney, toCents } from "@/lib/money";
-import { sendJson } from "@/lib/client-fetch";
+import { inAccountLanguage, sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
+import NumberBox from "@/components/NumberBox";
 import { fmt } from "@/i18n/config";
 
 type Receivable = { id: string; label: string; amount: number };
@@ -30,16 +31,24 @@ export default function ForgiveDebtTool({
   const [done, setDone] = useState(false);
   const [assetId, setAssetId] = useState(receivables[0]?.id ?? "");
   const selected = receivables.find((r) => r.id === assetId);
+  // All of it, until something else is typed.
+  const [typed, setTyped] = useState<string | null>(null);
+  const amount = typed ?? String(selected?.amount ?? "");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!selected) return;
+    const left = toCents(selected.amount - Number(amount));
+    // More than the whole debt is a slip, not a wish: letting go of all of it
+    // would take the line away.
+    if (!(Number(amount) > 0) || left < 0) {
+      setError(inAccountLanguage(left < 0 ? "That amount is too large" : "Enter an amount greater than zero"));
+      return;
+    }
     setBusy(true);
     setError(null);
-    const amount = Number(new FormData(e.currentTarget).get("amount"));
-    const left = Math.max(0, toCents(selected.amount - amount));
     const res =
-      left <= 0.009
+      left === 0
         ? await sendJson(`/api/assets/${selected.id}`, "DELETE")
         : await sendJson(`/api/assets/${selected.id}`, "PATCH", { amount: left });
     setBusy(false);
@@ -95,7 +104,15 @@ export default function ForgiveDebtTool({
           <label className="label mb-1.5" htmlFor="asset">
             {k.who}
           </label>
-          <select id="asset" className="field" value={assetId} onChange={(e) => setAssetId(e.target.value)}>
+          <select
+            id="asset"
+            className="field"
+            value={assetId}
+            onChange={(e) => {
+              setAssetId(e.target.value);
+              setTyped(null);
+            }}
+          >
             {receivables.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.label} ({formatMoney(r.amount, currency, intl)})
@@ -107,21 +124,13 @@ export default function ForgiveDebtTool({
           <label className="label mb-1.5" htmlFor="amount">
             {fmt(k.howMuch, { currency })}
           </label>
-          <input
-            id="amount"
-            name="amount"
-            type="number"
-            inputMode="decimal"
-            min="0.01"
-            max={selected?.amount}
-            step="0.01"
-            className="field nums"
-            required
-            defaultValue={selected?.amount}
-            key={selected?.id}
-          />
+          <NumberBox id="amount" value={amount} onChange={setTyped} required />
         </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && (
+          <p className="text-sm text-danger" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? t.common.saving : k.button}
         </button>

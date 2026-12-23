@@ -14,6 +14,7 @@ import { categoryWords } from "@/i18n/app/formats";
 import { useAppText, withParts } from "./AppText";
 import AssetImport from "./AssetImport";
 import AssetForm from "./AssetForm";
+import NumberBox from "./NumberBox";
 import { readableDay } from "@/lib/dates";
 
 function foreignNote(a: Asset, intl: string): string | null {
@@ -44,6 +45,7 @@ function LiabilityForm({
 }) {
   const { t } = useAppText();
   const idPrefix = liability ? `liability-${liability.id}` : "liability-new";
+  const [amount, setAmount] = useState(liability ? String(liability.amount) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,7 +57,7 @@ function LiabilityForm({
     const form = new FormData(formEl);
     const body = {
       label: form.get("label"),
-      amount: form.get("amount"),
+      amount,
       deductible: form.get("deductible") === "on",
     };
     const res = liability
@@ -66,7 +68,10 @@ function LiabilityForm({
       setError(res.error);
       return;
     }
-    if (!liability) formEl.reset();
+    if (!liability) {
+      formEl.reset();
+      setAmount("");
+    }
     onSaved();
   }
 
@@ -97,16 +102,12 @@ function LiabilityForm({
         <label className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
           {t.assets.amount}
         </label>
-        <input
+        <NumberBox
           id={`${idPrefix}-amount`}
-          name="amount"
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          min="0"
-          className="field nums sm:w-32"
-          placeholder="0.00"
-          defaultValue={liability?.amount}
+          className="sm:w-32"
+          placeholder="0"
+          value={amount}
+          onChange={setAmount}
           required
         />
       </div>

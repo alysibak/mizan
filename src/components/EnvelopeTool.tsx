@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { amountParam, formatMoney } from "@/lib/money";
+import NumberBox from "@/components/NumberBox";
 import ReckoningStepNav from "@/components/ReckoningStepNav";
 import { useAppText, withParts } from "@/components/AppText";
 import { fmt, localePath } from "@/i18n/config";
@@ -41,16 +42,7 @@ export default function EnvelopeTool({
         <label className="label mb-1.5" htmlFor="total">
           {fmt(k.envelopes.total, { currency })}
         </label>
-        <input
-          id="total"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="0.01"
-          className="field nums"
-          value={total}
-          onChange={(e) => setTotal(e.target.value)}
-        />
+        <NumberBox id="total" value={total} onChange={setTotal} />
       </div>
 
       {totalNum > 0 ? (

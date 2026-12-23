@@ -9,6 +9,7 @@ import { MADHHABS, parseMadhhab, type Madhhab } from "@/lib/madhhab";
 import { zakatRate } from "@/lib/zakat";
 import type { Settings } from "@/db/schema";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
+import NumberBox from "@/components/NumberBox";
 import SettingsGroup from "@/components/SettingsGroup";
 import { plural, useAppText, withParts } from "@/components/AppText";
 import { METALS_STALE_DAYS, metalsFreshness } from "@/lib/giving-window";
@@ -121,8 +122,8 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
       currency: form.get("currency"),
       nisabStandard: form.get("nisabStandard"),
       calendarBasis: form.get("calendarBasis"),
-      goldPricePerGram: form.get("goldPricePerGram"),
-      silverPricePerGram: form.get("silverPricePerGram"),
+      goldPricePerGram: gold,
+      silverPricePerGram: silver,
       hawlStartDate: form.get("hawlStartDate") || null,
       madhhab: form.get("madhhab"),
       hijriCalendar: form.get("hijriCalendar"),
@@ -259,17 +260,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
             <label className="label mb-1.5" htmlFor="goldPricePerGram">
               {fmt(t.begin.goldGram, { currency })}
             </label>
-            <input
-              id="goldPricePerGram"
-              name="goldPricePerGram"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0.01"
-              className="field nums"
-              value={gold}
-              onChange={(e) => setGold(e.target.value)}
-            />
+            <NumberBox id="goldPricePerGram" value={gold} onChange={setGold} />
             <p className="mt-1.5 text-xs text-sage">
               {withParts(s.prices.byGold, { amount: minimum(goldNisab) })}
             </p>
@@ -278,17 +269,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
             <label className="label mb-1.5" htmlFor="silverPricePerGram">
               {fmt(t.begin.silverGram, { currency })}
             </label>
-            <input
-              id="silverPricePerGram"
-              name="silverPricePerGram"
-              type="number"
-              inputMode="decimal"
-              step="0.0001"
-              min="0.0001"
-              className="field nums"
-              value={silver}
-              onChange={(e) => setSilver(e.target.value)}
-            />
+            <NumberBox id="silverPricePerGram" value={silver} onChange={setSilver} />
             <p className="mt-1.5 text-xs text-sage">
               {withParts(s.prices.bySilver, { amount: minimum(silverNisab) })}
             </p>

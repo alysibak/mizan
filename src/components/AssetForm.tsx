@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
+import NumberBox from "@/components/NumberBox";
 import { CATEGORY_LIST, type CategoryMeta } from "@/lib/categories";
 import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
 import {
@@ -77,8 +77,6 @@ export default function AssetForm({
   const holdable = haveKind(kind).categories.length > 0;
   const [label, setLabel] = useState(asset?.label ?? initialLabel ?? "");
   const [amount, setAmount] = useState(asset ? String(asset.amount) : "");
-  // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
-  const voice = useSpokenAmount(".", setAmount);
   const [portion, setPortion] = useState(
     String(asset?.zakatablePortion ?? categoryForMadhhab(startCategory, madhhab).defaultZakatablePortion),
   );
@@ -273,33 +271,17 @@ export default function AssetForm({
                     <label className="label mb-1" htmlFor={`${idPrefix}-grams`}>
                       {t.assets.grams}
                     </label>
-                    <input
-                      id={`${idPrefix}-grams`}
-                      type="number"
-                      inputMode="decimal"
-                      step="any"
-                      min="0"
-                      className="field nums"
-                      value={grams}
-                      onChange={(e) => setGrams(e.target.value)}
-                      required
-                    />
+                    <NumberBox id={`${idPrefix}-grams`} value={grams} onChange={setGrams} required />
                   </div>
                   <div>
                     <label className="label mb-1" htmlFor={`${idPrefix}-purity`}>
                       {t.assets.purity}
                     </label>
-                    <input
+                    <NumberBox
                       id={`${idPrefix}-purity`}
-                      type="number"
-                      inputMode="decimal"
-                      step="any"
-                      min="0"
-                      max="1"
                       list={`${idPrefix}-karats`}
-                      className="field nums"
                       value={purity}
-                      onChange={(e) => setPurity(e.target.value)}
+                      onChange={setPurity}
                       required
                     />
                     <datalist id={`${idPrefix}-karats`}>
@@ -368,15 +350,10 @@ export default function AssetForm({
                     <label className="label mb-1" htmlFor={`${idPrefix}-famount`}>
                       {fmt(t.assets.amountIn, { currency: foreignCurrency || "…" })}
                     </label>
-                    <input
+                    <NumberBox
                       id={`${idPrefix}-famount`}
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      className="field nums"
                       value={foreignAmount}
-                      onChange={(e) => setForeignAmount(e.target.value)}
+                      onChange={setForeignAmount}
                       required
                     />
                   </div>
@@ -386,17 +363,7 @@ export default function AssetForm({
                         1 {foreignCurrency || "…"} = ? {currency}
                       </span>
                     </label>
-                    <input
-                      id={`${idPrefix}-rate`}
-                      type="number"
-                      inputMode="decimal"
-                      step="any"
-                      min="0"
-                      className="field nums"
-                      value={fxRate}
-                      onChange={(e) => setFxRate(e.target.value)}
-                      required
-                    />
+                    <NumberBox id={`${idPrefix}-rate`} value={fxRate} onChange={setFxRate} required />
                   </div>
                   <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
                     <button
@@ -431,23 +398,14 @@ export default function AssetForm({
                 <label id={`${idPrefix}-amount-label`} className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
                   {fmt(t.assets.amountIn, { currency })}
                 </label>
-                <div className="relative">
-                  <input
-                    id={`${idPrefix}-amount`}
-                    type="number"
-                    inputMode="decimal"
-                    step="0.01"
-                    min="0"
-                    className={"field nums" + (voice.supported ? " pe-12" : "")}
-                    placeholder="0.00"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    aria-describedby={voice.message ? `${idPrefix}-amount-heard` : undefined}
-                    required
-                  />
-                  <SpeakButton voice={voice} labelId={`${idPrefix}-amount-label`} />
-                </div>
-                <SpeakStatus voice={voice} id={`${idPrefix}-amount-heard`} />
+                <NumberBox
+                  id={`${idPrefix}-amount`}
+                  speak
+                  placeholder="0"
+                  value={amount}
+                  onChange={setAmount}
+                  required
+                />
               </div>
             )}
             {meta.portionEditable && (
@@ -455,18 +413,7 @@ export default function AssetForm({
                 <label className="label mb-1.5" htmlFor={`${idPrefix}-portion`}>
                   {t.assets.portion}
                 </label>
-                <input
-                  id={`${idPrefix}-portion`}
-                  type="number"
-                  inputMode="decimal"
-                  step="0.05"
-                  min="0"
-                  max="1"
-                  className="field nums"
-                  value={portion}
-                  onChange={(e) => setPortion(e.target.value)}
-                  required
-                />
+                <NumberBox id={`${idPrefix}-portion`} value={portion} onChange={setPortion} required />
               </div>
             )}
           </div>

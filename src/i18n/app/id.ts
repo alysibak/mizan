@@ -544,7 +544,7 @@ const app: AppMessages = {
       silver: "Nilai menurut berat, dengan harga perak hari ini",
     },
     grams: "Gram",
-    purity: "Kadar (22 karat = 0.916)",
+    purity: "Kadar (22 karat = 0,916)",
     sterling: "Sterling (925)",
     metal: "Logam",
     metals: {
@@ -573,7 +573,7 @@ const app: AppMessages = {
     rateNeeded: "Isi berapa {currency} nilai 1 {foreign}.",
     receivablesHint: "Tidak yakin akan dibayar? Kurangi bagian yang dihitung: banyak yang baru menghitungnya setelah dibayar.",
     businessHint: "Isi harga jual barang hari ini, bukan harga beli Anda.",
-    portion: "Bagian yang dihitung (1 = semua, 0.5 = setengah)",
+    portion: "Bagian yang dihitung (1 = semua, 0,5 = setengah)",
     noteOrDate: "Tambahkan catatan atau tanggal pengingat (opsional)",
     reminderDate: "Tanggal pengingat",
     reminderHelp: "Hanya pengingat, misalnya untuk uang yang datang belakangan. Zakat Anda tetap dihitung pada hari zakat Anda.",
