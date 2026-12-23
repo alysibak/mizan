@@ -61,6 +61,8 @@ const config: Config = {
         "2xl": [display("1.5rem"), { lineHeight: display("2rem") }],
         "3xl": [display("1.875rem"), { lineHeight: display("2.25rem") }],
         "4xl": [display("2.25rem"), { lineHeight: display("2.5rem") }],
+        "5xl": [display("3rem"), { lineHeight: "1" }],
+        "6xl": [display("3.75rem"), { lineHeight: "1" }],
         h2: [display("1.375rem"), { lineHeight: "1.25" }],
         h1: [display("2rem"), { lineHeight: "1.15" }],
         "h1-lg": [display("2.5rem"), { lineHeight: "1.15" }],
