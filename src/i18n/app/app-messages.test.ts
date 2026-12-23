@@ -50,7 +50,6 @@ describe("the account's words", () => {
       const m = appMessagesFor(locale);
       expect(strings(m).filter(([, text]) => text.trim() === "").map(([path]) => path)).toEqual([]);
       expect(m.hijriMonths).toHaveLength(12);
-      expect(m.begin.steps).toHaveLength(en.begin.steps.length);
       expect(Object.keys(m.errors).sort()).toEqual(Object.keys(en.errors).sort());
       expect(m.begin.given.other).toContain("{count}");
     });

@@ -230,9 +230,7 @@ const app = {
   begin: {
     metaTitle: "Set up your account",
     title: "{name}, let’s set up your account",
-    later: "You can change it later.",
-    steps: ["Your zakat day", "What you have"],
-    stepsLabel: "Steps",
+    stepOf: "Step {n} of {total}",
     amountsIn: "Amounts in {currency}",
     currencyLabel: "The money you count in",
     gettingPrices: "Getting today’s gold and silver prices…",

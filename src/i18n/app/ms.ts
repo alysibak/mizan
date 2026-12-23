@@ -212,9 +212,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "Sediakan akaun anda",
     title: "{name}, mari sediakan akaun anda",
-    later: "Anda boleh menukarnya kemudian.",
-    steps: ["Hari zakat anda", "Apa yang anda miliki"],
-    stepsLabel: "Langkah",
+    stepOf: "Langkah {n} daripada {total}",
     amountsIn: "Jumlah dalam {currency}",
     currencyLabel: "Mata wang yang anda gunakan",
     gettingPrices: "Mendapatkan harga emas dan perak hari ini…",

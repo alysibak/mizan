@@ -211,9 +211,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "Hesabınızı hazırlayın",
     title: "{name}, hesabınızı hazırlayalım",
-    later: "Sonra değiştirebilirsiniz.",
-    steps: ["Zekât gününüz", "Neyiniz var"],
-    stepsLabel: "Adımlar",
+    stepOf: "Adım {n} / {total}",
     amountsIn: "Tutarlar {currency} cinsinden",
     currencyLabel: "Hesap yaptığınız para birimi",
     gettingPrices: "Bugünkü altın ve gümüş fiyatları alınıyor…",

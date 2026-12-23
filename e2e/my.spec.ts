@@ -433,6 +433,8 @@ test("setup offers this phone's figures with one button, and Home asks for one t
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByRole("button", { name: "Bring these in and finish" })).toBeVisible();
   await page.getByRole("button", { name: "Add something else instead" }).click();
+  // Money in the bank starts picked; how much is the next screen.
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.fill("#aamount", "18000");
   await page.click("text=Add and finish");
   await page.waitForURL(/\/dashboard\?welcome=1/);

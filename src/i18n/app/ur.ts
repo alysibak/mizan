@@ -211,9 +211,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "اپنا کھاتہ ترتیب دیں",
     title: "{name}، آئیے آپ کا کھاتہ ترتیب دیں",
-    later: "آپ اسے بعد میں بدل سکتے ہیں۔",
-    steps: ["آپ کی زکوٰۃ کا دن", "آپ کے پاس کیا ہے"],
-    stepsLabel: "مراحل",
+    stepOf: "قدم {n} از {total}",
     amountsIn: "رقمیں {currency} میں",
     currencyLabel: "جس کرنسی میں آپ حساب رکھتے ہیں",
     gettingPrices: "آج کی سونے اور چاندی کی قیمتیں لائی جا رہی ہیں…",

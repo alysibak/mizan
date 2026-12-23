@@ -80,6 +80,9 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
     await tiles.getByRole("button", { name: /^Something else/ }).click();
     await expect(page.locator("#akind")).toHaveValue("receivables");
     await page.selectOption("#akind", "crypto");
+    // How much is the next screen, named by the kind chosen.
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Cryptocurrency" })).toBeVisible();
     await expect(page.locator("#alabel")).toHaveAttribute("placeholder", "Cryptocurrency");
     await page.fill("#aamount", "300");
     await page.click("text=Add and finish");

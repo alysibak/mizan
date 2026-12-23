@@ -215,9 +215,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "Préparez votre compte",
     title: "{name}, préparons votre compte",
-    later: "Vous pourrez le changer plus tard.",
-    steps: ["Votre jour de zakat", "Ce que vous avez"],
-    stepsLabel: "Étapes",
+    stepOf: "Étape {n} sur {total}",
     amountsIn: "Montants en {currency}",
     currencyLabel: "La devise dans laquelle vous comptez",
     gettingPrices: "Récupération des prix de l’or et de l’argent du jour…",

@@ -210,9 +210,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "إعداد حسابك",
     title: "{name}، لنُعِدّ حسابك",
-    later: "يمكنك تغيير ذلك لاحقًا.",
-    steps: ["يوم زكاتك", "ما تملك"],
-    stepsLabel: "الخطوات",
+    stepOf: "الخطوة {n} من {total}",
     amountsIn: "المبالغ بعملة {currency}",
     currencyLabel: "العملة التي تحسب بها",
     gettingPrices: "جارٍ جلب أسعار الذهب والفضة اليوم…",

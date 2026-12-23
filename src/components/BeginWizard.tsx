@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SpeakButton, SpeakStatus, useSpokenAmount } from "@/components/SpeakAmount";
 import type { Settings } from "@/db/schema";
 import { categoryForMadhhab, parseMadhhab, type Madhhab } from "@/lib/madhhab";
 import { formatMoney } from "@/lib/money";
@@ -17,6 +16,9 @@ import { categoryWords } from "@/i18n/app/formats";
 import { plural, useAppText, withParts } from "@/components/AppText";
 import { HaveElsewhere, HaveTiles } from "@/components/HaveTiles";
 import ZakatDayTiles from "@/components/ZakatDayTiles";
+import AmountField from "@/components/AmountField";
+import BottomBar from "@/components/BottomBar";
+import { IconYear } from "@/components/icons";
 import { haveKind, isGuideAlso, type HaveKind, type HaveText } from "@/lib/have-kinds";
 import type { CategoryKey } from "@/lib/categories";
 import {
@@ -43,9 +45,11 @@ import {
   type ZakatDay,
 } from "@/lib/my-zakat";
 
-// Two steps: the zakat day (with the money and today's prices filled in,
-// changeable on the same screen), then what you have.
-const STEP_COUNT = 2;
+// One question a screen: the zakat day (with the money and today's prices
+// filled in, changeable on the same screen), what you have, and how much.
+// Only the first two are kept to resume at: how much is asked again from the
+// tiles, where what it was is chosen.
+const SAVED_STEPS = 2;
 const STEP_KEY = "mizan-begin-step";
 
 /** What this visitor entered in the public calculator, if anything, as lines named in the account's words. */
@@ -59,7 +63,7 @@ function calculatorDraft(labels: LedgerLabels): { draft: CalcDraft; ledger: Ledg
 /** The step to resume at, if setup was left part-way. */
 function resumeStep(): number {
   const n = parseInt(readStoredValue(STEP_KEY) ?? "", 10);
-  return n >= 0 && n < STEP_COUNT ? n : 0;
+  return n >= 0 && n < SAVED_STEPS ? n : 0;
 }
 
 /**
@@ -104,15 +108,9 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const money = (n: number, code: string) => formatMoney(n, code, intl);
   const [step, setStep] = useState(resumeStep);
   const [busy, setBusy] = useState(false);
+  // Said in the bar, just above the button that caused it, so it is in view
+  // however long the screen.
   const [error, setError] = useState<string | null>(null);
-  // The message sits above the step, so on a short phone it can be out of
-  // view of the button that caused it: bring it into view each time.
-  const errorRef = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (!error) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    errorRef.current?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
-  }, [error]);
 
   // Starter placeholders are not real prices, so the fields start empty, or
   // with what the visitor already used in the public calculator.
@@ -169,14 +167,13 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const pricesKnown = gold > 0 && silver > 0 && !metalsLookLikeDefaults(gold, silver);
 
   function go(n: number) {
+    setError(null);
     setStep(n);
-    setStoredValue(STEP_KEY, String(n));
+    setStoredValue(STEP_KEY, String(Math.min(n, SAVED_STEPS - 1)));
   }
 
   const [assetLabel, setAssetLabel] = useState("");
   const [assetAmount, setAssetAmount] = useState("");
-  // Say the amount instead of typing it, where the browser can listen. Amounts are typed with a dot here.
-  const voice = useSpokenAmount(".", setAssetAmount);
   // The first holding, picked from the same tiles as the guide's. Money in
   // the bank is what most people have, so it starts picked.
   const [kind, setKind] = useState<HaveKind>("bank");
@@ -196,6 +193,20 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const [carriedAssets, setCarriedAssets] = useState(false);
   const [carriedDebts, setCarriedDebts] = useState(0);
   const [carriedPayments, setCarriedPayments] = useState(0);
+
+  // Each new screen is announced by moving focus to its question, and starts
+  // at its top.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const screen = step === 1 && carry && !assetSaved && !addOwn ? "figures" : String(step);
+  const firstScreen = useRef(true);
+  useEffect(() => {
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [screen]);
 
   async function saveSettings(patch: Record<string, unknown>) {
     const body = {
@@ -345,120 +356,56 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const showPriceFields = editPrices || lookup === "failed" || (lookup === "idle" && !pricesKnown);
 
   const offerCarry = Boolean(carry && !assetSaved && !addOwn);
+  // One question a screen: the zakat day, what you have, and how much. With
+  // the calculator's figures on offer, the second screen brings them in.
+  const total = step === 1 && offerCarry ? 2 : 3;
+  const HoldingIcon = kindMeta.Icon;
+
+  const errorLine = error ? (
+    <p className="mb-3 text-base font-semibold text-danger" role="alert">
+      {error}
+    </p>
+  ) : null;
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="font-serif text-3xl text-ink">{fmt(t.begin.title, { name })}</h1>
-        <p className="mt-2 text-base text-sage">{t.begin.later}</p>
-      </header>
-
-      <ol className="flex gap-2" aria-label={t.begin.stepsLabel}>
-        {t.begin.steps.map((label, i) => (
-          <li
-            key={label}
-            aria-current={i === step ? "step" : undefined}
-            className={"h-2 flex-1 rounded-full " + (i <= step ? "bg-pine" : "bg-mist")}
+    <div className="flex flex-1 flex-col">
+      <h1 className="text-sm font-semibold text-sage">{fmt(t.begin.title, { name })}</h1>
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4">
+        {/* Where they are, said plainly, over a row of short segments that fills as they go. */}
+        <p className="text-label font-semibold text-ink nums">{fmt(t.begin.stepOf, { n: step + 1, total })}</p>
+        <p className="text-sm text-sage">
+          {withParts(t.begin.amountsIn, { currency: <span className="font-semibold text-ink">{currency}</span> })} ·{" "}
+          <button
+            id="change-currency"
+            type="button"
+            className={QUIET_LINK}
+            aria-expanded={pickCurrency}
+            onClick={() => setPickCurrency((p) => !p)}
           >
-            <span className="sr-only">
-              {i + 1}. {label}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      {error && (
-        <p ref={errorRef} className="text-base text-danger" role="alert">
-          {error}
+            {t.common.change}
+          </button>
         </p>
-      )}
+      </div>
+      <Segments n={step + 1} total={total} />
+      {pickCurrency ? (
+        <div className="mt-4 sm:max-w-sm">
+          <CurrencySelect value={currency} onChange={changeCurrency} id="currency" label={t.begin.currencyLabel} locale={locale} />
+        </div>
+      ) : null}
 
-      {step === 0 && (
-        <section className="space-y-6">
-          <div className="space-y-2 text-base text-sage">
-            <p>
-              {withParts(t.begin.amountsIn, { currency: <span className="font-medium text-ink">{currency}</span> })} ·{" "}
-              <button
-                id="change-currency"
-                type="button"
-                className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
-                aria-expanded={pickCurrency}
-                onClick={() => setPickCurrency((p) => !p)}
-              >
-                {t.common.change}
-              </button>
-            </p>
-            {pickCurrency ? (
-              <div className="max-w-xs">
-                <CurrencySelect
-                  value={currency}
-                  onChange={changeCurrency}
-                  id="currency"
-                  label={t.begin.currencyLabel}
-                  locale={locale}
-                />
-              </div>
-            ) : null}
-            {lookup === "loading" ? (
-              <p role="status">{t.begin.gettingPrices}</p>
-            ) : pricesKnown && !editPrices ? (
-              <p>
-                {fmt(t.begin.todaysPrices, { gold: money(gold, currency), silver: money(silver, currency) })} ·{" "}
-                <button
-                  id="change-prices"
-                  type="button"
-                  className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
-                  onClick={() => setEditPrices(true)}
-                >
-                  {t.common.change}
-                </button>
-              </p>
-            ) : null}
-            {showPriceFields ? (
-              <div className="space-y-3">
-                {lookup === "failed" ? (
-                  <p>{t.begin.pricesFailed}</p>
-                ) : null}
-                <div className="grid max-w-md gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="label mb-1.5" htmlFor="gold">
-                      {fmt(t.begin.goldGram, { currency })}
-                    </label>
-                    <input
-                      id="gold"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      className="field nums"
-                      value={gold || ""}
-                      onChange={(e) => setGold(parseFloat(e.target.value) || 0)}
-                    />
-                  </div>
-                  <div>
-                    <label className="label mb-1.5" htmlFor="silver">
-                      {fmt(t.begin.silverGram, { currency })}
-                    </label>
-                    <input
-                      id="silver"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.0001"
-                      min="0"
-                      className="field nums"
-                      value={silver || ""}
-                      onChange={(e) => setSilver(parseFloat(e.target.value) || 0)}
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : null}
-          </div>
-
+      {step === 0 ? (
+        // A form, so the keyboard's own Go key does what Continue does.
+        <form
+          noValidate
+          className="flex flex-1 flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void nextFromYear(hawlStartDate);
+          }}
+        >
           {/* The zakat day, asked as the guide's answer and My zakat ask it. */}
-          <div className="space-y-3">
-            <h2 className="font-serif text-2xl text-ink">{day.title}</h2>
-            <p className="text-base text-sage">{day.body}</p>
+          <Question headingRef={heading} Icon={IconYear} title={day.title} body={day.body} />
+          <div className="mt-6">
             <ZakatDayTiles
               label={day.title}
               days={dayTiles.map((d, i) => ({
@@ -472,53 +419,38 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
                 },
               }))}
             />
-            <details
-              className="group border-t border-mist pt-1"
-              open={otherDay}
-              onToggle={(e) => setOtherDay(e.currentTarget.open)}
-            >
-              <summary
-                id="hawl-other"
-                className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden"
-              >
-                {day.other}
-                <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
-                  +
-                </span>
-              </summary>
-              <div className="mt-2 max-w-xs">
-                <label className="label mb-1.5" htmlFor="hawl">
-                  {t.begin.dayStarted}
-                </label>
-                <input
-                  id="hawl"
-                  type="date"
-                  className="field"
-                  value={hawlStartDate}
-                  onChange={(e) => setHawlStartDate(e.target.value)}
-                />
-              </div>
-            </details>
-            <p className="text-sm text-sage">
-              {mine.zakatDay
-                ? fmt(t.begin.fromMy, { date: `${mine.zakatDay.day} ${t.hijriMonths[mine.zakatDay.month - 1]}` })
-                : t.begin.mostPeople}{" "}
-              {hawlStartDate ? fmt(t.begin.dueAround, { date: readableDay(nextYear(hawlStartDate), dates) }) : null}
-            </p>
           </div>
-
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <button
-              type="button"
-              className="btn-primary w-full py-3 text-base sm:order-2 sm:w-auto"
-              disabled={busy || lookup === "loading"}
-              onClick={() => void nextFromYear(hawlStartDate)}
+          <details className="group mt-3" open={otherDay} onToggle={(e) => setOtherDay(e.currentTarget.open)}>
+            <summary
+              id="hawl-other"
+              className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine hover:text-ink [&::-webkit-details-marker]:hidden"
             >
-              {t.common.continue}
-            </button>
+              {day.other}
+              <Chevron />
+            </summary>
+            <div className="mt-2 sm:max-w-xs">
+              <label className="label mb-1.5" htmlFor="hawl">
+                {t.begin.dayStarted}
+              </label>
+              <input
+                id="hawl"
+                type="date"
+                className="field"
+                value={hawlStartDate}
+                onChange={(e) => setHawlStartDate(e.target.value)}
+              />
+            </div>
+          </details>
+          <p className="mt-3 max-w-prose text-base text-sage">
+            {mine.zakatDay
+              ? fmt(t.begin.fromMy, { date: `${mine.zakatDay.day} ${t.hijriMonths[mine.zakatDay.month - 1]}` })
+              : t.begin.mostPeople}{" "}
+            {hawlStartDate ? fmt(t.begin.dueAround, { date: readableDay(nextYear(hawlStartDate), dates) }) : null}
+          </p>
+          <div className="mt-4">
             <button
               type="button"
-              className="min-h-[44px] text-base text-pine underline-offset-2 hover:underline sm:order-1"
+              className={"text-label " + QUIET_LINK}
               disabled={busy || lookup === "loading"}
               onClick={() => {
                 setHawlStartDate("");
@@ -528,175 +460,318 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
               {t.begin.setLater}
             </button>
           </div>
-        </section>
-      )}
 
-      {step === 1 && (
-        <section className="space-y-5">
-          <h2 className="font-serif text-2xl text-ink">{t.begin.haveTitle}</h2>
-          {offerCarry && carry ? (
-            <div className="border border-pine/40 bg-pine/5 px-4 py-4">
-              <p className="text-base font-medium text-ink">{t.begin.fromCalculator}</p>
-              <ul className="mt-2 space-y-1 text-sm">
-                {carry.ledger.assets.map((a) => (
-                  <li key={a.label} className="flex justify-between gap-3">
-                    <span className="text-sage">{a.label}</span>
-                    <span className="text-ink nums">{money(a.amount, carry.ledger.currency)}</span>
-                  </li>
-                ))}
-                {carry.ledger.liabilities.map((l) => (
-                  <li key={l.label} className="flex justify-between gap-3">
-                    <span className="text-sage">{l.label}</span>
-                    <span className="text-danger nums">−{money(l.amount, carry.ledger.currency)}</span>
-                  </li>
-                ))}
-                {mine.payments.length ? (
-                  <li className="flex justify-between gap-3 border-t border-pine/20 pt-1">
-                    <span className="text-sage">{plural(t.begin.given, mine.payments.length, intl)}</span>
-                    <span className="text-pine nums">{money(paymentsTotal(mine.payments), carry.ledger.currency)}</span>
-                  </li>
-                ) : null}
-              </ul>
-              {carry.ledger.currency !== currency ? (
-                <p className="mt-2 text-sm text-warn">
-                  {fmt(t.begin.otherCurrency, { from: carry.ledger.currency, to: currency })}
-                </p>
+          {/* Today's prices set the minimum. They are looked up, so nobody is
+              asked a price they cannot know; asked for only when that fails. */}
+          <div className="mt-8 max-w-prose text-sm text-sage">
+            {lookup === "loading" ? (
+              <p role="status">{t.begin.gettingPrices}</p>
+            ) : pricesKnown && !editPrices ? (
+              <p>
+                {fmt(t.begin.todaysPrices, { gold: money(gold, currency), silver: money(silver, currency) })} ·{" "}
+                <button id="change-prices" type="button" className={QUIET_LINK} onClick={() => setEditPrices(true)}>
+                  {t.common.change}
+                </button>
+              </p>
+            ) : null}
+          </div>
+          {showPriceFields ? (
+            <div className="mt-2 space-y-4">
+              {lookup === "failed" ? <p className="max-w-prose text-base text-ink">{t.begin.pricesFailed}</p> : null}
+              <div className="grid gap-4 sm:max-w-md sm:grid-cols-2">
+                <div>
+                  <label className="label mb-1.5" htmlFor="gold">
+                    {fmt(t.begin.goldGram, { currency })}
+                  </label>
+                  <input
+                    id="gold"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    className="field nums"
+                    value={gold || ""}
+                    onChange={(e) => setGold(parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+                <div>
+                  <label className="label mb-1.5" htmlFor="silver">
+                    {fmt(t.begin.silverGram, { currency })}
+                  </label>
+                  <input
+                    id="silver"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.0001"
+                    min="0"
+                    className="field nums"
+                    value={silver || ""}
+                    onChange={(e) => setSilver(parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <Spacer />
+          <BottomBar>
+            {errorLine}
+            <div className="flex gap-3">
+              <button type="submit" className={NEXT} disabled={busy || lookup === "loading"}>
+                {t.common.continue}
+              </button>
+            </div>
+          </BottomBar>
+        </form>
+      ) : step === 1 && offerCarry && carry ? (
+        <div className="flex flex-1 flex-col">
+          <Question headingRef={heading} title={t.begin.haveTitle} />
+          {/* What the calculator worked out, line by line, as a receipt reads. */}
+          <section aria-labelledby="from-calculator" className="mt-6 max-w-xl">
+            <h3 id="from-calculator" className="text-label font-semibold text-sage">
+              {t.begin.fromCalculator}
+            </h3>
+            <ul className="mt-2 border-b border-mist">
+              {carry.ledger.assets.map((a) => (
+                <Line key={`a-${a.label}`} name={a.label} amount={money(a.amount, carry.ledger.currency)} />
+              ))}
+              {carry.ledger.liabilities.map((l) => (
+                <Line key={`d-${l.label}`} name={l.label} amount={`−${money(l.amount, carry.ledger.currency)}`} />
+              ))}
+              {mine.payments.length ? (
+                <Line
+                  name={plural(t.begin.given, mine.payments.length, intl)}
+                  amount={money(paymentsTotal(mine.payments), carry.ledger.currency)}
+                />
               ) : null}
-              <button
-                type="button"
-                className="btn-primary mt-4 w-full py-3 text-base sm:w-auto"
-                disabled={busy}
-                onClick={() => finish("calculator")}
-              >
+            </ul>
+            {carry.ledger.currency !== currency ? (
+              <p className="mt-4 max-w-prose border-s-2 border-brass ps-3 text-base text-ink">
+                {fmt(t.begin.otherCurrency, { from: carry.ledger.currency, to: currency })}
+              </p>
+            ) : null}
+          </section>
+          {/* Typing something else, or skipping, stay small beside the one big button. */}
+          <div className="mt-5 flex flex-wrap gap-x-8">
+            <button type="button" className={"text-label " + QUIET_LINK} onClick={() => setAddOwn(true)}>
+              {t.begin.addElse}
+            </button>
+            <button type="button" className={"text-label " + QUIET_LINK} disabled={busy} onClick={() => finish(false)}>
+              {t.begin.skip}
+            </button>
+          </div>
+          <Spacer />
+          <BottomBar>
+            {errorLine}
+            <div className="flex gap-3">
+              <button type="button" className={BACK} onClick={() => go(0)}>
+                {t.common.back}
+              </button>
+              <button type="button" className={NEXT} disabled={busy} onClick={() => finish("calculator")}>
                 {busy ? t.common.saving : t.begin.bringIn}
               </button>
             </div>
+          </BottomBar>
+        </div>
+      ) : step === 1 ? (
+        <form
+          noValidate
+          className="flex flex-1 flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (assetCategory) go(2);
+            else void finish(false);
+          }}
+        >
+          <Question headingRef={heading} title={t.begin.haveTitle} body={t.begin.startWithOne} />
+          {/* The guide's tiles, in its order. One is picked here, not several. */}
+          <HaveTiles
+            names={have.names}
+            label={t.begin.whatItIs}
+            isOn={(k) => k === kind}
+            onPick={setKind}
+            className="mt-6"
+          />
+          {kind === "more" ? (
+            <div className="mt-5 sm:max-w-sm">
+              <label className="label mb-1.5" htmlFor="akind">
+                {t.assets.whatKind}
+              </label>
+              <select id="akind" className="field" value={rare} onChange={(e) => setRare(e.target.value as CategoryKey)}>
+                {haveKind("more").categories.map((c) => (
+                  <option key={c} value={c}>
+                    {categoryWords(t, c).label}
+                  </option>
+                ))}
+              </select>
+            </div>
           ) : null}
-          {offerCarry ? (
-            // One big button: the figures already worked out. Typing something
-            // else, skipping, or going back stay small underneath.
-            <div className="flex flex-col items-start gap-1">
-              <button
-                type="button"
-                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
-                onClick={() => setAddOwn(true)}
-              >
-                {t.begin.addElse}
-              </button>
-              <button
-                type="button"
-                className="inline-flex min-h-[44px] items-center text-base text-pine underline-offset-2 hover:underline"
-                disabled={busy}
-                onClick={() => finish(false)}
-              >
+          {/* A shop is worked out whole on its own page; crops, animals and the
+              rest are not holdings, so they are only pointed to. */}
+          {isGuideAlso(kind) && kindMeta.href ? (
+            <div className="mt-4">
+              <HaveElsewhere kind={kind} line={have.pages[kind]} href={localePath(locale, kindMeta.href)} />
+            </div>
+          ) : null}
+          {assetCategory ? (
+            <div className="mt-5">
+              <button type="button" className={"text-label " + QUIET_LINK} disabled={busy} onClick={() => finish(false)}>
                 {t.begin.skip}
               </button>
+            </div>
+          ) : null}
+          <Spacer />
+          <BottomBar>
+            {errorLine}
+            <div className="flex gap-3">
               <button
                 type="button"
-                className="inline-flex min-h-[44px] items-center text-base text-sage underline-offset-2 hover:underline"
-                onClick={() => go(0)}
+                className={BACK}
+                onClick={() => (carry && !assetSaved ? setAddOwn(false) : go(0))}
               >
                 {t.common.back}
               </button>
+              {/* Nothing to add for a kind counted on its own page: setup can end here. */}
+              <button type="submit" className={NEXT} disabled={busy}>
+                {assetCategory ? t.common.continue : busy ? t.common.saving : t.begin.skip}
+              </button>
             </div>
-          ) : (
-            <>
-              <p className="text-base text-sage">{t.begin.startWithOne}</p>
-              {/* The guide's tiles, in its order. One is picked here, not several. */}
-              <HaveTiles names={have.names} label={t.begin.whatItIs} isOn={(k) => k === kind} onPick={setKind} />
-              {kind === "more" ? (
-                <div className="max-w-sm">
-                  <label className="label mb-1.5" htmlFor="akind">
-                    {t.assets.whatKind}
-                  </label>
-                  <select
-                    id="akind"
-                    className="field"
-                    value={rare}
-                    onChange={(e) => setRare(e.target.value as CategoryKey)}
-                  >
-                    {haveKind("more").categories.map((c) => (
-                      <option key={c} value={c}>
-                        {categoryWords(t, c).label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : null}
-              {/* A shop is worked out whole on its own page; crops, animals and the
-                  rest are not holdings, so they are only pointed to. */}
-              {isGuideAlso(kind) && kindMeta.href ? (
-                <HaveElsewhere kind={kind} line={have.pages[kind]} href={localePath(locale, kindMeta.href)} />
-              ) : null}
-              {assetCategory ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label id="aamount-label" className="label mb-1.5" htmlFor="aamount">
-                      {fmt(t.begin.howMuch, { currency })}
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="aamount"
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
-                        min="0"
-                        className={"field nums" + (voice.supported ? " pe-12" : "")}
-                        value={assetAmount}
-                        onChange={(e) => setAssetAmount(e.target.value)}
-                        placeholder="0"
-                        aria-describedby={voice.message ? "aamount-heard" : undefined}
-                      />
-                      <SpeakButton voice={voice} labelId="aamount-label" />
-                    </div>
-                    <SpeakStatus voice={voice} id="aamount-heard" />
-                  </div>
-                  <div>
-                    <label className="label mb-1.5" htmlFor="alabel">
-                      {t.begin.nameIt}
-                    </label>
-                    <input
-                      id="alabel"
-                      className="field"
-                      value={assetLabel}
-                      onChange={(e) => setAssetLabel(e.target.value)}
-                      placeholder={kindName}
-                    />
-                  </div>
-                </div>
-              ) : null}
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                {assetCategory ? (
-                  <button
-                    type="button"
-                    className="btn-primary w-full py-3 text-base sm:order-2 sm:w-auto"
-                    disabled={busy}
-                    onClick={() => finish(true)}
-                  >
-                    {busy ? t.common.saving : t.begin.addFinish}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className="btn-ghost sm:order-1"
-                  disabled={busy}
-                  onClick={() => finish(false)}
-                >
-                  {t.begin.skip}
-                </button>
-                <button
-                  type="button"
-                  className="min-h-[44px] text-base text-pine underline-offset-2 hover:underline sm:order-3"
-                  onClick={() => (carry && !assetSaved ? setAddOwn(false) : go(0))}
-                >
-                  {t.common.back}
-                </button>
-              </div>
-            </>
-          )}
-        </section>
+          </BottomBar>
+        </form>
+      ) : (
+        <form
+          noValidate
+          className="flex flex-1 flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void finish(true);
+          }}
+        >
+          <Question headingRef={heading} Icon={HoldingIcon} title={kindName} />
+          <div className="mt-6 space-y-5 sm:max-w-md">
+            <AmountField
+              id="aamount"
+              label={fmt(t.begin.howMuch, { currency })}
+              value={assetAmount}
+              onChange={setAssetAmount}
+              placeholder="0"
+            />
+            <div>
+              <label className="label mb-1.5" htmlFor="alabel">
+                {t.begin.nameIt}
+              </label>
+              <input
+                id="alabel"
+                className="field"
+                value={assetLabel}
+                onChange={(e) => setAssetLabel(e.target.value)}
+                placeholder={kindName}
+              />
+            </div>
+          </div>
+          <div className="mt-5">
+            <button type="button" className={"text-label " + QUIET_LINK} disabled={busy} onClick={() => finish(false)}>
+              {t.begin.skip}
+            </button>
+          </div>
+          <Spacer />
+          <BottomBar>
+            {errorLine}
+            <div className="flex gap-3">
+              <button type="button" className={BACK} onClick={() => go(1)}>
+                {t.common.back}
+              </button>
+              <button type="submit" className={NEXT} disabled={busy}>
+                {busy ? t.common.saving : t.begin.addFinish}
+              </button>
+            </div>
+          </BottomBar>
+        </form>
       )}
     </div>
+  );
+}
+
+/** A text button: underlined, quiet beside the one big button. */
+const QUIET_LINK =
+  "inline-flex min-h-[44px] items-center font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine disabled:opacity-60";
+/** Back stays small at the start of the bar; the main action takes the rest. */
+const BACK = "btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]";
+const NEXT = "btn-primary min-w-0 flex-1 px-6 md:min-w-[12rem] md:flex-none";
+
+/** Where someone is in setup, as short segments: those reached filled. The words above say the same aloud. */
+function Segments({ n, total }: { n: number; total: number }) {
+  return (
+    <ol className="mt-1 flex gap-1" aria-hidden>
+      {Array.from({ length: total }, (_, i) => (
+        <li
+          key={i}
+          className={"h-1 min-w-0 flex-1 rounded-full transition-colors duration-200 " + (i < n ? "bg-pine" : "bg-mist")}
+        />
+      ))}
+    </ol>
+  );
+}
+
+/** The question a screen asks, start-aligned, under the small picture of what it is about. */
+function Question({
+  headingRef,
+  Icon,
+  title,
+  body,
+}: {
+  headingRef: React.RefObject<HTMLHeadingElement | null>;
+  Icon?: (p: { className?: string }) => React.ReactNode;
+  title: string;
+  body?: string;
+}) {
+  return (
+    <div className="mt-8 sm:mt-10">
+      {Icon ? <Icon className="mb-3 h-8 w-8 text-pine" /> : null}
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="break-words font-serif text-h1 leading-[1.15] text-ink outline-none sm:text-h1-lg"
+      >
+        {title}
+      </h2>
+      {body ? <p className="mt-2 max-w-prose text-base text-sage">{body}</p> : null}
+    </div>
+  );
+}
+
+/** One line of the calculator's figures: its name, and the amount at the end. */
+function Line({ name, amount }: { name: string; amount: string }) {
+  return (
+    <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-mist py-3">
+      <span className="min-w-0 grow basis-[8rem] text-base text-ink">
+        <bdi>{name}</bdi>
+      </span>
+      <span className="ms-auto whitespace-nowrap text-end font-serif text-lg font-medium text-ink nums">{amount}</span>
+    </li>
+  );
+}
+
+/** On a phone, the bar sits at the foot of the screen, under the thumb, however short the question. */
+function Spacer() {
+  return <div className="min-h-8 flex-1 md:hidden" aria-hidden />;
+}
+
+/** A small chevron that turns when "Or another day" opens. */
+function Chevron() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }
 

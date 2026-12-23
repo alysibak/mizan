@@ -211,9 +211,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "আপনার অ্যাকাউন্ট সাজিয়ে নিন",
     title: "{name}, চলুন আপনার অ্যাকাউন্ট সাজিয়ে নিই",
-    later: "পরে বদলাতে পারবেন।",
-    steps: ["আপনার যাকাতের দিন", "আপনার কী আছে"],
-    stepsLabel: "ধাপ",
+    stepOf: "ধাপ {n} / {total}",
     amountsIn: "পরিমাণ {currency}-এ",
     currencyLabel: "যে মুদ্রায় আপনি হিসাব করেন",
     gettingPrices: "আজকের সোনা ও রূপার দাম আনা হচ্ছে…",
