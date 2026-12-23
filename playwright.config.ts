@@ -5,7 +5,8 @@ import { ADMIN, ADMIN_TWO, CRON_SECRET, DONATE_URL, OUTBOX, PUSH_OUTBOX } from "
 // End-to-end checks against a production build: `npm run build` first, then
 // `npm run test:e2e`. Each run starts from an empty database with the
 // read-only demo account seeded.
-const PORT = 3210;
+// E2E_PORT lets two runs share a machine; 3210 is the default.
+const PORT = Number(process.env.E2E_PORT) || 3210;
 // Phone reminders, with a key pair made for this run.
 const vapid = createECDH("prime256v1");
 vapid.generateKeys();
