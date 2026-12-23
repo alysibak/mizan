@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RECKONING_STEPS } from "@/lib/reckoning-path";
 import { getCurrentUser, getUserSettings } from "@/lib/session";
 import { accountText } from "@/lib/account-locale";
-import { fmt } from "@/i18n/config";
+import { QUIET_LINK } from "@/components/quiet-link";
 
 export default async function ReckoningNightPage() {
   const user = (await getCurrentUser())!;
@@ -11,32 +11,45 @@ export default async function ReckoningNightPage() {
   const k = t.closeYear;
   const number = (n: number) => new Intl.NumberFormat(intl).format(n);
   return (
-    <div className="space-y-10">
+    <div className="max-w-2xl">
       <header>
         <p className="eyebrow">{k.eyebrow}</p>
-        <h1 className="mt-1 font-serif text-4xl text-ink">{k.title}</h1>
-        <p className="mt-3 max-w-lg text-base leading-relaxed text-sage">{k.intro}</p>
+        <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{k.title}</h1>
+        <p className="mt-3 max-w-prose text-base text-sage">{k.intro}</p>
       </header>
 
-      <ol className="space-y-0 divide-y divide-mist border-y border-mist">
+      {/* The three steps as a register: each line its number, its name, and the way in. */}
+      <ol className="card mt-8 overflow-hidden">
         {RECKONING_STEPS.map((s) => (
-          <li key={s.id}>
-            <Link
-              href={s.href}
-              className="block py-8 transition hover:bg-mist/20"
-            >
-              <p className="text-xs tracking-[0.2em] text-brassDeep">{fmt(k.step, { n: number(s.n) })}</p>
-              <p className="mt-2 font-serif text-2xl text-ink">{k.steps[s.id]}</p>
+          <li key={s.id} className="border-b border-mist last:border-b-0">
+            <Link href={s.href} className="row px-4 sm:px-5">
+              <span aria-hidden className="font-serif text-xl font-medium leading-none text-sage nums">
+                {number(s.n)}
+              </span>
+              <span className="row-title">{k.steps[s.id]}</span>
+              <span aria-hidden className="text-sage">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5 rtl:-scale-x-100"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </span>
             </Link>
           </li>
         ))}
       </ol>
 
-      <div className="flex flex-wrap gap-3">
-        <Link href={RECKONING_STEPS[0]!.href} className="btn-primary">
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Link href={RECKONING_STEPS[0]!.href} className="btn-primary w-full px-6 sm:w-auto">
           {k.start}
         </Link>
-        <Link href="/dashboard" className="btn-ghost">
+        <Link href="/dashboard" className={"text-label " + QUIET_LINK}>
           {k.backHome}
         </Link>
       </div>

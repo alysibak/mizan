@@ -15,42 +15,14 @@ import EstimateBanner from "@/components/EstimateBanner";
 import CycleActions from "@/components/CycleActions";
 import { Money } from "@/components/home/Money";
 import { QUIET_LINK } from "@/components/quiet-link";
+import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
 import { ASNAF } from "@/lib/asnaf";
 
-/** A section's heading on the sheet: quiet, as the receipt's are. */
-const HEADING = "pt-8 pb-1 text-label font-semibold text-sage";
+const HEADING = SHEET_HEADING;
 /** A column heading: plain words over a hairline, never capitals. */
 const TH = "py-2 text-sm font-semibold text-sage";
 const TD = "py-3 align-baseline";
-
-/** One ruled line of the sheet: words at the start, the figure at the end. */
-function Line({
-  label,
-  value,
-  detail,
-  rule = "hair",
-  strong = false,
-}: {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  detail?: React.ReactNode;
-  /** A hairline between lines; a firm rule above a sum; none for the first. */
-  rule?: "hair" | "sum" | "none";
-  strong?: boolean;
-}) {
-  const border = rule === "sum" ? "border-t border-ink/70" : rule === "hair" ? "border-t border-mist" : "";
-  return (
-    <div className={"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-3 " + border}>
-      <dt className="min-w-0 grow basis-[8rem]">
-        <span className={"block break-words text-base " + (strong ? "font-semibold text-ink" : "text-ink")}>
-          {label}
-        </span>
-        {detail ? <span className="block text-sm text-sage">{detail}</span> : null}
-      </dt>
-      <dd className={"ms-auto text-end text-base " + (strong ? "font-semibold text-ink" : "text-ink")}>{value}</dd>
-    </div>
-  );
-}
+const Line = RuledLine;
 
 export default async function StatementPage() {
   const user = (await getCurrentUser())!;
@@ -161,7 +133,7 @@ export default async function StatementPage() {
       ) : null}
 
       {/* The sheet: one document, ruled like the receipt it comes from. */}
-      <div className="mt-6 rounded-card border border-mist bg-surface px-4 pb-5 sm:px-6 print:mt-0 print:rounded-none print:border-0 print:px-0 [&>section:first-child>h2]:pt-5">
+      <div className={"mt-6 print:mt-0 " + SHEET}>
         <section aria-labelledby="statement-how">
           <h2 id="statement-how" className={HEADING}>
             {k.howCounted}
@@ -282,16 +254,16 @@ export default async function StatementPage() {
             ) : null}
             <Line label={t.year.nisabBy[standard]} value={figure(r.nisab, "font-serif text-lg text-sage")} />
             {/* The zakat: the figure the sheet comes to, under a double rule. */}
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[3px] border-double border-ink pb-1 pt-3">
-              <dt className="text-label font-semibold text-ink">{phase === "payable" ? k.zakatDue : k.zakatSoFar}</dt>
-              <dd className="ms-auto text-end">
-                {r.isDue ? (
+            <TotalLine
+              label={phase === "payable" ? k.zakatDue : k.zakatSoFar}
+              value={
+                r.isDue ? (
                   figure(r.zakatDue, "font-serif text-[2rem] font-medium leading-tight text-ink")
                 ) : (
                   <span className="text-base text-sage">{t.copy.noneBelow}</span>
-                )}
-              </dd>
-            </div>
+                )
+              }
+            />
             <div className="pb-3">
               <dt className="sr-only">{k.status}</dt>
               <dd className="text-sm text-sage">{phaseText}</dd>

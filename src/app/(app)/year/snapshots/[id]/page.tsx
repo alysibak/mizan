@@ -7,13 +7,16 @@ import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { parseSnapshotPayload } from "@/lib/snapshot";
 import { isoDay, readableDay } from "@/lib/dates";
-import { formatMoney, formatPercent } from "@/lib/money";
+import { formatPercent } from "@/lib/money";
 import { accountText } from "@/lib/account-locale";
 import { fmt } from "@/i18n/config";
 import { categoryWords, withParts } from "@/i18n/app/formats";
 import DeleteSnapshotButton from "@/components/DeleteSnapshotButton";
 import PrintButton from "@/components/PrintButton";
 import RollHawlButton from "@/components/RollHawlButton";
+import { Money } from "@/components/home/Money";
+import { QUIET_LINK } from "@/components/quiet-link";
+import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -38,7 +41,10 @@ export default async function SnapshotPage({ params }: Ctx) {
   const { hawl, latestFreeze, frozenThisCycle, settings } = reckoning;
   const { t, intl, dates } = await accountText(settings.locale);
   const k = t.copy;
-  const money = (amount: number) => formatMoney(amount, c, intl);
+  // A figure on the sheet: tabular, cents always, the currency a step quieter.
+  const figure = (amount: number, className = "font-serif text-lg font-medium text-ink") => (
+    <Money amount={amount} currency={c} locale={intl} cents="always" className={"whitespace-nowrap " + className} />
+  );
   const day = (value: string | Date) => readableDay(value, dates);
   // Rolling belongs to the freeze that closed the current cycle, once that
   // hawl is complete. Older freezes are history only.
@@ -50,127 +56,133 @@ export default async function SnapshotPage({ params }: Ctx) {
           end: day(payload.givingYtd.windowEnd),
         })
       : String(payload.givingYtd.year);
+  const link = "text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.2em] hover:decoration-pine";
 
+  // Starting the next year: said first, marked in pine, when this copy closed
+  // the year now ending; otherwise a quiet note after the figures.
   const nextYear = (
-    <section className={"print:hidden " + (closesCurrentCycle ? "border border-pine/40 bg-pine/5 px-5 py-5" : "panel")}>
-      <h2 className="font-serif text-lg text-ink">{t.cycle.nextYear}</h2>
-      <p className="mt-2 text-sm text-sage">{k.nextBody}</p>
+    <section
+      aria-labelledby="next-year"
+      className={"mt-8 print:hidden " + (closesCurrentCycle ? "border-s-2 border-pine ps-4" : "border-t border-mist pt-6")}
+    >
+      <h2 id="next-year" className="font-serif text-h2 text-ink">
+        {t.cycle.nextYear}
+      </h2>
+      <p className="mt-2 max-w-prose text-base text-sage">{k.nextBody}</p>
       <div className="mt-4">
         {!hawl ? (
-          <p className="text-sm text-sage">
+          <p className="text-base text-sage">
             {withParts(k.first, {
               link: (
-                <Link href="/settings#zakat-day" className="text-pine hover:underline">
+                <Link href="/settings#zakat-day" className={link}>
                   {k.setDay}
                 </Link>
               ),
             })}
           </p>
         ) : !closesCurrentCycle ? (
-          <p className="text-sm text-sage">{fmt(k.earlier, { date: day(hawl.startDate) })}</p>
+          <p className="text-base text-sage">{fmt(k.earlier, { date: day(hawl.startDate) })}</p>
         ) : hawl.isComplete ? (
           <RollHawlButton nextStart={isoDay(hawl.dueDate)} />
         ) : (
-          <p className="text-sm text-sage">{fmt(k.runsUntil, { date: day(hawl.dueDate) })}</p>
+          <p className="text-base text-sage">{fmt(k.runsUntil, { date: day(hawl.dueDate) })}</p>
         )}
       </div>
     </section>
   );
+  const standard = payload.settings.nisabStandard === "silver" ? "silver" : "gold";
 
   return (
-    <div className="document-print space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-serif text-2xl text-ink print:text-3xl">Mizan</p>
-          <p className="eyebrow mt-3">{k.eyebrow}</p>
-          <h1 className="mt-1 font-serif text-3xl text-ink" dir="auto">{row.label}</h1>
-          <p className="mt-2 text-sm text-sage">{fmt(k.keptOn, { date: day(row.takenAt) })}</p>
-        </div>
-        <div className="flex gap-2 print:hidden">
+    <div className="document-print md:max-w-3xl">
+      {/* On paper the copy carries its own letterhead; on screen the app's header says Mizan. */}
+      <header>
+        <p className="hidden font-serif text-[1.75rem] font-medium leading-none text-ink print:mb-5 print:block">Mizan</p>
+        <p className="eyebrow">{k.eyebrow}</p>
+        <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg" dir="auto">
+          {row.label}
+        </h1>
+        <p className="mt-2 text-base text-sage">{fmt(k.keptOn, { date: day(row.takenAt) })}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden">
           <PrintButton label={k.print} />
-          <Link href="/year" className="btn-ghost">
+          <Link href="/year" className={"text-label " + QUIET_LINK}>
             {t.common.back}
           </Link>
-          <DeleteSnapshotButton id={row.id} />
         </div>
       </header>
 
       {closesCurrentCycle ? nextYear : null}
 
+      {/* The note left for the year after: a letter, quoted as written. */}
       {payload.letterToNextYear ? (
-        <section className="border border-brass/40 bg-brass/5 px-5 py-6">
-          <p className="eyebrow">{k.yourNote}</p>
-          <p className="mt-3 whitespace-pre-wrap font-serif text-lg leading-relaxed text-ink" dir="auto">
+        <figure className="mt-8 border-s-2 border-brass ps-4">
+          <figcaption className="text-label font-semibold text-sage">{k.yourNote}</figcaption>
+          <blockquote className="mt-2 whitespace-pre-wrap font-serif text-xl leading-relaxed text-ink" dir="auto">
             {payload.letterToNextYear}
-          </p>
-        </section>
+          </blockquote>
+        </figure>
       ) : null}
 
-      <section className="panel">
-        <h2 className="font-serif text-lg text-ink">{k.figures}</h2>
-        <dl className="mt-3 space-y-2 text-sm">
-          <div className="ledger-row">
-            <dt className="text-sage">{k.countedAfterDebts}</dt>
-            <dd className="nums">{money(r.netZakatable)}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt className="text-sage">
-              {t.year.nisabBy[payload.settings.nisabStandard === "silver" ? "silver" : "gold"]}
-            </dt>
-            <dd className="nums">{money(r.nisab)}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt className="text-ink">{k.zakat}</dt>
-            <dd className="font-serif text-xl nums text-pine">
-              {r.isDue ? money(r.zakatDue) : k.noneBelow}
-            </dd>
-          </div>
-          <div className="ledger-row">
-            <dt className="text-sage">
-              {fmt(k.rate, { rate: formatPercent(r.rate, r.basis === "solar" ? 3 : 1, intl) })}
-            </dt>
-            <dd className="nums text-sage">{r.basis === "solar" ? k.solarYear : k.lunarYear}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt className="text-sage">{fmt(k.given, { window: windowLabel })}</dt>
-            <dd className="nums">{money(payload.givingYtd.zakat)}</dd>
-          </div>
-          {payload.givingYtd.fitr ? (
-            <div className="ledger-row">
-              <dt className="text-sage">{k.fitrGiven}</dt>
-              <dd className="nums">{money(payload.givingYtd.fitr)}</dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
+      <div className={"mt-8 " + SHEET}>
+        <section aria-labelledby="kept-figures">
+          <h2 id="kept-figures" className={SHEET_HEADING}>
+            {k.figures}
+          </h2>
+          <dl>
+            <RuledLine rule="none" label={k.countedAfterDebts} value={figure(r.netZakatable)} />
+            <RuledLine label={t.year.nisabBy[standard]} value={figure(r.nisab, "font-serif text-lg text-sage")} />
+            <RuledLine
+              label={fmt(k.rate, { rate: formatPercent(r.rate, r.basis === "solar" ? 3 : 1, intl) })}
+              value={<span className="text-sage">{r.basis === "solar" ? k.solarYear : k.lunarYear}</span>}
+            />
+            <TotalLine
+              label={k.zakat}
+              value={
+                r.isDue ? (
+                  figure(r.zakatDue, "font-serif text-[2rem] font-medium leading-tight text-ink")
+                ) : (
+                  <span className="text-base text-sage">{k.noneBelow}</span>
+                )
+              }
+            />
+            <RuledLine label={fmt(k.given, { window: windowLabel })} value={figure(payload.givingYtd.zakat)} />
+            {payload.givingYtd.fitr ? (
+              <RuledLine label={k.fitrGiven} value={figure(payload.givingYtd.fitr)} />
+            ) : null}
+          </dl>
+        </section>
 
-      <section className="panel">
-        <h2 className="font-serif text-lg text-ink">{k.owned}</h2>
-        {payload.assets.length === 0 ? (
-          <p className="mt-3 text-sm text-sage">{k.nothing}</p>
-        ) : (
-          <ul className="mt-3">
-            {payload.assets.map((a, i) => (
-              <li key={i} className="ledger-row">
-                <div>
-                  <p className="text-ink" dir="auto">{a.label}</p>
-                  <p className="text-xs text-sage">{categoryWords(t, a.category).label}</p>
-                </div>
-                <p className="nums">{money(a.amount)}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section aria-labelledby="kept-owned">
+          <h2 id="kept-owned" className={SHEET_HEADING}>
+            {k.owned}
+          </h2>
+          {payload.assets.length === 0 ? (
+            <p className="py-3 text-base text-sage">{k.nothing}</p>
+          ) : (
+            <dl>
+              {payload.assets.map((a, i) => (
+                <RuledLine
+                  key={i}
+                  rule={i === 0 ? "none" : "hair"}
+                  label={<bdi>{a.label}</bdi>}
+                  detail={categoryWords(t, a.category).label}
+                  value={figure(a.amount)}
+                />
+              ))}
+            </dl>
+          )}
+        </section>
+      </div>
+
+      <p className="mt-4 max-w-prose text-sm text-sage">{k.staysAsItWas}</p>
 
       {closesCurrentCycle ? null : nextYear}
 
-      <p className="text-xs text-sage">{k.staysAsItWas}</p>
-
-      <div className="flex flex-wrap gap-3 print:hidden">
-        <Link href="/dashboard" className="btn-ghost">
+      {/* The end of the page: home, and, set apart and quiet, deleting the copy. */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-mist pt-5 print:hidden">
+        <Link href="/dashboard" className={"text-label " + QUIET_LINK}>
           {k.backHome}
         </Link>
+        <DeleteSnapshotButton id={row.id} />
       </div>
     </div>
   );

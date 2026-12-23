@@ -7,6 +7,7 @@ import { formatMoney, toCents } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
 import { fmt } from "@/i18n/config";
+import { IconTick } from "@/components/icons";
 
 type Receivable = { id: string; label: string; amount: number };
 
@@ -54,43 +55,42 @@ export default function ForgiveDebtTool({
   const header = (
     <header>
       <p className="eyebrow">{k.eyebrow}</p>
-      <h1 className="mt-1 font-serif text-3xl text-ink">{k.title}</h1>
-      <p className="mt-2 max-w-xl text-sm text-sage">{k.intro}</p>
+      <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{k.title}</h1>
+      <p className="mt-3 max-w-prose text-base text-sage">{k.intro}</p>
     </header>
   );
 
   if (done) {
     return (
-      <div className="space-y-8">
+      <div className="max-w-2xl">
         {header}
-        <section className="border border-pine/40 bg-pine/5 px-5 py-6" role="status">
-          <p className="font-serif text-xl text-ink">{k.done}</p>
-          <p className="mt-2 text-sm text-sage">{k.accept}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="btn-primary">
-              {k.seeZakat}
-            </Link>
-          </div>
-        </section>
+        <div className="mt-8 border-t border-mist pt-6" role="status">
+          <p className="flex items-start gap-2 font-serif text-h2 text-ink">
+            <IconTick className="mt-[0.3em] h-6 w-6 shrink-0 text-gain" />
+            <span className="min-w-0">{k.done}</span>
+          </p>
+          <p className="mt-2 text-base text-sage">{k.accept}</p>
+          <Link href="/dashboard" className="btn-primary mt-6 w-full px-6 sm:w-auto">
+            {k.seeZakat}
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (!receivables.length) {
     return (
-      <div className="space-y-8">
+      <div className="max-w-2xl">
         {header}
-        <p className="card max-w-lg p-5 text-sm text-sage">
-          {k.nothing}
-        </p>
+        <p className="mt-8 max-w-prose border-t border-mist pt-6 text-base text-ink">{k.nothing}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="max-w-2xl">
       {header}
-      <form onSubmit={onSubmit} className="card max-w-lg space-y-4 p-5">
+      <form onSubmit={onSubmit} className="mt-8 space-y-5 sm:max-w-md">
         <div>
           <label className="label mb-1.5" htmlFor="asset">
             {k.who}
@@ -107,6 +107,7 @@ export default function ForgiveDebtTool({
           <label className="label mb-1.5" htmlFor="amount">
             {fmt(k.howMuch, { currency })}
           </label>
+          {/* Set large like every amount a person types; no more than is owed. */}
           <input
             id="amount"
             name="amount"
@@ -115,14 +116,18 @@ export default function ForgiveDebtTool({
             min="0.01"
             max={selected?.amount}
             step="0.01"
-            className="field nums"
+            className="field nums min-h-[64px] font-serif text-[1.75rem] font-medium leading-tight"
             required
             defaultValue={selected?.amount}
             key={selected?.id}
           />
         </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={busy}>
+        {error && (
+          <p className="text-base text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn-primary w-full px-6 sm:w-auto" disabled={busy}>
           {busy ? t.common.saving : k.button}
         </button>
       </form>
