@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/session";
 import { loadReckoning, sumTypeInWindow } from "@/lib/reckoning";
 import { formatHijri, gregorianToHijri } from "@/lib/hijri";
 import { readableDay } from "@/lib/dates";
-import { amountParam, formatMoney, formatPercent, sumCents } from "@/lib/money";
+import { formatMoney, formatPercent, sumCents } from "@/lib/money";
 import { parseMadhhab } from "@/lib/madhhab";
 import { dateInWindow } from "@/lib/giving-window";
 import { parseGivingType } from "@/lib/giving";
@@ -13,7 +13,44 @@ import { categoryWords, hijriWords, plural, windowDetail, withParts } from "@/i1
 import PrintButton from "@/components/PrintButton";
 import EstimateBanner from "@/components/EstimateBanner";
 import CycleActions from "@/components/CycleActions";
+import { Money } from "@/components/home/Money";
+import { QUIET_LINK } from "@/components/quiet-link";
 import { ASNAF } from "@/lib/asnaf";
+
+/** A section's heading on the sheet: quiet, as the receipt's are. */
+const HEADING = "pt-8 pb-1 text-label font-semibold text-sage";
+/** A column heading: plain words over a hairline, never capitals. */
+const TH = "py-2 text-sm font-semibold text-sage";
+const TD = "py-3 align-baseline";
+
+/** One ruled line of the sheet: words at the start, the figure at the end. */
+function Line({
+  label,
+  value,
+  detail,
+  rule = "hair",
+  strong = false,
+}: {
+  label: React.ReactNode;
+  value: React.ReactNode;
+  detail?: React.ReactNode;
+  /** A hairline between lines; a firm rule above a sum; none for the first. */
+  rule?: "hair" | "sum" | "none";
+  strong?: boolean;
+}) {
+  const border = rule === "sum" ? "border-t border-ink/70" : rule === "hair" ? "border-t border-mist" : "";
+  return (
+    <div className={"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-3 " + border}>
+      <dt className="min-w-0 grow basis-[8rem]">
+        <span className={"block break-words text-base " + (strong ? "font-semibold text-ink" : "text-ink")}>
+          {label}
+        </span>
+        {detail ? <span className="block text-sm text-sage">{detail}</span> : null}
+      </dt>
+      <dd className={"ms-auto text-end text-base " + (strong ? "font-semibold text-ink" : "text-ink")}>{value}</dd>
+    </div>
+  );
+}
 
 export default async function StatementPage() {
   const user = (await getCurrentUser())!;
@@ -38,6 +75,10 @@ export default async function StatementPage() {
   const madhhab = parseMadhhab(settings.madhhab);
   const c = settings.currency;
   const money = (amount: number) => formatMoney(amount, c, intl);
+  // A figure on the sheet: tabular, cents always, the currency a step quieter.
+  const figure = (amount: number, className = "font-serif text-lg font-medium text-ink") => (
+    <Money amount={amount} currency={c} locale={intl} cents="always" className={"whitespace-nowrap " + className} />
+  );
   const day = (value: string | Date) => readableDay(value, dates);
   const hijri = (value: Date) => formatHijri(value, calendar, hijriWords(t));
   const windowLabel = t.year.window.label[window.kind];
@@ -74,262 +115,277 @@ export default async function StatementPage() {
     ),
   })).filter((a) => a.amount > 0);
 
+  // When the day has come and zakat is still to give, that is said first, with
+  // the one thing to do; otherwise the year's actions follow the sheet.
+  const dueNow = Boolean(hawl?.isComplete && r.isDue && outstanding > 0);
+  const actions = (
+    <div className="print:hidden">
+      <CycleActions
+        currency={c}
+        outstanding={outstanding}
+        phase={phase}
+        latestSnapshotId={latestFreeze?.id ?? null}
+        frozenThisCycle={frozenThisCycle}
+      />
+    </div>
+  );
+
   return (
-    <div className="document-print space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-serif text-2xl text-ink print:text-3xl">Mizan</p>
-          <p className="eyebrow mt-3">{k.eyebrow}</p>
-          <h1 className="mt-1 font-serif text-3xl text-ink">{title}</h1>
-          <p className="mt-2 text-sm text-sage">
-            {fmt(k.preparedFor, { name: user.name, date: printed })} · {t.settings.counted.madhhabs[madhhab]}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 print:hidden">
+    <div className="document-print md:max-w-3xl">
+      {/* On paper the statement carries its own letterhead; on screen the app's header says Mizan. */}
+      <header>
+        <p className="hidden font-serif text-[1.75rem] font-medium leading-none text-ink print:mb-5 print:block">Mizan</p>
+        <p className="eyebrow">{k.eyebrow}</p>
+        <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{title}</h1>
+        <p className="mt-2 text-base text-sage">
+          {fmt(k.preparedFor, { name: user.name, date: printed })} · {t.settings.counted.madhhabs[madhhab]}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden">
           <PrintButton label={t.copy.print} />
-          <Link href="/zakat" className="btn-ghost">
+          <Link href="/zakat" className={"text-label " + QUIET_LINK}>
             {t.year.howWorked}
           </Link>
         </div>
       </header>
 
-      <div className="print:hidden">
+      <div className="mt-6 print:hidden">
         <EstimateBanner />
       </div>
 
-      {hawl?.isComplete && r.isDue && outstanding > 0 && (
-        <div className="card border-pine/40 bg-pine/5 p-5">
-          <p className="font-serif text-xl text-ink">{k.dayHasCome}</p>
-          <p className="mt-1 text-sm text-sage">{fmt(k.stillToGive, { amount: money(outstanding) })}</p>
-          <Link
-            href={`/giving?type=zakat&amount=${amountParam(outstanding)}`}
-            className="btn-primary mt-4 print:hidden"
-          >
-            {k.noteGiven}
-          </Link>
+      {dueNow ? (
+        <div className="mt-6 border-s-2 border-pine ps-4">
+          <p className="font-serif text-h2 text-ink">{k.dayHasCome}</p>
+          <p className="mt-1 text-base text-sage">{fmt(k.stillToGive, { amount: money(outstanding) })}</p>
+          {actions}
         </div>
-      )}
+      ) : null}
 
-      <section className="card p-5">
-        <h2 className="font-serif text-lg text-ink">{k.howCounted}</h2>
-        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-sage">{k.madhhab}</dt>
-            <dd className="text-ink">{t.settings.counted.madhhabs[madhhab]}</dd>
-          </div>
-          <div>
-            <dt className="text-sage">{k.nisabBy}</dt>
-            <dd className="text-ink">{k.nisab[standard]}</dd>
-          </div>
-          <div>
-            <dt className="text-sage">{k.yearBy}</dt>
-            <dd className="text-ink">
-              {fmt(settings.calendarBasis === "solar" ? k.solar : k.lunar, {
+      {/* The sheet: one document, ruled like the receipt it comes from. */}
+      <div className="mt-6 rounded-card border border-mist bg-surface px-4 pb-5 sm:px-6 print:mt-0 print:rounded-none print:border-0 print:px-0 [&>section:first-child>h2]:pt-5">
+        <section aria-labelledby="statement-how">
+          <h2 id="statement-how" className={HEADING}>
+            {k.howCounted}
+          </h2>
+          <dl>
+            <Line rule="none" label={k.madhhab} value={t.settings.counted.madhhabs[madhhab]} />
+            <Line label={k.nisabBy} value={k.nisab[standard]} />
+            <Line
+              label={k.yearBy}
+              value={fmt(settings.calendarBasis === "solar" ? k.solar : k.lunar, {
                 rate: formatPercent(r.rate, r.basis === "solar" ? 3 : 1, intl),
               })}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sage">{k.prices}</dt>
-            <dd className="nums text-ink">
-              {money(settings.goldPricePerGram)} / {money(settings.silverPricePerGram)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sage">{k.zakatYear}</dt>
-            <dd className="text-ink">
-              {hawl
-                ? `${fmt(k.hawl, { start: hijri(hawl.startDate), end: hijri(hawl.dueDate) })} · ${
-                    hawl.isComplete ? k.hawlCome : plural(k.daysLeft, hawl.remainingDays, intl)
-                  }`
-                : k.notSet}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="card overflow-hidden p-0">
-        <h2 className="border-b border-mist px-5 py-4 font-serif text-lg text-ink">
-          {k.counts}
-        </h2>
-        {r.lines.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-sage">{k.nothing}</p>
-        ) : (
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.counts}>
-            <table className="w-full min-w-[30rem] text-start text-sm">
-              <thead className="border-b border-mist text-xs uppercase tracking-wide text-sage">
-                <tr>
-                  <th className="px-5 py-2 text-start font-medium">{k.what}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.value}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.counted}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.lines.map((line, i) => (
-                  <tr key={i} className="border-b border-mist/70">
-                    <td className="px-5 py-2">
-                      <p className="text-ink" dir="auto">{line.label}</p>
-                      <p className="text-xs text-sage">{categoryWords(t, line.category, madhhab).label}</p>
-                    </td>
-                    <td className="px-5 py-2 nums">{money(line.amount)}</td>
-                    <td className="px-5 py-2 nums">{money(line.zakatableAmount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {liabilityRows.length > 0 && (
-        <section className="card overflow-hidden p-0">
-          <h2 className="border-b border-mist px-5 py-4 font-serif text-lg text-ink">
-            {k.debts}
-          </h2>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.debts}>
-            <table className="w-full min-w-[30rem] text-start text-sm">
-              <thead className="border-b border-mist text-xs uppercase tracking-wide text-sage">
-                <tr>
-                  <th className="px-5 py-2 text-start font-medium">{k.what}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.amount}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.counted}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {liabilityRows.map((l) => (
-                  <tr key={l.id} className="border-b border-mist/70">
-                    <td className="px-5 py-2 text-ink" dir="auto">{l.label}</td>
-                    <td className="px-5 py-2 nums">{money(l.amount)}</td>
-                    <td className="px-5 py-2 text-sage">
-                      {l.deductible ? k.takenOff : k.notTakenOff}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      <section className="card p-5">
-        <h2 className="font-serif text-lg text-ink">{k.sum}</h2>
-        <dl className="mt-3 space-y-2 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-sage">{t.zakat.allCounts}</dt>
-            <dd className="nums">{money(r.grossZakatable)}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-sage">{t.zakat.debtsTakenOff}</dt>
-            <dd className="nums text-danger">{formatMoney(-r.deductibleLiabilities, c, intl, { signed: true })}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-sage">{t.zakat.afterDebts}</dt>
-            <dd className="nums font-medium">{money(r.netZakatable)}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-sage">{t.year.nisabBy[standard]}</dt>
-            <dd className="nums">{money(r.nisab)}</dd>
-          </div>
-          <div className="flex justify-between gap-4 border-t border-mist pt-2">
-            <dt className="text-ink">{phase === "payable" ? k.zakatDue : k.zakatSoFar}</dt>
-            <dd className="font-serif text-xl nums text-pine">{r.isDue ? money(r.zakatDue) : t.copy.noneBelow}</dd>
-          </div>
-          <div className="text-xs">
-            <dt className="sr-only">{k.status}</dt>
-            <dd className="text-sage">{phaseText}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-sage">{fmt(k.givenIn, { window: windowLabel })}</dt>
-            <dd className="nums">{money(zakatPaid)}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-sage">{t.year.stillToGive}</dt>
-            <dd className="nums font-medium">{money(outstanding)}</dd>
-          </div>
-          {/* Only shown for someone who chose to note sadaqah; nothing asks for it. */}
-          {sadaqahPaid > 0 && (
-            <div className="flex justify-between gap-4">
-              <dt className="text-sage">{fmt(k.sadaqahIn, { window: windowLabel })}</dt>
-              <dd className="nums">{money(sadaqahPaid)}</dd>
-            </div>
-          )}
-          {purificationPaid > 0 && (
-            <div className="flex justify-between gap-4">
-              <dt className="text-sage">{fmt(k.interestIn, { window: windowLabel })}</dt>
-              <dd className="nums">{money(purificationPaid)}</dd>
-            </div>
-          )}
-          {fitrPaid > 0 && (
-            <div className="flex justify-between gap-4">
-              <dt className="text-sage">{fmt(k.fitrIn, { window: windowLabel })}</dt>
-              <dd className="nums">{money(fitrPaid)}</dd>
-            </div>
-          )}
-        </dl>
-        <p className="mt-3 text-xs text-sage">
-          {windowDetail(t, window, dates)} {k.interestNote}
-        </p>
-        <div className="mt-4 print:hidden">
-          <CycleActions
-            currency={c}
-            outstanding={outstanding}
-            phase={phase}
-            latestSnapshotId={latestFreeze?.id ?? null}
-            frozenThisCycle={frozenThisCycle}
-          />
-        </div>
-      </section>
-
-      {asnafTotals.length > 0 && (
-        <section className="card p-5">
-          <h2 className="font-serif text-lg text-ink">{k.byGroup}</h2>
-          <dl className="mt-3 space-y-2 text-sm">
-            {asnafTotals.map((a) => (
-              <div key={a.key} className="flex justify-between gap-4">
-                <dt className="text-sage">{a.label}</dt>
-                <dd className="nums">{money(a.amount)}</dd>
-              </div>
-            ))}
+            />
+            <Line
+              label={k.prices}
+              value={
+                <span className="whitespace-nowrap nums">
+                  {money(settings.goldPricePerGram)} / {money(settings.silverPricePerGram)}
+                </span>
+              }
+            />
+            <Line
+              label={k.zakatYear}
+              value={hawl ? fmt(k.hawl, { start: hijri(hawl.startDate), end: hijri(hawl.dueDate) }) : k.notSet}
+              detail={hawl ? (hawl.isComplete ? k.hawlCome : plural(k.daysLeft, hawl.remainingDays, intl)) : null}
+            />
           </dl>
         </section>
-      )}
 
-      {yearGiving.length > 0 && (
-        <section className="card overflow-hidden p-0">
-          <h2 className="border-b border-mist px-5 py-4 font-serif text-lg text-ink">
-            {fmt(k.gave, { window: windowLabel })}
+        <section aria-labelledby="statement-counts">
+          <h2 id="statement-counts" className={HEADING}>
+            {k.counts}
           </h2>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.gaveLabel}>
-            <table className="w-full min-w-[30rem] text-start text-sm">
-              <thead className="border-b border-mist text-xs uppercase tracking-wide text-sage">
-                <tr>
-                  <th className="px-5 py-2 text-start font-medium">{k.date}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.kind}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.to}</th>
-                  <th className="px-5 py-2 text-start font-medium">{k.amount}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {yearGiving.map((g) => (
-                  <tr key={g.id} className="border-b border-mist/70">
-                    <td className="px-5 py-2 nums text-sage">{day(g.date)}</td>
-                    <td className="px-5 py-2 text-ink">
-                      {g.type === "zakat" && g.asnaf ? fmt(k.zakatTo, { group: groupName(g.asnaf) }) : giftType(g.type)}
-                    </td>
-                    <td className="px-5 py-2 text-sage" dir="auto">{g.recipient || g.note || "—"}</td>
-                    <td className="px-5 py-2 nums">{money(g.amount)}</td>
+          {r.lines.length === 0 ? (
+            <p className="border-t border-mist py-3 text-base text-sage">{k.nothing}</p>
+          ) : (
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.counts}>
+              <table className="w-full min-w-[18rem] text-start">
+                <thead>
+                  <tr className="border-b border-mist">
+                    <th scope="col" className={TH + " pe-3 text-start"}>
+                      {k.what}
+                    </th>
+                    <th scope="col" className={TH + " px-3 text-end"}>
+                      {k.value}
+                    </th>
+                    <th scope="col" className={TH + " ps-3 text-end"}>
+                      {k.counted}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {r.lines.map((line, i) => (
+                    <tr key={i} className="border-b border-mist last:border-b-0">
+                      <td className={TD + " pe-3"}>
+                        <span className="block break-words text-base text-ink" dir="auto">
+                          {line.label}
+                        </span>
+                        <span className="block text-sm text-sage">{categoryWords(t, line.category, madhhab).label}</span>
+                      </td>
+                      <td className={TD + " px-3 text-end"}>{figure(line.amount, "font-serif text-base text-sage")}</td>
+                      <td className={TD + " ps-3 text-end"}>{figure(line.zakatableAmount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
-      )}
 
-      <p className="text-xs leading-relaxed text-sage">
+        {liabilityRows.length > 0 && (
+          <section aria-labelledby="statement-debts">
+            <h2 id="statement-debts" className={HEADING}>
+              {k.debts}
+            </h2>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.debts}>
+              <table className="w-full min-w-[18rem] text-start">
+                <thead>
+                  <tr className="border-b border-mist">
+                    <th scope="col" className={TH + " pe-3 text-start"}>
+                      {k.what}
+                    </th>
+                    <th scope="col" className={TH + " px-3 text-end"}>
+                      {k.amount}
+                    </th>
+                    <th scope="col" className={TH + " ps-3 text-end"}>
+                      {k.counted}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {liabilityRows.map((l) => (
+                    <tr key={l.id} className="border-b border-mist last:border-b-0">
+                      <td className={TD + " pe-3 text-base text-ink"} dir="auto">
+                        {l.label}
+                      </td>
+                      <td className={TD + " px-3 text-end"}>{figure(l.amount)}</td>
+                      <td className={TD + " ps-3 text-end text-sm text-sage"}>{l.deductible ? k.takenOff : k.notTakenOff}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="statement-sum">
+          <h2 id="statement-sum" className={HEADING}>
+            {k.sum}
+          </h2>
+          <dl>
+            <Line rule="none" label={t.zakat.allCounts} value={figure(r.grossZakatable)} />
+            {r.deductibleLiabilities > 0 ? (
+              <>
+                <Line label={t.zakat.debtsTakenOff} value={figure(-r.deductibleLiabilities)} />
+                <Line rule="sum" strong label={t.zakat.afterDebts} value={figure(r.netZakatable)} />
+              </>
+            ) : null}
+            <Line label={t.year.nisabBy[standard]} value={figure(r.nisab, "font-serif text-lg text-sage")} />
+            {/* The zakat: the figure the sheet comes to, under a double rule. */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[3px] border-double border-ink pb-1 pt-3">
+              <dt className="text-label font-semibold text-ink">{phase === "payable" ? k.zakatDue : k.zakatSoFar}</dt>
+              <dd className="ms-auto text-end">
+                {r.isDue ? (
+                  figure(r.zakatDue, "font-serif text-[2rem] font-medium leading-tight text-ink")
+                ) : (
+                  <span className="text-base text-sage">{t.copy.noneBelow}</span>
+                )}
+              </dd>
+            </div>
+            <div className="pb-3">
+              <dt className="sr-only">{k.status}</dt>
+              <dd className="text-sm text-sage">{phaseText}</dd>
+            </div>
+            <Line label={fmt(k.givenIn, { window: windowLabel })} value={figure(zakatPaid)} />
+            <Line rule="sum" strong label={t.year.stillToGive} value={figure(outstanding)} />
+            {/* Only shown for someone who chose to note them; nothing asks for it. */}
+            {sadaqahPaid > 0 && <Line label={fmt(k.sadaqahIn, { window: windowLabel })} value={figure(sadaqahPaid)} />}
+            {purificationPaid > 0 && (
+              <Line label={fmt(k.interestIn, { window: windowLabel })} value={figure(purificationPaid)} />
+            )}
+            {fitrPaid > 0 && <Line label={fmt(k.fitrIn, { window: windowLabel })} value={figure(fitrPaid)} />}
+          </dl>
+          <p className="border-t border-mist pt-3 text-sm text-sage">
+            {windowDetail(t, window, dates)} {k.interestNote}
+          </p>
+        </section>
+
+        {asnafTotals.length > 0 && (
+          <section aria-labelledby="statement-groups">
+            <h2 id="statement-groups" className={HEADING}>
+              {k.byGroup}
+            </h2>
+            <dl>
+              {asnafTotals.map((a, i) => (
+                <Line key={a.key} rule={i === 0 ? "none" : "hair"} label={a.label} value={figure(a.amount)} />
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {yearGiving.length > 0 && (
+          <section aria-labelledby="statement-gave">
+            <h2 id="statement-gave" className={HEADING}>
+              {fmt(k.gave, { window: windowLabel })}
+            </h2>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={k.gaveLabel}>
+              <table className="w-full min-w-[18rem] text-start">
+                <thead>
+                  <tr className="border-b border-mist">
+                    <th scope="col" className={TH + " pe-3 text-start"}>
+                      {k.date}
+                    </th>
+                    <th scope="col" className={TH + " px-3 text-start"}>
+                      {k.kind}
+                    </th>
+                    {/* On a phone who it went to sits under the kind. */}
+                    <th scope="col" className={TH + " hidden px-3 text-start sm:table-cell"}>
+                      {k.to}
+                    </th>
+                    <th scope="col" className={TH + " ps-3 text-end"}>
+                      {k.amount}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {yearGiving.map((g) => {
+                    const to = g.recipient || g.note || null;
+                    return (
+                      <tr key={g.id} className="border-b border-mist last:border-b-0">
+                        <td className={TD + " whitespace-nowrap pe-3 text-sm text-sage nums"}>{day(g.date)}</td>
+                        <td className={TD + " px-3"}>
+                          <span className="block text-base text-ink">
+                            {g.type === "zakat" && g.asnaf ? fmt(k.zakatTo, { group: groupName(g.asnaf) }) : giftType(g.type)}
+                          </span>
+                          {to ? (
+                            <span className="block text-sm text-sage sm:hidden" dir="auto">
+                              {to}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className={TD + " hidden px-3 text-base text-sage sm:table-cell"} dir="auto">
+                          {to ?? "—"}
+                        </td>
+                        <td className={TD + " ps-3 text-end"}>{figure(g.amount)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {dueNow ? null : actions}
+
+      <p className="mt-8 max-w-prose text-sm leading-relaxed text-sage">
         {withParts(k.disclaimer, {
           link: (
-            <Link href={methodHref} className="text-pine hover:underline">
+            <Link
+              href={methodHref}
+              className="text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.2em] hover:decoration-pine"
+            >
               {t.zakat.methodLink}
             </Link>
           ),
