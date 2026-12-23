@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/money";
 import { PLEDGE_HOLD_DAYS, showPledgeCode } from "@/lib/neighbours";
 import { PLEDGES_KEY, keepPledge, parsePledges, writePledges } from "@/lib/neighbours-phone";
 import EasyCheck from "@/components/EasyCheck";
+import { IconChevron } from "@/components/icons";
 import type { Messages } from "@/i18n/messages/en";
 
 /**
@@ -87,29 +88,42 @@ export default function PledgeBox({
 
   if (done) {
     return (
-      <section aria-labelledby="pay-now" className="space-y-4 border-2 border-pine bg-pine/5 p-5" role="status">
-        <h2 id="pay-now" className="font-serif text-2xl text-ink">
+      <section aria-labelledby="pay-now" className="border-t-2 border-pine pt-6" role="status">
+        <h2 id="pay-now" className="font-serif text-h2 text-ink">
           Thank you. Now pay {partner}.
         </h2>
-        <p className="text-base text-ink">
+        <p className="mt-3 text-base text-ink">
           Give {money(done.amount)} to {partner}, and put this code on it so they know it is for this need:
         </p>
-        <p className="font-mono text-4xl tracking-widest text-pine" aria-label={`Your code: ${done.code.split("").join(" ")}`}>
+        {/* The code as figures are set: large, tabular, not a typewriter face. */}
+        <p
+          data-pledge-code
+          className="mt-4 text-[2rem] font-semibold leading-tight text-ink tabular-nums"
+          dir="ltr"
+          aria-label={`Your code: ${done.code.split("").join(" ")}`}
+        >
           {showPledgeCode(done.code)}
         </p>
-        {done.howToGive ? (
-          <div>
-            <p className="label">How to pay {partner}</p>
-            <p className="mt-1 whitespace-pre-line text-base text-ink">{done.howToGive}</p>
-          </div>
-        ) : null}
-        {done.contact ? <p className="text-base text-sage">Questions: {done.contact}</p> : null}
-        <p className="text-base text-sage">
+        <dl className="mt-6 space-y-4 border-t border-mist pt-5">
+          {done.howToGive ? (
+            <div>
+              <dt className="text-label font-semibold text-sage">How to pay {partner}</dt>
+              <dd className="mt-1 whitespace-pre-line text-base text-ink">{done.howToGive}</dd>
+            </div>
+          ) : null}
+          {done.contact ? (
+            <div>
+              <dt className="text-label font-semibold text-sage">Questions</dt>
+              <dd className="mt-1 text-base text-ink">{done.contact}</dd>
+            </div>
+          ) : null}
+        </dl>
+        <p className="mt-5 text-base text-sage">
           Please pay within {PLEDGE_HOLD_DAYS} days, or your place goes to someone else. The code is kept on this
           phone.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/neighbours/mine" className="btn-primary">
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/neighbours/mine" className="btn-primary px-6">
             See what I promised
           </Link>
           {/* A copy in WhatsApp, the app they already keep, so the code is not lost. */}
@@ -131,7 +145,11 @@ export default function PledgeBox({
             Send it to my WhatsApp
           </a>
         </div>
-        {easy ? <EasyCheck page="neighbours" locale="en" m={easy} /> : null}
+        {easy ? (
+          <div className="mt-8">
+            <EasyCheck page="neighbours" locale="en" m={easy} />
+          </div>
+        ) : null}
       </section>
     );
   }
@@ -141,24 +159,34 @@ export default function PledgeBox({
   );
 
   return (
-    <form onSubmit={promise} aria-labelledby="give-this" className="space-y-4 border-2 border-pine/40 p-5">
-      <h2 id="give-this" className="font-serif text-2xl text-ink">
+    <form onSubmit={promise} aria-labelledby="give-this" className="border-t border-mist pt-6">
+      <h2 id="give-this" className="font-serif text-h2 text-ink">
         I’ll give to this
       </h2>
-      <p className="text-base text-sage">Still needed: {money(room)}</p>
-      <div className="flex flex-wrap gap-2" aria-label="Quick amounts">
+      <p className="mt-2 text-base text-sage nums">Still needed: {money(room)}</p>
+      {/* Amounts to tap, as the guide offers them: equal tiles, the one chosen marked. */}
+      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="group" aria-label="Quick amounts">
         {quick.map((n) => (
-          <button key={n} type="button" className="btn-ghost" onClick={() => setAmount(String(n))}>
+          <button
+            key={n}
+            type="button"
+            aria-pressed={value === n}
+            className={"tile min-h-[56px] justify-center px-4 py-3 pe-9 nums " + (value === n ? "tile-on" : "")}
+            onClick={() => setAmount(String(n))}
+          >
             {n === room ? `All of it, ${money(n)}` : money(n)}
           </button>
         ))}
       </div>
-      <div className="max-w-xs">
+      <div className="mt-5 max-w-xs">
         <MoneyInput id="pledge-amount" label="How much will you give?" currency={currency} value={amount} onChange={setAmount} intl="en-CA" />
       </div>
-      <details>
-        <summary className="text-base font-medium text-pine">Add your name or a way to reach you (optional)</summary>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+      <details className="group mt-4">
+        <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-label font-semibold text-pine hover:text-ink [&::-webkit-details-marker]:hidden">
+          Add your name or a way to reach you (optional)
+          <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+        </summary>
+        <div className="mt-2 grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label mb-1.5" htmlFor="pledge-name">
               Your name, for the mosque only
@@ -183,11 +211,11 @@ export default function PledgeBox({
         <p className="mt-2 text-sm text-sage">Only {partner} sees these, and they are deleted a few weeks after.</p>
       </details>
       {error ? (
-        <p role="alert" className="text-base text-danger">
+        <p role="alert" className="mt-4 text-base text-danger">
           {error}
         </p>
       ) : null}
-      <button type="submit" className="btn-primary w-full py-3 text-base sm:w-auto" disabled={busy}>
+      <button type="submit" className="btn-primary mt-6 w-full sm:w-auto sm:px-6" disabled={busy}>
         {busy ? "Saving…" : "I’ll give this"}
       </button>
     </form>

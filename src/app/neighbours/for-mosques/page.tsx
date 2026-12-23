@@ -4,11 +4,14 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PrintButton from "@/components/public/PrintButton";
+import { IconArrow } from "@/components/icons";
 import { contactEmail } from "@/lib/legal";
 import { CONTACT_KEEP_DAYS, EXPIRY_DAYS, PLEDGE_HOLD_DAYS, REPORTS_TO_PAUSE } from "@/lib/neighbours";
 import { neighboursMode } from "@/lib/neighbours-store";
 
 export const dynamic = "force-dynamic";
+
+const LINK = "text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine";
 export const metadata: Metadata = {
   title: "For mosques: taking part in Mizan Neighbours",
   description:
@@ -66,87 +69,98 @@ export default function ForMosquesPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-2xl space-y-8 px-5 pb-16 pt-6 md:px-10">
-        <header>
-          <p className="eyebrow">Mizan Neighbours</p>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink">For mosques and community groups</h1>
-          <p className="mt-3 text-lg leading-relaxed text-sage">
-            You already know who in your community is struggling. Mizan Neighbours lets people who want to help find
-            those needs, give to you, and hear that it arrived, without anyone being named.
-          </p>
-        </header>
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+        <div className="max-w-2xl">
+          <header>
+            <p className="eyebrow">Mizan Neighbours</p>
+            <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">For mosques and community groups</h1>
+            <p className="mt-3 text-lg leading-relaxed text-sage">
+              You already know who in your community is struggling. Mizan Neighbours lets people who want to help find
+              those needs, give to you, and hear that it arrived, without anyone being named.
+            </p>
+          </header>
 
-        <section aria-labelledby="start" className="space-y-3">
-          <h2 id="start" className="font-serif text-2xl text-ink">
-            How to start
-          </h2>
-          <ol className="list-decimal space-y-2 ps-6 text-base leading-relaxed text-ink">
-            <li>
-              Each person who will run it makes a free Mizan account.{" "}
-              <Link href="/register" className="text-pine underline underline-offset-2">
-                Make one
-              </Link>
-              .
-            </li>
-            <li>
-              {email ? (
-                <>
-                  Write to{" "}
-                  <a href={`mailto:${email}`} className="text-pine underline underline-offset-2">
-                    {email}
-                  </a>{" "}
-                  with your mosque’s name, city, and the email of the person who will lead it.
-                </>
-              ) : (
-                "Contact whoever runs this Mizan site with your mosque’s name, city, and the email of the person who will lead it."
-              )}
-            </li>
-            <li>Once you are added, open your desk, write how you check needs and how to give, and add a second person.</li>
-            <li>Write your first needs. A second person checks and lists each one.</li>
-            <li>Print your poster for the noticeboard, and tell the congregation after Jumu‘ah.</li>
-          </ol>
-        </section>
-
-        <section aria-labelledby="agree" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="agree" className="font-serif text-2xl text-ink">
-              What you agree to
+          <section aria-labelledby="start" className="mt-10">
+            <h2 id="start" className="font-serif text-h2 text-ink">
+              How to start
             </h2>
-            <PrintButton label="Print this page" />
-          </div>
-          {AGREE.map((group) => (
-            <div key={group.title}>
-              <h3 className="font-serif text-xl text-ink">{group.title}</h3>
-              <ul className="mt-2 space-y-2">
-                {group.points.map((p) => (
-                  <li key={p} className="flex gap-3 text-base leading-relaxed text-ink">
-                    <span aria-hidden className="mt-1 text-pine">
-                      ✓
-                    </span>
-                    <span>{p}</span>
-                  </li>
-                ))}
-              </ul>
+            {/* Five steps, numbered in the figures' face, between hairlines. */}
+            <ol className="mt-4 border-t border-mist text-base leading-relaxed text-ink">
+              {[
+                <>
+                  Each person who will run it makes a free Mizan account.{" "}
+                  <Link href="/register" className={LINK}>
+                    Make one
+                  </Link>
+                  .
+                </>,
+                email ? (
+                  <>
+                    Write to{" "}
+                    <a href={`mailto:${email}`} className={LINK}>
+                      {email}
+                    </a>{" "}
+                    with your mosque’s name, city, and the email of the person who will lead it.
+                  </>
+                ) : (
+                  "Contact whoever runs this Mizan site with your mosque’s name, city, and the email of the person who will lead it."
+                ),
+                "Once you are added, open your desk, write how you check needs and how to give, and add a second person.",
+                "Write your first needs. A second person checks and lists each one.",
+                "Print your poster for the noticeboard, and tell the congregation after Jumu‘ah.",
+              ].map((step, i) => (
+                <li key={i} className="flex gap-4 border-b border-mist py-3.5">
+                  <span aria-hidden className="w-5 shrink-0 font-serif text-xl leading-7 text-sage nums">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="agree" className="mt-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="agree" className="font-serif text-h2 text-ink">
+                What you agree to
+              </h2>
+              <PrintButton label="Print this page" />
             </div>
-          ))}
-        </section>
+            <div className="mt-6 space-y-8">
+              {AGREE.map((group) => (
+                <div key={group.title}>
+                  <h3 className="text-base font-semibold text-ink">{group.title}</h3>
+                  <ul className="mt-2 list-disc space-y-2 ps-5 text-base leading-relaxed text-sage marker:text-mist">
+                    {group.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
 
-        <section aria-labelledby="mizan-does" className="space-y-2">
-          <h2 id="mizan-does" className="font-serif text-2xl text-ink">
-            What Mizan does, and does not do
-          </h2>
-          <p className="text-base leading-relaxed text-ink">
-            Mizan shows your needs, holds each promise’s place, tells you when someone promises, and tells the giver
-            when you mark it received. It does not check needs, hold money, or decide what zakat may go to: you do.
-            Every need says who checked it, so your good name is what givers trust.
+          <section aria-labelledby="mizan-does" className="mt-12">
+            <h2 id="mizan-does" className="font-serif text-h2 text-ink">
+              What Mizan does, and does not do
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-sage">
+              Mizan shows your needs, holds each promise’s place, tells you when someone promises, and tells the giver
+              when you mark it received. It does not check needs, hold money, or decide what zakat may go to: you do.
+              Every need says who checked it, so your good name is what givers trust.
+            </p>
+          </section>
+
+          <p className="mt-10 border-t border-mist pt-4">
+            <Link
+              href="/neighbours"
+              className="group inline-flex min-h-[44px] items-center gap-2 text-label font-semibold text-pine hover:text-ink"
+            >
+              See how needs look
+              <IconArrow className="h-5 w-5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+            </Link>
           </p>
-        </section>
-
-        <p>
-          <Link href="/neighbours" className="inline-flex min-h-[44px] items-center text-base font-medium text-pine hover:underline">
-            See how needs look →
-          </Link>
-        </p>
+        </div>
       </main>
       <SiteFooter />
     </div>

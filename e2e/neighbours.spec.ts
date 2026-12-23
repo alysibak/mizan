@@ -101,7 +101,7 @@ test("a mosque lists a checked need, a visitor promises and pays, and hears it a
   await giver.getByRole("button", { name: "I’ll give this" }).click();
   await expect(giver.getByRole("heading", { name: "Thank you. Now pay Masjid Al-Test." })).toBeVisible();
   await expect(giver.getByText("Bank transfer to Masjid Al-Test")).toBeVisible();
-  const code = (await giver.locator("p.font-mono").first().innerText()).trim();
+  const code = (await giver.locator("[data-pledge-code]").first().innerText()).trim();
   expect(code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
   // A copy for their own WhatsApp, so the code is not lost.
   await expect(giver.getByRole("link", { name: "Send it to my WhatsApp" })).toHaveAttribute(

@@ -17,20 +17,23 @@ export default async function PartnerLayout({ children }: { children: React.Reac
   if (!user) redirect("/login?next=/partner");
   return (
     <div className="min-h-[100dvh]">
-      <header className="border-b border-mist bg-porcelain/90">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-2 md:px-10">
-          <Link href="/" className="inline-flex min-h-[44px] items-center font-serif text-2xl tracking-tight text-ink">
+      {/* The site's top bar, with the name where it always sits. */}
+      <header className="border-b border-mist">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2 md:px-10 md:py-3">
+          <Link href="/" className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink">
             Mizan
           </Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/dashboard" className="inline-flex min-h-[44px] items-center text-pine hover:underline">
+          <div className="flex items-center gap-5 text-label">
+            <Link href="/dashboard" className="inline-flex min-h-[44px] items-center font-semibold text-pine hover:text-ink">
               My account
             </Link>
             <SignOutButton className="inline-flex min-h-[44px] items-center text-sage hover:text-ink" label="Sign out" icon={false} />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-5 pb-20 pt-6 md:px-10">{children}</main>
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-10 md:pt-10">
+        <div className="max-w-3xl">{children}</div>
+      </main>
     </div>
   );
 }
