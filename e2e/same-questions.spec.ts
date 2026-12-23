@@ -88,13 +88,16 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
 
   await test.step("What I own: the same tiles again", async () => {
     await page.goto("/assets");
-    await expect(page.getByRole("button", { name: /^Cryptocurrency.*Edit$/ })).toContainText("300");
+    await expect(page.getByRole("link", { name: /^Cryptocurrency/ })).toContainText("300");
+    await page.getByRole("link", { name: "Add", exact: true }).click();
     const tiles = page.getByRole("group", { name: "What is it?" });
     expect(await tileNames(tiles)).toEqual(KINDS);
-    await expect(tiles.getByRole("button", { name: "Cash in hand" })).toHaveAttribute("aria-pressed", "true");
+    // Nothing is chosen for you: each tile is a step on.
+    await expect(tiles.getByRole("button", { name: "Cash in hand" })).toHaveAttribute("aria-pressed", "false");
 
     // A shop's goods are a holding, and its page works out the whole shop.
     await tiles.getByRole("button", { name: "A shop" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("A shop");
     await expect(page.getByRole("link", { name: /Your shop: stock, the till, and money owed to you/ })).toHaveAttribute(
       "href",
       "/shop",
@@ -102,9 +105,12 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
     await page.fill("#asset-new-label", "Stock on the shelves");
     await page.fill("#asset-new-amount", "2000");
     await page.click("button:has-text('Add it')");
-    await expect(page.getByRole("button", { name: /^Stock on the shelves.*Edit$/ })).toContainText("Goods for sale");
+    await expect(page.getByRole("link", { name: /^Stock on the shelves/ })).toBeVisible();
+    // Under the business heading, which says the kind.
+    await expect(page.getByRole("heading", { name: "Business" })).toBeVisible();
 
     // Years not paid are worked out on their own page, not added here.
+    await page.goto("/assets/new");
     await tiles.getByRole("button", { name: "Years I did not pay" }).click();
     await expect(page.getByRole("link", { name: /Catch up on the years you did not pay/ })).toHaveAttribute(
       "href",
@@ -112,6 +118,10 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
     );
     await expect(page.locator("#asset-new-amount")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Add it" })).toHaveCount(0);
+
+    // The way back to the tiles goes back a step, with the last one chosen marked.
+    await page.getByRole("button", { name: "What is it?" }).click();
+    await expect(tiles.getByRole("button", { name: "Years I did not pay" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 

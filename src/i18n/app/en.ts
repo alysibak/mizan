@@ -555,28 +555,45 @@ const app = {
   /** What I own: holdings and debts. */
   assets: {
     title: "What you own",
-    intro: "Savings, cash, gold, and the debts you owe, as they are today.",
-    addedSoFar: "Added so far",
-    /** {counts} is the part that counts, shown in a darker colour. */
-    totals: "{total} in all · {counts} counts for zakat",
-    empty: "Nothing added yet. Add your savings, cash or gold below.",
-    edit: "Edit",
     remove: "Remove “{label}”",
     removeAsset: "Remove “{label}” from what you own?",
     removeDebt: "Remove “{label}” debt?",
     couldNotRemove: "Could not remove “{label}”",
     notCounted: "not counted",
-    onlyCounted: "only {percent} is counted",
     reminderOn: "reminder {date}",
     counted: "{amount} counted",
+    /** When the figure was last typed or confirmed. {when} is "3 days ago", "yesterday", "today"… in the account's language. */
+    updated: "Updated {when}",
+    /** Under a group of debts when only some are taken off. */
+    takenOffAmount: "{amount} taken off",
+    /** The line under the tiles of "What is it?" for adding a debt. */
+    debtTile: "A debt you owe",
+    /** One quiet line at the top of What I own after a change. */
+    done: {
+      added: "Added “{label}”",
+      saved: "Saved",
+      removed: "Removed",
+      updated: { one: "{count} figure up to date", other: "{count} figures up to date" } as Plural,
+    },
+    /** Update your figures: one line of What I own a screen. */
+    update: {
+      /** {n} is this line's place in the list, {total} how many there are. */
+      of: "{n} of {total}",
+      finish: "Finish",
+      before: "Last time",
+      today: "Amount today ({currency})",
+      gramsToday: "Weight today, in grams",
+      same: "Same as before",
+      skip: "Skip",
+      everything: "Change its name or other details",
+      invalid: "Enter an amount of zero or more.",
+    },
     weight: {
       gold: "{grams} g × {purity}% gold",
       silver: "{grams} g × {purity}% silver",
     },
     forgive: "Someone cannot pay you back? {link}, and it stops counting for zakat.",
     forgiveLink: "Forgive the debt",
-    addTitle: "Add something you own",
-    debtsTitle: "Debts you owe",
     debtsIntro: "Bills and payments due soon are taken off what counts.",
     longLoan: "A long loan, like a mortgage?",
     longLoanBody: "Scholars differ on long loans. Many take off only this month’s payment. Untick “{takeOff}” for the rest if that is what you follow.",

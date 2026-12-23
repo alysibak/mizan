@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (full) return full;
   const [row] = await db
     .insert(liabilities)
-    .values({ userId: user.id, ...parsed.data })
+    .values({ userId: user.id, ...parsed.data, updatedAt: new Date().toISOString() })
     .returning();
   return NextResponse.json(row, { status: 201 });
 }

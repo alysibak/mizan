@@ -35,6 +35,7 @@ export async function POST(request: Request) {
       userId: user.id,
       ...parsed.data,
       ...normalizeAsset(parsed.data, prices, prices.currency),
+      updatedAt: new Date().toISOString(),
     })
     .returning();
   return NextResponse.json(row, { status: 201 });

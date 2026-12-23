@@ -4,20 +4,9 @@ import type { AssetLine } from "@/lib/zakat";
 import { sumCents, toCents } from "@/lib/money";
 import type { AppMessages } from "@/i18n/app/en";
 import { withParts } from "@/i18n/app/formats";
-import { IconBox, IconCash, IconChart, IconGoldBar, IconOwed, IconReceipt, IconShop } from "@/components/icons";
+import { IconReceipt } from "@/components/icons";
+import { byKind } from "@/components/own/kinds";
 import { Money } from "./Money";
-
-type Kind = "cash" | "metals" | "investments" | "owed" | "business" | "other";
-
-/** Each kind of holding, in the order people think of their money. */
-const KINDS: { kind: Kind; categories: string[]; Icon: typeof IconCash }[] = [
-  { kind: "cash", categories: ["cash", "bank"], Icon: IconCash },
-  { kind: "metals", categories: ["gold", "silver", "jewellery"], Icon: IconGoldBar },
-  { kind: "investments", categories: ["stocks_trading", "stocks_longterm", "crypto", "pension"], Icon: IconChart },
-  { kind: "owed", categories: ["receivables"], Icon: IconOwed },
-  { kind: "business", categories: ["business_inventory"], Icon: IconShop },
-  { kind: "other", categories: ["other"], Icon: IconBox },
-];
 
 /** The names, one after another, each kept whole in its own direction. */
 function names(labels: string[]) {
@@ -50,17 +39,13 @@ export default function OwnSummary({
   const o = t.home.own;
   const debts = liabilities.filter((l) => l.deductible !== false && l.amount > 0);
   const debtTotal = sumCents(debts.map((d) => d.amount));
-  const known = new Set(KINDS.flatMap((k) => k.categories));
-  const rows = KINDS.map(({ kind, categories, Icon }) => {
-    const mine = lines.filter((l) => categories.includes(l.category) || (kind === "other" && !known.has(l.category)));
-    return {
-      kind,
-      Icon,
-      labels: mine.map((l) => l.label),
-      counted: sumCents(mine.map((l) => l.zakatableAmount)),
-      whole: sumCents(mine.map((l) => l.amount)),
-    };
-  }).filter((r) => r.labels.length > 0);
+  const rows = byKind(lines).map(({ kind, Icon, items }) => ({
+    kind,
+    Icon,
+    labels: items.map((l) => l.label),
+    counted: sumCents(items.map((l) => l.zakatableAmount)),
+    whole: sumCents(items.map((l) => l.amount)),
+  }));
   // Every figure shows its cents once any does, so the column lines up.
   const cents = [...rows.flatMap((r) => [r.counted, r.whole]), debtTotal].some((n) => Math.abs(n - Math.round(n)) >= 0.005)
     ? "always"
@@ -105,7 +90,8 @@ export default function OwnSummary({
           ) : null}
         </ul>
       </div>
-      <Link href="/assets" className="btn-ghost mt-4 w-full sm:w-auto">
+      {/* Straight into the update, one figure at a time. */}
+      <Link href="/assets/update" className="btn-ghost mt-4 w-full sm:w-auto">
         {o.update}
       </Link>
     </section>

@@ -107,10 +107,10 @@ test("the calculator answers without an account, and the answer comes along", as
   await page.waitForURL(/\/dashboard/);
 
   await page.goto("/assets");
-  // Rows are buttons that open them for changes.
-  await expect(page.getByRole("button", { name: /^Money in the bank.*Edit$/ })).toContainText("18,000");
-  await expect(page.getByRole("button", { name: /^Gold you keep as savings.*Edit$/ })).toContainText("3,750");
-  await expect(page.getByRole("button", { name: /^Debts due now.*Edit$/ })).toContainText("1,000");
+  // Each line is a link to its own page, where it is changed.
+  await expect(page.getByRole("link", { name: /^Money in the bank/ })).toContainText("18,000");
+  await expect(page.getByRole("link", { name: /^Gold you keep as savings/ })).toContainText("3,750");
+  await expect(page.getByRole("link", { name: /^Debts due now/ })).toContainText("1,000");
   await page.goto("/zakat");
   await expect(page.getByText("$568.75").first()).toBeVisible();
   expect(errors).toEqual([]);
@@ -123,10 +123,14 @@ test("the demo can be explored but not changed", async ({ page }) => {
   await page.waitForURL("**/dashboard");
   await expect(page.getByText("You are exploring the demo.")).toBeVisible();
 
-  await page.goto("/assets");
+  await page.goto("/assets/new?kind=cash");
   await page.fill("#asset-new-label", "Should not save");
   await page.fill("#asset-new-amount", "10");
   await page.click("button:has-text('Add it')");
+  await expect(page.getByText("The demo is read-only").first()).toBeVisible();
+  // Nor can the figures be brought up to date.
+  await page.goto("/assets/update");
+  await page.getByRole("button", { name: "Same as before" }).click();
   await expect(page.getByText("The demo is read-only").first()).toBeVisible();
 
   const refused = await page.evaluate(async () => {

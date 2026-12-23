@@ -195,7 +195,7 @@ export default function NextStep({
         <Step eyebrow={n.ready} title={n.setUp} titleId="welcome-title">
           <p className="mt-1.5 text-base text-sage">{welcome?.hasAssets ? n.addElse : n.addSavings}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
-            <Link href="/assets" className="btn-ghost">
+            <Link href="/assets/new" className="btn-ghost">
               {welcome?.hasAssets ? n.addMore : h.addOwn}
             </Link>
             <button type="button" className={quiet} onClick={() => router.replace("/dashboard", { scroll: false })}>

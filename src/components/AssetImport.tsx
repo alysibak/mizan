@@ -10,7 +10,12 @@ import { sendJson } from "@/lib/client-fetch";
 import { plural, useAppText } from "@/components/AppText";
 import { categoryWords } from "@/i18n/app/formats";
 import { fmt } from "@/i18n/config";
+import BottomBar from "@/components/BottomBar";
 
+/**
+ * Many holdings at once, from a spreadsheet: paste rows or choose a CSV
+ * file, check each row's kind, then add them all and go back to the register.
+ */
 export default function AssetImport({
   currency,
   madhhab = "general",
@@ -33,10 +38,8 @@ export default function AssetImport({
   const [preview, setPreview] = useState<ImportRow[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   function runParse(raw: string) {
-    setMessage(null);
     const result = parseAssetCsv(
       raw,
       (category) => categoryForMadhhab(category, madhhab).defaultZakatablePortion,
@@ -73,35 +76,26 @@ export default function AssetImport({
   async function importRows() {
     if (!preview?.length) return;
     setBusy(true);
-    setMessage(null);
     const res = await sendJson<{ count?: number }>(
       "/api/assets/import",
       "POST",
       { rows: preview },
       k.couldNot,
     );
-    setBusy(false);
     if (!res.ok) {
+      setBusy(false);
       setErrors([res.error]);
       return;
     }
-    setMessage(plural(k.added, res.data.count ?? preview.length, intl));
-    setPreview(null);
-    setText("");
-    router.refresh();
+    // Back to the register, which says how many came in.
+    router.push(`/assets?done=imported&n=${res.data.count ?? preview.length}`);
   }
 
   return (
-    <details className="card group p-5">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
-        <span className="font-serif text-lg text-ink">{k.title}</span>
-        <span className="text-sage transition group-open:rotate-45" aria-hidden>
-          +
-        </span>
-      </summary>
-      <p className="mt-3 text-sm text-sage">{k.intro}</p>
+    <div>
+      <p className="max-w-prose text-base text-sage">{k.intro}</p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <label className="btn-ghost cursor-pointer">
           {k.choose}
           <input
@@ -113,7 +107,7 @@ export default function AssetImport({
         </label>
         <button
           type="button"
-          className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline"
+          className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine hover:text-ink"
           onClick={() => {
             setText(SAMPLE_CSV);
             runParse(SAMPLE_CSV);
@@ -123,64 +117,53 @@ export default function AssetImport({
         </button>
       </div>
 
+      <label htmlFor="sheet-rows" className="label mb-1.5 mt-6">
+        {k.pasteLabel}
+      </label>
       <textarea
-        aria-label={k.pasteLabel}
+        id="sheet-rows"
         dir="ltr"
-        className="field mt-4 min-h-[8rem] font-mono text-xs"
+        className="field min-h-[10rem] py-3 font-mono text-sm"
         placeholder={"chequing,9500\nTFSA brokerage,12000"}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => text.trim() && runParse(text)}
       />
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={() => runParse(text)}
-          disabled={!text.trim()}
-        >
+      <div className="mt-3">
+        <button type="button" className="btn-ghost" onClick={() => runParse(text)} disabled={!text.trim()}>
           {k.preview}
-        </button>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={importRows}
-          disabled={busy || !preview?.length}
-        >
-          {busy ? k.busy : plural(k.bringIn, preview?.length ?? 0, intl)}
         </button>
       </div>
 
       {errors.length > 0 && (
-        <ul className="mt-3 space-y-1 text-sm text-danger">
+        <ul className="mt-4 space-y-1 text-base text-danger" role="alert">
           {errors.map((err) => (
             <li key={err}>{err}</li>
           ))}
         </ul>
       )}
-      {message && <p className="mt-3 text-sm text-gain">{message}</p>}
 
       {preview && preview.length > 0 && (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[32rem] text-start text-sm">
-            <thead className="text-xs uppercase tracking-wide text-sage">
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[32rem] text-start text-base">
+            <thead className="text-label text-sage">
               <tr>
-                <th className="py-2 text-start font-medium">{k.name}</th>
-                <th className="py-2 text-start font-medium">{k.kind}</th>
-                <th className="py-2 text-start font-medium">{k.amount}</th>
-                <th className="py-2 text-start font-medium">{k.counted}</th>
+                <th className="py-2 pe-3 text-start font-semibold">{k.name}</th>
+                <th className="py-2 pe-3 text-start font-semibold">{k.kind}</th>
+                <th className="py-2 pe-3 text-end font-semibold">{k.amount}</th>
+                <th className="py-2 text-end font-semibold">{k.counted}</th>
               </tr>
             </thead>
             <tbody>
               {preview.map((row, i) => (
                 <tr key={`${row.label}-${i}`} className="border-t border-mist">
-                  <td className="py-2 text-ink" dir="auto">
+                  <td className="py-2 pe-3 text-ink" dir="auto">
                     {row.label}
                   </td>
-                  <td className="py-2">
+                  <td className="py-2 pe-3">
                     <select
                       aria-label={fmt(k.kindFor, { label: row.label })}
-                      className="field py-1 text-sm"
+                      className="field min-h-[44px] py-1 text-base"
                       value={row.category}
                       onChange={(e) =>
                         updateRow(i, e.target.value as CategoryKey)
@@ -193,8 +176,8 @@ export default function AssetImport({
                       ))}
                     </select>
                   </td>
-                  <td className="py-2 nums">{formatMoney(row.amount, currency, intl)}</td>
-                  <td className="py-2 nums text-sage">
+                  <td className="py-2 pe-3 text-end font-serif nums">{formatMoney(row.amount, currency, intl)}</td>
+                  <td className="py-2 text-end nums text-sage">
                     {formatPercent(row.zakatablePortion, 0, intl)}
                   </td>
                 </tr>
@@ -203,6 +186,12 @@ export default function AssetImport({
           </table>
         </div>
       )}
-    </details>
+
+      <BottomBar>
+        <button type="button" className="btn-primary w-full md:w-auto" onClick={importRows} disabled={busy || !preview?.length}>
+          {busy ? k.busy : plural(k.bringIn, preview?.length ?? 0, intl)}
+        </button>
+      </BottomBar>
+    </div>
   );
 }

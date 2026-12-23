@@ -18,6 +18,7 @@ import {
   isoDaySchema,
   liabilitySchema,
   givingSchema,
+  optionalTimestamp,
   settingsSchema,
 } from "@/lib/validation";
 import { snapshotPayloadSchema } from "@/lib/snapshot";
@@ -45,8 +46,9 @@ const backupSchema = z.object({
   app: z.literal("mizan").optional(),
   version: z.number().optional(),
   settings: settingsSchema,
-  assets: z.array(assetSchema).max(ROW_LIMITS.assets),
-  liabilities: z.array(liabilitySchema).max(ROW_LIMITS.liabilities),
+  // When each figure was last entered or confirmed; older backups have none.
+  assets: z.array(assetSchema.extend({ updatedAt: optionalTimestamp })).max(ROW_LIMITS.assets),
+  liabilities: z.array(liabilitySchema.extend({ updatedAt: optionalTimestamp })).max(ROW_LIMITS.liabilities),
   giving: z.array(givingSchema).max(ROW_LIMITS.giving),
   snapshots: z.array(snapshotBackupSchema).max(ROW_LIMITS.snapshots).optional(),
 });

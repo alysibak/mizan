@@ -26,6 +26,8 @@ const DEMO_PASSWORD = "mizan1234";
 
 const day = (offset: number) =>
   new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+/** A moment some days ago, for when a figure was last checked. */
+const checked = (daysAgo: number) => new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
 
 async function main() {
   // Start clean. Child rows are removed explicitly: SQLite only cascades when
@@ -71,8 +73,8 @@ async function main() {
   });
 
   await db.insert(assets).values([
-    { userId: user.id, category: "cash", label: "Cash on hand", amount: 1500 },
-    { userId: user.id, category: "bank", label: "Chequing + savings", amount: 9500 },
+    { userId: user.id, category: "cash", label: "Cash on hand", amount: 1500, updatedAt: checked(2) },
+    { userId: user.id, category: "bank", label: "Chequing + savings", amount: 9500, updatedAt: checked(2) },
     {
       userId: user.id,
       category: "gold",
@@ -81,6 +83,7 @@ async function main() {
       grams: 20,
       purity: 0.916,
       metal: "gold",
+      updatedAt: checked(41),
     },
     {
       userId: user.id,
@@ -89,25 +92,28 @@ async function main() {
       amount: 4000,
       zakatablePortion: 0,
       note: "Worn regularly.",
+      updatedAt: checked(300),
     },
-    { userId: user.id, category: "stocks_trading", label: "Active brokerage", amount: 6000 },
+    { userId: user.id, category: "stocks_trading", label: "Active brokerage", amount: 6000, updatedAt: checked(9) },
     {
       userId: user.id,
       category: "stocks_longterm",
       label: "Index funds (long-term)",
       amount: 12000,
       zakatablePortion: 0.3,
+      updatedAt: checked(9),
     },
     {
       userId: user.id,
       category: "receivables",
       label: "Loan to my brother",
       amount: 800,
+      updatedAt: checked(150),
     },
   ]);
 
   await db.insert(liabilities).values([
-    { userId: user.id, label: "Credit card balance", amount: 1800, deductible: true },
+    { userId: user.id, label: "Credit card balance", amount: 1800, deductible: true, updatedAt: checked(2) },
   ]);
 
   await db.insert(givingRecords).values([

@@ -75,7 +75,7 @@ const optionalText = (max: number) =>
 
 // Unlike the day/text helpers, an omitted timestamp stays undefined so a
 // partial settings save does not clear it.
-const optionalTimestamp = z
+export const optionalTimestamp = z
   .union([z.iso.datetime({ offset: true }), z.literal("")])
   .nullish()
   .transform((v) => (v === "" ? null : v));

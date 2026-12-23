@@ -71,7 +71,7 @@ export default function ForgottenWealthTool() {
               <p className="mt-1 text-sm text-sage">{p.hint}</p>
               {p.categoryHint && !checked[p.id] ? (
                 <Link
-                  href={`/assets?category=${encodeURIComponent(p.categoryHint)}&label=${encodeURIComponent(p.label)}`}
+                  href={`/assets/new?category=${encodeURIComponent(p.categoryHint)}&label=${encodeURIComponent(p.label)}`}
                   className="mt-2 inline-block text-sm text-pine hover:underline"
                 >
                   {k.forgotten.add}

@@ -156,6 +156,11 @@ for (const scheme of ["light", "dark"] as const) {
       for (const path of [
         "/dashboard",
         "/assets",
+        "/assets/new",
+        "/assets/new?kind=bank",
+        "/assets/new?kind=debt",
+        "/assets/update",
+        "/assets/import",
         "/year",
         "/giving",
         "/zakat",
@@ -174,6 +179,12 @@ for (const scheme of ["light", "dark"] as const) {
         await page.waitForTimeout(250); // let hydration settle
         found.push(...(await violations(page, path)));
       }
+      // A line of What I own, on its own page.
+      await page.goto("/assets");
+      await page.getByRole("link", { name: /^Chequing/ }).click();
+      await page.waitForURL(/\/assets\/[^/]+$/);
+      await page.waitForTimeout(250);
+      found.push(...(await violations(page, "/assets/[id]")));
       expect(found).toEqual([]);
     });
 

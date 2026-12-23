@@ -138,7 +138,7 @@ export default async function ZakatPage() {
               // Nothing to take off: no line of zeros.
               <p className="mt-2 text-base text-sage">
                 {z.noDebts}{" "}
-                <Link href="/assets#debts" className="text-pine underline underline-offset-2">
+                <Link href="/assets/new?kind=debt" className="text-pine underline underline-offset-2">
                   {z.addDebt}
                 </Link>
               </p>

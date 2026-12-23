@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { agoWords, daysSince } from "./updated";
+
+describe("daysSince", () => {
+  const now = new Date("2026-12-22T15:00:00Z");
+
+  it("counts calendar days in the person's own time zone", () => {
+    // 11 pm in Toronto on the 20th is already the 21st in UTC.
+    expect(daysSince("2026-12-21T04:00:00.000Z", "America/Toronto", now)).toBe(2);
+    expect(daysSince("2026-12-21T04:00:00.000Z", "UTC", now)).toBe(1);
+    expect(daysSince("2026-12-22T01:00:00.000Z", "Asia/Kuala_Lumpur", now)).toBe(0);
+  });
+
+  it("reads SQLite's own timestamps as UTC", () => {
+    expect(daysSince("2026-12-19 10:00:00", null, now)).toBe(3);
+  });
+
+  it("knows nothing about a figure never recorded, or a stamp it cannot read", () => {
+    expect(daysSince(null, "UTC", now)).toBeNull();
+    expect(daysSince("", "UTC", now)).toBeNull();
+    expect(daysSince("not a date", "UTC", now)).toBeNull();
+  });
+
+  it("never counts a stamp from a clock ahead as the future", () => {
+    expect(daysSince("2026-12-23T10:00:00.000Z", "UTC", now)).toBe(0);
+  });
+});
+
+describe("agoWords", () => {
+  it("says days, then weeks, months and years", () => {
+    expect(agoWords(0, "en-CA")).toBe("today");
+    expect(agoWords(1, "en-CA")).toBe("yesterday");
+    expect(agoWords(3, "en-CA")).toBe("3 days ago");
+    expect(agoWords(7, "en-CA")).toBe("last week");
+    expect(agoWords(20, "en-CA")).toBe("2 weeks ago");
+    expect(agoWords(35, "en-CA")).toBe("last month");
+    expect(agoWords(160, "en-CA")).toBe("5 months ago");
+    expect(agoWords(400, "en-CA")).toBe("last year");
+    expect(agoWords(800, "en-CA")).toBe("2 years ago");
+  });
+
+  it("speaks the account's language, with its own digits setting", () => {
+    expect(agoWords(3, "fr-FR")).toBe("il y a 3 jours");
+    expect(agoWords(3, "ar-u-nu-latn")).toContain("3");
+    expect(agoWords(0, "tr-TR")).toBe("bugün");
+  });
+});

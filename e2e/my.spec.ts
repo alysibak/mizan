@@ -216,9 +216,9 @@ test("someone already signed in adds what they worked out on this phone to the l
   await card.getByRole("checkbox", { name: /Money in the bank/ }).uncheck();
   await card.getByRole("button", { name: "Add the 2 ticked" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Added" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Cash in hand.*Edit$/ })).toContainText("2,000");
-  // Only the one bank account the ledger already had.
-  await expect(page.getByRole("button", { name: /Edit$/ })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /^Cash in hand/ })).toContainText("2,000");
+  // Only the one bank account the ledger already had: two lines in all.
+  await expect(page.getByRole("link", { name: /Updated today/ })).toHaveCount(2);
 
   await page.goto("/giving");
   await expect(page.getByText("Food bank").first()).toBeVisible();

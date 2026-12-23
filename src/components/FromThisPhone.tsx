@@ -252,7 +252,7 @@ export default function FromThisPhone({
       {/* On Home the one big button is the way on; the rest stays small. */}
       {home ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-6">
-          <Link href="/assets" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
+          <Link href="/assets/new" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
             {f.addInstead}
           </Link>
           <button

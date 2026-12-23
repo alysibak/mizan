@@ -71,7 +71,7 @@ export default async function DashboardPage({
     const addWhatIOwn = (
       <div>
         <p className="max-w-prose text-base text-sage">{h.addIntro}</p>
-        <Link href="/assets" className="btn-primary mt-5 w-full sm:w-auto">
+        <Link href="/assets/new" className="btn-primary mt-5 w-full sm:w-auto">
           {h.addOwn}
         </Link>
       </div>
