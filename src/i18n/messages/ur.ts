@@ -797,12 +797,7 @@ const ur: Messages = {
     eyebrow: "آپ کے فون پر",
     title: "میزان کو اپنے فون پر رکھیں",
     lede: "پھر یہ ایک ٹیپ سے ایپ کی طرح کھلے گا، اگلے سال بھی اور ہر سال۔",
-    benefits: [
-      "مفت",
-      "کوئی ایپ اسٹور نہیں",
-      "انٹرنیٹ کے بغیر بھی چلتا ہے",
-    ],
-    /** The same three facts, said as one sentence under the title. */
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
     benefitsLine: "یہ مفت ہے، اس کے لیے ایپ اسٹور کی ضرورت نہیں، اور یہ انٹرنیٹ کے بغیر بھی چلتا ہے۔",
     installButton: "میزان کو میرے فون پر لائیں",
     installHint: "آپ کا فون ایک بار پوچھے گا۔ “Install” پر ٹیپ کریں۔",

@@ -794,12 +794,7 @@ const tr: Messages = {
     eyebrow: "Telefonunuzda",
     title: "Mizan’ı telefonunuza ekleyin",
     lede: "Böylece bir uygulama gibi tek dokunuşla açılır; gelecek yıl da, her yıl da.",
-    benefits: [
-      "Ücretsiz",
-      "Uygulama mağazası gerekmez",
-      "İnternetsiz de çalışır",
-    ],
-    /** The same three facts, said as one sentence under the title. */
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
     benefitsLine: "Ücretsizdir, uygulama mağazası gerekmez ve internetsiz de çalışır.",
     installButton: "Mizan’ı telefonuma ekle",
     installHint: "Telefonunuz bir kez soracak. “Yükle”ye dokunun.",

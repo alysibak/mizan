@@ -192,7 +192,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
             <PhoneLink
               href={localePath(locale, "/phone")}
               label={all.phone.nav}
-              body={all.phone.benefits.join(" · ")}
+              body={all.phone.benefitsLine}
               className="border-y border-mist"
             />
             <RamadanCountdown

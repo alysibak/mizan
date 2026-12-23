@@ -145,18 +145,19 @@ export default function PhoneInstall({
             {m.inApp}
           </p>
 
-          <div data-guide-pick className="mt-8">
-            <p id="phone-pick" className="text-lg text-ink">
+          <div data-guide-pick className="mt-8 max-w-2xl">
+            <p id="phone-pick" className="text-base font-semibold text-ink">
               {m.pick}
             </p>
-            <div role="group" aria-labelledby="phone-pick" className="mt-3 flex flex-wrap gap-2">
+            {/* Equal tiles, two to a line, as the guide's choices are; the browser found is chosen. */}
+            <div role="group" aria-labelledby="phone-pick" className="mt-3 grid grid-cols-2 gap-2.5">
               {GUIDES.map((g) => (
                 <button
                   key={g}
                   type="button"
                   aria-pressed={guide === g}
                   onClick={() => document.documentElement.setAttribute(GUIDE_ATTRIBUTE, g)}
-                  className="min-h-[44px] rounded-control border border-mist bg-surface px-3.5 py-1.5 text-label font-medium text-ink transition-colors hover:border-edge aria-pressed:border-pine aria-pressed:bg-pine/[0.06] aria-pressed:font-semibold aria-pressed:text-pine aria-pressed:shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]"
+                  className={"tile min-h-[56px] justify-center px-4 py-3 pe-9 " + (guide === g ? "tile-on" : "")}
                 >
                   {m.browsers[g]}
                 </button>
