@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import type { Madhhab } from "@/lib/madhhab";
-import { readableDay } from "@/lib/dates";
+import { addDays, readableDay } from "@/lib/dates";
 import { fmt } from "@/i18n/config";
 import { useAppText } from "@/components/AppText";
 
@@ -72,7 +72,8 @@ export default function HawlRestart({
                 id="hawl-restart"
                 type="date"
                 className="field"
-                min={hawlStart}
+                // The day it began is no restart; the server refuses it.
+                min={addDays(hawlStart, 1)}
                 max={today}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}

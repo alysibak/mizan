@@ -6,6 +6,7 @@ import {
   expectNoHorizontalScroll,
   registerAndSetUp,
   uniqueEmail,
+  untilInteractive,
   watchConsole,
 } from "./helpers";
 
@@ -236,4 +237,26 @@ test("a full zakat year on a phone", async ({ page }) => {
   });
 
   expect(errors).toEqual([]);
+});
+
+test("a year broken by a dip starts again from a day after it began", async ({ page }) => {
+  await registerAndSetUp(page, { email: uniqueEmail("restart"), hawlStart: daysAgo(100), amount: "12000" });
+  await page.goto("/year");
+  await untilInteractive(page, "button[aria-expanded]");
+  await page.getByRole("button", { name: "Did you drop below the minimum (nisab) during this year?" }).click();
+  const day = page.getByLabel("The day you were back above the minimum");
+  const fits = () => day.evaluate((input) => (input as HTMLInputElement).validity.valid);
+
+  // The day it began is not offered, only to be refused after a tap.
+  await day.fill(daysAgo(100));
+  expect(await fits()).toBe(false);
+  await day.fill(daysAgo(99));
+  expect(await fits()).toBe(true);
+
+  await day.fill(daysAgo(40));
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Start the year again from this day" }).click();
+  await expect
+    .poll(async () => ((await (await page.request.get("/api/settings")).json()) as { hawlStartDate: string }).hawlStartDate)
+    .toBe(daysAgo(40));
 });
