@@ -2,9 +2,9 @@
 
 import { useId } from "react";
 import Link from "next/link";
-import { IconCamel, IconCow, IconGoat, IconPump, IconRain, IconSack } from "@/components/icons";
+import { IconCamel, IconChevron, IconCow, IconGoat, IconPump, IconRain, IconSack } from "@/components/icons";
 import Bold from "@/components/public/Bold";
-import { AmountWords } from "@/components/ZakatCalculator";
+import { AmountWords, Choice } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, counted, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { decimalMarkFor, parseAmount, withDecimalMark } from "@/lib/calculator";
@@ -125,16 +125,14 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
 
   return (
     <div className="space-y-8">
-      <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="crops-title">
+      <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="crops-title">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
-            <IconSack className="h-6 w-6" />
-          </span>
+          <IconSack className="mt-0.5 h-8 w-8 shrink-0 text-pine" />
           <div>
-            <h2 id="crops-title" className="font-serif text-2xl text-ink">
+            <h2 id="crops-title" className="font-serif text-h2 text-ink">
               {w.crops}
             </h2>
-            <p className="mt-1 text-sm text-sage">{w.cropsHint}</p>
+            <p className="mt-1 text-base text-sage">{w.cropsHint}</p>
           </div>
         </div>
 
@@ -169,13 +167,14 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
 
         <fieldset>
           <legend className="label mb-2">{w.watered}</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+          {/* Picture tiles, as the guide's: the way the field is watered, then what it means. */}
+          <div className="grid gap-2.5 sm:grid-cols-3">
             {WATERING.map(({ key, Icon }) => (
               <label
                 key={key}
                 className={
-                  "flex cursor-pointer flex-col items-center gap-1.5 border px-3 py-3 text-center transition " +
-                  (watering === key ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
+                  "tile cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pine " +
+                  (watering === key ? "tile-on" : "")
                 }
               >
                 <input
@@ -185,31 +184,33 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
                   checked={watering === key}
                   onChange={() => setWatering(key)}
                 />
-                <span className={"flex items-center gap-1 " + (watering === key ? "text-pine" : "text-sage")} aria-hidden>
-                  <Icon className="h-8 w-8" />
-                  {key === "both" ? <IconPump className="h-8 w-8" /> : null}
+                <span className="flex items-center gap-1" aria-hidden>
+                  <Icon />
+                  {key === "both" ? <IconPump /> : null}
                 </span>
-                <span className="text-sm font-medium text-ink">{w.waterings[key].title}</span>
-                <span className="text-xs text-sage">{w.waterings[key].detail}</span>
+                <span>
+                  <span className="block text-base font-medium leading-snug text-ink">{w.waterings[key].title}</span>
+                  <span className="mt-0.5 block text-sm font-normal text-sage">{w.waterings[key].detail}</span>
+                </span>
               </label>
             ))}
           </div>
         </fieldset>
 
         {kg > 0 ? (
-          <div className="border-t border-mist pt-4" aria-live="polite">
+          <div className="border-t-2 border-ink pt-4" aria-live="polite">
             {crop.due ? (
               <>
-                <p className="font-serif text-2xl text-pine nums">{fmt(w.give, { what: inUnit(crop.kg) })}</p>
-                <p className="mt-1 text-sm text-sage">{fmt(w.cropDue, { share, harvest: inUnit(kg) })}</p>
-                <div className="mt-3">
+                <p className="font-serif text-[1.75rem] font-medium leading-tight text-ink nums">{fmt(w.give, { what: inUnit(crop.kg) })}</p>
+                <p className="mt-1.5 text-base text-sage">{fmt(w.cropDue, { share, harvest: inUnit(kg) })}</p>
+                <div className="mt-4">
                   <SackRow rate={crop.rate} label={w.waterings[watering].sacks} />
                 </div>
               </>
             ) : (
               <>
-                <p className="font-serif text-2xl text-ink">{w.belowNisab}</p>
-                <p className="mt-1 text-sm text-sage nums">
+                <p className="font-serif text-[1.75rem] font-medium leading-tight text-ink">{w.belowNisab}</p>
+                <p className="mt-1.5 text-base text-sage nums">
                   {fmt(w.cropBelow, { harvest: inUnit(kg), nisab: number(CROP_NISAB_KG), share })}
                 </p>
               </>
@@ -218,27 +219,25 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
         ) : null}
       </section>
 
-      <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="animals-title">
+      <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="animals-title">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
-            <IconGoat className="h-6 w-6" />
-          </span>
+          <IconGoat className="mt-0.5 h-8 w-8 shrink-0 text-pine" />
           <div>
-            <h2 id="animals-title" className="font-serif text-2xl text-ink">
+            <h2 id="animals-title" className="font-serif text-h2 text-ink">
               {w.animals}
             </h2>
-            <p className="mt-1 text-sm text-sage">{w.animalsHint}</p>
+            <p className="mt-1 text-base text-sage">{w.animalsHint}</p>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           {HERDS.map(({ key, together, Icon }) => (
-            <div key={key} className="border border-mist px-3 pb-3 pt-2">
-              <label htmlFor={`farm-${key}`} className="flex items-center gap-2 text-sm font-medium text-ink">
-                <Icon className="h-8 w-8 text-sage" />
+            <div key={key} className="flex flex-col justify-end">
+              <label htmlFor={`farm-${key}`} className="flex items-end gap-2.5 text-base font-semibold text-ink">
+                <Icon className="h-8 w-8 shrink-0 text-sage" />
                 <span>
                   {w.herds[key]}
-                  {together ? <span className="block text-xs font-normal text-sage">{w.together}</span> : null}
+                  {together ? <span className="block text-sm font-normal text-sage">{w.together}</span> : null}
                 </span>
               </label>
               <input
@@ -257,30 +256,19 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
 
         <fieldset>
           <legend className="label mb-2">{w.grazing}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {[
               { value: true, ...w.grazes },
               { value: false, ...w.fed },
             ].map((o) => (
-              <label
+              <Choice
                 key={String(o.value)}
-                className={
-                  "flex cursor-pointer gap-3 border px-3 py-2.5 transition " +
-                  (grazing === o.value ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
-                }
-              >
-                <input
-                  type="radio"
-                  name="farm-grazing"
-                  checked={grazing === o.value}
-                  onChange={() => setGrazing(o.value)}
-                  className="mt-1 accent-[rgb(var(--c-pine))]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">{o.title}</span>
-                  <span className="block text-xs text-sage">{o.detail}</span>
-                </span>
-              </label>
+                name="farm-grazing"
+                checked={grazing === o.value}
+                onChange={() => setGrazing(o.value)}
+                title={o.title}
+                detail={o.detail}
+              />
             ))}
           </div>
         </fieldset>
@@ -293,11 +281,11 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
               const dues = herdZakat(key, n);
               const step = herdStep(key, n);
               return (
-                <div key={key} className="border-t border-mist pt-4" aria-live="polite">
+                <div key={key} className="border-t-2 border-ink pt-4" aria-live="polite">
                   <p className="text-sm text-sage nums">{fmt(w.herdCount, { herd: w.herds[key], count: number(n) })}</p>
                   {dues.length ? (
                     <>
-                      <p className="font-serif text-2xl text-pine nums">{fmt(w.give, { what: dueText(dues) })}</p>
+                      <p className="mt-1 font-serif text-[1.75rem] font-medium leading-tight text-ink nums">{fmt(w.give, { what: dueText(dues) })}</p>
                       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                         {dues.map((d) => {
                           const Icon = GIVEN_ICON[d.given];
@@ -309,22 +297,25 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
                                 ))}
                                 {d.count > 6 ? <span className="ms-2 self-center text-sm text-sage nums">×{number(d.count)}</span> : null}
                               </span>
-                              <span className="text-xs text-sage">{w.given[d.given].what}</span>
+                              <span className="text-sm text-sage">{w.given[d.given].what}</span>
                             </li>
                           );
                         })}
                       </ul>
                     </>
                   ) : (
-                    <p className="font-serif text-xl text-ink nums">{fmt(w.nothingYet, { count: number(HERD_NISAB[key]) })}</p>
+                    <p className="mt-1 font-serif text-xl text-ink nums">{fmt(w.nothingYet, { count: number(HERD_NISAB[key]) })}</p>
                   )}
-                  <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-medium text-pine">{w.table}</summary>
-                    <ol className="mt-2 divide-y divide-mist border border-mist text-sm">
+                  <details className="group mt-2">
+                    <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine [&::-webkit-details-marker]:hidden">
+                      {w.table}
+                      <IconChevron className="h-4 w-4 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <ol className="mt-1 divide-y divide-mist border-y border-mist text-sm">
                       {HERD_STEPS[key].map((s, i) => (
                         <li
                           key={s.from}
-                          className={"flex justify-between gap-3 px-3 py-1.5 " + (i === step ? "bg-brass/10 font-medium text-ink" : "text-sage")}
+                          className={"flex justify-between gap-3 py-2 " + (i === step ? "-mx-2 rounded-control bg-brass/10 px-2 font-semibold text-ink" : "text-sage")}
                           aria-current={i === step ? "true" : undefined}
                         >
                           <span className="nums">
@@ -346,10 +337,10 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
                 </div>
               );
             })}
-            <p className="text-xs leading-relaxed text-sage">{w.healthy}</p>
+            <p className="text-sm leading-relaxed text-sage">{w.healthy}</p>
           </div>
         ) : (
-          <p className="border-t border-mist pt-4 text-sm leading-relaxed text-sage">
+          <p className="border-t border-mist pt-4 text-base leading-relaxed text-sage">
             <Bold text={fedBefore} className="font-medium text-ink" />
             <Link href={localePath(locale, "/calculator")} className="text-pine hover:underline">
               {w.calculator}

@@ -7,6 +7,7 @@ import ReadAloud from "@/components/ReadAloud";
 import FitrCalc from "@/components/public/FitrCalc";
 import RamadanCountdown from "@/components/public/RamadanCountdown";
 import { FaqList } from "@/components/public/LandingView";
+import { IconChevron } from "@/components/icons";
 import { LOCALE_INFO, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
 import { faqJsonLd } from "@/lib/faq";
@@ -38,7 +39,9 @@ export default function FitrView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-6 md:px-10">
+      {/* One column at the start of the header's frame, as on every tool. */}
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+        <div className="max-w-3xl">
         <header className="max-w-2xl">
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow">{m.eyebrow}</p>
@@ -49,8 +52,8 @@ export default function FitrView({ locale }: { locale: Locale }) {
               stop={all.common.stopListening}
             />
           </div>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
-          <p className="mt-4 text-base leading-relaxed text-sage">{m.lede}</p>
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
+          <p className="mt-3 text-base leading-relaxed text-sage">{m.lede}</p>
         </header>
 
         {/* The sum first: it is what people come for. */}
@@ -66,26 +69,28 @@ export default function FitrView({ locale }: { locale: Locale }) {
             <details key={s.heading} className="group">
               <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
                 <h2 className="font-serif text-xl text-ink">{s.heading}</h2>
-                <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
-                  +
-                </span>
+                <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
               </summary>
-              <p className="pb-4 text-base leading-relaxed text-sage">{s.body}</p>
+              <p className="pb-5 text-base leading-relaxed text-sage">{s.body}</p>
             </details>
           ))}
         </div>
         <p className="mt-6">
-          <Link href={localePath(locale, "/guide")} className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
+          <Link
+            href={localePath(locale, "/guide")}
+            className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
+          >
             {m.calculatorLink}
           </Link>
         </p>
 
-        <section className="mt-16" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-serif text-3xl text-ink">
+        <section className="mt-14" aria-labelledby="faq-title">
+          <h2 id="faq-title" className="font-serif text-h2 text-ink">
             {m.faqTitle}
           </h2>
           <FaqList items={m.faq} />
         </section>
+        </div>
 
       </main>
       <SiteFooter locale={locale} path={PATH} />

@@ -54,7 +54,7 @@ export default function FastsView({ locale }: { locale: Locale }) {
       <div className="space-y-8">
         <FastsHelper locale={locale} words={m} />
         <div className="space-y-6">
-          <h2 className="font-serif text-xl text-ink">{m.why.title}</h2>
+          <h2 className="font-serif text-h2 text-ink">{m.why.title}</h2>
           {why.map(({ title, caseKey }) => (
             <div key={caseKey}>
               <h3 className="eyebrow">{title}</h3>

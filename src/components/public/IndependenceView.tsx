@@ -40,7 +40,7 @@ function Independence({ locale }: { locale: Locale }) {
   return (
     <>
       <p className="eyebrow mt-4">{m.eyebrow}</p>
-      <h1 className="mt-2 font-serif text-4xl text-ink">{m.title}</h1>
+      <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
       <p className="mt-4 text-base leading-relaxed text-sage">{m.lede}</p>
 
       <section className="mt-8 space-y-4">

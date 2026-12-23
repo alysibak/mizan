@@ -26,6 +26,7 @@ export default function NisabLine({
   intl,
   labels,
   description,
+  verdict = true,
   className = "",
 }: {
   net: number;
@@ -35,6 +36,8 @@ export default function NisabLine({
   labels: NisabLineLabels;
   /** The same in words. Without one, the figures and the verdict are read out. */
   description?: string;
+  /** False where the words above already say it ("Below the nisab: …"): the line then shows only the sums. */
+  verdict?: boolean;
   className?: string;
 }) {
   const above = net >= nisab;
@@ -51,7 +54,9 @@ export default function NisabLine({
     <figure role="img" aria-label={said} className={className}>
       <div aria-hidden>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className={"text-label font-semibold " + (above ? "text-gain" : "text-warn")}>{above ? labels.above : labels.below}</p>
+          {verdict ? (
+            <p className={"text-label font-semibold " + (above ? "text-gain" : "text-warn")}>{above ? labels.above : labels.below}</p>
+          ) : null}
           <p className="flex items-baseline gap-2 text-sm text-sage">
             {labels.counts}
             <Money amount={net} currency={currency} locale={intl} className="font-serif text-xl font-medium text-ink" />

@@ -4,6 +4,7 @@ import ReadAloud from "@/components/ReadAloud";
 import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import { ANSWER_ICONS } from "@/components/public/answerIcons";
 import EvidenceFor from "@/components/public/Evidence";
+import { IconChevron } from "@/components/icons";
 
 export type Tone = "yes" | "no" | "mixed";
 
@@ -67,14 +68,12 @@ export default function AnswerList({
               <span className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1">
                 <span className="me-auto text-base font-medium text-ink">{item.label}</span>
                 {item.verdict ? (
-                  <span className={"border px-2 py-0.5 text-sm font-medium " + TONE[item.tone ?? "mixed"]}>
+                  <span className={"rounded-[4px] border px-2 py-0.5 text-sm font-semibold " + TONE[item.tone ?? "mixed"]}>
                     {item.verdict}
                   </span>
                 ) : null}
               </span>
-              <span className="text-sage transition group-open:rotate-45" aria-hidden>
-                +
-              </span>
+              <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
             </summary>
             <div className="pb-4">
               <p className="text-base leading-relaxed text-sage">{item.answer}</p>
@@ -82,7 +81,7 @@ export default function AnswerList({
               {item.page ? (
                 <p className="mt-2 text-sm text-sage">
                   {more}{" "}
-                  <Link href={item.page.href} className="font-medium text-pine hover:underline">
+                  <Link href={item.page.href} className="font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine">
                     {item.page.label}
                   </Link>
                 </p>
@@ -111,14 +110,8 @@ export default function AnswerList({
   );
 }
 
+/** The question's pictogram: a monoline drawing on the page, never on a disc. */
 function AnswerIcon({ name }: { name: string }) {
   const Icon = ANSWER_ICONS[name];
-  return (
-    <span
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/25 bg-pine/5 text-pine"
-      aria-hidden
-    >
-      <Icon className="h-6 w-6" />
-    </span>
-  );
+  return <Icon className="h-7 w-7 shrink-0 text-pine" />;
 }

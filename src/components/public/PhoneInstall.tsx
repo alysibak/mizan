@@ -110,7 +110,7 @@ export default function PhoneInstall({
             <p role="status" className="mt-2 text-lg leading-snug text-ink">
               {standalone ? m.installed : m.installedNow}
             </p>
-            <Link href={guideHref} className="btn-primary mt-4 px-5 py-3 text-base">
+            <Link href={guideHref} className="btn-primary mt-4 px-5">
               {m.start}
               <IconArrow />
             </Link>
@@ -125,7 +125,7 @@ export default function PhoneInstall({
           >
             {code("h-44 w-44")}
             <div className="min-w-0">
-              <p className="font-serif text-2xl leading-snug text-ink">{m.onComputer}</p>
+              <p className="font-serif text-h2 leading-snug text-ink">{m.onComputer}</p>
               <p className="mt-2 break-all font-mono text-sm text-sage" dir="ltr">
                 {shown}
               </p>
@@ -143,7 +143,7 @@ export default function PhoneInstall({
             </section>
           ) : null}
 
-          <p className={"mt-8 max-w-2xl border-s-4 px-4 py-3 text-base leading-relaxed " + IN_APP + " " + NOT_ON_COMPUTER}>
+          <p className={"mt-8 max-w-2xl border-s-2 px-4 py-3 text-base leading-relaxed " + IN_APP + " " + NOT_ON_COMPUTER}>
             {m.inApp}
           </p>
 
@@ -158,7 +158,7 @@ export default function PhoneInstall({
                   type="button"
                   aria-pressed={guide === g}
                   onClick={() => document.documentElement.setAttribute(GUIDE_ATTRIBUTE, g)}
-                  className="min-h-[44px] rounded-full border-2 border-mist bg-paper px-4 py-1.5 text-base font-medium text-ink transition hover:border-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine/30 aria-pressed:border-pine aria-pressed:bg-pine aria-pressed:text-porcelain"
+                  className="min-h-[44px] rounded-control border border-mist bg-surface px-3.5 py-1.5 text-label font-medium text-ink transition-colors hover:border-edge aria-pressed:border-pine aria-pressed:bg-pine/[0.06] aria-pressed:font-semibold aria-pressed:text-pine aria-pressed:shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]"
                 >
                   {m.browsers[g]}
                 </button>
@@ -171,7 +171,7 @@ export default function PhoneInstall({
       )}
 
       <section aria-labelledby="phone-help" className={"mt-12 max-w-2xl border-t border-mist pt-8 " + NOT_ON_COMPUTER}>
-        <h2 id="phone-help" className="font-serif text-2xl text-ink">
+        <h2 id="phone-help" className="font-serif text-h2 text-ink">
           {m.helpTitle}
         </h2>
         <div className="mt-4 flex flex-wrap items-center gap-6">
@@ -185,7 +185,7 @@ export default function PhoneInstall({
 
       {standalone || installedNow ? null : (
         <div className="mt-12 border-t border-mist pt-8">
-          <Link href={guideHref} className="btn-primary px-6 py-3 text-base">
+          <Link href={guideHref} className="btn-primary px-6">
             {m.start}
             <IconArrow />
           </Link>

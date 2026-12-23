@@ -919,8 +919,8 @@ export function Choice({
   return (
     <label
       className={
-        "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-tile border bg-surface px-4 py-3 transition-colors " +
-        (checked ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist hover:border-edge")
+        "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-tile border px-4 py-3 transition-colors " +
+        (checked ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist bg-surface hover:border-edge")
       }
     >
       <input
