@@ -135,7 +135,7 @@ const app: AppMessages = {
     googleTaken: "Email ini terhubung ke akun Google lain. Masuk dengan email dan kata sandi Anda.",
     googleBusy: "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
     google: "Lanjutkan dengan Google",
-    orEmail: "atau dengan email Anda",
+    orEmail: "Atau dengan email Anda",
   },
 
   register: {

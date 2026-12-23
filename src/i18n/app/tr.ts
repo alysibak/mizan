@@ -135,7 +135,7 @@ const app: AppMessages = {
     googleTaken: "Bu e-posta başka bir Google hesabına bağlı. E-postanız ve şifrenizle giriş yapın.",
     googleBusy: "Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
     google: "Google ile devam et",
-    orEmail: "ya da e-postanızla",
+    orEmail: "Ya da e-postanızla",
   },
 
   register: {

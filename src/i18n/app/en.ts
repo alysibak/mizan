@@ -153,7 +153,7 @@ const app = {
     googleTaken: "This email is joined to a different Google account. Sign in with your email and password.",
     googleBusy: "Too many tries. Wait a few minutes, then try again.",
     google: "Continue with Google",
-    orEmail: "or with your email",
+    orEmail: "Or with your email",
   },
 
   register: {

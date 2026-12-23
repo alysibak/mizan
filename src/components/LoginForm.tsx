@@ -8,6 +8,8 @@ import { inAccountLanguage, OFFLINE } from "@/lib/client-fetch";
 import GoogleButton, { OrEmail } from "@/components/GoogleButton";
 import PasswordField from "@/components/PasswordField";
 import { useAppText, withParts } from "@/components/AppText";
+import DoneNote from "@/components/DoneNote";
+import { QUIET_LINK } from "@/components/quiet-link";
 import type { AppMessages } from "@/i18n/app/en";
 
 /** Why a sign-in with Google came back here instead of signing in. */
@@ -107,7 +109,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
 
   if (ticket) {
     return (
-      <form onSubmit={onCode} className="mt-8 space-y-4">
+      <form onSubmit={onCode} className="mt-8 space-y-5">
         <div>
           <label className="label mb-1.5" htmlFor="code">
             {t.login.code}
@@ -121,24 +123,22 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
             maxLength={7}
             required
             autoFocus
-            className="field nums text-lg tracking-widest"
+            placeholder="000000"
+            className="field nums min-h-[64px] font-serif text-[1.75rem] font-medium leading-tight sm:max-w-[14rem]"
           />
         </div>
         {error && (
-          <p
-            className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger"
-            role="alert"
-          >
+          <p className="text-base text-danger" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+        <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? t.login.checking : t.login.signIn}
         </button>
-        <p className="text-sm text-sage">
+        <p className="text-base text-sage">
           {withParts(t.login.lostPhone, {
             link: (
-              <Link href="/forgot" className="text-pine underline-offset-2 hover:underline">
+              <Link href="/forgot" className={QUIET_LINK}>
                 {t.login.useRecovery}
               </Link>
             ),
@@ -150,16 +150,9 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
 
   return (
     <>
-      {justReset ? (
-        <p className="mt-6 border border-pine/30 bg-pine/5 px-3 py-2 text-sm text-ink" role="status">
-          {t.login.justReset}
-        </p>
-      ) : null}
+      {justReset ? <DoneNote className="mt-4">{t.login.justReset}</DoneNote> : null}
       {trouble ? (
-        <p
-          className="mt-6 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-base text-danger"
-          role="alert"
-        >
+        <p className="mt-4 text-base text-danger" role="alert">
           {trouble}
         </p>
       ) : null}
@@ -169,7 +162,7 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
           <OrEmail label={t.login.orEmail} />
         </div>
       ) : null}
-      <form onSubmit={onSubmit} className={(google ? "" : "mt-8 ") + "space-y-4"}>
+      <form onSubmit={onSubmit} className={(google ? "" : "mt-8 ") + "space-y-5"}>
         <div>
           <label className="label mb-1.5" htmlFor="email">
             {t.login.email}
@@ -198,27 +191,24 @@ export default function LoginForm({ google = false }: { google?: boolean }) {
         </div>
 
         {error && (
-          <p
-            className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger"
-            role="alert"
-          >
+          <p className="text-base text-danger" role="alert">
             {error}
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+        <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? t.login.signingIn : t.login.signIn}
         </button>
       </form>
 
-      <p className="mt-4 flex flex-wrap justify-between gap-2 text-sm">
-        <Link href="/forgot" className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline">
+      <div className="mt-5 flex flex-col items-start">
+        <Link href="/forgot" className={"text-label " + QUIET_LINK}>
           {t.login.forgot}
         </Link>
-        <Link href="/register" className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline">
+        <Link href="/register" className={"text-label " + QUIET_LINK}>
           {t.login.newHere}
         </Link>
-      </p>
+      </div>
     </>
   );
 }

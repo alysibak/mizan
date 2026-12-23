@@ -37,7 +37,7 @@ export default function ResetForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-4">
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       <div>
         <label className="label mb-1.5" htmlFor="newPassword">
           {t.reset.newPassword}
@@ -69,14 +69,11 @@ export default function ResetForm({ token }: { token: string }) {
         />
       </div>
       {error && (
-        <p
-          className="rounded-card border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger"
-          role="alert"
-        >
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+      <button type="submit" disabled={busy} className="btn-primary w-full">
         {busy ? t.common.saving : t.reset.set}
       </button>
     </form>

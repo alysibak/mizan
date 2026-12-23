@@ -5,7 +5,9 @@ import GoogleButton from "@/components/GoogleButton";
 import { googleEnabled } from "@/lib/google";
 import { accountLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
-import { AccountTop } from "@/components/AccountLanguage";
+import { AccountFrame } from "@/components/AccountLanguage";
+import DoneNote from "@/components/DoneNote";
+import { QUIET_LINK } from "@/components/quiet-link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = appMessagesFor(await accountLocale());
@@ -26,27 +28,33 @@ export default async function RegisterPage({
   const google = googleEnabled();
   const t = appMessagesFor(await accountLocale());
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-10">
-      <AccountTop />
-      <h1 className="font-serif text-3xl text-ink">{t.register.title}</h1>
-      <p className="mt-2 text-sm text-sage">{t.register.private}</p>
+    <AccountFrame>
+      <h1 className="font-serif text-h1 text-ink md:text-h1-lg">{t.register.title}</h1>
+      <p className="mt-2 text-base text-sage">{t.register.private}</p>
       {from === "calculator" ? (
-        <p className="mt-4 border border-pine/30 bg-pine/5 px-3 py-2 text-sm text-ink">
+        <DoneNote live={false} className="mt-4">
           {t.register.fromCalculator}
-        </p>
+        </DoneNote>
       ) : null}
       {google ? (
         <>
           <div className="mt-8">
             <GoogleButton label={t.login.google} />
           </div>
-          <details className="mt-4">
-            <summary className="text-base font-medium text-pine">{t.register.useEmail}</summary>
+          {/* The one-tap way is the obvious one; the form waits, folded, under it. */}
+          <details className="group mt-4">
+            <summary
+              className={
+                "cursor-pointer list-none gap-1.5 text-label [&::-webkit-details-marker]:hidden " + QUIET_LINK
+              }
+            >
+              {t.register.useEmail}
+            </summary>
             <RegisterForm afterGoogle />
           </details>
-          <p className="mt-6 text-sm text-sage">
+          <p className="mt-8 text-base text-sage">
             {t.register.already}{" "}
-            <Link href="/login" className="text-pine underline-offset-2 hover:underline">
+            <Link href="/login" className={QUIET_LINK}>
               {t.register.signIn}
             </Link>
           </p>
@@ -54,6 +62,6 @@ export default async function RegisterPage({
       ) : (
         <RegisterForm />
       )}
-    </main>
+    </AccountFrame>
   );
 }

@@ -14,7 +14,7 @@ export default function GoogleButton({
   return (
     <a
       href={href}
-      className="flex w-full items-center justify-center gap-3 border border-mist bg-surface px-4 py-3 text-base font-medium text-ink transition hover:border-pine"
+      className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-control border border-edge bg-surface px-4 py-2 text-base font-semibold text-ink transition-colors hover:border-ink md:min-h-[48px]"
     >
       <svg aria-hidden viewBox="0 0 48 48" className="h-5 w-5">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -27,13 +27,11 @@ export default function GoogleButton({
   );
 }
 
-/** The line between "Continue with Google" and the email form. */
-export function OrEmail({ label = "or with your email" }: { label?: string }) {
+/** The line between "Continue with Google" and the email form: a hairline, then the words. */
+export function OrEmail({ label = "Or with your email" }: { label?: string }) {
   return (
-    <div className="my-6 flex items-center gap-3 text-sm text-sage" aria-hidden>
-      <span className="h-px flex-1 bg-mist" />
+    <p className="mb-5 mt-8 border-t border-mist pt-6 text-label font-semibold text-sage" aria-hidden>
       {label}
-      <span className="h-px flex-1 bg-mist" />
-    </div>
+    </p>
   );
 }

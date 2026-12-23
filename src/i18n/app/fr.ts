@@ -139,7 +139,7 @@ const app: AppMessages = {
       "Cet e-mail est lié à un autre compte Google. Connectez-vous avec votre e-mail et votre mot de passe.",
     googleBusy: "Trop de tentatives. Attendez quelques minutes, puis réessayez.",
     google: "Continuer avec Google",
-    orEmail: "ou avec votre e-mail",
+    orEmail: "Ou avec votre e-mail",
   },
 
   register: {

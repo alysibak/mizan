@@ -19,6 +19,7 @@ import ZakatDayTiles from "@/components/ZakatDayTiles";
 import AmountField from "@/components/AmountField";
 import BottomBar from "@/components/BottomBar";
 import { IconYear } from "@/components/icons";
+import { QUIET_LINK } from "@/components/quiet-link";
 import { haveKind, isGuideAlso, type HaveKind, type HaveText } from "@/lib/have-kinds";
 import type { CategoryKey } from "@/lib/categories";
 import {
@@ -692,9 +693,6 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
   );
 }
 
-/** A text button: underlined, quiet beside the one big button. */
-const QUIET_LINK =
-  "inline-flex min-h-[44px] items-center font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine disabled:opacity-60";
 /** Back stays small at the start of the bar; the main action takes the rest. */
 const BACK = "btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]";
 const NEXT = "btn-primary min-w-0 flex-1 px-6 md:min-w-[12rem] md:flex-none";
