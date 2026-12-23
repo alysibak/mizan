@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser, getUserSettings } from "@/lib/session";
 import SettingsForm from "@/components/SettingsForm";
-import SignOutButton from "@/components/SignOutButton";
+import SignOutRow from "./SignOutRow";
 import DataBackup from "@/components/DataBackup";
 import CalendarFeed from "@/components/CalendarFeed";
 import AccountPanel from "@/components/AccountPanel";
@@ -14,6 +14,8 @@ import { accountLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
 import { LOCALE_INFO, localePath } from "@/i18n/config";
 import { LanguageSettings } from "@/components/AccountLanguage";
+import { IconGlobe, IconHourglass, IconKey } from "@/components/icons";
+import { QUIET_LINK } from "@/components/quiet-link";
 
 export default async function SettingsPage({
   searchParams,
@@ -30,33 +32,39 @@ export default async function SettingsPage({
   const t = appMessagesFor(locale);
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-3xl text-ink">{t.settings.title}</h1>
+    <div>
+      <h1 className="font-serif text-h1 text-ink md:text-h1-lg">{t.settings.title}</h1>
       {/* A link to /settings#part opens that part. */}
       <OpenFromHash />
 
-      <SettingsGroup
-        id="language"
-        title={
-          <>
-            {t.settings.language}
-            {/* Findable by someone who cannot read the language on screen. */}
-            {locale === "en" ? null : (
-              <span lang="en" className="ms-3 font-sans text-base text-sage">
-                Language
-              </span>
-            )}
-          </>
-        }
-        now={LOCALE_INFO[locale].name}
-      >
-        <LanguageSettings save={!isDemoUser(user)} />
-      </SettingsGroup>
+      {/* A register of settings: each line says where it stands, and opens to change it. */}
+      <div className="card mt-6 overflow-hidden md:mt-8">
+        <SettingsGroup
+          id="language"
+          icon={<IconGlobe />}
+          title={
+            <>
+              {t.settings.language}
+              {/* Findable by someone who cannot read the language on screen. */}
+              {locale === "en" ? null : (
+                <span lang="en" className="ms-2 font-normal text-sage">
+                  · Language
+                </span>
+              )}
+            </>
+          }
+          now={LOCALE_INFO[locale].name}
+        >
+          <LanguageSettings save={!isDemoUser(user)} />
+        </SettingsGroup>
+      </div>
 
-      <div>
-        <SettingsForm settings={{ ...settings, calendarTokenHash: null }} />
+      <SettingsForm settings={{ ...settings, calendarTokenHash: null }} />
+
+      <div className="card mt-6 divide-y divide-mist overflow-hidden">
         <SettingsGroup
           id="reminders"
+          icon={<IconHourglass />}
           title={t.settings.reminders.title}
           now={t.settings.reminders.now}
         >
@@ -65,8 +73,9 @@ export default async function SettingsPage({
         </SettingsGroup>
         <SettingsGroup
           id="account"
+          icon={<IconKey />}
           title={t.settings.account}
-          now={user.email}
+          now={<bdi dir="ltr">{user.email}</bdi>}
           // Back from a recovery code, an email link or a Google claim: what
           // happened is in here.
           open={Boolean(recovered || email || claimed)}
@@ -93,17 +102,17 @@ export default async function SettingsPage({
             }
           />
         </SettingsGroup>
+        {/* On a phone, signing out ends the register; the sidebar has it from a tablet up. */}
+        <SignOutRow />
       </div>
-      <p className="text-base">
-        {/* In English, How it works; the other languages have the sources page. */}
-        <Link
-          href={locale === "en" ? "/method" : localePath(locale, "/sources")}
-          className="inline-flex min-h-[44px] items-center text-pine hover:underline"
-        >
-          {t.settings.methodLink}
-        </Link>
-      </p>
-      <SignOutButton />
+
+      {/* In English, How it works; the other languages have the sources page. */}
+      <Link
+        href={locale === "en" ? "/method" : localePath(locale, "/sources")}
+        className={"mt-6 text-label " + QUIET_LINK}
+      >
+        {t.settings.methodLink}
+      </Link>
     </div>
   );
 }

@@ -232,6 +232,40 @@
   .row-figure {
     @apply text-end font-serif text-lg font-medium leading-tight text-ink nums;
   }
+  /* Large text on a narrow screen. A row measures itself in letters, not
+     pixels: where only about a dozen fit across, the pictogram steps aside
+     and the figure drops under the name, so neither is squeezed into a
+     sliver and nothing is cut off. (Rows still laid out as flex lines wrap
+     by themselves and are left alone.) */
+  .row {
+    container-type: inline-size;
+  }
+  @container (max-width: 13.5em) {
+    .row:not(.flex) > svg:first-child {
+      display: none;
+    }
+    .row:not(.flex) > svg:first-child + * {
+      grid-column: 1 / 3;
+    }
+    .row:not(.flex):has(> .row-figure, > * > .row-figure) > svg:first-child + * {
+      grid-column: 1 / -1;
+    }
+    .row:not(.flex) > .row-figure,
+    .row:not(.flex) > :has(> .row-figure) {
+      grid-column: 1 / -1;
+      text-align: start;
+    }
+    .row:not(.flex) .row-figure {
+      text-align: start;
+    }
+    .row-title,
+    .row-detail {
+      overflow-wrap: anywhere;
+    }
+    .row-detail {
+      white-space: normal;
+    }
+  }
 
   /* The night panel: one per screen, for the figure that matters most. Inside
      it the page's own colours are remapped, so links, buttons and second

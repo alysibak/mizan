@@ -39,16 +39,16 @@ export default function CalendarFeed({ enabled }: { enabled: boolean }) {
   const webcal = url?.replace(/^https?:/, "webcal:");
 
   return (
-    <section className="card space-y-3 p-5">
-      <h2 className="font-serif text-lg text-ink">{c.title}</h2>
-      <p className="text-sm text-sage">{c.body}</p>
+    <section className="space-y-3">
+      <h2 className="text-base font-semibold text-ink">{c.title}</h2>
+      <p className="text-base text-sage">{c.body}</p>
       {url ? (
-        <div className="space-y-2 border border-pine/30 bg-pine/5 p-4">
-          <p className="text-sm text-ink">{c.yourLink}</p>
-          <p dir="ltr" className="select-all break-all text-start font-mono text-xs text-ink">
+        <div className="space-y-3">
+          <p className="text-base font-semibold text-ink">{c.yourLink}</p>
+          <p dir="ltr" className="select-all break-all text-start font-mono text-sm text-ink">
             {url}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <a href={webcal} className="btn-primary">
               {c.subscribe}
             </a>
@@ -72,7 +72,7 @@ export default function CalendarFeed({ enabled }: { enabled: boolean }) {
           ) : null}
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {!url && (
           <button type="button" className="btn-ghost" onClick={create} disabled={busy}>
             {on ? c.newLink : c.turnOn}
@@ -84,11 +84,9 @@ export default function CalendarFeed({ enabled }: { enabled: boolean }) {
           </button>
         )}
       </div>
-      {on && !url ? (
-        <p className="text-xs text-sage">{c.on}</p>
-      ) : null}
+      {on && !url ? <p className="text-sm text-sage">{c.on}</p> : null}
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}

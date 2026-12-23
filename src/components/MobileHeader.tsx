@@ -13,7 +13,9 @@ export default function MobileHeader({ isAdmin = false, menu }: { isAdmin?: bool
       className="sticky top-0 z-40 border-b border-mist bg-porcelain md:hidden"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
-      <div className="flex h-14 items-center justify-between gap-2 ps-5 pe-3">
+      {/* With very large text the Menu and settings wrap under the name
+          rather than push the page wider than the screen. */}
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-2 ps-5 pe-3">
         {/* The page says where you are, in its heading and the tabs below.
             Signed in, the logo is the account's home; all of Mizan is in the Menu. */}
         <Link
@@ -22,13 +24,13 @@ export default function MobileHeader({ isAdmin = false, menu }: { isAdmin?: bool
         >
           Mizan
         </Link>
-        <div className="flex items-center">
+        <div className="ms-auto flex items-center">
           <SiteMenu {...menu} look="quiet" />
           {isAdmin && (
             <Link
               href="/admin/users"
               aria-label={t.nav.visitors}
-              className="flex h-11 w-11 items-center justify-center rounded-control text-ink transition hover:bg-mist/60"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-control text-ink transition hover:bg-mist/60"
             >
               <IconUsers className="h-6 w-6" />
             </Link>
@@ -36,7 +38,7 @@ export default function MobileHeader({ isAdmin = false, menu }: { isAdmin?: bool
           <Link
             href="/settings"
             aria-label={t.nav.settings}
-            className="flex h-11 w-11 items-center justify-center rounded-control text-ink transition hover:bg-mist/60"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-control text-ink transition hover:bg-mist/60"
           >
             <IconSettings className="h-6 w-6" />
           </Link>

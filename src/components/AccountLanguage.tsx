@@ -109,34 +109,37 @@ export function LanguagePicker({ save = false }: { save?: boolean }) {
   );
 }
 
-/** Settings' choice of language: every language by its own name, as big buttons. */
+/**
+ * Settings' choice of language: every language by its own name, a line each,
+ * the one in use ticked.
+ */
 export function LanguageSettings({ save }: { save: boolean }) {
   const { locale, t, busy, error, choose } = useChooseLanguage(save);
   return (
     <div>
       <p className="text-base text-sage">{t.settings.languageHelp}</p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
         {LOCALES.map((l) => (
-          <button
-            key={l}
-            type="button"
-            lang={l}
-            aria-pressed={l === locale}
-            disabled={busy}
-            onClick={() => void choose(l)}
-            className={
-              "min-h-[48px] border px-4 py-2 text-start text-base transition " +
-              (l === locale
-                ? "border-pine bg-pine/5 font-medium text-pine"
-                : "border-mist text-ink hover:border-pine/50 disabled:opacity-60")
-            }
-          >
-            {LOCALE_INFO[l].name}
-          </button>
+          <li key={l} className="border-t border-mist first:border-t-0 sm:[&:nth-child(2)]:border-t-0">
+            <button
+              type="button"
+              lang={l}
+              aria-pressed={l === locale}
+              disabled={busy}
+              onClick={() => void choose(l)}
+              className={
+                "flex min-h-[52px] w-full items-center justify-between gap-3 text-start text-base transition-colors disabled:opacity-60 " +
+                (l === locale ? "font-semibold text-pine" : "text-ink hover:text-pine")
+              }
+            >
+              {LOCALE_INFO[l].name}
+              {l === locale ? <IconTick className="h-5 w-5 shrink-0" /> : null}
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-danger">
+        <p role="alert" className="mt-3 text-base text-danger">
           {error}
         </p>
       ) : null}

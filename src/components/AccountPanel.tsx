@@ -6,6 +6,7 @@ import { sendJson } from "@/lib/client-fetch";
 import EmailPanel, { type EmailState } from "@/components/EmailPanel";
 import TwoFactorPanel from "@/components/TwoFactorPanel";
 import { useAppText, withParts } from "@/components/AppText";
+import DoneNote from "@/components/DoneNote";
 
 /** `hasPassword` false: an account made with Google, setting its first password. */
 function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
@@ -48,10 +49,10 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <h3 className="font-serif text-base text-ink">{hasPassword ? k.change : k.set}</h3>
-      {hasPassword ? null : <p className="text-sm text-sage">{k.googleOnly}</p>}
-      <div className={"grid gap-3 " + (hasPassword ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+    <form onSubmit={submit} className="space-y-4">
+      <h2 className="text-base font-semibold text-ink">{hasPassword ? k.change : k.set}</h2>
+      {hasPassword ? null : <p className="text-base text-sage">{k.googleOnly}</p>}
+      <div className={"grid gap-4 " + (hasPassword ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {hasPassword ? (
           <div>
             <label className="label mb-1.5" htmlFor="currentPassword">
@@ -99,11 +100,11 @@ function ChangePassword({ hasPassword }: { hasPassword: boolean }) {
         </div>
       </div>
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}
-      {message && <p className="text-sm text-gain">{message}</p>}
+      {message && <DoneNote>{message}</DoneNote>}
       <button type="submit" className="btn-ghost" disabled={busy}>
         {busy ? t.common.saving : hasPassword ? k.change : k.setButton}
       </button>
@@ -125,13 +126,17 @@ function SignOutOthers() {
   }
 
   return (
-    <div className="space-y-2">
-      <h3 className="font-serif text-base text-ink">{k.title}</h3>
-      <p className="text-sm text-sage">{k.body}</p>
+    <div className="space-y-3">
+      <h2 className="text-base font-semibold text-ink">{k.title}</h2>
+      <p className="text-base text-sage">{k.body}</p>
       <button type="button" className="btn-ghost" disabled={busy} onClick={run}>
         {busy ? k.busy : k.button}
       </button>
-      {message && <p className="text-sm text-sage">{message}</p>}
+      {message && (
+        <p className="text-base text-ink" role="status">
+          {message}
+        </p>
+      )}
     </div>
   );
 }
@@ -170,9 +175,9 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 
   if (!open) {
     return (
-      <div className="space-y-2">
-        <h3 className="font-serif text-base text-ink">{k.title}</h3>
-        <p className="text-sm text-sage">{k.body}</p>
+      <div className="space-y-3">
+        <h2 className="text-base font-semibold text-ink">{k.title}</h2>
+        <p className="text-base text-sage">{k.body}</p>
         <button type="button" className="btn-danger" onClick={() => setOpen(true)}>
           {k.open}
         </button>
@@ -181,10 +186,10 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 border border-danger/30 bg-danger/5 p-4">
-      <h3 className="font-serif text-base text-danger">{k.title}</h3>
-      <p className="text-sm text-sage">{k.warning}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={submit} className="space-y-4 border-s-2 border-danger ps-4">
+      <h2 className="text-base font-semibold text-danger">{k.title}</h2>
+      <p className="text-base text-ink">{k.warning}</p>
+      <div className="grid gap-4 sm:grid-cols-2">
         {hasPassword ? (
           <div>
             <label className="label mb-1.5" htmlFor="deletePassword">
@@ -216,11 +221,11 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
         </div>
       </div>
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <button type="submit" className="btn-danger" disabled={busy}>
           {busy ? k.busy : k.button}
         </button>
@@ -270,15 +275,15 @@ function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean
   }
 
   return (
-    <div className="space-y-2">
-      <h3 className="font-serif text-base text-ink">{k.title}</h3>
-      <p className="text-sm text-sage">
+    <div className="space-y-3">
+      <h2 className="text-base font-semibold text-ink">{k.title}</h2>
+      <p className="text-base text-sage">
         {[emailOn ? k.withEmail : k.noEmail, k.keep, hasCode && !code ? k.haveOne : ""].filter(Boolean).join(" ")}
       </p>
       {code ? (
-        <div className="space-y-2 border border-pine/30 bg-pine/5 p-4">
-          <p className="text-sm text-ink">{k.saveNow}</p>
-          <p className="select-all break-all font-mono text-lg tracking-wider text-ink" dir="ltr">
+        <div className="space-y-2">
+          <p className="text-base font-semibold text-ink">{k.saveNow}</p>
+          <p className="select-all break-all text-start font-mono text-xl text-ink" dir="ltr">
             {code}
           </p>
           <button
@@ -324,12 +329,17 @@ function RecoveryCode({ hasCode, emailOn }: { hasCode: boolean; emailOn: boolean
         </button>
       )}
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}
     </div>
   );
+}
+
+/** One part of the account's controls, hairlines between the parts. */
+function Part({ children }: { children: React.ReactNode }) {
+  return <div className="py-6 first:pt-0 last:pb-0">{children}</div>;
 }
 
 /** Password, sessions, and erasure — the account's own controls. */
@@ -365,29 +375,50 @@ export default function AccountPanel({
   // The address stays left to right inside a right-to-left sentence.
   const address = <bdi dir="ltr">{email}</bdi>;
   return (
-    <section className="space-y-8">
-      <p className="text-base text-sage">{withParts(hasPassword ? k.signedInAs : k.signedInGoogle, { email: address })}</p>
-      {recovered && (
-        <p className="border border-brass/40 bg-brass/5 px-4 py-3 text-sm text-ink" role="status">
-          {twoFactorTurnedOff ? `${k.recovered} ${k.twoFactorOff}` : k.recovered}
-        </p>
-      )}
-      {claimed && (
-        <p className="border border-brass/40 bg-brass/5 px-4 py-3 text-sm text-ink" role="status">
-          {k.claimed}
-        </p>
-      )}
-      {mail ? <EmailPanel email={email} state={mail} /> : null}
+    <section className="divide-y divide-mist">
+      <Part>
+        <div className="space-y-4">
+          <p className="text-base text-sage">
+            {withParts(hasPassword ? k.signedInAs : k.signedInGoogle, { email: address })}
+          </p>
+          {/* What just happened, marked at the start in brass: worth reading, not alarming. */}
+          {recovered && (
+            <p className="border-s-2 border-brass ps-3 text-base text-ink" role="status">
+              {twoFactorTurnedOff ? `${k.recovered} ${k.twoFactorOff}` : k.recovered}
+            </p>
+          )}
+          {claimed && (
+            <p className="border-s-2 border-brass ps-3 text-base text-ink" role="status">
+              {k.claimed}
+            </p>
+          )}
+        </div>
+      </Part>
+      {mail ? (
+        <Part>
+          <EmailPanel email={email} state={mail} />
+        </Part>
+      ) : null}
       {/* With Google, Google is the way back in and keeps its own two-step sign-in. */}
       {hasPassword ? (
         <>
-          <RecoveryCode hasCode={hasRecoveryCode} emailOn={Boolean(mail)} />
-          <TwoFactorPanel enabled={twoFactor} />
+          <Part>
+            <RecoveryCode hasCode={hasRecoveryCode} emailOn={Boolean(mail)} />
+          </Part>
+          <Part>
+            <TwoFactorPanel enabled={twoFactor} />
+          </Part>
         </>
       ) : null}
-      <ChangePassword hasPassword={hasPassword} />
-      <SignOutOthers />
-      <DeleteAccount hasPassword={hasPassword} />
+      <Part>
+        <ChangePassword hasPassword={hasPassword} />
+      </Part>
+      <Part>
+        <SignOutOthers />
+      </Part>
+      <Part>
+        <DeleteAccount hasPassword={hasPassword} />
+      </Part>
     </section>
   );
 }
