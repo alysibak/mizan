@@ -1138,7 +1138,6 @@ const app: AppMessages = {
     name: "نام",
     kind: "قسم",
     amount: "رقم",
-    counted: "گنا گیا",
     kindFor: "{label} کی قسم",
     problems: {
       nothing: "شامل کرنے کو کچھ نہیں۔",

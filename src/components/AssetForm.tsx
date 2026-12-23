@@ -177,30 +177,34 @@ export default function AssetForm({
     onSaved(res.data);
   }
 
+  // Adding "something else", the kind comes first; changing a holding, its
+  // name and figure do, and the kind (rarely changed) follows them.
+  const kindList = (
+    <div>
+      <label className="label mb-1.5" htmlFor={`${idPrefix}-category`}>
+        {a.whatKind}
+      </label>
+      <select id={`${idPrefix}-category`} className="field" value={category} onChange={(e) => pickCategory(e.target.value)}>
+        {GROUPS.map((g) => (
+          <optgroup key={g} label={a.groups[g]}>
+            {choices.filter((c) => c.group === g).map((c) => (
+              <option key={c.key} value={c.key}>
+                {categoryWords(t, c.key).label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+  );
+
   return (
     <form onSubmit={submit} className="max-w-xl">
       {/* How this kind counts, before anything is typed. */}
       <p className="text-base text-sage">{words.note}</p>
 
       <div className="mt-6 space-y-5">
-        {listKinds ? (
-          <div>
-            <label className="label mb-1.5" htmlFor={`${idPrefix}-category`}>
-              {a.whatKind}
-            </label>
-            <select id={`${idPrefix}-category`} className="field" value={category} onChange={(e) => pickCategory(e.target.value)}>
-              {GROUPS.map((g) => (
-                <optgroup key={g} label={a.groups[g]}>
-                  {choices.filter((c) => c.group === g).map((c) => (
-                    <option key={c.key} value={c.key}>
-                      {categoryWords(t, c.key).label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-        ) : null}
+        {listKinds && !editing ? kindList : null}
 
         <div>
           <label className="label mb-1.5" htmlFor={`${idPrefix}-label`}>
@@ -221,6 +225,8 @@ export default function AssetForm({
         {!weighed && !foreign ? (
           <AmountField id={`${idPrefix}-amount`} label={fmt(a.amountIn, { currency })} value={amount} onChange={setAmount} />
         ) : null}
+
+        {editing ? kindList : null}
 
         {meta.portionEditable ? (
           <div>

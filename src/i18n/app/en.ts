@@ -1198,7 +1198,6 @@ const app = {
     name: "Name",
     kind: "Kind",
     amount: "Amount",
-    counted: "Counted",
     /** {label} is the row's name. */
     kindFor: "Kind for {label}",
     /** What could not be read, line by line. {line} is the line's number. */

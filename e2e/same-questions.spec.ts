@@ -91,6 +91,7 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
     await expect(page.getByRole("link", { name: /^Cryptocurrency/ })).toContainText("300");
     await page.getByRole("link", { name: "Add", exact: true }).click();
     const tiles = page.getByRole("group", { name: "What is it?" });
+    await expect(tiles).toBeVisible();
     expect(await tileNames(tiles)).toEqual(KINDS);
     // Nothing is chosen for you: each tile is a step on.
     await expect(tiles.getByRole("button", { name: "Cash in hand" })).toHaveAttribute("aria-pressed", "false");
@@ -110,7 +111,8 @@ test("the guide, setup and What I own ask what you have with the same tiles", as
     await expect(page.getByRole("heading", { name: "Business" })).toBeVisible();
 
     // Years not paid are worked out on their own page, not added here.
-    await page.goto("/assets/new");
+    await page.getByRole("link", { name: "Add", exact: true }).click();
+    await expect(tiles).toBeVisible();
     await tiles.getByRole("button", { name: "Years I did not pay" }).click();
     await expect(page.getByRole("link", { name: /Catch up on the years you did not pay/ })).toHaveAttribute(
       "href",

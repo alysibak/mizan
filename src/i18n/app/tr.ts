@@ -1138,7 +1138,6 @@ const app: AppMessages = {
     name: "Ad",
     kind: "Tür",
     amount: "Tutar",
-    counted: "Sayılan",
     kindFor: "{label} için tür",
     problems: {
       nothing: "Eklenecek bir şey yok.",

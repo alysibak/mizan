@@ -1159,7 +1159,6 @@ const app: AppMessages = {
     name: "الاسم",
     kind: "النوع",
     amount: "المبلغ",
-    counted: "المحسوب",
     kindFor: "نوع {label}",
     problems: {
       nothing: "لا يوجد ما يُضاف.",

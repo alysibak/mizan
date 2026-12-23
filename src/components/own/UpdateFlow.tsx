@@ -225,15 +225,15 @@ function Step({
         </div>
       </div>
 
-      <dl id="update-before" className="mt-6 flex items-baseline justify-between gap-4 border-y border-mist py-3">
+      <dl id="update-before" className="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 border-y border-mist py-3">
         <dt className="text-label font-semibold text-sage">{u.before}</dt>
-        <dd className="text-end">
+        <dd className="ms-auto text-end">
           <Money
             amount={item.type === "debt" ? -item.amount : item.amount}
             currency={currency}
             locale={intl}
             cents="always"
-            className="font-serif text-xl font-medium text-ink"
+            className="whitespace-nowrap font-serif text-xl font-medium text-ink"
           />
           {how ? <span className="block text-sm text-sage nums">{how}</span> : null}
         </dd>

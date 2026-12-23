@@ -1138,7 +1138,6 @@ const app: AppMessages = {
     name: "Nama",
     kind: "Jenis",
     amount: "Jumlah",
-    counted: "Dihitung",
     kindFor: "Jenis untuk {label}",
     problems: {
       nothing: "Tidak ada yang bisa ditambahkan.",
