@@ -689,22 +689,27 @@ e2e/                   Playwright: yearly cycle, public pages, languages,
 
 All optional. Locally, put them in `.env.local`; on Vercel, in the project's
 environment variables; with Docker, in `.env` next to `docker-compose.yml`.
+Those marked "Build time" are written into the static pages, so a change
+needs a new build (`npm run docker:up` makes one). A new setting goes in this
+list, `.env.example` and `docker-compose.yml`, and one marked so in the
+`Dockerfile` too; a test checks that it does.
 
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | `file:mizan.db` (default) or `libsql://…` for Turso |
 | `DATABASE_AUTH_TOKEN` | Turso token (ignored for `file:` URLs) |
-| `APP_URL` | Public address, e.g. `https://mizan.example`. Used for canonical links, social cards, the sitemap, and calendar-feed links. Needed at **build** time for the static pages; Vercel falls back to its production domain. |
-| `OPERATOR_NAME`, `CONTACT_EMAIL` | Who runs this copy, shown in the privacy policy and terms. Set both before going public. |
+| `APP_URL` | Public address, e.g. `https://mizan.example`. Used for canonical links, social cards, the sitemap, and calendar-feed links. Build time, for the static pages; Vercel falls back to its production domain. |
+| `OPERATOR_NAME` | Who runs this copy, shown in the privacy policy and terms. Set it before going public. |
+| `CONTACT_EMAIL` | Where to write to them, shown there too and on the sources page. Set it before going public. Build time. |
 | `ADMIN_EMAIL` | Comma-separated emails that can open `/admin/users` (sign-up counts; never ledger contents) and `/admin/feedback` (answers to “Was this easy?” and how many reached each step). The address must be confirmed (by the emailed link, or by signing in with Google) wherever email or Google sign-in is on; until it is, the admin pages offer to send the link. With neither on, the address alone counts. |
 | `DEMO_EMAIL` | Makes that account the read-only, one-click demo. |
 | `NEIGHBOURS` | Mizan Neighbours. Off unless set, and off hides all of it, the mosque desk at `/partner` included. `demo` shows a made-up example mosque with made-up needs at `/neighbours` (hidden from the Menu and from search), to show partners how it works; the demo account can open its desk. `on` lists real partners, added on `/admin/partners`, and puts “Help a family near you” in the Menu, the guide's answer, My zakat and Give. Build time, like `APP_URL`. |
-| `REVIEWED_BY`, `REVIEWED_ON` | Once a named scholar has really reviewed the rulings: their name and the date (YYYY-MM-DD), shown on the sources page. Until then it says plainly that no one has. |
-| `GRADES_REVIEWED_BY`, `GRADES_REVIEWED_ON` | Once a named scholar has checked how strong each piece of evidence is: their name and the date. Until then no grade is shown (no Strong, Sound or Maybe, no "weak" or "sahih" on a hadith); each answer shows its sources only. |
-| `DONATE_URL` | Where gifts to keep Mizan going are taken (your own page, LaunchGood, Donorbox), as an `https` link. Turns on `/donate` (in every language, read at request time), which frames them as sadaqah jariyah and says plainly they are not zakat, and its footer link. Leave it unset until there is an entity or a fiscal sponsor to take them. |
+| `REVIEWED_BY`, `REVIEWED_ON` | Once a named scholar has really reviewed the rulings: their name and the date (YYYY-MM-DD), shown on the sources page. Until then it says plainly that no one has. Build time. |
+| `GRADES_REVIEWED_BY`, `GRADES_REVIEWED_ON` | Once a named scholar has checked how strong each piece of evidence is: their name and the date. Until then no grade is shown (no Strong, Sound or Maybe, no "weak" or "sahih" on a hadith); each answer shows its sources only. Build time. |
+| `DONATE_URL` | Where gifts to keep Mizan going are taken (your own page, LaunchGood, Donorbox), as an `https` link. Turns on `/donate` (in every language, read at request time), which frames them as sadaqah jariyah and says plainly they are not zakat, and its footer link. Leave it unset until there is an entity or a fiscal sponsor to take them. Build time, for the footer. |
 | `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | The Play Store app's package name and its signing key's SHA-256 fingerprint (from the Play Console; comma-separated for more than one). Served at `/.well-known/assetlinks.json`, which lets the app open the site full-screen. Unset, that address is a 404. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Turns on cookieless [Plausible](https://plausible.io) analytics for public pages only, with `Signup`, `Demo`, and `Calculated` events. Build time. |
-| `NEXT_PUBLIC_PLAUSIBLE_SRC` | Script URL for a self-hosted Plausible (defaults to plausible.io, manual mode). |
+| `NEXT_PUBLIC_PLAUSIBLE_SRC` | Script URL for a self-hosted Plausible (defaults to plausible.io, manual mode). Build time. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google" on sign-in and sign-up. From an OAuth client of type "Web application" in Google Cloud Console, with `{APP_URL}/api/auth/google/callback` as its authorised redirect URI. Off unless both are set. |
 | `EMAIL_FROM` | Sender for optional email, e.g. `Mizan <hello@mizan.example>`. Email is on only when this, `APP_URL`, and a sender below are set. |
 | `RESEND_API_KEY` | Sends through [Resend](https://resend.com)'s HTTP API. |

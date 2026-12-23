@@ -10,15 +10,31 @@ FROM node:26-bookworm-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# The public address is written into the static landing and calculator pages
-# (canonical links, social cards), so it is needed at build time:
+# These are written into the static pages, so they are needed at build time:
+# the public address (canonical links, social cards), the contact address and
+# who reviewed what (the sources page, the answers), and the links to
+# Neighbours and /donate in the Menu and the footer:
 #   docker build --build-arg APP_URL=https://mizan.example .
 ARG APP_URL=""
+ARG CONTACT_EMAIL=""
+ARG NEIGHBOURS=""
+ARG REVIEWED_BY=""
+ARG REVIEWED_ON=""
+ARG GRADES_REVIEWED_BY=""
+ARG GRADES_REVIEWED_ON=""
+ARG DONATE_URL=""
 ARG NEXT_PUBLIC_PLAUSIBLE_DOMAIN=""
 ARG NEXT_PUBLIC_PLAUSIBLE_SRC=""
-ENV APP_URL=$APP_URL \
-    NEXT_PUBLIC_PLAUSIBLE_DOMAIN=$NEXT_PUBLIC_PLAUSIBLE_DOMAIN \
-    NEXT_PUBLIC_PLAUSIBLE_SRC=$NEXT_PUBLIC_PLAUSIBLE_SRC
+ENV APP_URL="$APP_URL" \
+    CONTACT_EMAIL="$CONTACT_EMAIL" \
+    NEIGHBOURS="$NEIGHBOURS" \
+    REVIEWED_BY="$REVIEWED_BY" \
+    REVIEWED_ON="$REVIEWED_ON" \
+    GRADES_REVIEWED_BY="$GRADES_REVIEWED_BY" \
+    GRADES_REVIEWED_ON="$GRADES_REVIEWED_ON" \
+    DONATE_URL="$DONATE_URL" \
+    NEXT_PUBLIC_PLAUSIBLE_DOMAIN="$NEXT_PUBLIC_PLAUSIBLE_DOMAIN" \
+    NEXT_PUBLIC_PLAUSIBLE_SRC="$NEXT_PUBLIC_PLAUSIBLE_SRC"
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL=file:/tmp/mizan-build.db
 RUN npm run build

@@ -2,23 +2,44 @@ services:
   mizan:
     build:
       context: .
-      # Baked into the static pages; set them in .env before `docker compose build`.
+      # Written into the static pages; set them in .env before `docker compose build`.
       args:
         APP_URL: ${APP_URL:-}
+        CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+        NEIGHBOURS: ${NEIGHBOURS:-}
+        REVIEWED_BY: ${REVIEWED_BY:-}
+        REVIEWED_ON: ${REVIEWED_ON:-}
+        GRADES_REVIEWED_BY: ${GRADES_REVIEWED_BY:-}
+        GRADES_REVIEWED_ON: ${GRADES_REVIEWED_ON:-}
+        DONATE_URL: ${DONATE_URL:-}
         NEXT_PUBLIC_PLAUSIBLE_DOMAIN: ${NEXT_PUBLIC_PLAUSIBLE_DOMAIN:-}
+        NEXT_PUBLIC_PLAUSIBLE_SRC: ${NEXT_PUBLIC_PLAUSIBLE_SRC:-}
     ports:
       - "${PORT:-3080}:3000"
     environment:
       NODE_ENV: production
       DATABASE_URL: file:/data/mizan.db
       APP_URL: ${APP_URL:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      DEMO_EMAIL: ${DEMO_EMAIL:-}
       OPERATOR_NAME: ${OPERATOR_NAME:-}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      DEMO_EMAIL: ${DEMO_EMAIL:-}
+      NEIGHBOURS: ${NEIGHBOURS:-}
+      REVIEWED_BY: ${REVIEWED_BY:-}
+      REVIEWED_ON: ${REVIEWED_ON:-}
+      GRADES_REVIEWED_BY: ${GRADES_REVIEWED_BY:-}
+      GRADES_REVIEWED_ON: ${GRADES_REVIEWED_ON:-}
+      DONATE_URL: ${DONATE_URL:-}
+      ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       CRON_SECRET: ${CRON_SECRET:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     volumes:
       - mizan-data:/data
     init: true
