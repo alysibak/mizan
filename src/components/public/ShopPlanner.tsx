@@ -100,7 +100,8 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
       : fmt(w.grams, { grams });
   };
   const [dueBefore, dueAfter = ""] = w.due.split("{amount}");
-  // "Your zakat:" names the figure under it; the colon is for screen readers, which read the two as one.
+  // "Your zakat:" names the figure set large under it, so it is shown
+  // without its colon; screen readers hear the whole sentence.
   const dueLabel = dueBefore.replace(/\s*:\s*$/, "");
   const { result, needsPrices } = outcome;
   const nisab = result.nisab;
@@ -211,13 +212,10 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
         // night panel, then what counts against the nisab.
         <section aria-labelledby="shop-result" aria-live="polite">
           <div className="hero pb-5 md:pb-6">
-            <h2 id="shop-result">
+            <h2 id="shop-result" aria-label={result.isDue ? fmt(w.due, { amount: money(result.zakatDue) }) : undefined}>
               {result.isDue ? (
                 <>
-                  <span className="block text-label font-semibold text-nightSage">
-                    {dueLabel}
-                    <span className="sr-only">: </span>
-                  </span>
+                  <span className="block text-label font-semibold text-nightSage">{dueLabel}</span>
                   <span className="mt-2 block text-gold">
                     <BigFigure amount={result.zakatDue} currency={currency} locale={intl} />
                   </span>

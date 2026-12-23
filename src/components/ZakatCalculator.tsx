@@ -680,15 +680,11 @@ function Calculator({
           night panel, what counts against the nisab, then the sums. */}
       <aside id="result" aria-labelledby="calc-result" className="scroll-mt-24 lg:sticky lg:top-24">
         <div className="hero pb-5 md:pb-6" aria-live="polite">
+          {/* The heading is the answer itself; until there is one, what is
+              missing for it is said under the heading, not in it. */}
           <h2 id="calc-result">
             <span className="block text-label font-semibold text-nightSage">{m.resultLabel}</span>{" "}
-            {outcome.needsPrices ? (
-              <span className="mt-2 block font-serif text-[1.625rem] leading-snug text-nightInk">
-                {draft.standard === "gold" ? m.needsGoldPrice : m.needsSilverPrice}
-              </span>
-            ) : empty ? (
-              <span className="mt-2 block font-serif text-[1.625rem] leading-snug text-nightInk">{m.enterHoldings}</span>
-            ) : result.isDue ? (
+            {outcome.needsPrices || empty ? null : result.isDue ? (
               <span className="mt-2 block text-gold">
                 <BigFigure amount={result.zakatDue} currency={c} locale={intl} />
               </span>
@@ -696,6 +692,11 @@ function Calculator({
               <span className="mt-2 block py-1 font-serif text-[2.25rem] font-medium leading-tight text-nightInk">{m.noneDue}</span>
             )}
           </h2>
+          {outcome.needsPrices || empty ? (
+            <p className="mt-2 font-serif text-[1.625rem] leading-snug text-nightInk">
+              {outcome.needsPrices ? (draft.standard === "gold" ? m.needsGoldPrice : m.needsSilverPrice) : m.enterHoldings}
+            </p>
+          ) : null}
           {!outcome.needsPrices && !empty && result.isDue ? (
             <p className="mt-3 text-base text-nightSage nums">
               {fmt(m.rateOf, {
