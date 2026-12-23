@@ -56,7 +56,7 @@ export default function GetReady({ m, children }: { m: Messages["guide"]["ready"
 
   return (
     <section className="flex flex-col max-sm:flex-1" aria-labelledby="get-ready">
-      <h2 id="get-ready" className="font-serif text-[1.75rem] leading-tight text-ink sm:text-[2rem]">
+      <h2 id="get-ready" className="font-serif text-display-sm leading-tight text-ink sm:text-display">
         {m.title}
       </h2>
       <ul className="mt-6 border-b border-mist">

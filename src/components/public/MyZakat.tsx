@@ -289,7 +289,7 @@ function ZakatDayStep({
     return (
       <Step id="zakat-day" n={n} title={w.day.title} done>
         <div>
-          <p className="font-serif text-[2.25rem] font-medium leading-tight text-ink">{named(zd)}</p>
+          <p className="font-serif text-display-md font-medium leading-tight text-ink">{named(zd)}</p>
           <p className="mt-1 text-base text-ink nums">
             {left === 0 ? w.day.today : fmt(w.day.inDays, { date: longDate(next), days: daysText(left, intl) })}
           </p>
@@ -708,7 +708,7 @@ export default function MyZakatHub({
               <BigFigure amount={result.zakatDue} currency={currency} locale={intl} />
             </span>
           ) : (
-            <span className="mt-2 block py-1 font-serif text-[2.25rem] font-medium leading-tight text-nightInk md:text-[2.75rem]">
+            <span className="mt-2 block py-1 font-serif text-display-md font-medium leading-tight text-nightInk md:text-display-lg">
               {w.noneDue}
             </span>
           )}

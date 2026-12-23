@@ -32,7 +32,10 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
   const { nav, language, largerText, menu } = all.common;
   return (
     <>
-      <LanguageSuggestion locale={locale} texts={suggestionTexts()} />
+      {/* An offer for the screen, never for paper: the poster and the worksheet print without it. */}
+      <div className="print:hidden">
+        <LanguageSuggestion locale={locale} texts={suggestionTexts()} />
+      </div>
       {/* Other languages are remembered by their layout; signing in then stays in English. */}
       {locale === "en" ? <RememberLanguage locale="en" onlyTranslated /> : null}
       <ZakatDayNotice locale={locale} words={all.my.notice} />

@@ -145,7 +145,8 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
 
   return (
     <div className="space-y-6">
-      <section className="card p-5 sm:p-7" aria-labelledby="why-title">
+      {/* The question and its answers on the page, as the guide asks its own: no box around the boxes. */}
+      <section aria-labelledby="why-title">
         <h2 id="why-title" className="font-serif text-h2 text-ink">
           {w.whyTitle}
         </h2>

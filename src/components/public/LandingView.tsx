@@ -59,7 +59,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
 
       {/* The question, one door in, and what to have ready. Everything else is in the Menu. */}
       <main>
-        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-5 pb-14 pt-9 md:px-10 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-20">
+        {/* Someone coming back on a phone: their panel is followed straight
+            by the other questions, with a section's space between, not the
+            room left for what someone new reads. */}
+        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-5 pb-14 pt-9 md:px-10 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-20 max-md:[html.returning_&]:pb-8">
           <div className="min-w-0">
             {/* The question people arrive with. */}
             <h1 className="landing-title animate-fade-up">{m.question}</h1>
@@ -125,7 +128,10 @@ export default function LandingView({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-12 lg:mt-3">
+          {/* What to have ready (for someone new) and the other tools that
+              remember something: gone altogether, with its share of the grid's
+              gap, when someone coming back has nothing here to see. */}
+          <div className="flex min-w-0 flex-col gap-12 lg:mt-3 [html.returning_&:not(:has(>:not(.first-visit)))]:hidden">
             {/* What the questions will ask about, to have near before starting. */}
             <section
               aria-labelledby="have-ready"
@@ -186,7 +192,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
             <PhoneLink
               href={localePath(locale, "/phone")}
               label={all.phone.nav}
-              body={all.phone.benefits.join(" · ")}
+              body={all.phone.benefitsLine}
               className="border-y border-mist"
             />
             <RamadanCountdown

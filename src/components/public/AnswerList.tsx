@@ -23,10 +23,11 @@ export interface AnswerItem {
   evidence?: string;
 }
 
+/** The short answer's colour: it is the status that matters on these pages. */
 const TONE: Record<Tone, string> = {
-  yes: "border-gain/50 text-gain",
-  no: "border-danger/40 text-danger",
-  mixed: "border-brass/60 text-brassDeep",
+  yes: "text-gain",
+  no: "text-danger",
+  mixed: "text-brassDeep",
 };
 
 /**
@@ -59,23 +60,21 @@ export default function AnswerList({
       {items.map((item) => (
         <li key={item.key} id={item.key} className="scroll-mt-20">
           <details className="group">
-            {/* The short answers line up on the right, so they can be read down
-                the list at a glance. A question too long to share its line keeps
-                the whole width, and its answer drops underneath, still on the
-                right, rather than squeezing the question a word to a line. */}
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+            {/* A line of the register: the pictogram, the question, and under
+                it the short answer in its colour, so the answers can be read
+                down the list at a glance without opening any. */}
+            <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
               {item.icon && ANSWER_ICONS[item.icon] ? <AnswerIcon name={item.icon} /> : null}
-              <span className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                <span className="me-auto text-base font-medium text-ink">{item.label}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold leading-snug text-ink">{item.label}</span>
                 {item.verdict ? (
-                  <span className={"rounded-[4px] border px-2 py-0.5 text-sm font-semibold " + TONE[item.tone ?? "mixed"]}>
-                    {item.verdict}
-                  </span>
+                  <span className={"mt-0.5 block text-label font-semibold " + TONE[item.tone ?? "mixed"]}>{item.verdict}</span>
                 ) : null}
               </span>
               <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
             </summary>
-            <div className="pb-4">
+            {/* The answer, under the question's words on a wider screen. */}
+            <div className={"pb-5" + (item.icon && ANSWER_ICONS[item.icon] ? " sm:ps-10" : "")}>
               <p className="text-base leading-relaxed text-sage">{item.answer}</p>
               {item.evidence ? <EvidenceFor caseKey={item.evidence} suffix={evidenceSuffix} /> : null}
               {item.page ? (
@@ -113,5 +112,5 @@ export default function AnswerList({
 /** The question's pictogram: a monoline drawing on the page, never on a disc. */
 function AnswerIcon({ name }: { name: string }) {
   const Icon = ANSWER_ICONS[name];
-  return <Icon className="h-7 w-7 shrink-0 text-pine" />;
+  return <Icon className="h-6 w-6 shrink-0 text-sage" />;
 }

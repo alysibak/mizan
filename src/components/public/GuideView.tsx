@@ -71,7 +71,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
               easy={all.common.easy}
               phone={{
                 label: all.phone.nav,
-                body: all.phone.benefits.join(" · "),
+                body: all.phone.benefitsLine,
                 reminders: all.common.reminders,
                 my: all.my.fromGuide,
                 give: all.my.give.where,

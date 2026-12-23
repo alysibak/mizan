@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
 import {
+  IconArrow,
   IconBook,
   IconBowl,
   IconBrokenChain,
@@ -8,6 +9,7 @@ import {
   IconHome,
   IconOpenHand,
   IconReceipt,
+  IconTick,
   IconTraveller,
 } from "@/components/icons";
 import { formatMoney } from "@/lib/money";
@@ -25,45 +27,30 @@ const KIND_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   other: IconOpenHand,
 };
 
-/** The need's kind as a picture in a circle. */
+/** The need's kind as a monoline picture, on the page, never on a disc. */
 export function NeedIcon({ kind, size = "md" }: { kind: string; size?: "md" | "lg" }) {
   const Icon = KIND_ICONS[kind] ?? IconOpenHand;
-  return (
-    <span
-      aria-hidden
-      className={
-        "flex shrink-0 items-center justify-center rounded-full bg-pine/10 text-pine " +
-        (size === "lg" ? "h-16 w-16" : "h-12 w-12")
-      }
-    >
-      <Icon className={size === "lg" ? "h-8 w-8" : "h-6 w-6"} />
-    </span>
-  );
+  return <Icon className={"shrink-0 text-sage " + (size === "lg" ? "h-8 w-8" : "h-6 w-6")} />;
 }
 
-/** Zakat may go here, or general charity only: the partner's scholar decided. */
+/** Zakat may go here, or general charity only: the partner's scholar decided. A line, not a badge. */
 export function ZakatBadge({ zakat }: { zakat: boolean }) {
   return zakat ? (
-    <span className="inline-flex items-center border border-brass/50 bg-brass/10 px-2 py-0.5 text-sm font-medium text-brassDeep">
+    <span className="inline-flex items-center gap-1.5 text-label font-semibold text-brassDeep">
+      <IconTick className="h-4 w-4 shrink-0" />
       Zakat can go here
     </span>
   ) : (
-    <span className="inline-flex items-center border border-mist bg-paper px-2 py-0.5 text-sm font-medium text-sage">
-      Charity only, not zakat
-    </span>
+    <span className="text-label font-semibold text-sage">Charity only, not zakat</span>
   );
 }
 
-/** What arrived, solid; what is promised, lighter; the rest, empty. */
+/** What arrived, solid; what is promised, lighter; the rest, the track. */
 export function NeedBar({ progress, label }: { progress: NeedProgress; label: string }) {
   return (
-    <div
-      role="img"
-      aria-label={label}
-      className="relative h-3 overflow-hidden bg-mist/60"
-    >
-      <div className="absolute inset-y-0 start-0 bg-pine/35" style={{ width: `${progress.promisedShare * 100}%` }} />
-      <div className="absolute inset-y-0 start-0 bg-pine" style={{ width: `${progress.share * 100}%` }} />
+    <div role="img" aria-label={label} className="bar">
+      <div className="absolute inset-y-0 start-0 rounded-[5px] bg-pine/35" style={{ width: `${progress.promisedShare * 100}%` }} />
+      <div className="absolute inset-y-0 start-0 rounded-[5px] bg-pine" style={{ width: `${progress.share * 100}%` }} />
     </div>
   );
 }
@@ -94,44 +81,45 @@ export function stateWords(state: NeedState, daysLeft: number | null): string | 
   }
 }
 
-/** One need in a list: picture, what it is, who checked it, how far it has got. */
+/**
+ * One need, as a line of the register: its picture, what it is and who
+ * checked it, how far it has got, and whether zakat can go to it.
+ */
 export function NeedCard({ view }: { view: NeedView }) {
   const { need, partner, progress, state, daysLeft } = view;
   const words = stateWords(state, daysLeft);
   return (
-    <li>
-      <Link
-        href={`/neighbours/${need.id}`}
-        className="flex h-full flex-col gap-3 border-2 border-mist bg-surface p-4 transition hover:border-pine"
-      >
-        <div className="flex items-start gap-3">
-          <NeedIcon kind={need.kind} />
-          <div className="min-w-0">
-            <p className="font-serif text-lg leading-snug text-ink">{need.title}</p>
-            <p className="mt-1 text-sm text-sage">
+    <li className="border-b border-mist">
+      <Link href={`/neighbours/${need.id}`} className="group flex items-start gap-4 py-5">
+        <NeedIcon kind={need.kind} />
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div>
+            <p className="text-base font-semibold leading-snug text-ink group-hover:text-pine">{need.title}</p>
+            <p className="mt-0.5 text-sm text-sage">
               Checked by {partner.name} · {partner.city}
             </p>
           </div>
+          <NeedBar progress={progress} label={progressWords(progress, need.amount, partner.currency)} />
+          <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+            <span className="font-semibold text-ink nums">
+              {formatMoney(progress.received, partner.currency)} of {formatMoney(need.amount, partner.currency)}
+            </span>
+            {words ? <span className="text-sage">{words}</span> : null}
+          </p>
+          <p>
+            <ZakatBadge zakat={need.zakat} />
+          </p>
         </div>
-        <NeedBar progress={progress} label={progressWords(progress, need.amount, partner.currency)} />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="font-medium text-ink nums">
-            {formatMoney(progress.received, partner.currency)} of {formatMoney(need.amount, partner.currency)}
-          </span>
-          {words ? <span className="text-sage">{words}</span> : null}
-        </div>
-        <div>
-          <ZakatBadge zakat={need.zakat} />
-        </div>
+        <IconArrow className="mt-0.5 h-5 w-5 shrink-0 text-pine transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
       </Link>
     </li>
   );
 }
 
-/** Shown on every page of the example: nothing here is real. */
+/** Shown on every page of the example: nothing here is real. A note on the brass rule. */
 export function ExampleBanner() {
   return (
-    <p role="note" className="border border-brass/50 bg-brass/10 px-4 py-3 text-base text-ink">
+    <p role="note" className="border-s-2 border-brass ps-4 text-base leading-relaxed text-ink">
       <strong className="font-semibold">An example.</strong> The mosque and every need here are made up, to show how
       Mizan Neighbours works. Nothing here is real, and no money should be sent.
     </p>

@@ -85,7 +85,7 @@ export default function PhoneGuides({ m, locale }: { m: Messages["phone"]; local
           aria-labelledby={`guide-${guide}`}
           className={"mt-10 hidden scroll-mt-24 " + SHOWN[guide]}
         >
-          <h2 id={`guide-${guide}`} className="font-serif text-h2 text-ink sm:text-[1.75rem]">
+          <h2 id={`guide-${guide}`} className="font-serif text-h2 text-ink sm:text-display-sm">
             {m.browsers[guide]}
           </h2>
           {guide === "safari" ? (

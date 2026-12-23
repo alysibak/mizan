@@ -162,55 +162,37 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
           </p>
         </header>
 
-        <div
-          className="card mt-8 max-w-4xl overflow-x-auto p-0"
-          tabIndex={0}
-          role="region"
-          aria-label={m.indexTitle}
-        >
-          {/* On a phone each currency is a row of its own, its two figures
-              under its name with their labels, so nothing hides off to the
-              side; from the sm breakpoint up, a plain table. */}
-          <table className="block w-full text-start text-sm sm:table sm:min-w-[30rem]">
-            <thead className="hidden border-b border-mist text-sm text-sage sm:table-header-group">
-              <tr>
-                <th className="px-5 py-3 text-start font-semibold">
-                  {m.tableCurrency}
-                </th>
-                <th className="px-5 py-3 text-end font-semibold">
-                  {m.tableSilver}
-                </th>
-                <th className="px-5 py-3 text-end font-semibold">
-                  {m.tableGold}
-                </th>
+        {/* Each currency a line of the register: its name, then its two nisabs
+            under the column names, which are said once at the top. From the sm
+            breakpoint up, a plain table. */}
+        <div className="mt-8 max-w-4xl sm:overflow-x-auto" tabIndex={0} role="region" aria-label={m.indexTitle}>
+          <table className="block w-full text-start sm:table sm:min-w-[30rem]">
+            {/* On a phone the column names stay in view under the header while the list scrolls. */}
+            <thead className="sticky top-[60px] z-10 block border-b border-mist bg-porcelain text-sm text-sage sm:static sm:table-header-group">
+              <tr className="grid grid-cols-2 gap-x-4 py-2 sm:table-row sm:py-0">
+                <th className="sr-only text-start font-semibold sm:not-sr-only sm:py-3 sm:pe-5 sm:text-start">{m.tableCurrency}</th>
+                <th className="text-start font-semibold sm:py-3 sm:ps-5 sm:text-end">{m.tableSilver}</th>
+                <th className="text-start font-semibold sm:py-3 sm:ps-5 sm:text-end">{m.tableGold}</th>
               </tr>
             </thead>
             <tbody className="block sm:table-row-group">
               {rows.map(([code, prices]) => {
                 const values = prices ? nisabOf(prices, code) : null;
                 return (
-                  <tr
-                    key={code}
-                    className="grid grid-cols-2 gap-x-4 border-b border-mist px-5 pb-3 last:border-0 sm:table-row sm:p-0"
-                  >
-                    <td className="col-span-2 sm:px-5 sm:py-1">
+                  <tr key={code} className="grid grid-cols-2 gap-x-4 border-b border-mist pb-3 sm:table-row sm:pb-0">
+                    <td className="col-span-2 sm:py-1 sm:pe-5">
                       <Link
-                        href={localePath(
-                          locale,
-                          `/nisab/${code.toLowerCase()}`,
-                        )}
+                        href={localePath(locale, `/nisab/${code.toLowerCase()}`)}
                         className="inline-flex min-h-[44px] items-center text-base font-semibold text-pine hover:underline"
                       >
                         {currencyName(code, locale)}
                       </Link>{" "}
                       <span className="text-sm text-sage">{code}</span>
                     </td>
-                    <td className="font-serif text-lg text-ink nums sm:px-5 sm:py-3 sm:text-end">
-                      <span className="block font-sans text-sm text-sage sm:hidden">{m.tableSilver}</span>
+                    <td className="font-serif text-lg text-ink nums sm:py-3 sm:ps-5 sm:text-end">
                       {values ? formatMoney(values.silver, code, intl) : "—"}
                     </td>
-                    <td className="font-serif text-lg text-ink nums sm:px-5 sm:py-3 sm:text-end">
-                      <span className="block font-sans text-sm text-sage sm:hidden">{m.tableGold}</span>
+                    <td className="font-serif text-lg text-ink nums sm:py-3 sm:ps-5 sm:text-end">
                       {values ? formatMoney(values.gold, code, intl) : "—"}
                     </td>
                   </tr>
@@ -312,28 +294,26 @@ export async function NisabCurrencyView({
 
         {values && prices ? (
           <>
-            {/* The two nisabs as figures, the currency a step quieter, each with the price it comes from. */}
-            <dl className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
-              <div className="card p-5 sm:p-6">
-                <dt className="eyebrow">{fmt(m.silverLabel, { grams: gramsText(grams.silver, intl) })}</dt>
+            {/* The two nisabs as figures, the currency a step quieter, each with
+                the price it comes from: two entries of the register, side by
+                side on a wider screen, with no box around either. */}
+            <dl className="mt-8 grid max-w-3xl border-y border-mist sm:grid-cols-2">
+              <div className="py-5 sm:pe-8">
+                <dt className="text-label font-semibold text-sage">{fmt(m.silverLabel, { grams: gramsText(grams.silver, intl) })}</dt>
                 <dd className="mt-2">
-                  <Money amount={values.silver} currency={code} locale={intl} className="font-serif text-[2.5rem] font-medium leading-none text-ink" />
+                  <Money amount={values.silver} currency={code} locale={intl} quiet="text-[0.55em] text-sage" className="font-serif text-[2.5rem] font-medium leading-none text-ink" />
                 </dd>
                 <dd className="mt-3 text-sm text-sage">
-                  {all.calc.silverPerGram}:{" "}
-                  <span className="nums">
-                    {money(prices.silverPricePerGram)}
-                  </span>
+                  {all.calc.silverPerGram}: <span className="nums">{money(prices.silverPricePerGram)}</span>
                 </dd>
               </div>
-              <div className="card p-5 sm:p-6">
-                <dt className="eyebrow">{fmt(m.goldLabel, { grams: gramsText(grams.gold, intl) })}</dt>
+              <div className="border-t border-mist py-5 sm:border-s sm:border-t-0 sm:ps-8">
+                <dt className="text-label font-semibold text-sage">{fmt(m.goldLabel, { grams: gramsText(grams.gold, intl) })}</dt>
                 <dd className="mt-2">
-                  <Money amount={values.gold} currency={code} locale={intl} className="font-serif text-[2.5rem] font-medium leading-none text-ink" />
+                  <Money amount={values.gold} currency={code} locale={intl} quiet="text-[0.55em] text-sage" className="font-serif text-[2.5rem] font-medium leading-none text-ink" />
                 </dd>
                 <dd className="mt-3 text-sm text-sage">
-                  {all.calc.goldPerGram}:{" "}
-                  <span className="nums">{money(prices.goldPricePerGram)}</span>
+                  {all.calc.goldPerGram}: <span className="nums">{money(prices.goldPricePerGram)}</span>
                 </dd>
               </div>
             </dl>

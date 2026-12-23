@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconCheckCircle, IconDome, IconOpenHand } from "@/components/icons";
+import { IconCheckCircle, IconChevron, IconDome, IconOpenHand } from "@/components/icons";
 import { PLEDGE_HOLD_DAYS, REPORTS_TO_PAUSE } from "@/lib/neighbours";
 
 const STEPS = [
@@ -8,25 +8,25 @@ const STEPS = [
   { Icon: IconCheckCircle, text: "The mosque passes it on. You hear it arrived." },
 ];
 
-/** Three pictures: the whole idea before any words about it. */
+/**
+ * Three lines, each with its pictogram: the whole idea before any words
+ * about it, set like the home page's "Before you start".
+ */
 export function HowItWorks() {
   return (
-    <ol className="grid gap-3 sm:grid-cols-3" aria-label="How it works">
-      {STEPS.map(({ Icon, text }, i) => (
-        <li key={text} className="flex items-center gap-3 border border-mist bg-paper/60 p-3 sm:flex-col sm:text-center">
-          <span
-            aria-hidden
-            className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pine text-surface"
-          >
-            <Icon className="h-6 w-6" />
-            <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brass text-xs font-semibold text-surface">
-              {i + 1}
-            </span>
-          </span>
-          <span className="text-base leading-snug text-ink">{text}</span>
-        </li>
-      ))}
-    </ol>
+    <section aria-labelledby="how-it-works" className="border-t border-mist pt-6">
+      <h2 id="how-it-works" className="text-label font-semibold text-sage">
+        How it works
+      </h2>
+      <ol className="mt-4 space-y-3.5">
+        {STEPS.map(({ Icon, text }) => (
+          <li key={text} className="flex items-start gap-3.5 text-base leading-snug text-ink">
+            <Icon className="mt-px h-6 w-6 shrink-0 text-sage" />
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -82,7 +82,10 @@ export function NeighboursFolds() {
       q: "Our mosque would like to take part",
       a: (
         <p>
-          <Link href="/neighbours/for-mosques" className="text-pine underline underline-offset-2">
+          <Link
+            href="/neighbours/for-mosques"
+            className="text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine"
+          >
             Read what taking part means
           </Link>
           : how needs are checked, what you agree to, and how to start.
@@ -91,15 +94,19 @@ export function NeighboursFolds() {
     },
   ];
   return (
-    <section aria-labelledby="questions" className="border-t border-mist pt-6">
-      <h2 id="questions" className="font-serif text-2xl text-ink">
+    <section aria-labelledby="questions">
+      <h2 id="questions" className="font-serif text-h2 text-ink">
         Questions
       </h2>
-      <div className="mt-3 divide-y divide-mist border-y border-mist">
+      {/* Folded like the questions on every other page: a line each, a chevron to open it. */}
+      <div className="mt-4 divide-y divide-mist border-y border-mist">
         {folds.map((f) => (
-          <details key={f.q}>
-            <summary className="text-base font-medium text-ink">{f.q}</summary>
-            <div className="space-y-2 pb-4 text-base leading-relaxed text-sage">{f.a}</div>
+          <details key={f.q} className="group">
+            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="max-w-2xl space-y-3 pb-5 text-base leading-relaxed text-sage">{f.a}</div>
           </details>
         ))}
       </div>
