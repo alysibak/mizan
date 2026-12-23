@@ -81,7 +81,7 @@ export function TodaysDeed({
         <p className="eyebrow">{skip === 0 ? words.today : words.orThis}</p>
         {Icon ? <Icon className="h-12 w-12 shrink-0 text-brassDeep" /> : null}
       </div>
-      <h2 id="today-deed" className="mt-2 font-serif text-[1.75rem] font-medium leading-tight text-ink sm:text-[2rem]" aria-live="polite">
+      <h2 id="today-deed" className="mt-2 font-serif text-display-sm font-medium leading-tight text-ink sm:text-display" aria-live="polite">
         {w.title}
       </h2>
       <p className="mt-3 max-w-xl text-base leading-relaxed text-ink">{w.text}</p>

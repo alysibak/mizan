@@ -242,7 +242,7 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   }
 
   // Their answer, as they left it: the zakat in gold, and what is given of it.
-  let figure: ReactNode = <p className="mt-3 font-serif text-[1.75rem] leading-tight text-nightInk">{labels.saved}</p>;
+  let figure: ReactNode = <p className="mt-3 font-serif text-display-sm leading-tight text-nightInk">{labels.saved}</p>;
   let giving: ReactNode = null;
   if (draft && hasFigures) {
     const { result, needsPrices } = computeDraft(draft);
@@ -281,7 +281,7 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
         );
       }
     } else if (!needsPrices) {
-      figure = <p className="mt-3 font-serif text-[1.75rem] leading-tight text-nightInk">{labels.none}</p>;
+      figure = <p className="mt-3 font-serif text-display-sm leading-tight text-nightInk">{labels.none}</p>;
     }
   }
 

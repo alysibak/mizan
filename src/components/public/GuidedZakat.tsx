@@ -1488,7 +1488,7 @@ function Result({
               </span>
             </>
           ) : (
-            <span className="block py-1 font-serif text-[2.25rem] font-medium leading-tight text-nightInk md:text-[2.75rem]">
+            <span className="block py-1 font-serif text-display-md font-medium leading-tight text-nightInk md:text-display-lg">
               {m.result.none}
             </span>
           )}

@@ -209,7 +209,7 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
               </>
             ) : (
               <>
-                <p className="font-serif text-[1.75rem] font-medium leading-tight text-ink">{w.belowNisab}</p>
+                <p className="font-serif text-display-sm font-medium leading-tight text-ink">{w.belowNisab}</p>
                 <p className="mt-1.5 text-base text-sage nums">
                   {fmt(w.cropBelow, { harvest: inUnit(kg), nisab: number(CROP_NISAB_KG), share })}
                 </p>
