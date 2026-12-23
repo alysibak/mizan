@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gregorianToHijri, hawlDueDate, hijriToGregorian, formatHijri, ramadanStatus } from "./hijri";
+import { gregorianToHijri, hawlDueDate, hijriToGregorian, formatHijri, ramadanStatus, zakatDayFrom } from "./hijri";
 
 describe("Umm al-Qura", () => {
   it("matches the published 1 Muharram 1446 (7 July 2024)", () => {
@@ -36,6 +36,41 @@ describe("Umm al-Qura", () => {
         dh.month === (h.month % 12) + 1 &&
         dh.year === h.year + 1 + (h.month === 12 ? 1 : 0);
       expect(sameDay || rolledOver).toBe(true);
+    }
+  });
+});
+
+describe("zakatDayFrom", () => {
+  const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+  const from = (start: string, on: string, calendar: "umalqura" | "tabular" = "umalqura") =>
+    zakatDayFrom(start, day(on), calendar).toISOString().slice(0, 10);
+
+  // 1 Ramadan: 18 February 2026, then 8 February 2027 and 28 January 2028.
+  it("is the end of the first year until that has passed, never the start itself", () => {
+    expect(from("2026-02-18", "2026-02-18")).toBe("2027-02-08");
+    expect(from("2026-02-18", "2027-01-01")).toBe("2027-02-08");
+    expect(from("2026-02-18", "2027-02-08")).toBe("2027-02-08");
+    // A start still to come has its first zakat day a year after it.
+    expect(from("2026-02-18", "2025-06-01")).toBe("2027-02-08");
+  });
+
+  it("goes on to the next year's when the last one was never closed", () => {
+    expect(from("2026-02-18", "2027-02-09")).toBe("2028-01-28");
+    expect(from("2024-03-11", "2027-02-01")).toBe("2027-02-08");
+  });
+
+  it("is one of the days the years are closed on, whichever day it is asked for", () => {
+    for (const calendar of ["umalqura", "tabular"] as const) {
+      // The last day of a long month, whose anniversary can fall a day on.
+      for (const start of ["2024-07-06", "2025-06-25", "2026-02-18", "2023-05-20"]) {
+        const h = gregorianToHijri(start, calendar);
+        const days = [1, 2, 3, 4, 5].map((n) =>
+          hijriToGregorian({ year: h.year + n, month: h.month, day: h.day }, calendar).getTime(),
+        );
+        for (let t = Date.parse(start); t <= days[3]; t += 86_400_000) {
+          expect(zakatDayFrom(start, new Date(t), calendar).getTime()).toBe(days.find((d) => d >= t));
+        }
+      }
     }
   });
 });

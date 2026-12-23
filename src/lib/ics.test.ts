@@ -13,6 +13,15 @@ describe("hawlCalendar", () => {
     expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT")).toHaveLength(1);
   });
 
+  it("adds the next zakat day once the first has passed, each with its own reminder", () => {
+    const ics = hawlCalendar({ dueDay: "2027-02-08", later: ["2028-01-28"], calendarLabel: "Umm al-Qura", now, alarm: true });
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(ics.match(/TRIGGER:-P1D/g)).toHaveLength(2);
+    expect(ics).toContain("UID:hawl-20270208@mizan.app");
+    expect(ics).toContain("UID:hawl-20280128@mizan.app");
+    expect(ics).toContain("DTSTART;VALUE=DATE:20280128");
+  });
+
   it("is an empty calendar without a hawl", () => {
     expect(hawlCalendar({ dueDay: null, calendarLabel: "tabular", now })).not.toContain("VEVENT");
   });

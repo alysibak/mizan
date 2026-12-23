@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import urApp from "../src/i18n/app/ur";
 import {
   CRON_SECRET,
+  confirmEmail,
   daysAgo,
   emailsTo,
   linkInEmail,
@@ -90,6 +91,32 @@ test("confirm an address, get a hawl reminder once, and reset a password by link
     await page.click("button[type=submit]");
     await page.waitForURL(/\/dashboard/);
   });
+});
+
+test("a year that was never closed still has the next one's reminders", async ({ page, request }) => {
+  const email = uniqueEmail("second");
+  // Two lunar years are about 709 days: the first zakat day passed long ago,
+  // with "Start the next year" never pressed, and the second is days away.
+  await registerAndSetUp(page, { email, hawlStart: daysAgo(704), amount: "20000" });
+  await confirmEmail(page, email);
+  await page.goto("/settings#account");
+  const toggle = page.getByRole("checkbox", { name: /Email me a week before my zakat day/ });
+  await toggle.check();
+  await expect(toggle).toBeEnabled();
+
+  const auth = { headers: { authorization: `Bearer ${CRON_SECRET}` } };
+  expect((await request.get("/api/cron/reminders", auth)).ok()).toBe(true);
+  await request.get("/api/cron/reminders", auth);
+  expect(emailsTo(email).filter((m) => /^Your zakat year closes in \d days$/.test(m.subject))).toHaveLength(1);
+
+  // The calendar subscription has both days, the one still open and the next.
+  const { url } = (await (await page.request.post("/api/account/calendar-feed")).json()) as { url: string };
+  const feed = await (await request.get(url)).text();
+  const days = [...feed.matchAll(/DTSTART;VALUE=DATE:(\d{8})/g)].map((m) => m[1]);
+  const today = daysAgo(0).replace(/-/g, "");
+  expect(days).toHaveLength(2);
+  expect(days[0] < today).toBe(true);
+  expect(days[1] > today).toBe(true);
 });
 
 test("reset requests look the same for unknown and unconfirmed addresses", async ({

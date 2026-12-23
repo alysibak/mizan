@@ -4,9 +4,9 @@ import { db } from "@/db";
 import { cronAuthorized } from "@/lib/cron";
 import { settings, users } from "@/db/schema";
 import { emailEnabled, emailLink, sendEmail } from "@/lib/email";
-import { reminderDue, reminderEmailMessage, reminderKey } from "@/lib/email-content";
-import { hawlDueDate, parseHijriCalendar } from "@/lib/hijri";
-import { isIsoDay } from "@/lib/dates";
+import { REMINDER_GRACE_DAYS, reminderDue, reminderEmailMessage, reminderKey } from "@/lib/email-content";
+import { parseHijriCalendar, zakatDayFrom } from "@/lib/hijri";
+import { addDays, isIsoDay, isoDay } from "@/lib/dates";
 import { isDemoUser } from "@/lib/demo";
 import { userToday } from "@/lib/today";
 import { sendDeskDigests, tidyNeighbours } from "@/lib/neighbours-store";
@@ -20,8 +20,9 @@ const SEND_BATCH = 10;
 
 /**
  * Daily: email everyone who opted in, a week before their hawl day and on
- * the day. Vercel Cron calls it with CRON_SECRET; elsewhere, any scheduler
- * can (see .env.example). Each reminder is sent once.
+ * the day, every year, whether or not they closed the last one in Mizan.
+ * Vercel Cron calls it with CRON_SECRET; elsewhere, any scheduler can (see
+ * .env.example). Each reminder is sent once.
  */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response("Not found", { status: 404 });
@@ -54,8 +55,11 @@ export async function GET(request: Request) {
   const due = rows.flatMap((row) => {
     if (!row.hawlStartDate || !isIsoDay(row.hawlStartDate) || isDemoUser(row)) return [];
     const calendar = parseHijriCalendar(row.hijriCalendar);
-    const dueDay = hawlDueDate(row.hawlStartDate, calendar).toISOString().slice(0, 10);
-    const when = reminderDue(dueDay, userToday(row.timezone));
+    const today = userToday(row.timezone);
+    // From a couple of days back, for a run that was missed.
+    const from = new Date(addDays(isoDay(today), -REMINDER_GRACE_DAYS));
+    const dueDay = isoDay(zakatDayFrom(row.hawlStartDate, from, calendar));
+    const when = reminderDue(dueDay, today);
     if (!when) return [];
     const key = reminderKey(dueDay, when.kind);
     if (row.reminderSentFor === key) return [];

@@ -3,8 +3,8 @@ import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { hashFeedToken } from "@/lib/calendar-feed";
 import { TOKEN_PATTERN } from "@/lib/one-time-tokens";
-import { hawlStatus, parseHijriCalendar } from "@/lib/hijri";
-import { isIsoDay } from "@/lib/dates";
+import { hawlDueDate, parseHijriCalendar, zakatDayFrom } from "@/lib/hijri";
+import { isIsoDay, isoDay } from "@/lib/dates";
 import { hawlCalendar } from "@/lib/ics";
 import { userToday } from "@/lib/today";
 import { isLocale } from "@/i18n/config";
@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ token: string }> };
 
 /**
- * A private calendar subscription with the next hawl reckoning day and a
- * reminder the day before. Calendar apps poll it, so reminders need no push
+ * A private calendar subscription with the hawl reckoning day and a reminder
+ * the day before. Calendar apps poll it, so reminders need no push
  * service. It carries a date only — never amounts.
  */
 export async function GET(_request: Request, { params }: Ctx) {
@@ -37,18 +37,17 @@ export async function GET(_request: Request, { params }: Ctx) {
   if (!row) return new Response("Not found", { status: 404 });
 
   const calendar = parseHijriCalendar(row.hijriCalendar);
-  const dueDay =
-    row.hawlStartDate && isIsoDay(row.hawlStartDate)
-      ? hawlStatus(row.hawlStartDate, userToday(row.timezone), calendar)
-          .dueDate.toISOString()
-          .slice(0, 10)
-      : null;
+  const start = row.hawlStartDate && isIsoDay(row.hawlStartDate) ? row.hawlStartDate : null;
+  const dueDay = start ? isoDay(hawlDueDate(start, calendar)) : null;
+  // Once it has passed with the year still open, the next one is there too, with its reminder.
+  const coming = start ? isoDay(zakatDayFrom(start, userToday(row.timezone), calendar)) : null;
 
   // In the account's language; a calendar app polling the feed has no cookie, so English otherwise.
   const words = appMessagesFor(isLocale(row.locale) ? row.locale : "en").calendarFile;
   return new Response(
     hawlCalendar({
       dueDay,
+      later: coming && coming !== dueDay ? [coming] : [],
       calendarLabel: calendar === "umalqura" ? "Umm al-Qura" : "lunar",
       alarm: true,
       name: words.feedName,

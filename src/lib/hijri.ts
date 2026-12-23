@@ -207,6 +207,25 @@ export function hawlDueDate(
   return hijriToGregorian({ year: h.year + 1, month: h.month, day: h.day }, calendar);
 }
 
+/**
+ * The first zakat day on or after `from`: one Hijri year after the start,
+ * and every year after that. A year that was never closed still has the next
+ * one's day, which is what a reminder is for.
+ */
+export function zakatDayFrom(
+  start: Date | string,
+  from: Date,
+  calendar: HijriCalendar = "tabular",
+): Date {
+  const h = gregorianToHijri(start, calendar);
+  const inYear = (year: number) => hijriToGregorian({ year, month: h.month, day: h.day }, calendar);
+  // From the year before: a day 30 can fall on the first day of the next month, and year.
+  let year = Math.max(h.year + 1, gregorianToHijri(from, calendar).year - 1);
+  let day = inYear(year);
+  while (day < from) day = inYear(++year);
+  return day;
+}
+
 export interface HawlStatus {
   startDate: Date;
   dueDate: Date;

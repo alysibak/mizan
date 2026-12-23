@@ -52,6 +52,8 @@ export function hawlWords(
 export function hawlCalendar(opts: {
   /** YYYY-MM-DD hawl due day; null gives an empty calendar. */
   dueDay: string | null;
+  /** The days after it, each an event of its own (for subscribed feeds). */
+  later?: string[];
   calendarLabel: string;
   now?: Date;
   /** Include a reminder the day before (for subscribed feeds). */
@@ -77,14 +79,14 @@ export function hawlCalendar(opts: {
   if (opts.name) {
     lines.push(`X-WR-CALNAME:${icsText(opts.name)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H");
   }
-  if (opts.dueDay) {
+  for (const day of opts.dueDay ? [opts.dueDay, ...(opts.later ?? [])] : []) {
     const words = hawlWords(opts.calendarLabel, opts.words);
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${opts.uid ?? `hawl-${icsDay(opts.dueDay)}`}@mizan.app`,
+      `UID:${opts.uid ?? `hawl-${icsDay(day)}`}@mizan.app`,
       `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${icsDay(opts.dueDay)}`,
-      `DTEND;VALUE=DATE:${icsDay(nextDay(opts.dueDay))}`,
+      `DTSTART;VALUE=DATE:${icsDay(day)}`,
+      `DTEND;VALUE=DATE:${icsDay(nextDay(day))}`,
       `SUMMARY:${icsText(opts.summary ?? words.summary)}`,
       `DESCRIPTION:${icsText(opts.description ?? words.description)}`,
       "TRANSP:TRANSPARENT",
