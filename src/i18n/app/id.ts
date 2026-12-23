@@ -99,6 +99,11 @@ const app: AppMessages = {
     couldNotSignOut: "Tidak dapat keluar",
   },
 
+  titles: {
+    add: "Tambah ke harta saya",
+    year: "Tahun zakat Anda",
+  },
+
   demo: {
     exploring: "Anda sedang menjelajahi demo.",
     lookAround: "Silakan lihat-lihat; perubahan tidak disimpan.",

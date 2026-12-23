@@ -18,6 +18,11 @@ import BottomBar from "@/components/BottomBar";
 import DoneLine from "@/components/DoneLine";
 import { BigFigure, Money } from "@/components/home/Money";
 import Register from "@/components/own/Register";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.nav.assets);
+}
 
 /**
  * What I own: a register of what you have, grouped by kind, and the debts

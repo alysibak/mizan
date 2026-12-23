@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { givingRecords } from "@/db/schema";
 import { getCurrentUser, getUserSettings } from "@/lib/session";
@@ -10,6 +10,25 @@ import { fmt } from "@/i18n/config";
 import BackLink from "@/components/BackLink";
 import RemoveButton from "@/components/RemoveButton";
 import GiftForm from "@/components/give/GiftForm";
+import type { Metadata } from "next";
+import { accountTitle } from "@/i18n/app/page-title";
+
+/** Named as its heading is, by who it went to or else its kind: "Masjid · What you gave". */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const user = await getCurrentUser();
+  if (!user) return {};
+  const [gift] = await db
+    .select({ recipient: givingRecords.recipient, type: givingRecords.type })
+    .from(givingRecords)
+    .where(and(eq(givingRecords.id, id), eq(givingRecords.userId, user.id)))
+    .limit(1);
+  return accountTitle((t) => {
+    if (!gift) return t.give.title;
+    const name = gift.recipient || t.give.types[parseGivingType(gift.type) ?? "sadaqah"];
+    return `${name} · ${t.give.title}`;
+  });
+}
 
 /**
  * One gift on its own page: change any of it, or remove it, away from Save.

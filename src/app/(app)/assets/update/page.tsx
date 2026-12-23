@@ -7,6 +7,11 @@ import { parseMadhhab } from "@/lib/madhhab";
 import { daysSince } from "@/lib/updated";
 import { byKind } from "@/components/own/kinds";
 import UpdateFlow, { type UpdateItem } from "@/components/own/UpdateFlow";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.home.own.update);
+}
 
 /**
  * Update your figures: every line of What I own, in the register's order,

@@ -16,6 +16,11 @@ import { LOCALE_INFO, localePath } from "@/i18n/config";
 import { LanguageSettings } from "@/components/AccountLanguage";
 import { IconGlobe, IconHourglass, IconKey } from "@/components/icons";
 import { QUIET_LINK } from "@/components/quiet-link";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.settings.title);
+}
 
 export default async function SettingsPage({
   searchParams,

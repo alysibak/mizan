@@ -19,6 +19,11 @@ import YearLine from "@/components/home/YearLine";
 import { messagesFor } from "@/i18n/messages";
 import { fmt } from "@/i18n/config";
 import { accountText, ledgerLabels } from "@/lib/account-locale";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.nav.home);
+}
 
 /**
  * Home: the money first. This year's zakat on the night panel, what counts

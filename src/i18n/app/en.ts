@@ -116,6 +116,12 @@ const app = {
     couldNotSignOut: "Could not sign out",
   },
 
+  /** Page names for the browser tab and for screen readers, where no other words already name the page. */
+  titles: {
+    add: "Add to what I own",
+    year: "Your zakat year",
+  },
+
   demo: {
     exploring: "You are exploring the demo.",
     lookAround: "Look around freely; changes are not saved.",

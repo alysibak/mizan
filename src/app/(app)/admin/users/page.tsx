@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/session";
 import { adminToConfirm, isAdmin } from "@/lib/admin";
 import ConfirmFirst from "../ConfirmFirst";
 import AdminTabs from "../AdminTabs";
+import type { Metadata } from "next";
 
 const PAGE_SIZE = 100;
 
@@ -25,6 +26,9 @@ function formatWhen(iso: string | null | undefined): string {
 function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString();
 }
+
+// The admin pages are in English only, as their words are.
+export const metadata: Metadata = { title: "Who has entered" };
 
 export default async function AdminUsersPage({
   searchParams,

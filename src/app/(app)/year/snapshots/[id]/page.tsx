@@ -17,8 +17,23 @@ import RollHawlButton from "@/components/RollHawlButton";
 import { Money } from "@/components/home/Money";
 import { QUIET_LINK } from "@/components/quiet-link";
 import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
+import type { Metadata } from "next";
+import { accountTitle } from "@/i18n/app/page-title";
 
 type Ctx = { params: Promise<{ id: string }> };
+
+/** Named by the copy's own name: "Zakat year 1447 · A year you kept". */
+export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
+  const { id } = await params;
+  const user = await getCurrentUser();
+  if (!user) return {};
+  const [row] = await db
+    .select({ label: yearSnapshots.label })
+    .from(yearSnapshots)
+    .where(and(eq(yearSnapshots.id, id), eq(yearSnapshots.userId, user.id)))
+    .limit(1);
+  return accountTitle((t) => (row ? `${row.label} · ${t.copy.eyebrow}` : t.copy.eyebrow));
+}
 
 export default async function SnapshotPage({ params }: Ctx) {
   const user = (await getCurrentUser())!;

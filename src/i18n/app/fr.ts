@@ -101,6 +101,11 @@ const app: AppMessages = {
     couldNotSignOut: "Impossible de se déconnecter",
   },
 
+  titles: {
+    add: "Ajouter à mes biens",
+    year: "Votre année de zakat",
+  },
+
   demo: {
     exploring: "Vous explorez la démo.",
     lookAround: "Faites le tour librement ; rien n’est enregistré.",

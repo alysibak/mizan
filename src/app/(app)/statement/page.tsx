@@ -17,12 +17,17 @@ import { Money } from "@/components/home/Money";
 import { QUIET_LINK } from "@/components/quiet-link";
 import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
 import { ASNAF } from "@/lib/asnaf";
+import { accountTitle } from "@/i18n/app/page-title";
 
 const HEADING = SHEET_HEADING;
 /** A column heading: plain words over a hairline, never capitals. */
 const TH = "py-2 text-sm font-semibold text-sage";
 const TD = "py-3 align-baseline";
 const Line = RuledLine;
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.statement.eyebrow);
+}
 
 export default async function StatementPage() {
   const user = (await getCurrentUser())!;

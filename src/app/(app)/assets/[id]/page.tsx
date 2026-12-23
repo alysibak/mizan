@@ -12,6 +12,29 @@ import BackLink from "@/components/BackLink";
 import RemoveButton from "@/components/RemoveButton";
 import { updatedNote } from "@/components/own/Register";
 import { EditAsset, EditDebt } from "@/components/own/EditHolding";
+import type { Metadata } from "next";
+import { accountTitle } from "@/i18n/app/page-title";
+
+/** Named by the line itself: "Savings account · What I own". */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const user = await getCurrentUser();
+  if (!user) return {};
+  const [asset] = await db
+    .select({ label: assets.label })
+    .from(assets)
+    .where(and(eq(assets.id, id), eq(assets.userId, user.id)))
+    .limit(1);
+  const [debt] = asset
+    ? []
+    : await db
+        .select({ label: liabilities.label })
+        .from(liabilities)
+        .where(and(eq(liabilities.id, id), eq(liabilities.userId, user.id)))
+        .limit(1);
+  const label = (asset ?? debt)?.label;
+  return accountTitle((t) => (label ? `${label} · ${t.nav.assets}` : t.nav.assets));
+}
 
 /**
  * One line of What I own on its own page: a holding or a debt, to change or

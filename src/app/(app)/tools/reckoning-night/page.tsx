@@ -3,6 +3,11 @@ import { RECKONING_STEPS } from "@/lib/reckoning-path";
 import { getCurrentUser, getUserSettings } from "@/lib/session";
 import { accountText } from "@/lib/account-locale";
 import { QUIET_LINK } from "@/components/quiet-link";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.closeYear.title);
+}
 
 export default async function ReckoningNightPage() {
   const user = (await getCurrentUser())!;

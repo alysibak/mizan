@@ -23,8 +23,13 @@ import YearLine from "@/components/home/YearLine";
 import { Money } from "@/components/home/Money";
 import { IconLedger } from "@/components/icons";
 import YearTop from "@/components/year/YearTop";
+import { accountTitle } from "@/i18n/app/page-title";
 
 const QUIET = "inline-flex min-h-[44px] items-center text-label font-semibold text-pine hover:text-ink";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.titles.year);
+}
 
 /**
  * This year: the year's zakat at a glance (what is due, given and left, as

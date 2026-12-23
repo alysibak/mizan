@@ -9,6 +9,7 @@ import ConfirmFirst from "../ConfirmFirst";
 import { JOURNEY_LABELS, JOURNEY_STEPS, countDay } from "@/lib/feedback";
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
 import AdminTabs from "../AdminTabs";
+import type { Metadata } from "next";
 
 const PLACES: Record<string, string> = { guide: "Guide answer", account: "Account Home", neighbours: "After a promise" };
 const PROBLEM_LABELS: Record<string, string> = {
@@ -42,6 +43,9 @@ async function journeySince(days: number) {
   const by = new Map(rows.map((r) => [r.step, Number(r.n ?? 0)]));
   return JOURNEY_STEPS.map((step) => ({ step, n: by.get(step) ?? 0 }));
 }
+
+// The admin pages are in English only, as their words are.
+export const metadata: Metadata = { title: "What people said" };
 
 /**
  * For testing with real people: how far they got, and what they said when

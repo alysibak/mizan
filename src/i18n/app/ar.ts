@@ -99,6 +99,11 @@ const app: AppMessages = {
     couldNotSignOut: "تعذّر تسجيل الخروج",
   },
 
+  titles: {
+    add: "أضف إلى ما أملك",
+    year: "عام زكاتك",
+  },
+
   demo: {
     exploring: "أنت تتصفّح التجربة.",
     lookAround: "تجوّل بحرية؛ التغييرات لا تُحفظ.",

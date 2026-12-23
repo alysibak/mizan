@@ -10,6 +10,11 @@ import { categoryWords, nisabWeight, plural, withParts } from "@/i18n/app/format
 import CycleActions from "@/components/CycleActions";
 import { Money } from "@/components/home/Money";
 import { IconCheckCircle } from "@/components/icons";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.zakat.title);
+}
 
 /** Where the year stands, as a sentence (duePhaseLabel's words, in the account's language). */
 function phaseSentence(t: AppMessages, phase: DuePhase, hasZakatDay: boolean): string {

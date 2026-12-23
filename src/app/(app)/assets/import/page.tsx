@@ -3,6 +3,11 @@ import { accountText } from "@/lib/account-locale";
 import { parseMadhhab } from "@/lib/madhhab";
 import AssetImport from "@/components/AssetImport";
 import BackLink from "@/components/BackLink";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.importSheet.title);
+}
 
 /** Adding many holdings at once, from a spreadsheet. */
 export default async function ImportPage() {

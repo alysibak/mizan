@@ -99,6 +99,11 @@ const app: AppMessages = {
     couldNotSignOut: "Çıkış yapılamadı",
   },
 
+  titles: {
+    add: "Varlıklarıma ekle",
+    year: "Zekât yılınız",
+  },
+
   demo: {
     exploring: "Demoyu inceliyorsunuz.",
     lookAround: "Rahatça göz atın; değişiklikler kaydedilmez.",

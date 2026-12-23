@@ -99,6 +99,11 @@ const app: AppMessages = {
     couldNotSignOut: "سائن آؤٹ نہیں ہو سکا",
   },
 
+  titles: {
+    add: "میرے مال میں شامل کریں",
+    year: "آپ کا زکوٰۃ کا سال",
+  },
+
   demo: {
     exploring: "آپ ڈیمو دیکھ رہے ہیں۔",
     lookAround: "آزادی سے دیکھیں؛ تبدیلیاں محفوظ نہیں ہوتیں۔",

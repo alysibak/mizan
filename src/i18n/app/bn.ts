@@ -99,6 +99,11 @@ const app: AppMessages = {
     couldNotSignOut: "সাইন আউট করা যায়নি",
   },
 
+  titles: {
+    add: "আমার সম্পদে যোগ করুন",
+    year: "আপনার যাকাতের বছর",
+  },
+
   demo: {
     exploring: "আপনি ডেমো দেখছেন।",
     lookAround: "নির্দ্বিধায় ঘুরে দেখুন; কোনো পরিবর্তন সংরক্ষিত হয় না।",

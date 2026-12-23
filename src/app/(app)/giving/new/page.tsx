@@ -6,11 +6,16 @@ import { parseAsnaf } from "@/lib/asnaf";
 import { accountText } from "@/lib/account-locale";
 import BackLink from "@/components/BackLink";
 import GiftForm from "@/components/give/GiftForm";
+import { accountTitle } from "@/i18n/app/page-title";
 
 function parseAmount(value?: string): number | undefined {
   if (!value) return undefined;
   const n = toCents(Number(value));
   return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.home.hero.note);
 }
 
 /**

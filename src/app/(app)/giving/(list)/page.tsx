@@ -12,8 +12,13 @@ import DoneLine from "@/components/DoneLine";
 import { Money } from "@/components/home/Money";
 import GiftList from "@/components/give/GiftList";
 import ToGive from "@/components/give/ToGive";
+import { accountTitle } from "@/i18n/app/page-title";
 
 type Params = { type?: string; amount?: string; asnaf?: string; cleared?: string; done?: string; id?: string };
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.give.title);
+}
 
 /**
  * Give: what is left of this year's zakat, as a figure with its bar, then
