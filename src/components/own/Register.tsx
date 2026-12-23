@@ -138,9 +138,11 @@ export default function Register({
 
   // With large text or a narrow screen, a figure that no longer fits beside
   // its name moves under it, to the end, rather than squeezing the words.
+  // A group of one line has no sum of its own: the line's figure says it.
   const head = (
     id: string,
     name: string,
+    lines: number,
     figure: React.ReactNode,
     under: React.ReactNode,
   ) => (
@@ -148,12 +150,14 @@ export default function Register({
       <h2 id={id} className="text-label font-semibold text-sage">
         {name}
       </h2>
-      <p className="ms-auto text-end">
-        {figure}
-        {under ? (
-          <span className="block text-sm text-sage">{under}</span>
-        ) : null}
-      </p>
+      {lines > 1 ? (
+        <p className="ms-auto text-end">
+          {figure}
+          {under ? (
+            <span className="block text-sm text-sage">{under}</span>
+          ) : null}
+        </p>
+      ) : null}
     </div>
   );
   const rowClass = (id: string) =>
@@ -177,6 +181,7 @@ export default function Register({
             {head(
               `kind-${kind}`,
               t.home.own[kind],
+              items.length,
               money(
                 whole,
                 "whitespace-nowrap font-serif text-lg font-medium text-ink",
@@ -249,6 +254,7 @@ export default function Register({
           {head(
             "kind-debts",
             t.home.own.debts,
+            debts.length,
             money(
               -debtTotal,
               "whitespace-nowrap font-serif text-lg font-medium text-ink",

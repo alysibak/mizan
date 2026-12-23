@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { accountText } from "@/lib/account-locale";
-import { formatMoney, formatPercent } from "@/lib/money";
+import { amountParam, formatMoney, formatPercent, toCents } from "@/lib/money";
 import type { DuePhase } from "@/lib/giving-window";
 import { fmt, localePath } from "@/i18n/config";
 import type { AppMessages } from "@/i18n/app/en";
@@ -80,11 +80,15 @@ export default async function ZakatPage() {
       />
     );
   };
+  const toGive = phase === "payable" && outstanding > 0;
   const status = r.isDue
     ? [
         phaseSentence(t, phase, Boolean(settings.hawlStartDate)),
         phase === "indicative" && hawl ? plural(z.daysAway, hawl.remainingDays, intl) : null,
-        phase === "payable" && outstanding > 0 ? fmt(z.stillToGive, { amount: formatMoney(outstanding, c, intl) }) : null,
+        // What is left, once part is given; with nothing given it is the sum just above.
+        toGive && toCents(outstanding) < toCents(r.zakatDue)
+          ? fmt(z.stillToGive, { amount: formatMoney(outstanding, c, intl) })
+          : null,
       ].filter((x): x is string => Boolean(x))
     : [];
 
@@ -174,15 +178,15 @@ export default async function ZakatPage() {
             )}
 
             {/* The rate, then the zakat: the sum the receipt comes to. */}
+            {r.isDue ? (
+              <p className="border-t border-mist py-3 text-base text-ink">
+                {withParts(z.formula[r.basis === "solar" ? "solar" : "lunar"], {
+                  net: money(r.netZakatable, "whitespace-nowrap font-serif font-medium text-ink"),
+                  rate: <span className="whitespace-nowrap font-serif font-medium text-ink nums">{rate}</span>,
+                })}
+              </p>
+            ) : null}
             <dl>
-              {r.isDue ? (
-                <Line
-                  label={withParts(z.formula[r.basis === "solar" ? "solar" : "lunar"], {
-                    net: money(r.netZakatable, "whitespace-nowrap font-serif font-medium text-ink"),
-                    rate: <span className="whitespace-nowrap font-serif font-medium text-ink nums">{rate}</span>,
-                  })}
-                />
-              ) : null}
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[3px] border-double border-ink pb-1 pt-3">
                 <dt className="text-label font-semibold text-ink">{r.isDue ? (phase === "payable" ? z.due : z.soFar) : z.noneDue}</dt>
                 <dd className="ms-auto whitespace-nowrap">
@@ -193,13 +197,20 @@ export default async function ZakatPage() {
           </div>
 
           {status.length ? <p className="mt-4 max-w-prose text-base text-sage">{status.join(" ")}</p> : null}
-          <CycleActions
-            currency={c}
-            outstanding={outstanding}
-            phase={phase}
-            latestSnapshotId={latestFreeze?.id ?? null}
-            frozenThisCycle={frozenThisCycle}
-          />
+          {toGive ? (
+            // The words above say how much; the button only notes it, filled in.
+            <Link href={`/giving?type=zakat&amount=${amountParam(outstanding)}`} className="btn-primary mt-4">
+              {t.statement.noteGiven}
+            </Link>
+          ) : (
+            <CycleActions
+              currency={c}
+              outstanding={outstanding}
+              phase={phase}
+              latestSnapshotId={latestFreeze?.id ?? null}
+              frozenThisCycle={frozenThisCycle}
+            />
+          )}
 
           <div className="mt-10 border-t border-mist pt-4">
             <p className="max-w-prose text-sm text-sage">
