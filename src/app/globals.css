@@ -403,13 +403,15 @@
   .script-arabic h2 {
     line-height: 1.4;
   }
-  /* Urdu is read in Nastaliq: Gulzar for every Urdu word. It has one weight,
-     and a made-up bold smudges it, so emphasis comes from size and colour.
-     Nastaliq slopes and stacks, so it needs more room between lines. */
+  /* Urdu is read in Nastaliq: Gulzar for every Urdu word, its glyphs scaled
+     up to stand level with Latin type (fonts/gulzar). It has one weight, and a
+     made-up bold smudges it, so emphasis comes from size and colour.
+     Nastaliq slopes and stacks, so it needs more room between lines: 2 for
+     text and 1.7 for headings, measured on the scaled glyphs. */
   .script-urdu {
     font-family: var(--font-source), var(--font-gulzar), ui-sans-serif, system-ui, sans-serif;
     font-synthesis-weight: none;
-    line-height: 1.9;
+    line-height: 2;
   }
   .script-urdu .font-serif {
     font-family: var(--font-newsreader), var(--font-gulzar), Georgia, serif;
@@ -417,21 +419,21 @@
   .script-urdu h1,
   .script-urdu h2,
   .script-urdu h3 {
-    line-height: 1.6;
+    line-height: 1.7;
   }
   /* Nastaliq hangs deep below the line: an underline sits lower to clear it. */
   .script-urdu :is(p a, .underline) {
-    text-underline-offset: 0.42em;
+    text-underline-offset: 0.5em;
   }
   /* Tailwind's text sizes bring line heights made for Latin type, which
      squash Nastaliq; an explicit leading-* class still wins. */
   .script-urdu
     :is(.text-xs, .text-sm, .text-base, .text-label, .text-lg, .text-xl, .text-2xl, .text-3xl):not([class*="leading-"]),
   .script-urdu :is(.leading-snug, .leading-normal, .leading-relaxed, .leading-tight) {
-    line-height: 1.9;
+    line-height: 2;
   }
   .script-urdu :is(.text-h2, .text-h1, .text-h1-lg):not([class*="leading-"]) {
-    line-height: 1.6;
+    line-height: 1.7;
   }
   /* Bengali joins letters into conjuncts and hangs vowel signs above and
      below, so it gets a little more line height. */
