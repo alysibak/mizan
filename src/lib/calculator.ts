@@ -268,24 +268,39 @@ export function keptMark(raw: unknown): DecimalMark | null {
   return raw === "," || raw === "." ? raw : null;
 }
 
+/** The zeros of the digits people type: Arabic, Persian and Urdu, Bengali, Hindi. */
+const ZEROS = [0x0660, 0x06f0, 0x09e6, 0x0966];
+
 /**
- * Western digits for Arabic-Indic (٠–٩) and Persian/Urdu (۰–۹) ones, and the
- * Arabic decimal and thousands marks for "." and ",".
+ * Western digits for Arabic (٠–٩), Persian and Urdu (۰–۹), Bengali (০–৯) and
+ * Hindi (०–९) ones, and the Arabic decimal and thousands marks for "." and ",".
  */
 export function westernDigits(raw: string): string {
   return raw
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩۰-۹০-৯०-९]/g, (d) => {
+      const code = d.charCodeAt(0);
+      return String(code - ZEROS.find((zero) => code >= zero && code < zero + 10)!);
+    })
     .replace(/\u066b/g, ".")
     .replace(/\u066c/g, ",");
 }
 
+/** A figure without the currency or words beside it: "Rs. 5,000" is "5,000", and "1.50 kr." is "1.50". */
+export function bareFigure(raw: string): string {
+  return (
+    westernDigits(raw)
+      // The dot after "Rs" or "kr" ends the word; it is no part of the number.
+      .replace(/(\p{L})[.,]/gu, "$1")
+      .replace(/[^\d.,-]/g, "")
+  );
+}
+
 /**
  * A typed amount as a number. Forgiving: "12,500", "12 500", "$12,500.50",
- * "0,88", and "1.234,56" all read as people mean them. A lone separator
- * followed by exactly three digits ("1,500", "1.500") is the one ambiguous
- * case; `decimal`, the writer's locale mark, settles it. Without it a comma
- * groups thousands and a dot is a decimal point. Blank, negative, or
+ * "Rs. 5,000", "0,88", and "1.234,56" all read as people mean them. A lone
+ * separator followed by exactly three digits ("1,500", "1.500") is the one
+ * ambiguous case; `decimal`, the writer's locale mark, settles it. Without it
+ * a comma groups thousands and a dot is a decimal point. Blank, negative, or
  * nonsense reads as 0.
  */
 export function parseAmount(
@@ -293,7 +308,7 @@ export function parseAmount(
   decimal: DecimalMark | null = null,
 ): number {
   if (!raw) return 0;
-  let s = westernDigits(raw).replace(/[\s\u00a0\u202f'’_]/g, "").replace(/[^\d.,-]/g, "");
+  let s = bareFigure(raw);
   if (s.startsWith("-")) return 0;
   s = s.replace(/-/g, "");
   const lastComma = s.lastIndexOf(",");

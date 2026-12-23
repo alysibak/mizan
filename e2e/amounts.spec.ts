@@ -84,6 +84,15 @@ test.describe("in a browser that writes decimals with a comma", () => {
   });
 });
 
+test("a Bengali page counts amounts typed in Bengali digits", async ({ page }) => {
+  await metalPrices(page, { BDT: { gold: 15_000, silver: 180 } });
+  await page.addInitScript(() => localStorage.setItem("mizan-visitor-currency", "BDT"));
+  await page.goto("/bn/calculator");
+  await expect(page.locator("#calc-silver-price")).toHaveValue("180");
+  await page.locator("#calc-cash").fill("৫,০০,০০০");
+  await expect(page.locator("#result")).toContainText("12,500");
+});
+
 // Half of Indonesia's phones are set to English: the page's language says how
 // its reader writes "five hundred thousand", whatever the phone's does.
 test.describe("on an Indonesian or Turkish page in an English browser", () => {

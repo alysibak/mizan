@@ -184,13 +184,6 @@ function lookup(word: string, locale: Locale): Word | undefined {
   return undefined;
 }
 
-/** Bengali and Devanagari digits too, which `westernDigits` leaves alone. */
-function asciiDigits(text: string): string {
-  return westernDigits(text)
-    .replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
-    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
-}
-
 /** A number written in digits, with any currency stuck to it: "Rs.25,000", "25k", "1,5". */
 function numeric(token: string, decimal: DecimalMark): Word | undefined {
   const thousands = /\dk$/.test(token);
@@ -208,7 +201,7 @@ const MAX = 1e12;
  * page's language; `decimal` its decimal mark, which settles "1.500".
  */
 export function parseSpokenAmount(text: string, locale: Locale, decimal: DecimalMark = "."): number | null {
-  const spaced = asciiDigits(text)
+  const spaced = westernDigits(text)
     // "25 000": digits grouped with spaces, as French writes them.
     .replace(/(\d)[\s  ](?=\d{3}(?!\d))/g, "$1");
   const lower = locale === "tr" ? spaced.toLocaleLowerCase("tr") : spaced.toLowerCase();

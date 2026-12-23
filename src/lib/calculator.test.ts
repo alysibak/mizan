@@ -34,6 +34,14 @@ describe("parseAmount", () => {
     ["12,500", 12500],
     ["12 500", 12500],
     ["$12,500.50", 12500.5],
+    // The dot of a currency's name is not a decimal point.
+    ["Rs. 5,000", 5000],
+    ["Rs.500", 500],
+    ["Rp. 1.250.000", 1250000],
+    ["L.E. 1,500", 1500],
+    ["500 ر.س", 500],
+    ["1.50 kr.", 1.5],
+    ["Rs .50", 0.5],
     ["1,234,567.89", 1234567.89],
     ["1.234.567", 1234567],
     ["1.234,56", 1234.56],
@@ -70,17 +78,21 @@ describe("parseAmount", () => {
   });
 });
 
-describe("Arabic-script digits", () => {
+describe("digits of other scripts", () => {
   it.each([
     ["١٢٥٠٠", 12500],
     ["١٢٬٥٠٠٫٧٥", 12500.75],
     ["۲۵۰۰۰", 25000], // Urdu and Persian digits
     ["٠٫٨٨", 0.88],
+    ["৫০০০০", 50000], // Bengali
+    ["৫,০০,০০০.৯", 500000.9],
+    ["१२५००", 12500], // Hindi and Marathi
   ])("%s → %s", (raw, expected) => {
     expect(parseAmount(raw)).toBe(expected);
   });
 
-  it("reads percentages and fineness typed in Arabic digits", () => {
+  it("reads percentages and fineness typed in them", () => {
+    expect(parsePercent("৩০", 0.25)).toBe(0.3);
     expect(parsePercent("٣٠", 0.25)).toBe(0.3);
     expect(parsePercent("٣٠٪", 0.25)).toBe(0.3);
     expect(parsePurity("٠٫٩١٦")).toBe(0.916);
