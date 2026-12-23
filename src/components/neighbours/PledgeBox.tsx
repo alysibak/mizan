@@ -165,7 +165,7 @@ export default function PledgeBox({
       </h2>
       <p className="mt-2 text-base text-sage nums">Still needed: {money(room)}</p>
       {/* Amounts to tap, as the guide offers them: equal tiles, the one chosen marked. */}
-      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="group" aria-label="Quick amounts">
+      <div className="tiles-2 mt-5" role="group" aria-label="Quick amounts">
         {quick.map((n) => (
           <button
             key={n}

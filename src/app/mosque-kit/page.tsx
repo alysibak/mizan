@@ -242,13 +242,13 @@ export default function MosqueKitPage() {
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold leading-7 text-ink">{s.when}</h3>
                     <p className="mt-1 text-base leading-relaxed text-sage">{s.what}</p>
-                    <p className="mt-2 flex flex-wrap gap-x-6">
+                    <div className="mt-2 flex flex-wrap gap-x-6">
                       {s.links.map((l) => (
                         <KitLink key={l.href} href={l.href}>
                           {l.label}
                         </KitLink>
                       ))}
-                    </p>
+                    </div>
                   </div>
                 </li>
               ))}

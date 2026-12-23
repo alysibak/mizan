@@ -188,6 +188,12 @@
   .tile svg {
     @apply h-8 w-8 shrink-0 text-pine;
   }
+  /* Tiles of equal width, two to a line; one to a line where two would not
+     fit their words (a narrow phone, or text made very large). */
+  .tiles-2 {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(auto-fill, minmax(max(8rem, calc(50% - 0.3125rem)), 1fr));
+  }
   /* Chosen: a 2px pine edge (without moving anything), a faint tint, and a
      small check in the end corner. */
   .tile-on {

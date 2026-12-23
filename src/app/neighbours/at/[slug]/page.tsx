@@ -112,7 +112,7 @@ export default async function PartnerPage({ params }: Props) {
             </p>
           ) : null}
 
-          <p className="mt-10 border-t border-mist pt-4">
+          <div className="mt-10 border-t border-mist pt-4">
             <Link
               href={`/neighbours/at/${partner.slug}/poster`}
               className="group inline-flex min-h-[44px] items-center gap-2 text-label font-semibold text-pine hover:text-ink"
@@ -120,7 +120,7 @@ export default async function PartnerPage({ params }: Props) {
               A poster for the noticeboard
               <IconArrow className="h-5 w-5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
             </Link>
-          </p>
+          </div>
         </div>
       </main>
       <SiteFooter />

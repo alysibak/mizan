@@ -83,7 +83,7 @@ export default async function NeighboursPage({ searchParams }: { searchParams: P
               </div>
             )}
 
-            <p className="mt-4">
+            <div className="mt-4">
               <Link
                 href="/neighbours/mine"
                 className="group inline-flex min-h-[44px] items-center gap-2 text-label font-semibold text-pine hover:text-ink"
@@ -91,7 +91,7 @@ export default async function NeighboursPage({ searchParams }: { searchParams: P
                 What I promised
                 <IconArrow className="h-5 w-5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
               </Link>
-            </p>
+            </div>
           </section>
 
           <div className="mt-12">

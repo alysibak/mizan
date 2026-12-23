@@ -149,8 +149,9 @@ export default function PhoneInstall({
             <p id="phone-pick" className="text-base font-semibold text-ink">
               {m.pick}
             </p>
-            {/* Equal tiles, two to a line, as the guide's choices are; the browser found is chosen. */}
-            <div role="group" aria-labelledby="phone-pick" className="mt-3 grid grid-cols-2 gap-2.5">
+            {/* Equal tiles, two to a line (one, when the text is very large), as the
+                guide's choices are; the browser found is the one chosen. */}
+            <div role="group" aria-labelledby="phone-pick" className="tiles-2 mt-3">
               {GUIDES.map((g) => (
                 <button
                   key={g}

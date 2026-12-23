@@ -137,7 +137,7 @@ export default function PartnerDesk({
         <header>
           <p className="eyebrow">Mosque desk</p>
           <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{partner.name}</h1>
-          <p className="mt-2 flex flex-wrap gap-x-6 text-label font-semibold">
+          <div className="mt-2 flex flex-wrap gap-x-6 text-label font-semibold">
             <Link href={`/neighbours/at/${partner.slug}`} className={DESK_LINK}>
               Your page
             </Link>
@@ -154,7 +154,7 @@ export default function PartnerDesk({
             >
               Download what was received
             </a>
-          </p>
+          </div>
         </header>
 
         {readOnly ? (
