@@ -20,6 +20,9 @@ export const users = sqliteTable("users", {
   passwordHash: text("password_hash").notNull(),
   // The Google account's stable id ("sub"), once signed in with Google.
   googleSub: text("google_sub").unique(),
+  // When it was linked to that Google account. Empty on an account linked
+  // before links were dated that had a password: see linkedAccountStep.
+  googleLinkedAt: text("google_linked_at"),
   name: text("name").notNull(),
   // Updated on every successful login (and set at registration).
   lastLoginAt: text("last_login_at"),

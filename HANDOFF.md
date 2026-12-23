@@ -40,6 +40,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   account over and turns off its password, recovery code, sessions, emailed
   links and calendar link (`existingAccountStep` in `src/lib/google.ts`).
   With two-step sign-in on, the code decides and nothing changes.
+- Links made before 2 December left the old password working, and have no date
+  (`users.google_linked_at`, migration 0020). The next Google sign-in to one
+  that has a password takes it over the same way, once (`linkedAccountStep`).
 - Neighbours is off unless `NEIGHBOURS` is set (the made-up demo used to be
   the default); off hides the mosque desk at `/partner` too. Keep it off until
   a pilot with partner mosques has a lawyer and a scholar involved.
@@ -281,10 +284,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - `src/lib/api.ts` guards every route: `signedInUser`, `writableUser` (refuses
   the demo), `confirmPassword` (shares the sign-in lockout), `overRowLimit`,
   `readJson` (size-capped). The proxy refuses oversized bodies.
-- Migrations through 0018: one-time tokens, email and reminder columns and
+- Migrations through 0020: one-time tokens, email and reminder columns and
   two-step sign-in (to 0012), then phone moves, Google sign-in, tester
-  feedback, Neighbours, phone reminders (0017) and the account's language
-  (0018).
+  feedback, Neighbours, phone reminders (0017), the account's language (0018),
+  when a figure was last updated (0019) and when an account was linked to
+  Google (0020).
 - Seven languages on the public pages (`src/i18n`): the message files are
   typed against English, and a unit test checks placeholders and gaps. Pages
   under `[locale]` and `nisab/[currency]` use `dynamicParams = false`;
