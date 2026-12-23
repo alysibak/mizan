@@ -703,35 +703,20 @@ const app: AppMessages = {
   },
 
   year: {
-    title: "Zakat tahun ini",
-    intro: "Berapa besarnya, berapa yang sudah Anda bayarkan, dan kapan jatuh temponya.",
     countedWay: {
       hanafi: "Dihitung menurut mazhab Hanafi.",
       maliki: "Dihitung menurut mazhab Maliki.",
       shafii: "Dihitung menurut mazhab Syafi'i.",
       hanbali: "Dihitung menurut mazhab Hanbali.",
     },
-    newYear: "Tahun baru",
     newYearStarts: "Tahun zakat Anda berikutnya dimulai {date}.",
     newYearKept: "Salinan tahun lalu disimpan di bawah, pada “{kept}”. Buka untuk mencetaknya.",
     allGiven: "Sudah dibayar semua",
-    dayHasCome: "Hari zakat Anda sudah tiba",
-    reminderHasCome: "Tanggal pengingat pada salah satu harta Anda sudah tiba",
-    stillAfter: {
-      hawl: "Yang masih harus dibayar, setelah zakat yang Anda catat pada tahun zakat ini.",
-      gregorian: "Yang masih harus dibayar, setelah zakat yang Anda catat pada tahun kalender ini.",
-    },
-    figures: "Angka tahun ini",
     nisabBy: {
       gold: "Batas minimum (nisab, menurut emas)",
       silver: "Batas minimum (nisab, menurut perak)",
     },
-    zakatDue: "Zakat wajib ({rate})",
-    zakatSoFar: "Zakat, sejauh ini ({rate})",
-    none: "Tidak ada",
-    givenSoFar: "Sudah dibayar",
     stillToGive: "Masih harus dibayar",
-    notGivenYet: "Belum dibayar",
     window: {
       label: {
         hawl: "Tahun zakat ini",
@@ -752,7 +737,8 @@ const app: AppMessages = {
     closeBody: "Setelah membayar zakat, tutup tahun ini: Mizan menyimpan salinan angka tahun ini dan mulai menghitung tahun berikutnya. Anda bisa menambahkan catatan untuk dibaca tahun depan. {link}",
     stepByStep: "Lakukan langkah demi langkah",
     kept: "Tahun yang Anda simpan",
-    open: "Buka",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "Disimpan {date}",
     copyName: {
       hawl: "Tahun zakat sejak {date}",
       gregorian: "Zakat {year}",
@@ -762,8 +748,6 @@ const app: AppMessages = {
       close: "Tutup tahun",
       print: "Cetak",
     },
-    openLastCopy: "Buka salinan terakhir",
-    closeFirst: "Tutup tahun ini dulu",
     keepCopy: "Simpan salinan tahun ini",
     closeHelp: "Menyimpan salinan angka tahun ini dan mulai menghitung tahun berikutnya dari {date}.",
     keepHelp: "Menyimpan angka hari ini, dengan catatan untuk diri sendiri tahun depan jika Anda mau.",

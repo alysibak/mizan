@@ -708,35 +708,20 @@ const app: AppMessages = {
   },
 
   year: {
-    title: "La zakat de cette année",
-    intro: "Combien, ce que vous avez donné, et quand elle est due.",
     countedWay: {
       hanafi: "Calculée selon l’école hanafite.",
       maliki: "Calculée selon l’école malikite.",
       shafii: "Calculée selon l’école chafiite.",
       hanbali: "Calculée selon l’école hanbalite.",
     },
-    newYear: "Une nouvelle année",
     newYearStarts: "Votre prochaine année de zakat commence le {date}.",
     newYearKept: "La copie de l’an dernier est gardée plus bas, sous « {kept} ». Ouvrez-la pour l’imprimer.",
     allGiven: "Tout est donné",
-    dayHasCome: "Votre jour de zakat est arrivé",
-    reminderHasCome: "Une date de rappel sur l’un de vos biens est arrivée",
-    stillAfter: {
-      hawl: "Reste à donner, après la zakat notée pour cette année de zakat.",
-      gregorian: "Reste à donner, après la zakat notée pour cette année civile.",
-    },
-    figures: "Les chiffres de cette année",
     nisabBy: {
       gold: "Le minimum (nisab, selon l’or)",
       silver: "Le minimum (nisab, selon l’argent)",
     },
-    zakatDue: "Zakat due ({rate})",
-    zakatSoFar: "Zakat, pour l’instant ({rate})",
-    none: "Aucune",
-    givenSoFar: "Donné jusqu’ici",
     stillToGive: "Reste à donner",
-    notGivenYet: "Pas encore donné",
     window: {
       label: {
         hawl: "Cette année de zakat",
@@ -757,7 +742,8 @@ const app: AppMessages = {
     closeBody: "Une fois votre zakat donnée, clôturez l’année : Mizan garde une copie des chiffres de cette année et commence à compter la suivante. Vous pouvez ajouter une note à relire l’an prochain. {link}",
     stepByStep: "Le faire pas à pas",
     kept: "Les années gardées",
-    open: "Ouvrir",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "Gardée le {date}",
     copyName: {
       hawl: "Année de zakat depuis le {date}",
       gregorian: "Zakat {year}",
@@ -767,8 +753,6 @@ const app: AppMessages = {
       close: "Clôturer l’année",
       print: "Imprimer",
     },
-    openLastCopy: "Ouvrir la dernière copie",
-    closeFirst: "Clôturez d’abord l’année",
     keepCopy: "Garder une copie de cette année",
     closeHelp: "Garde une copie des chiffres de cette année et commence à compter l’année suivante à partir du {date}.",
     keepHelp: "Garde les chiffres d’aujourd’hui, avec une note pour vous-même l’an prochain si vous le souhaitez.",

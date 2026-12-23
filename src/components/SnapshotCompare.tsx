@@ -55,9 +55,11 @@ export default function SnapshotCompare({
   ];
 
   return (
-    <section className="panel">
-      <h2 className="font-serif text-xl text-ink">{w.title}</h2>
-      <p className="mt-1 text-sm text-sage">
+    <section aria-labelledby="compare-title" className="mt-8">
+      <h3 id="compare-title" className="px-4 text-label font-semibold text-sage sm:px-5">
+        {w.title}
+      </h3>
+      <p className="mt-1 px-4 text-sm text-sage sm:px-5">
         {/* The names are the account's own words, in whatever language they were written. */}
         {withParts(w.line, {
           older: <bdi>{older.label}</bdi>,
@@ -66,19 +68,18 @@ export default function SnapshotCompare({
           newerDate: readableDay(newer.takenAt, dates),
         })}
       </p>
-      <dl className="mt-4 space-y-2 text-sm">
+      <dl className="mt-2 border-t border-mist">
         {rows.map((row) => {
           const delta = row.next - row.prev;
           return (
-            <div key={row.label} className="ledger-row">
-              <dt className="text-sage">{row.label}</dt>
+            <div key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-mist px-4 py-3 sm:px-5">
+              <dt className="text-base text-ink">{row.label}</dt>
               {/* Two items, not one line, so right to left the change stays beside the amount. */}
-              <dd className="flex items-baseline justify-end gap-3">
-                <span className="nums">{money(row.next)}</span>
+              <dd className="ms-auto flex items-baseline justify-end gap-3">
+                <span className="whitespace-nowrap font-serif text-lg font-medium text-ink nums">{money(row.next)}</span>
                 <span
                   className={
-                    "text-xs nums " +
-                    (delta > 0 ? "text-gain" : delta < 0 ? "text-danger" : "text-sage")
+                    "whitespace-nowrap text-sm nums " + (delta > 0 ? "text-gain" : delta < 0 ? "text-danger" : "text-sage")
                   }
                 >
                   {formatMoney(delta, c, intl, { signed: true })}
@@ -88,15 +89,14 @@ export default function SnapshotCompare({
           );
         })}
       </dl>
-      <p className="mt-3 text-xs text-sage">
-        <Link href={`/year/snapshots/${older.id}`} className="text-pine hover:underline">
+      <div className="mt-1 flex flex-wrap gap-x-6 px-4 sm:px-5">
+        <Link href={`/year/snapshots/${older.id}`} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-pine hover:text-ink">
           {w.openOlder}
         </Link>
-        <span className="mx-2 text-sage">·</span>
-        <Link href={`/year/snapshots/${newer.id}`} className="text-pine hover:underline">
+        <Link href={`/year/snapshots/${newer.id}`} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-pine hover:text-ink">
           {w.openNewer}
         </Link>
-      </p>
+      </div>
     </section>
   );
 }

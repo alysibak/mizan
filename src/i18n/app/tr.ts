@@ -703,35 +703,20 @@ const app: AppMessages = {
   },
 
   year: {
-    title: "Bu yılın zekâtı",
-    intro: "Ne kadar, ne kadarını verdiniz ve ne zaman gerekiyor.",
     countedWay: {
       hanafi: "Hanefi mezhebine göre hesaplanır.",
       maliki: "Mâlikî mezhebine göre hesaplanır.",
       shafii: "Şâfiî mezhebine göre hesaplanır.",
       hanbali: "Hanbelî mezhebine göre hesaplanır.",
     },
-    newYear: "Yeni bir yıl",
     newYearStarts: "Bir sonraki zekât yılınız {date} tarihinde başlıyor.",
     newYearKept: "Geçen yılın kopyası aşağıda, “{kept}” altında saklanıyor. Yazdırmak için açın.",
     allGiven: "Hepsi verildi",
-    dayHasCome: "Zekât gününüz geldi",
-    reminderHasCome: "Bir varlığınıza koyduğunuz hatırlatma tarihi geldi",
-    stillAfter: {
-      hawl: "Bu zekât yılında kaydettiğiniz zekâttan sonra, henüz verilecek olan.",
-      gregorian: "Bu takvim yılında kaydettiğiniz zekâttan sonra, henüz verilecek olan.",
-    },
-    figures: "Bu yılın rakamları",
     nisabBy: {
       gold: "Asgari sınır (nisab, altına göre)",
       silver: "Asgari sınır (nisab, gümüşe göre)",
     },
-    zakatDue: "Gereken zekât ({rate})",
-    zakatSoFar: "Şimdilik zekât ({rate})",
-    none: "Yok",
-    givenSoFar: "Şimdiye kadar verilen",
     stillToGive: "Henüz verilecek",
-    notGivenYet: "Henüz verilmedi",
     window: {
       label: {
         hawl: "Bu zekât yılı",
@@ -752,7 +737,8 @@ const app: AppMessages = {
     closeBody: "Zekâtınızı verdikten sonra yılı kapatın: Mizan bu yılın rakamlarının bir kopyasını saklar ve sonraki yılı saymaya başlar. Gelecek yıl okumak için bir not da ekleyebilirsiniz. {link}",
     stepByStep: "Adım adım yapın",
     kept: "Sakladığınız yıllar",
-    open: "Aç",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "{date} tarihinde saklandı",
     copyName: {
       hawl: "{date} tarihinden itibaren zekât yılı",
       gregorian: "Zekât {year}",
@@ -762,8 +748,6 @@ const app: AppMessages = {
       close: "Yılı kapat",
       print: "Yazdır",
     },
-    openLastCopy: "Son kopyayı aç",
-    closeFirst: "Önce yılı kapatın",
     keepCopy: "Bu yılın bir kopyasını sakla",
     closeHelp: "Bu yılın rakamlarının bir kopyasını saklar ve sonraki yılı {date} tarihinden itibaren saymaya başlar.",
     keepHelp: "Bugünün rakamlarını, isterseniz gelecek yıl için kendinize bir notla birlikte saklar.",

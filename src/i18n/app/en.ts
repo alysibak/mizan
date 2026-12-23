@@ -757,8 +757,6 @@ const app = {
 
   /** This year's zakat: the year's figures, the zakat day, and closing the year. */
   year: {
-    title: "This year’s zakat",
-    intro: "How much, what you have given, and when it is due.",
     /** Under the title, for the madhhab chosen in Settings. */
     countedWay: {
       hanafi: "Counted the Hanafi way.",
@@ -766,30 +764,15 @@ const app = {
       shafii: "Counted the Shafi'i way.",
       hanbali: "Counted the Hanbali way.",
     },
-    newYear: "A new year",
     newYearStarts: "Your next zakat year starts {date}.",
     /** {kept} is the name of the list of years kept (kept, below). */
     newYearKept: "Last year’s copy is kept below, under “{kept}”. Open it to print it.",
     allGiven: "All given",
-    dayHasCome: "Your zakat day has come",
-    reminderHasCome: "A reminder date on something you own has come",
-    /** Under the amount still to give, by how the year is counted. */
-    stillAfter: {
-      hawl: "Still to give, after the zakat you noted this zakat year.",
-      gregorian: "Still to give, after the zakat you noted this calendar year.",
-    },
-    figures: "This year’s figures",
     nisabBy: {
       gold: "The minimum (nisab, by gold)",
       silver: "The minimum (nisab, by silver)",
     },
-    /** {rate} is the rate, such as 2.5%. */
-    zakatDue: "Zakat due ({rate})",
-    zakatSoFar: "Zakat, so far ({rate})",
-    none: "None",
-    givenSoFar: "Given so far",
     stillToGive: "Still to give",
-    notGivenYet: "Not given yet",
     /** Which zakat you noted counts toward this year. label is shown beside what you gave. */
     window: {
       label: {
@@ -815,7 +798,8 @@ const app = {
     closeBody: "Once you have given your zakat, close the year: Mizan keeps a copy of this year’s figures and starts counting the next. You can add a note to read next year. {link}",
     stepByStep: "Do it step by step",
     kept: "Years you kept",
-    open: "Open",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "Kept {date}",
     /** The name a kept copy gets, unless it is changed. */
     copyName: {
       hawl: "Zakat year from {date}",
@@ -827,8 +811,6 @@ const app = {
       close: "Close the year",
       print: "Print",
     },
-    openLastCopy: "Open the last copy",
-    closeFirst: "Close the year first",
     keepCopy: "Keep a copy of this year",
     closeHelp: "Keeps a copy of this year’s figures and starts counting the next year from {date}.",
     keepHelp: "Saves today’s figures, with a note to yourself for next year if you like.",

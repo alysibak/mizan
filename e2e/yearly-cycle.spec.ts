@@ -119,9 +119,11 @@ test("a full zakat year on a phone", async ({ page }) => {
     await page.click("button:has-text('Close this year')");
     await page.click("button:has-text('Close the year')");
     await page.waitForURL("**/year?rolled=**");
-    await expect(page.getByText("Your next zakat year starts")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Your next zakat year starts" })).toBeAttached();
 
-    await expect(page.locator(".ledger-row", { hasText: "Given so far" })).toContainText("$0");
+    // The new year starts with nothing given against it.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Zakat this year, so far");
+    await expect(page.getByText("Nothing given yet")).toBeVisible();
 
     // The copy is kept, and the year it closed cannot be closed twice.
     const snapshot = await page.locator('a[href^="/year/snapshots/"]').first().getAttribute("href");

@@ -142,16 +142,17 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   // How the zakat is worked out, in Urdu: with nothing added, the first step.
   await page.goto("/zakat");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.zakat.title);
-  await expect(page.getByRole("link", { name: ur.zakat.emptyButton })).toHaveAttribute("href", "/assets");
+  await expect(page.getByRole("link", { name: ur.zakat.emptyButton })).toHaveAttribute("href", "/assets/new");
   await expect(page.locator('a[href="/settings#how-counted"]')).toHaveText(ur.nav.settings);
   await expect(page.locator(".in-english")).toHaveCount(0);
 
-  // This year's zakat, in Urdu: the figures, the zakat day, the madhhabs'
+  // This year, in Urdu: nothing due yet, the zakat day, the madhhabs'
   // difference on dropping below the minimum, and a copy of the year kept
   // under a name in Urdu, opened, and deleted after a question in Urdu.
   await page.goto("/year");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.year.title);
-  await expect(page.getByRole("heading", { name: ur.year.figures })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(ur.home.hero.thisYear);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(ur.home.hero.nothingDue);
+  await expect(page.getByRole("heading", { name: ur.home.dayTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: ur.year.changeIt, exact: true })).toHaveAttribute("href", "/settings#zakat-day");
   await page.getByRole("button", { name: ur.year.restart.question }).click();
   await expect(page.getByText(ur.year.restart.body)).toBeVisible();

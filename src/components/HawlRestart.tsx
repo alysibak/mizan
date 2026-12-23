@@ -48,22 +48,25 @@ export default function HawlRestart({
   }
 
   return (
-    <div className="mt-5 border-t border-mist pt-4">
+    <div className="mt-6 border-t border-mist pt-2">
       <button
         type="button"
-        className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline"
+        className="flex min-h-[44px] w-full items-center justify-between gap-4 text-start text-base text-pine hover:text-ink"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         {r.question}
+        <span aria-hidden className={"text-xl leading-none transition-transform " + (open ? "rotate-45" : "")}>
+          +
+        </span>
       </button>
       {open && (
-        <div className="mt-3 space-y-3 text-sm text-sage">
-          <p>
+        <div className="mb-2 ms-2.5 mt-2 space-y-4 border-s-2 border-mist ps-5">
+          <p className="max-w-prose text-base text-sage">
             {r.body}
             {madhhab === "hanafi" ? ` ${r.hanafi}` : ""} {r.ask}
           </p>
-          <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+          <form onSubmit={submit} className="space-y-3">
             <div>
               <label className="label mb-1.5" htmlFor="hawl-restart">
                 {r.day}
@@ -71,7 +74,7 @@ export default function HawlRestart({
               <input
                 id="hawl-restart"
                 type="date"
-                className="field"
+                className="field sm:max-w-[16rem]"
                 min={hawlStart}
                 max={today}
                 value={date}
@@ -79,12 +82,12 @@ export default function HawlRestart({
                 required
               />
             </div>
-            <button type="submit" className="btn-ghost" disabled={busy || !date}>
+            <button type="submit" className="btn-ghost w-full sm:w-auto" disabled={busy || !date}>
               {busy ? t.common.saving : r.button}
             </button>
           </form>
           {error && (
-            <p className="text-danger" role="alert">
+            <p className="text-base text-danger" role="alert">
               {error}
             </p>
           )}
