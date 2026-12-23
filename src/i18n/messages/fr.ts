@@ -1193,7 +1193,7 @@ const fr: Messages = {
     lede: "Un montant fixe pour vous et chaque personne à votre charge, enfants compris, donné avant la prière de l’Aïd. Saisissez le montant annoncé cette année par votre mosquée ou votre conseil.",
     people: "Personnes à votre charge",
     peopleHint: "Vous compris.",
-    perPerson: "Montant par personne ({currency})",
+    perPerson: "Montant par personne",
     perPersonHint: "Le montant annoncé cette année par votre mosquée ou votre conseil : le prix d’un sa‘ de l’aliment de base chez vous.",
     needPeople: "Comptez toutes les personnes à votre charge : un nombre entier de 1 à {max}.",
     needAmount: "Saisissez le montant par personne annoncé par votre mosquée ou votre conseil.",

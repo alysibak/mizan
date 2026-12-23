@@ -6,7 +6,7 @@ import CalendarButton from "@/components/CalendarButton";
 import Bold from "@/components/public/Bold";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
-import { parseAmount, readerMark, typedNumber } from "@/lib/calculator";
+import { readerMark, typedNumber } from "@/lib/calculator";
 import { useStoredState, useStoredValue } from "@/lib/client-store";
 import {
   FASTS_KEY,
@@ -19,7 +19,7 @@ import {
   fastsOwed,
   parseFasts,
 } from "@/lib/fasts";
-import { FITR_KEY, parseFitr } from "@/lib/fitr";
+import { FITR_KEY, fitrEach as eachPerson, parseFitr } from "@/lib/fitr";
 import { ramadanStatus } from "@/lib/hijri";
 import { weeklyCalendar } from "@/lib/ics";
 import { addDays, type GoogleEvent } from "@/lib/google-calendar";
@@ -96,8 +96,8 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
   const owed = fastsOwed(kept, costPerDay(kept));
   // The one amount typed here is kept with the decimal mark this reader types.
   const pageMark = readerMark(intl);
-  // The Zakat al-Fitr page keeps its amount as a plain number.
-  const fitrEach = parseAmount(fitr.perPerson, ".");
+  // The amount the Zakat al-Fitr page has for each person, offered as a day's food.
+  const fitrEach = eachPerson(fitr);
   const total = count(kept.owed);
   const set = (patch: Partial<typeof kept>) => save({ ...kept, ...patch });
   const chosen = reason ? words.reasons[reason] : null;

@@ -1196,7 +1196,7 @@ const id: Messages = {
     lede: "Satu jumlah tetap untuk diri Anda dan setiap orang yang Anda tanggung, termasuk anak-anak, dibayar sebelum salat Id. Masukkan jumlah yang diumumkan masjid atau lembaga zakat Anda tahun ini.",
     people: "Orang yang Anda tanggung",
     peopleHint: "Termasuk diri Anda.",
-    perPerson: "Jumlah per orang ({currency})",
+    perPerson: "Jumlah per orang",
     perPersonHint: "Jumlah yang diumumkan masjid atau lembaga zakat Anda tahun ini: harga satu sha’ makanan pokok di tempat Anda.",
     needPeople: "Hitung semua orang yang Anda tanggung: bilangan bulat dari 1 sampai {max}.",
     needAmount: "Masukkan jumlah per orang yang diumumkan masjid atau lembaga zakat Anda.",

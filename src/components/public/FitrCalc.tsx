@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
-import { FITR_KEY, MAX_FITR_PEOPLE, parseFitr, zakatAlFitr } from "@/lib/fitr";
+import { MoneyInput } from "@/components/ZakatCalculator";
+import { readerMark } from "@/lib/calculator";
+import { FITR_KEY, MAX_FITR_PEOPLE, fitrEach, parseFitr, zakatAlFitr } from "@/lib/fitr";
 import { useStoredState } from "@/lib/client-store";
 import { formatMoney } from "@/lib/money";
 import { LOCALE_INFO, fmt, type Locale } from "@/i18n/config";
@@ -24,9 +26,9 @@ export default function FitrCalc({
   const [fitr, saveFitr] = useStoredState(FITR_KEY, parseFitr);
   const { people, perPerson } = fitr;
   const setPeople = (v: string) => saveFitr({ ...fitr, people: v });
-  const setPerPerson = (v: string) => saveFitr({ ...fitr, perPerson: v });
+  const setPerPerson = (v: string) => saveFitr({ ...fitr, perPerson: v, decimal: readerMark(intl) });
   const count = parseInt(people, 10) || 0;
-  const amount = parseFloat(perPerson) || 0;
+  const amount = fitrEach(fitr);
   const result = zakatAlFitr(count, amount);
   const money = (n: number) => formatMoney(n, currency, intl);
   const countOk = Number.isInteger(count) && count >= 1 && count <= MAX_FITR_PEOPLE;
@@ -61,19 +63,14 @@ export default function FitrCalc({
             <p className="mt-1.5 text-xs text-sage">{m.peopleHint}</p>
           </div>
           <div>
-            <label className="label mb-1.5" htmlFor="perPerson">
-              {fmt(m.perPerson, { currency })}
-            </label>
-            <input
+            <MoneyInput
               id="perPerson"
-              type="number"
-              inputMode="decimal"
-              min="0.01"
-              step="0.01"
-              className="field text-lg nums"
-              placeholder="0.00"
+              label={m.perPerson}
+              currency={currency}
               value={perPerson}
-              onChange={(e) => setPerPerson(e.target.value)}
+              onChange={setPerPerson}
+              intl={intl}
+              decimal={fitr.decimal ?? "."}
             />
             <p className="mt-1.5 text-xs leading-relaxed text-sage">{m.perPersonHint}</p>
           </div>

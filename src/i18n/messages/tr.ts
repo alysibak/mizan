@@ -1197,7 +1197,7 @@ const tr: Messages = {
     lede: "Kendiniz ve çocuklar dahil bakmakla yükümlü olduğunuz her kişi için bayram namazından önce verilen belirli bir tutar. Caminizin veya kurumunuzun bu yıl açıkladığı tutarı girin.",
     people: "Bakmakla yükümlü olduğunuz kişiler",
     peopleHint: "Kendiniz dahil.",
-    perPerson: "Kişi başı tutar ({currency})",
+    perPerson: "Kişi başı tutar",
     perPersonHint: "Caminizin veya kurumunuzun bu yıl açıkladığı tutar: bulunduğunuz yerde bir sa‘ temel gıdanın fiyatı.",
     needPeople: "Bakmakla yükümlü olduğunuz herkesi sayın: 1 ile {max} arasında bir tam sayı.",
     needAmount: "Caminizin veya kurumunuzun açıkladığı kişi başı tutarı girin.",

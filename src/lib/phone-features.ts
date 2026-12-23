@@ -10,7 +10,7 @@ import { parseAmount, type DecimalMark } from "./calculator";
 import { FARM_KEY, farmDues, parseFarm } from "./farm";
 import { FASTS_KEY, costPerDay, fastsKept, fastsOwed, parseFasts } from "./fasts";
 import { DEBTS_KEY, debtTotals, parseDebts, repaymentsDue } from "./debts";
-import { FITR_KEY, parseFitr, zakatAlFitr } from "./fitr";
+import { FITR_KEY, fitrEach, parseFitr, zakatAlFitr } from "./fitr";
 import { INTEREST_KEY, interestFigures, parseInterest } from "./interest";
 import { MISSED_KEY, parseTally, tallyLeft } from "./missed";
 import { PLEDGES_KEY, parsePledges } from "./neighbours-phone";
@@ -190,7 +190,7 @@ export const PHONE_FEATURES: readonly PhoneFeature[] = [
     line(raw, ctx, w) {
       const fitr = parseFitr(raw);
       const people = parseInt(fitr.people, 10) || 0;
-      const result = zakatAlFitr(people, parseFloat(fitr.perPerson) || 0);
+      const result = zakatAlFitr(people, fitrEach(fitr));
       if (!(result.total > 0)) return null;
       return {
         key: "fitr",

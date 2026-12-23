@@ -108,7 +108,7 @@ test.describe("on an Indonesian or Turkish page in an English browser", () => {
     await expect(page.locator("#result")).toContainText("15,000");
   });
 
-  test("bank interest, money lent, and fidya are counted in full", async ({ page }) => {
+  test("bank interest, money lent, fidya, and zakat al-Fitr are counted in full", async ({ page }) => {
     await inCurrency(page, "IDR");
     await page.goto("/id/interest");
     await untilInteractive(page, "#interest-balance");
@@ -138,10 +138,17 @@ test.describe("on an Indonesian or Turkish page in an English browser", () => {
     await page.fill("#fasts-fidya-days", "3");
     await expect(page.locator("main")).toContainText(/Rp\s75\.000/);
 
+    await page.goto("/id/zakat-al-fitr");
+    await untilInteractive(page, "#perPerson");
+    await page.fill("#people", "4");
+    await page.fill("#perPerson", "45.000");
+    await expect(page.locator("main")).toContainText(/Rp\s180\.000/);
+
     // My zakat, in English, asks for the same money.
     await page.goto("/my");
     await expect(page.locator("main")).toContainText(/IDR\s500,000|Rp\s500,000/);
     await expect(page.locator("main")).toContainText(/IDR\s75,000|Rp\s75,000/);
+    await expect(page.locator("main")).toContainText(/IDR\s180,000|Rp\s180,000/);
   });
 
   test("missed years typed in English are the same years in French", async ({ page }) => {

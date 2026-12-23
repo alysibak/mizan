@@ -5,6 +5,7 @@
  * entered by hand rather than guessed here.
  */
 
+import { keptMark, parseAmount, type DecimalMark } from "./calculator";
 import { toCents } from "./money";
 
 export const MAX_FITR_PEOPLE = 50;
@@ -43,14 +44,21 @@ export const FITR_KEY = "mizan-fitr-v1";
 export interface FitrState {
   people: string;
   perPerson: string;
+  /** The decimal mark the amount was typed with; null for one from before it was kept, always ".". */
+  decimal: DecimalMark | null;
 }
 
 export function parseFitr(raw: string | null): FitrState {
   try {
     const v = raw ? (JSON.parse(raw) as Partial<Record<keyof FitrState, unknown>>) : {};
     const text = (x: unknown, fallback: string) => (typeof x === "string" ? x.slice(0, 20) : fallback);
-    return { people: text(v.people, "1"), perPerson: text(v.perPerson, "") };
+    return { people: text(v.people, "1"), perPerson: text(v.perPerson, ""), decimal: keptMark(v.decimal) };
   } catch {
-    return { people: "1", perPerson: "" };
+    return { people: "1", perPerson: "", decimal: null };
   }
+}
+
+/** The amount for each person, as a number. */
+export function fitrEach(s: FitrState): number {
+  return parseAmount(s.perPerson, s.decimal ?? ".");
 }

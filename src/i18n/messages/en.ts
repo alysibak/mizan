@@ -1296,7 +1296,7 @@ const en = {
     lede: "One set amount for yourself and each person you provide for, children included, given before the Eid prayer. Enter the amount your mosque or council announced this year.",
     people: "People you provide for",
     peopleHint: "Including yourself.",
-    perPerson: "Amount per person ({currency})",
+    perPerson: "Amount per person",
     perPersonHint: "The amount your mosque or council announces this year: the price of one sa‘ of staple food where you live.",
     needPeople: "Count everyone you provide for: a whole number from 1 to {max}.",
     needAmount: "Enter the per-person amount your mosque or council announced.",
