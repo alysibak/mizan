@@ -70,6 +70,69 @@ stocks_longterm,ETF,1000,0.4`);
   });
 });
 
+describe("figures as each place writes them", () => {
+  const amounts = (text: string, mark?: "." | ",") =>
+    parseAssetCsv(text, undefined, mark).rows.map((r) => r.amount);
+
+  it("reads rows pasted from a spreadsheet the way the reader writes numbers", () => {
+    expect(amounts("Tabungan\t500.000", ",")).toEqual([500000]);
+    expect(amounts("Savings\t500.000", ".")).toEqual([500]);
+    expect(amounts("Savings\t1,500", ".")).toEqual([1500]);
+    expect(amounts("Épargne\t400,50", ",")).toEqual([400.5]);
+  });
+
+  it("goes by the figures themselves where they show their decimal mark", () => {
+    // An English export opened by an Indonesian reader, and the other way round.
+    expect(amounts('label,amount\nSavings,"1,500"\nChequing,1200.50', ",")).toEqual([1500, 1200.5]);
+    expect(amounts("Tabungan\t500.000\nKas\t1.250.000", ".")).toEqual([500000, 1250000]);
+    // Rows that disagree show nothing: the reader's own way it is.
+    expect(amounts("A\t1200.50\nB\t400,50\nC\t1.500", ",")).toEqual([1200.5, 400.5, 1500]);
+  });
+
+  it("reads a file with semicolons, as saved where the comma is the decimal mark", () => {
+    const { rows, errors } = parseAssetCsv(`label;amount;portion
+Compte courant;1.234,56;1
+Fonds;10.000;0,3
+Livret, joint;400,5;`);
+    expect(errors).toEqual([]);
+    expect(rows.map((r) => [r.label, r.amount, r.zakatablePortion])).toEqual([
+      ["Compte courant", 1234.56, 1],
+      ["Fonds", 10000, 0.3],
+      ["Livret, joint", 400.5, 1],
+    ]);
+  });
+
+  it("reads a currency beside the figure, and other digits", () => {
+    const { rows, errors } = parseAssetCsv(`Savings,"Rs. 5,000"
+Committee,Rs. 25,000/-
+Current,1,200.50 CAD
+নগদ,৫,০০০`);
+    expect(errors).toEqual([]);
+    expect(rows.map((r) => r.amount)).toEqual([5000, 25000, 1200.5, 5000]);
+  });
+
+  it("keeps a figure below zero out, however its minus is written", () => {
+    const { rows, issues } = parseAssetCsv("Card\t\u2212500\nLoan\t500-\nVisa\t(1.250,00)", undefined, ",");
+    expect(rows).toEqual([]);
+    expect(issues.map((i) => i.kind)).toEqual(["negative", "negative", "negative"]);
+  });
+});
+
+describe("columns after the amount", () => {
+  it("does not run a date into the figure before it", () => {
+    const { rows } = parseAssetCsv(`label,amount,date
+Savings,500,2026-01-01
+Chequing,12,500.75,2026-01-01`);
+    expect(rows.map((r) => r.amount)).toEqual([500, 12500.75]);
+  });
+
+  it("finds the portion after an unquoted thousands comma", () => {
+    const { rows } = parseAssetCsv(`category,label,amount,portion
+bank,Savings,12,500,0.5`);
+    expect(rows[0]).toMatchObject({ amount: 12500, zakatablePortion: 0.5 });
+  });
+});
+
 describe("headerless thousands", () => {
   it("rejoins unquoted thousands separators", () => {
     const { rows, errors } = parseAssetCsv(`Chequing,1,234.56

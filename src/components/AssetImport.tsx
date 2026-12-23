@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseAssetCsv, SAMPLE_CSV, type ImportIssue, type ImportRow } from "@/lib/import-csv";
+import { readerMark } from "@/lib/calculator";
 import { CATEGORY_LIST, type CategoryKey } from "@/lib/categories";
 import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
 import { formatMoney, formatPercent } from "@/lib/money";
@@ -40,6 +41,7 @@ export default function AssetImport({
     const result = parseAssetCsv(
       raw,
       (category) => categoryForMadhhab(category, madhhab).defaultZakatablePortion,
+      readerMark(intl),
     );
     setErrors(result.issues.map(say));
     setPreview(result.rows.length ? result.rows : null);
