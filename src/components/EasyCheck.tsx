@@ -112,17 +112,18 @@ export default function EasyCheck({
   }
 
   return (
-    <section aria-label={m.question} className="rounded-card border border-mist bg-surface p-4" data-easy={page}>
+    // A line at the end of the page, not a card: the question and two answers.
+    <section aria-label={m.question} className="border-t border-mist pt-5" data-easy={page}>
       {stage === "ask" ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p className="text-base font-medium text-ink">{m.question}</p>
-          <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p className="text-base text-ink">{m.question}</p>
+          <div className="flex gap-2.5">
             <button type="button" className="btn-ghost gap-2 px-4" onClick={() => answer(true)}>
-              <IconSmile className="h-6 w-6 text-pine" />
+              <IconSmile className="h-5 w-5" />
               {m.yes}
             </button>
             <button type="button" className="btn-ghost gap-2 px-4" onClick={() => answer(false)}>
-              <IconPuzzled className="h-6 w-6 text-brassDeep" />
+              <IconPuzzled className="h-5 w-5" />
               {m.no}
             </button>
           </div>
@@ -140,7 +141,7 @@ export default function EasyCheck({
             onChange={(e) => setNote(e.target.value)}
             className="field min-h-[4.5rem] resize-y"
           />
-          <button type="submit" className="btn-primary" disabled={sending}>
+          <button type="submit" className="btn-ghost px-5" disabled={sending}>
             {m.send}
           </button>
         </form>

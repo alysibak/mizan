@@ -1,9 +1,10 @@
-import { Gulzar, IBM_Plex_Sans_Arabic, Markazi_Text, Noto_Naskh_Arabic, Noto_Sans_Bengali, Tiro_Bangla } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Markazi_Text, Noto_Naskh_Arabic, Noto_Sans_Bengali, Tiro_Bangla } from "next/font/google";
 import HtmlLang from "@/components/HtmlLang";
 import RememberLanguage from "@/components/RememberLanguage";
 import { VoiceLanguage } from "@/components/SpeakAmount";
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
+import { gulzar } from "@/fonts/gulzar";
 
 // Each script's own faces, loaded only by the pages written in it and never
 // preloaded: the browser fetches a face when the page's words need it. Latin
@@ -27,14 +28,8 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 
 // Urdu is read in Nastaliq in Pakistan and India; Naskh looks foreign to many
 // readers there. Gulzar sets tighter than other Nastaliq faces, so lines need
-// less room.
-const gulzar = Gulzar({
-  subsets: ["arabic"],
-  weight: "400",
-  variable: "--font-gulzar",
-  display: "swap",
-  preload: false,
-});
+// less room. It is served from this site, sized to stand level with Latin
+// type (see fonts/gulzar).
 
 // A verse of the Quran keeps Naskh, which carries its marks (see .quran).
 const naskh = Noto_Naskh_Arabic({

@@ -11,7 +11,9 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { BalanceScale } from "@/components/public/Visuals";
+import { IconArrow, IconChevron } from "@/components/icons";
+import { BigFigure, Money } from "@/components/home/Money";
+import NisabLine from "@/components/public/NisabLine";
 import { useSearchParams } from "next/navigation";
 import {
   CALC_FIELDS,
@@ -57,12 +59,28 @@ const ExplainContext = createContext<Explanations | null>(null);
 export function Difference({ label, text }: { label: string; text?: string | null }) {
   if (!text) return null;
   return (
-    <details className="mt-2 border-s-2 border-brass/60 ps-3">
-      <summary className="cursor-pointer text-xs font-medium text-pine">{label}</summary>
-      <p className="mt-1.5 text-xs leading-relaxed text-sage">{text}</p>
+    <details className="group mt-1 border-s-2 border-brass/60 ps-3">
+      <summary className="inline-flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-pine [&::-webkit-details-marker]:hidden">
+        {label}
+        <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <p className="pb-1 text-sm leading-relaxed text-sage">{text}</p>
     </details>
   );
 }
+
+/** Words that act quietly beside the form: underlined, at the label's size. */
+const QUIET =
+  "inline-flex min-h-[44px] items-center text-start text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine";
+
+/** A link on a line of its own, set off by hairlines, with an arrow at the end. */
+const LINE = "group flex min-h-[52px] items-center justify-between gap-4 py-2 text-base font-semibold text-pine";
+const lineArrow = (
+  <IconArrow className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+);
+
+/** A fold's own line: its name, and a chevron that turns as it opens. */
+const FOLD = "flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden";
 
 /** What most people hold; everything else waits behind "More kinds of wealth". */
 const COMMON_FIELDS = new Set<CalcFieldKey>(["cash", "bank", "gold", "silver", "jewellery"]);
@@ -412,12 +430,12 @@ function Calculator({
             pages, or guessed from the phone, shown as the guide shows it with
             "Change" beside it. Today's prices for it come under. */}
         <section aria-label={m.yourCurrency} className="space-y-1">
-          <p className="text-sm text-sage">
+          <p className="text-label text-sage">
             {fmt(currencyWords.amountsIn, { currency: c })} ·{" "}
             <button
               id="calc-change-currency"
               type="button"
-              className="inline-flex min-h-[44px] items-center text-pine underline underline-offset-2"
+              className="inline-flex min-h-[44px] items-center font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
               aria-expanded={pickCurrency}
               aria-controls="calc-currency-pick"
               onClick={() => setPickCurrency((p) => !p)}
@@ -440,12 +458,12 @@ function Calculator({
             >
               <CurrencyOptions value={c} locale={locale} />
             </select>
-            <p className="mt-1 text-xs text-sage">{m.currencyHint}</p>
+            <p className="mt-1.5 text-sm text-sage">{m.currencyHint}</p>
           </div>
 
           <div aria-live="polite">
-            <p className="text-sm text-ink">
-              <span className="label inline">{m.pricesTitle}</span>{" "}
+            <p className="text-label text-ink">
+              <span className="font-semibold">{m.pricesTitle}</span>{" "}
               {goldPerGram > 0 || silverPerGram > 0 ? (
                 <span className="nums">
                   {fmt(m.pricesLine, {
@@ -458,14 +476,14 @@ function Calculator({
               )}
             </p>
             {usesTola(c) && goldPerGram > 0 && silverPerGram > 0 ? (
-              <p className="mt-0.5 text-sm text-ink nums">
+              <p className="mt-0.5 text-label text-ink nums">
                 {fmt(m.tolaLine, {
                   gold: money(goldPerGram * TOLA_GRAMS),
                   silver: money(silverPerGram * TOLA_GRAMS),
                 })}
               </p>
             ) : null}
-            <p className="mt-1 min-h-[1.25rem] text-xs text-sage">
+            <p className="mt-0.5 min-h-[1.25rem] text-sm text-sage">
               {price.status === "loading"
                 ? m.fetching
                 : price.status === "error"
@@ -483,9 +501,10 @@ function Calculator({
                         ? m.usingOwnPrices
                         : null}{" "}
               {price.status !== "loading" ? (
+                // A link in the sentence, as links in running text are.
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center text-pine underline-offset-2 hover:underline"
+                  className="font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine"
                   onClick={() => fetchPrices(c)}
                 >
                   {draft.pricesAsOf ? m.refreshPrices : m.fetchPrices}
@@ -495,14 +514,15 @@ function Calculator({
           </div>
 
           <details
-            className="group mt-3"
+            className="group"
             open={ownPricesOpen}
             onToggle={(e) => setOwnPricesOpen(e.currentTarget.open)}
           >
-            <summary className="cursor-pointer text-sm text-pine underline-offset-2 hover:underline">
+            <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine [&::-webkit-details-marker]:hidden">
               {m.enterOwnPrices}
+              <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
             </summary>
-            <p className="mt-2 text-xs leading-relaxed text-sage">{m.pricesLede}</p>
+            <p className="mt-1 text-sm leading-relaxed text-sage">{m.pricesLede}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <PriceInput
                 id="calc-gold-price"
@@ -523,23 +543,26 @@ function Calculator({
         </section>
 
         {/* 1. Holdings */}
-        <section aria-labelledby="calc-own" className="card p-4 sm:p-6">
+        <section aria-labelledby="calc-own" className="card p-5 sm:p-7">
           <p className="eyebrow">{fmt(m.step, { n: 1 })}</p>
-          <h2 id="calc-own" className="mt-1 font-serif text-xl text-ink">
+          <h2 id="calc-own" className="mt-1 font-serif text-h2 text-ink">
             {m.ownTitle}
           </h2>
-          <p className="mt-1 text-sm text-sage">{m.ownLede}</p>
-          <div className="mt-5 divide-y divide-mist">
+          <p className="mt-1.5 text-base text-sage">{m.ownLede}</p>
+          <div className="mt-4 divide-y divide-mist border-t border-mist">
             {CALC_FIELDS.filter((f) => COMMON_FIELDS.has(f.key)).map(holding)}
           </div>
           <details
-            className="mt-2 border-t border-mist pt-4"
+            className="group border-t border-mist"
             open={moreOpen}
             onToggle={(e) => setMoreOpen(e.currentTarget.open)}
           >
-            <summary className="cursor-pointer">
-              <span className="text-sm font-medium text-pine">{m.moreKinds}</span>
-              <span className="mt-0.5 block text-xs text-sage">{m.moreKindsHint}</span>
+            <summary className={FOLD + " py-3"}>
+              <span>
+                <span className="block text-base font-semibold text-pine">{m.moreKinds}</span>
+                <span className="mt-0.5 block text-sm text-sage">{m.moreKindsHint}</span>
+              </span>
+              <IconChevron className="h-5 w-5 shrink-0 text-pine transition-transform duration-200 group-open:rotate-180" />
             </summary>
             <div className="mt-2 divide-y divide-mist">
               {CALC_FIELDS.filter((f) => !COMMON_FIELDS.has(f.key)).map(holding)}
@@ -565,12 +588,12 @@ function Calculator({
         </section>
 
         {/* 2. Debts */}
-        <section aria-labelledby="calc-owe" className="card p-4 sm:p-6">
+        <section aria-labelledby="calc-owe" className="card p-5 sm:p-7">
           <p className="eyebrow">{fmt(m.step, { n: 2 })}</p>
-          <h2 id="calc-owe" className="mt-1 font-serif text-xl text-ink">
+          <h2 id="calc-owe" className="mt-1 font-serif text-h2 text-ink">
             {m.oweTitle}
           </h2>
-          <p className="mt-1 text-sm text-sage">{m.oweLede}</p>
+          <p className="mt-1.5 text-base text-sage">{m.oweLede}</p>
           <Difference label={m.difference} text={explain?.debts.difference} />
           <div className="mt-4 max-w-xs">
             <MoneyInput
@@ -586,12 +609,15 @@ function Calculator({
         </section>
 
         {/* The choices scholars differ on, already set to the common ones. */}
-        <details className="card p-4 sm:p-6">
-          <summary className="cursor-pointer">
-            <span className="font-serif text-lg text-ink">{m.optionsTitle}</span>
-            <span className="mt-0.5 block text-sm text-sage">{m.optionsHint}</span>
+        <details className="card group px-5 py-2 sm:px-7 sm:py-3">
+          <summary className={FOLD + " py-2"}>
+            <span>
+              <span className="block font-serif text-xl text-ink">{m.optionsTitle}</span>
+              <span className="mt-0.5 block text-sm text-sage">{m.optionsHint}</span>
+            </span>
+            <IconChevron className="h-5 w-5 shrink-0 text-pine transition-transform duration-200 group-open:rotate-180" />
           </summary>
-          <fieldset className="mt-5">
+          <fieldset className="mt-4">
             <legend className="label mb-2">{m.nisabStandard}</legend>
             <div className="mb-2">
               <Difference label={m.difference} text={explain?.nisab.difference} />
@@ -625,7 +651,7 @@ function Calculator({
               </p>
             ) : null}
           </fieldset>
-          <fieldset className="mt-6">
+          <fieldset className="mb-5 mt-6">
             <legend className="label mb-2">{m.yearBasis}</legend>
             <div className="mb-2">
               <Difference label={m.difference} text={m.basisDifference} />
@@ -650,176 +676,181 @@ function Calculator({
         </details>
       </div>
 
-      {/* Result */}
-      <aside
-        id="result"
-        aria-labelledby="calc-result"
-        className="scroll-mt-24 lg:sticky lg:top-24"
-      >
-        <div className="card border-pine/40 p-4 sm:p-6">
-          <p className="eyebrow text-pine" id="calc-result">
-            {m.resultLabel}
-          </p>
-          {!outcome.needsPrices && !empty ? (
-            <BalanceScale
-              className="my-3"
-              net={result.netZakatable}
-              nisab={result.nisab}
-              money={money}
-              labels={{
-                you: m.netWealth,
-                nisab: draft.standard === "gold" ? m.nisabGold : m.nisabSilver,
-              }}
-            />
-          ) : null}
-          <div aria-live="polite" className="mt-1">
-            {outcome.needsPrices ? (
-              <p className="font-serif text-xl text-ink">
-                {draft.standard === "gold" ? m.needsGoldPrice : m.needsSilverPrice}
-              </p>
-            ) : empty ? (
-              <p className="font-serif text-xl text-ink">{m.enterHoldings}</p>
-            ) : result.isDue ? (
-              <>
-                <p className="font-serif text-4xl text-pine nums">{money(result.zakatDue)}</p>
-                <p className="mt-2 text-sm text-sage">
-                  {fmt(draft.standard === "gold" ? m.dueSummaryGold : m.dueSummarySilver, {
-                    rate: formatPercent(result.rate, draft.basis === "solar" ? 3 : 1, intl),
-                    net: money(result.netZakatable),
-                  })}
-                </p>
-              </>
+      {/* The answer, as Home and the guide show it: the zakat in gold on the
+          night panel, what counts against the nisab, then the sums. */}
+      <aside id="result" aria-labelledby="calc-result" className="scroll-mt-24 lg:sticky lg:top-24">
+        <div className="hero pb-5 md:pb-6" aria-live="polite">
+          {/* The heading is the answer itself; until there is one, what is
+              missing for it is said under the heading, not in it. */}
+          <h2 id="calc-result">
+            <span className="block text-label font-semibold text-nightSage">{m.resultLabel}</span>{" "}
+            {outcome.needsPrices || empty ? null : result.isDue ? (
+              <span className="mt-2 block text-gold">
+                <BigFigure amount={result.zakatDue} currency={c} locale={intl} />
+              </span>
             ) : (
-              <>
-                <p className="font-serif text-2xl text-ink">{m.noneDue}</p>
-                <p className="mt-2 text-sm text-sage">
-                  {fmt(draft.standard === "gold" ? m.belowSummaryGold : m.belowSummarySilver, {
-                    net: money(result.netZakatable),
-                    gap: money(Math.abs(result.marginToNisab)),
-                    nisab: money(result.nisab),
-                  })}
-                </p>
-              </>
+              <span className="mt-2 block py-1 font-serif text-[2.25rem] font-medium leading-tight text-nightInk">{m.noneDue}</span>
             )}
-          </div>
+          </h2>
+          {outcome.needsPrices || empty ? (
+            <p className="mt-2 font-serif text-[1.625rem] leading-snug text-nightInk">
+              {outcome.needsPrices ? (draft.standard === "gold" ? m.needsGoldPrice : m.needsSilverPrice) : m.enterHoldings}
+            </p>
+          ) : null}
+          {!outcome.needsPrices && !empty && result.isDue ? (
+            <p className="mt-3 text-base text-nightSage nums">
+              {fmt(m.rateOf, {
+                rate: formatPercent(result.rate, draft.basis === "solar" ? 3 : 1, intl),
+                net: money(result.netZakatable),
+              })}
+            </p>
+          ) : null}
+        </div>
 
-          {!empty ? (
-            <dl className="mt-5 space-y-1.5 border-t border-mist pt-4 text-sm">
-              {outcome.lines.map((line) => (
-                <div key={line.account ?? line.key} className="flex justify-between gap-3">
-                  <dt className="text-sage">
-                    {line.account ? m.accounts.kinds[line.account].label : m.fields[line.key].label}
-                    {line.zakatablePortion === 0 && line.key === "jewellery" ? (
-                      <span className="block text-xs">{m.jewelleryNo}</span>
-                    ) : line.zakatablePortion < 1 ? (
-                      <span className="block text-xs">
-                        {fmt(m.shareOf, {
-                          share: formatPercent(line.zakatablePortion, 0, intl),
-                          amount: money(line.amount),
-                        })}
-                      </span>
-                    ) : null}
-                  </dt>
-                  <dd className="text-ink nums">
-                    {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
-                  </dd>
-                </div>
-              ))}
-              {outcome.debts > 0 ? (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-sage">{m.debtsDueNow}</dt>
-                  <dd className="text-danger nums">−{money(outcome.debts)}</dd>
-                </div>
-              ) : null}
-              <div className="flex justify-between gap-3 border-t border-mist pt-2 font-medium">
-                <dt className="text-ink">{m.netWealth}</dt>
-                <dd className="text-ink nums">{money(result.netZakatable)}</dd>
+        {!outcome.needsPrices && !empty ? (
+          <NisabLine
+            net={result.netZakatable}
+            nisab={result.nisab}
+            currency={c}
+            intl={intl}
+            labels={{
+              above: m.balanceAbove,
+              below: m.balanceBelow,
+              counts: m.netWealth,
+              nisab: draft.standard === "gold" ? m.nisabGold : m.nisabSilver,
+            }}
+            className="mt-6"
+          />
+        ) : null}
+
+        {/* What the balance line adds up, a line each. */}
+        {!empty ? (
+          <dl className="mt-5 divide-y divide-mist border-y border-mist">
+            {outcome.lines.map((line) => (
+              <div key={line.account ?? line.key} className="flex items-baseline justify-between gap-4 py-2">
+                <dt className="text-base text-ink">
+                  {line.account ? m.accounts.kinds[line.account].label : m.fields[line.key].label}
+                  {line.zakatablePortion === 0 && line.key === "jewellery" ? (
+                    <span className="block text-sm text-sage">{m.jewelleryNo}</span>
+                  ) : line.zakatablePortion < 1 ? (
+                    <span className="block text-sm text-sage nums">
+                      {fmt(m.shareOf, {
+                        share: formatPercent(line.zakatablePortion, 0, intl),
+                        amount: money(line.amount),
+                      })}
+                    </span>
+                  ) : null}
+                </dt>
+                <dd className="shrink-0 font-serif text-lg text-ink nums">
+                  {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
+                </dd>
               </div>
-              {!outcome.needsPrices ? (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-sage">
-                    {draft.standard === "gold" ? m.nisabGold : m.nisabSilver}
-                  </dt>
-                  <dd className="text-brassDeep nums">{money(result.nisab)}</dd>
-                </div>
-              ) : null}
-            </dl>
-          ) : null}
+            ))}
+            {outcome.debts > 0 ? (
+              <div className="flex items-baseline justify-between gap-4 py-2">
+                <dt className="text-base text-ink">{m.debtsDueNow}</dt>
+                <dd className="shrink-0 font-serif text-lg text-danger nums">−{money(outcome.debts)}</dd>
+              </div>
+            ) : null}
+            {/* With no nisab yet, the total is said here instead of on the line. */}
+            {outcome.needsPrices ? (
+              <div className="flex items-baseline justify-between gap-4 py-2">
+                <dt className="text-base font-semibold text-ink">{m.netWealth}</dt>
+                <dd className="shrink-0 font-serif text-lg font-medium text-ink nums">{money(result.netZakatable)}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
 
-          {outcome.needsWeightPrice ? (
-            <p className="mt-4 text-xs text-warn">{m.weightPriceMissing}</p>
-          ) : null}
+        {outcome.needsWeightPrice ? <p className="mt-4 text-sm text-warn">{m.weightPriceMissing}</p> : null}
 
-          {!empty && !outcome.needsPrices ? (
-            result.isDue ? (
-              <div className="mt-5 border-t border-mist pt-4">
-                <p className="text-sm font-medium text-ink">{m.nextTitle}</p>
-                <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-sage">
-                  {m.nextSteps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <div className="mt-2 flex flex-col gap-1">
+        {!empty && !outcome.needsPrices ? (
+          result.isDue ? (
+            <section className="mt-7" aria-labelledby="calc-next">
+              <h3 id="calc-next" className="text-label font-semibold text-ink">
+                {m.nextTitle}
+              </h3>
+              <ol className="mt-3 space-y-2.5">
+                {m.nextSteps.map((step, i) => (
+                  <li key={step} className="flex items-baseline gap-3 text-base leading-snug text-ink">
+                    <span className="w-3 shrink-0 font-serif text-lg leading-none text-brassDeep nums" aria-hidden>
+                      {i + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              {myLink || giveLink ? (
+                <ul className="mt-4 divide-y divide-mist border-y border-mist">
                   {myLink ? (
-                    <Link href={localePath(locale, "/my")} className="text-sm font-medium text-pine hover:underline">
-                      {myLink} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-                    </Link>
+                    <li>
+                      <Link href={localePath(locale, "/my")} className={LINE}>
+                        <span>{myLink}</span>
+                        {lineArrow}
+                      </Link>
+                    </li>
                   ) : null}
                   {giveLink ? (
-                    <Link href={localePath(locale, "/give")} className="text-sm font-medium text-pine hover:underline">
-                      {giveLink} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-                    </Link>
+                    <li>
+                      <Link href={localePath(locale, "/give")} className={LINE}>
+                        <span>{giveLink}</span>
+                        {lineArrow}
+                      </Link>
+                    </li>
                   ) : null}
-                </div>
-                <GivenTracker
-                  id="calc-given"
-                  due={result.zakatDue}
-                  value={draft.given}
-                  decimal={draft.decimal}
-                  currency={c}
-                  money={money}
-                  onChange={(v) => update({ given: v })}
-                  m={m}
-                  intl={intl}
-                />
-              </div>
-            ) : (
-              <p className="mt-5 border-t border-mist pt-4 text-sm leading-relaxed text-sage">
-                {m.belowNext}
-              </p>
-            )
-          ) : null}
+                </ul>
+              ) : null}
+              <GivenTracker
+                id="calc-given"
+                due={result.zakatDue}
+                value={draft.given}
+                decimal={draft.decimal}
+                currency={c}
+                money={money}
+                onChange={(v) => update({ given: v })}
+                m={m}
+                intl={intl}
+                className="mt-2"
+              />
+            </section>
+          ) : (
+            <p className="mt-6 text-base leading-relaxed text-ink">{m.belowNext}</p>
+          )
+        ) : null}
 
-          <p className="mt-5 text-xs leading-relaxed text-sage">{m.hawlNote}</p>
+        <p className="mt-5 text-sm leading-relaxed text-sage">{m.hawlNote}</p>
 
-          {/* Printing is for a computer; a phone keeps the figures in this browser. */}
-          <div className={"mt-5 flex-wrap gap-2 print:hidden " + (empty ? "hidden sm:flex" : "flex")}>
-            <button type="button" className="btn-ghost hidden sm:inline-flex" onClick={() => window.print()}>
-              {m.print}
+        {/* Printing is for a computer; a phone keeps the figures in this browser. */}
+        <div className={"mt-2 flex-wrap gap-x-6 print:hidden " + (empty ? "hidden sm:flex" : "flex")}>
+          <button
+            type="button"
+            className="hidden min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine sm:inline-flex"
+            onClick={() => window.print()}
+          >
+            {m.print}
+          </button>
+          {!empty ? (
+            <button type="button" className={QUIET} onClick={clearAll}>
+              {m.clear}
             </button>
-            {!empty ? (
-              <button type="button" className="btn-ghost" onClick={clearAll}>
-                {m.clear}
-              </button>
-            ) : null}
-          </div>
+          ) : null}
         </div>
 
         {/* Signed in already: the figures go into the ledger they have. */}
         {signedIn ? (
-          <div className="mt-6 border border-mist bg-paper/60 p-5 print:hidden">
-            <p className="font-serif text-lg text-ink">{m.keepMineTitle}</p>
-            <p className="mt-1 text-sm text-sage">{m.keepMineBody}</p>
+          <div className="mt-8 border-t border-mist pt-6 print:hidden">
+            <p className="font-serif text-xl text-ink">{m.keepMineTitle}</p>
+            <p className="mt-1.5 text-base text-sage">{m.keepMineBody}</p>
             <Link href="/assets#from-phone" className="btn-primary mt-4 w-full">
               {m.keepMineCta}
             </Link>
           </div>
         ) : (
           // On a phone, offered once there is something to keep.
-          <div className={"mt-6 border border-mist bg-paper/60 p-5 print:hidden " + (empty ? "hidden sm:block" : "")}>
-            <p className="font-serif text-lg text-ink">{m.keepTitle}</p>
-            <p className="mt-1 text-sm text-sage">{m.keepBody}</p>
-            {m.keepNote ? <p className="mt-2 text-xs text-sage">{m.keepNote}</p> : null}
+          <div className={"mt-8 border-t border-mist pt-6 print:hidden " + (empty ? "hidden sm:block" : "")}>
+            <p className="font-serif text-xl text-ink">{m.keepTitle}</p>
+            <p className="mt-1.5 text-base text-sage">{m.keepBody}</p>
+            {m.keepNote ? <p className="mt-2 text-sm text-sage">{m.keepNote}</p> : null}
             <Link href="/register?from=calculator" className="btn-primary mt-4 w-full">
               {m.keepCta}
             </Link>
@@ -827,16 +858,18 @@ function Calculator({
         )}
       </aside>
 
-      {/* Phone: the answer stays in view while typing. */}
+      {/* Phone: the answer stays in view while typing, a tap from the whole of it. */}
       {!empty && !outcome.needsPrices ? (
-        <a
-          href="#result"
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between border-t border-mist bg-paper/95 px-5 py-3 backdrop-blur lg:hidden print:hidden"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-        >
-          <span className="label">{result.isDue ? m.barDue : m.barBelow}</span>
-          <span className="font-serif text-xl text-pine nums">
-            {money(result.isDue ? result.zakatDue : 0)}
+        <a href="#result" className="bottom-bar fixed inset-x-0 flex items-center justify-between gap-4 lg:hidden print:hidden">
+          <span className="text-label font-semibold text-ink">{result.isDue ? m.barDue : m.barBelow}</span>
+          <span className="flex items-center gap-2">
+            <Money
+              amount={result.isDue ? result.zakatDue : 0}
+              currency={c}
+              locale={intl}
+              className="font-serif text-[1.375rem] font-medium leading-none text-ink"
+            />
+            <IconChevron className="h-5 w-5 shrink-0 text-pine" />
           </span>
         </a>
       ) : null}
@@ -887,8 +920,8 @@ export function Choice({
   return (
     <label
       className={
-        "flex cursor-pointer gap-3 border px-3 py-2.5 transition " +
-        (checked ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
+        "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-tile border px-4 py-3 transition-colors " +
+        (checked ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist bg-surface hover:border-edge")
       }
     >
       <input
@@ -896,11 +929,11 @@ export function Choice({
         name={name}
         checked={checked}
         onChange={onChange}
-        className="mt-1 accent-[rgb(var(--c-pine))]"
+        className="mt-[0.2rem] h-[1.125rem] w-[1.125rem] shrink-0 accent-[rgb(var(--c-pine))]"
       />
-      <span>
-        <span className="block text-sm font-medium text-ink">{title}</span>
-        {detail ? <span className="block text-xs text-sage">{detail}</span> : null}
+      <span className="min-w-0">
+        <span className="block text-base font-medium leading-snug text-ink">{title}</span>
+        {detail ? <span className="mt-0.5 block text-sm leading-snug text-sage nums">{detail}</span> : null}
       </span>
     </label>
   );
@@ -919,27 +952,26 @@ export function WeightUnitSwitch({
   className?: string;
 }) {
   return (
-    <div className={"flex items-center gap-1.5 text-sm " + className} role="group" aria-label={m.weighIn}>
+    <div className={"flex items-center gap-3 text-sm " + className} role="group" aria-label={m.weighIn}>
       <span className="text-sage">{m.weighIn}</span>
-      {(
-        [
-          ["g", m.unitGrams],
-          ["tola", m.unitTola],
-        ] as const
-      ).map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={unit === value}
-          onClick={() => onUnit(value)}
-          className={
-            "min-h-[44px] min-w-[44px] border px-3 transition " +
-            (unit === value ? "border-pine bg-pine/10 font-medium text-pine" : "border-mist text-ink hover:border-sage")
-          }
-        >
-          {label}
-        </button>
-      ))}
+      <span className="segmented">
+        {(
+          [
+            ["g", m.unitGrams],
+            ["tola", m.unitTola],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={unit === value}
+            onClick={() => onUnit(value)}
+            className="segment min-w-[44px] px-3"
+          >
+            {label}
+          </button>
+        ))}
+      </span>
     </div>
   );
 }
@@ -980,12 +1012,15 @@ export function GivenTracker({
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className={className}
+      className={"group " + className}
       open={opened || given > 0}
       onToggle={(e) => setOpened(e.currentTarget.open)}
     >
-      <summary className="text-base font-medium text-pine">{m.givenFold}</summary>
-      <div className="mt-2 max-w-[15rem]">
+      <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine [&::-webkit-details-marker]:hidden">
+        {m.givenFold}
+        <IconChevron className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="mt-2 max-w-[16rem]">
         <MoneyInput
           id={id}
           label={m.givenTitle}
@@ -996,21 +1031,22 @@ export function GivenTracker({
           decimal={decimal}
         />
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-sage">{m.givenHint}</p>
+      <p className="mt-1.5 text-sm text-sage">{m.givenHint}</p>
       {given > 0 ? (
         <>
-          <div className="mt-3 h-2 overflow-hidden bg-mist" aria-hidden>
-            <div className="h-full bg-pine transition-all" style={{ width: `${Math.round(share * 100)}%` }} />
+          <div className="bar mt-4" aria-hidden>
+            <span className="bar-fill transition-[width] duration-300" style={{ width: `${Math.max(share * 100, 1.5)}%` }} />
           </div>
-          <p className="mt-2 text-sm font-medium text-ink nums" aria-live="polite">
+          <p className="mt-2 text-label font-semibold text-ink nums" aria-live="polite">
             {left > 0 ? fmt(m.stillToGive, { amount: money(left) }) : m.allGiven}
           </p>
           {left === 0 ? (
-            <figure className="mt-3 border border-brass/40 bg-brass/5 px-4 py-4 text-center">
+            // A prayer for acceptance, set as a verse, not boxed.
+            <figure className="mt-4 border-t border-mist pt-4 text-center">
               <blockquote lang="ar" dir="rtl" className="quran text-2xl text-pine sm:text-3xl">
                 رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
               </blockquote>
-              <figcaption className="mt-2 text-sm leading-relaxed text-sage">{m.acceptDua}</figcaption>
+              <figcaption className="mt-2 text-sm text-sage">{m.acceptDua}</figcaption>
             </figure>
           ) : null}
         </>
@@ -1080,44 +1116,24 @@ function HoldingField({
             : null;
 
   return (
-    <div className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-start sm:gap-3 sm:py-4">
+    <div className="grid gap-2.5 py-4 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-start sm:gap-5 sm:py-5">
       <div>
-        <label htmlFor={byWeight ? `${id}-grams` : id} className="text-sm font-medium text-ink">
+        <label htmlFor={byWeight ? `${id}-grams` : id} className="text-base font-semibold text-ink">
           {text.label}
         </label>
-        <p className="mt-0.5 text-xs leading-relaxed text-sage">{text.hint}</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-sage">{text.hint}</p>
         <Difference label={m.difference} text={explainFor(field.key)} />
         {weighKey ? (
-          <button
-            type="button"
-            className="inline-flex min-h-[44px] items-center text-sm text-pine underline-offset-2 hover:underline"
-            onClick={() => onByWeight(!byWeight)}
-          >
+          <button type="button" className={QUIET + " text-sm"} onClick={() => onByWeight(!byWeight)}>
             {byWeight ? m.byValue : m.byWeight}
           </button>
         ) : null}
         {field.key === "jewellery" ? (
           <fieldset className="mt-2">
             <legend className="sr-only">{m.jewelleryQuestion}</legend>
-            <div className="flex flex-col gap-1 text-xs text-ink">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="jewellery-counted"
-                  checked={!draft.jewelleryCounted}
-                  onChange={() => onJewellery(false)}
-                />
-                {m.jewelleryNo}
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="jewellery-counted"
-                  checked={draft.jewelleryCounted}
-                  onChange={() => onJewellery(true)}
-                />
-                {m.jewelleryYes}
-              </label>
+            <div className="grid gap-2">
+              <Choice name="jewellery-counted" checked={!draft.jewelleryCounted} onChange={() => onJewellery(false)} title={m.jewelleryNo} />
+              <Choice name="jewellery-counted" checked={draft.jewelleryCounted} onChange={() => onJewellery(true)} title={m.jewelleryYes} />
             </div>
           </fieldset>
         ) : null}
@@ -1141,7 +1157,7 @@ function HoldingField({
                   value={draft.grams[weighKey] ?? ""}
                   onChange={(e) => onGrams(e.target.value)}
                 />
-                <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-sage">
+                <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm text-sage">
                   {unit === "tola" ? m.tolaUnit : m.gramUnit}
                 </span>
               </div>
@@ -1166,38 +1182,41 @@ function HoldingField({
             <WeightUnitSwitch unit={unit} onUnit={onUnit} m={m} className="col-span-2" />
           </div>
         ) : (
-          <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-xs text-sage">
-              {currency}
-            </span>
-            <input
-              id={id}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              className="field ps-12 nums"
-              value={draft.amounts[field.key] ?? ""}
-              onChange={(e) => onAmount(e.target.value)}
-              aria-describedby={words ? `${id}-words` : undefined}
-            />
+          <div>
+            {/* The currency sits in the box, centred on it, whatever is said under it. */}
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-sm text-sage">
+                {currency}
+              </span>
+              <input
+                id={id}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                className="field ps-[3.75rem] nums"
+                value={draft.amounts[field.key] ?? ""}
+                onChange={(e) => onAmount(e.target.value)}
+                aria-describedby={words ? `${id}-words` : undefined}
+              />
+            </div>
             <AmountWords id={`${id}-words`} words={words} />
           </div>
         )}
         {field.portion ? (
-          <div className="flex items-center gap-2 text-xs text-sage">
+          <div className="flex items-center gap-3 text-sm text-sage">
             <label htmlFor={`${id}-portion`}>{m.countedShare}</label>
-            <div className="relative w-20">
+            <div className="relative w-24">
               <input
                 id={`${id}-portion`}
                 type="text"
                 inputMode="decimal"
-                className="field min-h-0 py-1 pe-6 text-sm nums"
+                className="field min-h-[44px] py-2 pe-7 nums"
                 placeholder={DEFAULT_PORTION_PERCENT[field.portion]}
                 value={draft.portions[field.portion] ?? ""}
                 onChange={(e) => onPortion(e.target.value)}
               />
-              <span className="pointer-events-none absolute inset-y-0 end-2 flex items-center">
+              <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center">
                 %
               </span>
             </div>

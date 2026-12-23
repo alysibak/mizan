@@ -741,3 +741,17 @@ export const IconReplay = ({ className = "h-6 w-6" }: P) => (
     <path d="M4.5 4v4.5H9" />
   </Glyph>
 );
+
+/** A cross, to close a sheet, a dialog or the guide. */
+export const IconClose = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Glyph>
+);
+
+/** A small chevron for a fold that opens downward; it turns when open. */
+export const IconChevron = ({ className = "h-4 w-4" }: P) => (
+  <Glyph className={className}>
+    <path d="m6 9.5 6 6 6-6" />
+  </Glyph>
+);

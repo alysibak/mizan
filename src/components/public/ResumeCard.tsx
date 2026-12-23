@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import Link from "next/link";
-import { IconQuestion, IconYear } from "@/components/icons";
+import { IconArrow, IconQuestion, IconYear } from "@/components/icons";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { decimalMarkFor, parseAmount } from "@/lib/calculator";
@@ -39,7 +39,7 @@ interface Row {
  * For someone coming back: the other tools that remember something (years
  * being caught up on, and the rest of the registry), each a tap from where
  * they stopped, in the page's language where the tool's page is. Their
- * zakat itself is in the welcome card above (WelcomeBack). Read from this
+ * zakat itself is in the welcome panel (WelcomeBack). Read from this
  * browser only; shows nothing to a first-time visitor.
  */
 export default function ResumeCard({ locale, labels }: { locale: Locale; labels: ResumeLabels }) {
@@ -85,42 +85,34 @@ export default function ResumeCard({ locale, labels }: { locale: Locale; labels:
 
   if (!rows.length) return null;
   return (
-    <section className="border-2 border-pine/40 bg-pine/5 p-4" aria-labelledby="resume-title">
-      <h2 id="resume-title" className="font-serif text-xl text-ink">
+    <section aria-labelledby="resume-title">
+      <h2 id="resume-title" className="font-serif text-h2 text-ink">
         {labels.title}
       </h2>
-      <ul className="mt-3 space-y-2">
+      {/* Register rows: the tool, where it stands, and the way back in. */}
+      <ul className="mt-3 divide-y divide-mist border-y border-mist">
         {rows.map(({ key, Icon, title, status, href }) => (
           <li key={key}>
-            <Link
-              href={href}
-              className="group flex items-center gap-3 border border-mist bg-surface px-3 py-2.5 transition hover:border-pine"
-            >
-              <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-                aria-hidden
-              >
-                <Icon className="h-5 w-5" />
+            <Link href={href} className="row group">
+              <Icon className="h-6 w-6 text-sage" />
+              <span className="min-w-0">
+                <span className="row-title nums">{title}</span>
+                <span className="mt-0.5 block text-sm text-sage nums">{status}</span>
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-medium text-ink nums">{title}</span>
-                <span className="block text-sm text-sage nums">{status}</span>
-              </span>
-              <span className="shrink-0 text-sm font-medium text-pine">
+              <span className="flex items-center gap-1.5 text-label font-semibold text-pine">
                 {labels.continue}
-                <span className="ms-1 inline-block transition group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden>
-                  →
-                </span>
+                <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <Link href={localePath(locale, "/my")} className="mt-3 inline-flex items-center gap-1 text-base font-medium text-pine hover:underline">
+      <Link
+        href={localePath(locale, "/my")}
+        className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-label font-semibold text-pine hover:underline"
+      >
         {labels.seeAll}
-        <span aria-hidden className="inline-block rtl:-scale-x-100">
-          →
-        </span>
+        <IconArrow className="h-4 w-4" />
       </Link>
     </section>
   );

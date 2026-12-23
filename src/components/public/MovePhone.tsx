@@ -104,14 +104,14 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
   }
 
   return (
-    <section id="move" className="mt-5 scroll-mt-24 border-t border-mist pt-4" aria-labelledby="move-title">
+    <section id="move" className="scroll-mt-24 border-t border-mist pt-5" aria-labelledby="move-title">
       <h3 id="move-title" className="font-serif text-xl text-ink">
         {w.title}
       </h3>
       <p className="mt-1 text-base text-sage">{w.body}</p>
 
       {sent ? (
-        <div className="mt-3 border-2 border-pine/40 bg-pine/5 p-4" role="status">
+        <div className="card mt-4 p-4" role="status">
           <p className="text-sm text-sage">{w.scan}</p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <div
@@ -125,7 +125,7 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
               <p className="mt-1 font-mono text-3xl tracking-wider text-pine" dir="ltr">
                 {showCode(sent.code)}
               </p>
-              <p className="mt-1 text-xs text-sage">{fmt(w.once, { minutes: MOVE_MINUTES })}</p>
+              <p className="mt-1 text-sm text-sage">{fmt(w.once, { minutes: MOVE_MINUTES })}</p>
             </div>
           </div>
         </div>
@@ -162,8 +162,8 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
         </p>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={() => void send()} disabled={busy}>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        <button type="button" className="btn-ghost px-5 text-base" onClick={() => void send()} disabled={busy}>
           {sent ? w.newCode : w.move}
         </button>
         {typing ? null : (
@@ -217,7 +217,7 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
 
   if (raw === null || closed) {
     return status?.ok ? (
-      <p className="border-2 border-pine/40 bg-pine/5 p-4 text-base font-medium text-pine" role="status">
+      <p className="mb-8 border-s-2 border-pine py-1 ps-4 text-base font-semibold text-pine" role="status">
         {status.message}
       </p>
     ) : null;
@@ -245,8 +245,8 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
   }
 
   return (
-    <section className="border-2 border-pine/50 bg-pine/5 p-5" aria-labelledby="move-link-title">
-      <h2 id="move-link-title" className="font-serif text-2xl text-ink">
+    <section className="card mb-8 p-5 sm:p-6" aria-labelledby="move-link-title">
+      <h2 id="move-link-title" className="font-serif text-h2 text-ink">
         {w.fromOld}
       </h2>
       {fromLink ? (

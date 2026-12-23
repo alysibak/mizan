@@ -261,14 +261,14 @@ test("guides answer the common questions and lead to the calculator", async ({ p
   expect((await page.request.get("/guides/zakat-on-yachts")).status()).toBe(404);
 });
 
-test("pages can be shared, and nisab links preview today’s figures", async ({ page }) => {
+test("pages can be shared, and nisab links preview today’s figures", async ({ page, baseURL }) => {
   await page.goto("/calculator");
   const share = page.getByRole("group", { name: "Share the calculator" });
   // Once the page runs, the link carries the full address, or a browser with
   // its own share sheet shows a single button instead.
   await expect(
     page
-      .locator('a[href*="localhost%3A3210%2Fcalculator"]')
+      .locator(`a[href*="${encodeURIComponent(`${new URL(baseURL!).host}/calculator`)}"]`)
       .or(page.getByRole("button", { name: "Share the calculator" }))
       .first(),
   ).toBeVisible();
@@ -277,7 +277,7 @@ test("pages can be shared, and nisab links preview today’s figures", async ({ 
     expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);
     const text = decodeURIComponent(href!.split("text=")[1]);
     expect(text).toContain("free, private zakat calculator");
-    expect(text).toMatch(/http:\/\/localhost:3210\/calculator$/);
+    expect(text.slice(text.lastIndexOf("http"))).toBe(`${baseURL}/calculator`);
     await expect(share.getByRole("button", { name: "Copy link" })).toBeVisible();
   } else {
     // A browser with its own share sheet gets a single button instead.

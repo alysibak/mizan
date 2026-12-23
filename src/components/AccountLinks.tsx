@@ -20,9 +20,13 @@ export default function AccountLinks({
 }) {
   const signedIn = useSignedIn();
   const kept = useKeptOnPhone();
+  // Words, not buttons: the page's own action is the one button on it.
   if (signedIn) {
     return (
-      <Link href="/dashboard" className="btn-primary whitespace-nowrap px-3 sm:px-4">
+      <Link
+        href="/dashboard"
+        className="inline-flex min-h-[44px] items-center whitespace-nowrap px-1 text-label font-semibold text-pine hover:text-ink"
+      >
         {yourLedger}
       </Link>
     );
@@ -38,7 +42,10 @@ export default function AccountLinks({
       >
         {signIn}
       </Link>
-      <Link href="/register" className="btn-primary hidden whitespace-nowrap sm:inline-flex">
+      <Link
+        href="/register"
+        className="hidden min-h-[44px] items-center whitespace-nowrap text-label font-semibold text-pine hover:text-ink sm:inline-flex"
+      >
         {openLedger}
       </Link>
     </>

@@ -43,7 +43,7 @@ export default function PosterView({ locale }: { locale: Locale }) {
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-6 md:px-10 print:max-w-none print:p-0">
         <header className="print:hidden">
           <p className="eyebrow">{m.eyebrow}</p>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
           <div className="mt-6">
             <PrintButton label={m.print} />
@@ -54,15 +54,15 @@ export default function PosterView({ locale }: { locale: Locale }) {
           aria-label={m.headline}
           className="poster mx-auto mt-10 flex max-w-[42rem] flex-col border border-mist bg-white p-8 text-black shadow-sm sm:p-12 print:mt-0 print:min-h-[260mm] print:max-w-none print:border-0 print:shadow-none"
         >
-          <p className="font-serif text-xl tracking-wide">Mizan · الميزان</p>
+          <p className="font-serif text-xl">Mizan · الميزان</p>
           <h2 className="mt-6 font-serif text-4xl leading-tight sm:text-5xl print:text-6xl">{m.headline}</h2>
           <ol className="mt-8 space-y-5">
             {m.points.map((point, i) => (
               <li key={point} className="flex gap-4 text-lg leading-snug sm:text-xl print:text-2xl">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-black font-serif nums">
+                <span className="w-6 shrink-0 font-serif text-[1.6em] leading-none nums" aria-hidden>
                   {i + 1}
                 </span>
-                <span className="pt-1">{point}</span>
+                <span>{point}</span>
               </li>
             ))}
           </ol>

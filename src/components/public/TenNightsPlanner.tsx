@@ -90,12 +90,12 @@ export default function TenNightsPlanner({
   }
 
   return (
-    <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="nights-title">
+    <section className="card scroll-mt-24 space-y-5 p-5 sm:p-7" aria-labelledby="nights-title">
       <div>
-        <h2 id="nights-title" className="font-serif text-2xl text-ink">
+        <h2 id="nights-title" className="scroll-mt-24 font-serif text-h2 text-ink">
           {w.title}
         </h2>
-        <p className="mt-1 text-sm text-sage">{w.lede}</p>
+        <p className="mt-1 text-base text-sage">{w.lede}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <CurrencySelect value={currency} onChange={setCurrency} label={w.currency} locale={locale} />
@@ -110,7 +110,7 @@ export default function TenNightsPlanner({
       </div>
       <fieldset>
         <legend className="label mb-2">{w.spread}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2.5 sm:grid-cols-2">
           <Choice
             name="nights-weight"
             checked={oddWeight === 2}
@@ -131,32 +131,27 @@ export default function TenNightsPlanner({
         <>
           <ol className="divide-y divide-mist border-y border-mist" aria-label={w.list}>
             {plan.map((n) => (
-              <li key={n.night} className="flex items-center justify-between gap-3 py-2.5">
+              <li key={n.night} className="flex min-h-[60px] items-center justify-between gap-3 py-2.5">
                 <span className="flex items-center gap-3">
-                  <span
-                    className={
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-medium nums " +
-                      (n.odd ? "bg-brass text-surface" : "border border-mist text-sage")
-                    }
-                    aria-hidden
-                  >
-                    {n.night}
+                  {/* The odd nights, when Laylat al-Qadr is sought, carry a brass diamond. */}
+                  <span className="flex w-3 shrink-0 justify-center" aria-hidden>
+                    {n.odd ? <span className="h-2 w-2 rotate-45 bg-brass" /> : null}
                   </span>
                   <span>
-                    <span className="block text-sm font-medium text-ink">
+                    <span className="block text-base font-semibold text-ink">
                       {fmt(w.night, { n: n.night })}
                       {n.odd ? <span className="sr-only"> {w.oddNight}</span> : null}
                     </span>
-                    <span className="block text-xs text-sage">{fmt(w.evening, { date: evening(n.evening) })}</span>
+                    <span className="block text-sm text-sage">{fmt(w.evening, { date: evening(n.evening) })}</span>
                   </span>
                 </span>
-                <span className="font-serif text-lg text-pine nums">{money(n.amount)}</span>
+                <span className={"font-serif text-xl nums " + (n.odd ? "text-ink" : "text-sage")}>{money(n.amount)}</span>
               </li>
             ))}
           </ol>
           <div className="flex flex-wrap items-center gap-3">
             <CalendarButton
-              className="btn-primary px-5 py-3 text-base"
+              className="btn-primary px-5"
               label={w.remind}
               onDownload={remind}
               event={nightsEvent}
@@ -164,11 +159,11 @@ export default function TenNightsPlanner({
               googleLabel={w.google}
               fileLabel={w.file}
             />
-            <p className="text-xs text-sage">{w.dates}</p>
+            <p className="text-sm text-sage">{w.dates}</p>
           </div>
         </>
       ) : hydrated && total > 0 ? (
-        <p className="text-sm text-sage">{w.passed}</p>
+        <p className="text-base text-sage">{w.passed}</p>
       ) : null}
     </section>
   );

@@ -122,7 +122,7 @@ const ms: Messages = {
     start: {
       button: "Mula: kira zakat saya",
       time: "Lebih kurang 3 minit. Satu soalan pada satu masa.",
-      promises: ["Percuma", "Tanpa daftar", "Kekal di telefon anda"],
+      privacy: "Percuma, tanpa daftar. Apa yang anda taip kekal di telefon anda.",
       other: "Soalan lain",
     },
     back: {
@@ -133,6 +133,7 @@ const ms: Messages = {
       saved: "Angka anda disimpan.",
       day: "Hari zakat anda: {day}. Seterusnya: {date}.",
       fresh: "Bukan anda? Mula semula",
+      given: "Sudah diberi {amount}",
     },
     quick: {
       label: "Simpanan, wang tunai dan emas anda, semuanya",
@@ -406,6 +407,9 @@ const ms: Messages = {
     netWealth: "Harta bersih wajib zakat",
     nisabSilver: "Nisab (perak)",
     nisabGold: "Nisab (emas)",
+    balanceAbove: "Melebihi nisab",
+    balanceBelow: "Di bawah nisab: belum wajib zakat",
+    rateOf: "{rate} daripada {net}",
     weightPriceMissing: "Ada harta yang dimasukkan mengikut berat, tetapi harga segramnya tiada.",
     hawlNote:
       "Zakat wajib ke atas harta yang kekal mencapai nisab selama setahun qamariah penuh (haul). Ini anggaran, bukan fatwa.",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { FaqList } from "@/components/public/LandingView";
+import { Money } from "@/components/home/Money";
 import {
   LOCALE_INFO,
   fmt,
@@ -122,7 +123,7 @@ export async function nisabCurrencyMetadata(
 function AsOf({ prices, locale }: { prices: MetalPrices; locale: Locale }) {
   const m = messagesFor(locale).nisabPage;
   return (
-    <p className="text-xs leading-relaxed text-sage">
+    <p className="text-sm leading-relaxed text-sage">
       {fmt(m.asOf, {
         source: prices.source,
         when:
@@ -151,18 +152,18 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-4xl px-5 pb-16 pt-6 md:px-10">
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
         <header className="max-w-2xl">
-          <h1 className="font-serif text-4xl leading-tight text-ink sm:text-5xl">
+          <h1 className="font-serif text-h1 text-ink sm:text-h1-lg">
             {m.indexTitle}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-sage">
+          <p className="mt-3 text-base leading-relaxed text-sage">
             {m.indexLede}
           </p>
         </header>
 
         <div
-          className="card mt-10 overflow-x-auto p-0"
+          className="card mt-8 max-w-4xl overflow-x-auto p-0"
           tabIndex={0}
           role="region"
           aria-label={m.indexTitle}
@@ -171,15 +172,15 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
               under its name with their labels, so nothing hides off to the
               side; from the sm breakpoint up, a plain table. */}
           <table className="block w-full text-start text-sm sm:table sm:min-w-[30rem]">
-            <thead className="hidden border-b border-mist bg-mist/30 text-xs text-sage sm:table-header-group">
+            <thead className="hidden border-b border-mist text-sm text-sage sm:table-header-group">
               <tr>
-                <th className="px-4 py-3 text-start font-medium">
+                <th className="px-5 py-3 text-start font-semibold">
                   {m.tableCurrency}
                 </th>
-                <th className="px-4 py-3 text-end font-medium">
+                <th className="px-5 py-3 text-end font-semibold">
                   {m.tableSilver}
                 </th>
-                <th className="px-4 py-3 text-end font-medium">
+                <th className="px-5 py-3 text-end font-semibold">
                   {m.tableGold}
                 </th>
               </tr>
@@ -190,26 +191,26 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
                 return (
                   <tr
                     key={code}
-                    className="grid grid-cols-2 gap-x-4 border-b border-mist/70 px-4 pb-3 last:border-0 sm:table-row sm:p-0"
+                    className="grid grid-cols-2 gap-x-4 border-b border-mist px-5 pb-3 last:border-0 sm:table-row sm:p-0"
                   >
-                    <td className="col-span-2 sm:px-4 sm:py-1">
+                    <td className="col-span-2 sm:px-5 sm:py-1">
                       <Link
                         href={localePath(
                           locale,
                           `/nisab/${code.toLowerCase()}`,
                         )}
-                        className="inline-flex min-h-[44px] items-center text-pine hover:underline"
+                        className="inline-flex min-h-[44px] items-center text-base font-semibold text-pine hover:underline"
                       >
                         {currencyName(code, locale)}
                       </Link>{" "}
-                      <span className="text-xs text-sage">{code}</span>
+                      <span className="text-sm text-sage">{code}</span>
                     </td>
-                    <td className="text-ink nums sm:px-4 sm:py-3 sm:text-end">
-                      <span className="block text-xs text-sage sm:hidden">{m.tableSilver}</span>
+                    <td className="font-serif text-lg text-ink nums sm:px-5 sm:py-3 sm:text-end">
+                      <span className="block font-sans text-sm text-sage sm:hidden">{m.tableSilver}</span>
                       {values ? formatMoney(values.silver, code, intl) : "—"}
                     </td>
-                    <td className="text-ink nums sm:px-4 sm:py-3 sm:text-end">
-                      <span className="block text-xs text-sage sm:hidden">{m.tableGold}</span>
+                    <td className="font-serif text-lg text-ink nums sm:px-5 sm:py-3 sm:text-end">
+                      <span className="block font-sans text-sm text-sage sm:hidden">{m.tableGold}</span>
                       {values ? formatMoney(values.gold, code, intl) : "—"}
                     </td>
                   </tr>
@@ -222,22 +223,22 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
           {anyPrices ? (
             <AsOf prices={anyPrices} locale={locale} />
           ) : (
-            <p className="text-sm text-warn">{m.unavailable}</p>
+            <p className="max-w-2xl border-s-2 border-warn ps-4 text-base text-ink">{m.unavailable}</p>
           )}
         </div>
 
-        <p className="mt-8 max-w-2xl leading-relaxed text-sage">
+        <p className="mt-8 max-w-2xl text-base leading-relaxed text-sage">
           {m.explainer}
         </p>
         <Link
           href={localePath(locale, "/calculator")}
-          className="btn-primary mt-6"
+          className="btn-primary mt-6 gap-3"
         >
           {all.landing.ctaCalculate}
         </Link>
 
         <section className="mt-16" aria-labelledby="all-currencies">
-          <h2 id="all-currencies" className="font-serif text-2xl text-ink">
+          <h2 id="all-currencies" className="font-serif text-h2 text-ink">
             {m.allCurrencies}
           </h2>
           <CurrencyLinks locale={locale} />
@@ -263,7 +264,7 @@ function CurrencyLinks({
             href={localePath(locale, `/nisab/${c.toLowerCase()}`)}
             className="text-sage hover:text-ink"
           >
-            {currencyName(c, locale)} <span className="text-xs">({c})</span>
+            {currencyName(c, locale)} <span className="nums">({c})</span>
           </Link>
         </li>
       ))}
@@ -294,7 +295,7 @@ export async function NisabCurrencyView({
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-4xl px-5 pb-16 pt-6 md:px-10">
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
         <header className="max-w-2xl">
           <p className="eyebrow">
             <Link
@@ -304,32 +305,33 @@ export async function NisabCurrencyView({
               {all.common.footer.nisab}
             </Link>
           </p>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">
             {fmt(m.currencyTitle, { currency: name })}
           </h1>
         </header>
 
         {values && prices ? (
           <>
-            <dl className="mt-10 grid gap-4 sm:grid-cols-2">
-              <div className="card p-6">
+            {/* The two nisabs as figures, the currency a step quieter, each with the price it comes from. */}
+            <dl className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
+              <div className="card p-5 sm:p-6">
                 <dt className="eyebrow">{fmt(m.silverLabel, { grams: gramsText(grams.silver, intl) })}</dt>
-                <dd className="mt-2 font-serif text-4xl text-ink nums">
-                  {money(values.silver)}
+                <dd className="mt-2">
+                  <Money amount={values.silver} currency={code} locale={intl} className="font-serif text-[2.5rem] font-medium leading-none text-ink" />
                 </dd>
-                <dd className="mt-2 text-sm text-sage">
+                <dd className="mt-3 text-sm text-sage">
                   {all.calc.silverPerGram}:{" "}
                   <span className="nums">
                     {money(prices.silverPricePerGram)}
                   </span>
                 </dd>
               </div>
-              <div className="card p-6">
+              <div className="card p-5 sm:p-6">
                 <dt className="eyebrow">{fmt(m.goldLabel, { grams: gramsText(grams.gold, intl) })}</dt>
-                <dd className="mt-2 font-serif text-4xl text-ink nums">
-                  {money(values.gold)}
+                <dd className="mt-2">
+                  <Money amount={values.gold} currency={code} locale={intl} className="font-serif text-[2.5rem] font-medium leading-none text-ink" />
                 </dd>
-                <dd className="mt-2 text-sm text-sage">
+                <dd className="mt-3 text-sm text-sage">
                   {all.calc.goldPerGram}:{" "}
                   <span className="nums">{money(prices.goldPricePerGram)}</span>
                 </dd>
@@ -368,12 +370,12 @@ export async function NisabCurrencyView({
             </div>
           </>
         ) : (
-          <p className="mt-10 border border-warn/40 bg-warn/5 px-4 py-3 text-sm text-ink">
+          <p className="mt-8 max-w-2xl border-s-2 border-warn ps-4 text-base text-ink">
             {m.unavailable}
           </p>
         )}
 
-        <p className="mt-8 max-w-2xl leading-relaxed text-sage">
+        <p className="mt-8 max-w-2xl text-base leading-relaxed text-sage">
           {m.explainer}
         </p>
         {local ? (
@@ -395,14 +397,14 @@ export async function NisabCurrencyView({
         </Link>
 
         <section className="mt-16 max-w-3xl" aria-labelledby="nisab-faq">
-          <h2 id="nisab-faq" className="font-serif text-2xl text-ink">
+          <h2 id="nisab-faq" className="font-serif text-h2 text-ink">
             {all.landing.questionsTitle}
           </h2>
           <FaqList items={all.faq.slice(0, 3)} />
         </section>
 
         <section className="mt-16" aria-labelledby="other-currencies">
-          <h2 id="other-currencies" className="font-serif text-2xl text-ink">
+          <h2 id="other-currencies" className="font-serif text-h2 text-ink">
             {m.otherCurrencies}
           </h2>
           <CurrencyLinks locale={locale} except={code} />

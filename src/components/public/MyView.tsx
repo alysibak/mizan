@@ -40,28 +40,31 @@ export default function MyView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-6 md:px-10">
-        <header className="max-w-2xl">
-          <p className="eyebrow">{m.eyebrow}</p>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
-          <p className="mt-4 text-base leading-relaxed text-sage">{m.lede}</p>
-        </header>
+      {/* One column, set at the start of the header's frame. */}
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+        <div className="max-w-3xl">
+          <header className="max-w-2xl">
+            <p className="eyebrow">{m.eyebrow}</p>
+            <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
+            <p className="mt-3 text-base leading-relaxed text-sage">{m.lede}</p>
+          </header>
 
-        <div className="mt-10">
-          <MyZakatHub
-            locale={locale}
-            w={myWords(all)}
-            // Real needs near you are listed in English for now.
-            neighbours={locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on"}
-          />
+          <div className="mt-8">
+            <MyZakatHub
+              locale={locale}
+              w={myWords(all)}
+              // Real needs near you are listed in English for now.
+              neighbours={locale === "en" && readNeighboursMode(process.env.NEIGHBOURS) === "on"}
+            />
+          </div>
+
+          <section className="mt-14 print:hidden" aria-labelledby="faq-title">
+            <h2 id="faq-title" className="font-serif text-h2 text-ink">
+              {m.faqTitle}
+            </h2>
+            <FaqList items={m.faq} />
+          </section>
         </div>
-
-        <section className="mt-12 print:hidden" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-serif text-3xl text-ink">
-            {m.faqTitle}
-          </h2>
-          <FaqList items={m.faq} />
-        </section>
       </main>
       <SiteFooter locale={locale} path={PATH} />
       <JsonLd data={faqJsonLd(m.faq)} />

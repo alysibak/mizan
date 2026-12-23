@@ -22,7 +22,7 @@ export default function KitSlide({ className = "" }: { className?: string }) {
         aria-label="Slide"
         className="flex aspect-video w-full flex-col justify-between bg-white p-[5cqw] text-black"
       >
-        <p className="flex items-center gap-[1.4cqw] font-serif text-[2.6cqw] tracking-wide">
+        <p className="flex items-center gap-[1.4cqw] font-serif text-[2.6cqw]">
           <MizanIcon className="h-[4.2cqw] w-[4.2cqw]" />
           Mizan · الميزان
         </p>

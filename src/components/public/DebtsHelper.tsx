@@ -7,7 +7,7 @@ import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorC
 import ShareButton, { type ShareLabels } from "@/components/public/ShareButton";
 import { withParts } from "@/i18n/app/formats";
 import { MoneyInput } from "@/components/ZakatCalculator";
-import { IconOpenHand, IconOwed } from "@/components/icons";
+import { IconChevron, IconOpenHand, IconOwed } from "@/components/icons";
 import { CALC_STORAGE_KEY, emptyDraft, parseAmount, parseDraft } from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { hawlCalendar } from "@/lib/ics";
@@ -133,7 +133,7 @@ export default function DebtsHelper({
         ) : null}
 
         {saved ? (
-          <div className="border-2 border-pine/40 bg-pine/5 p-4" role="status">
+          <div className="border-s-2 border-pine py-1 ps-4" role="status">
             <p className="font-serif text-xl text-ink">{w.saved}</p>
             <p className="mt-1 text-base text-sage">{sayWho(w.sendToo, saved.who)}</p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -166,7 +166,7 @@ export default function DebtsHelper({
 
       {open.length ? (
         <section aria-labelledby="debts-open" className="space-y-3">
-          <h2 id="debts-open" className="font-serif text-2xl text-ink">
+          <h2 id="debts-open" className="font-serif text-h2 text-ink">
             {w.openTitle}
           </h2>
           <p className="flex flex-wrap gap-x-6 gap-y-1 text-base">
@@ -204,13 +204,14 @@ export default function DebtsHelper({
       ) : null}
 
       {settled.length ? (
-        <details className="border-t border-mist pt-4">
-          <summary className="cursor-pointer text-base font-medium text-pine">
+        <details className="group border-t border-mist pt-2">
+          <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
             {fmt(w.settled, { count: new Intl.NumberFormat(intl).format(settled.length) })}
+            <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform group-open:rotate-180" />
           </summary>
           <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {settled.map((n) => (
-              <li key={n.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <li key={n.id} className="flex min-h-[52px] items-center justify-between gap-3 py-1.5 text-base">
                 <span className="min-w-0 text-ink">
                   {sayWho(n.kind === "lent" ? w.owedYou : w.youOwed, n.who)}{" "}
                   <span className="nums">{money(parseAmount(n.amount, "."))}</span>
@@ -218,7 +219,7 @@ export default function DebtsHelper({
                 </span>
                 <button
                   type="button"
-                  className="shrink-0 text-sage hover:text-danger"
+                  className="inline-flex min-h-[44px] shrink-0 items-center text-label text-sage underline decoration-sage/40 underline-offset-4 hover:text-danger"
                   aria-label={sayWho(w.removeLabel, n.who)}
                   onClick={() => update(n.id, () => null)}
                 >
@@ -250,12 +251,11 @@ function BigChoice({
       aria-pressed={on}
       onClick={onClick}
       className={
-        "flex min-h-[112px] flex-col items-center justify-center gap-2 border-2 px-3 py-4 text-center transition " +
-        (on ? "border-pine bg-pine/10" : "border-pine/30 bg-surface hover:border-pine")
+        "tile min-h-[112px] text-lg " + (on ? "tile-on" : "")
       }
     >
-      <Icon className="h-9 w-9 text-pine" />
-      <span className="text-lg font-medium leading-snug text-ink">{label}</span>
+      <Icon />
+      <span>{label}</span>
     </button>
   );
 }
@@ -286,7 +286,7 @@ function AddForm({
 
   return (
     <form
-      className="card space-y-4 p-4"
+      className="card space-y-5 p-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!(parseAmount(amount, ".") > 0)) {
@@ -311,8 +311,11 @@ function AddForm({
           onChange={(e) => setWho(e.target.value)}
         />
       </div>
-      <details>
-        <summary className="cursor-pointer text-sm text-pine">{w.addDate}</summary>
+      <details className="group">
+        <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-pine [&::-webkit-details-marker]:hidden">
+          {w.addDate}
+          <IconChevron className="h-4 w-4 transition-transform group-open:rotate-180" />
+        </summary>
         <div className="mt-2 max-w-xs">
           <label className="label mb-1.5" htmlFor="debt-due">
             {w.payBy}
@@ -326,10 +329,10 @@ function AddForm({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn-primary px-6 py-3 text-base">
+        <button type="submit" className="btn-primary px-6">
           {w.add}
         </button>
-        <button type="button" className="text-sm text-sage hover:text-ink" onClick={onCancel}>
+        <button type="button" className="inline-flex min-h-[44px] items-center text-label font-medium text-sage underline decoration-sage/40 underline-offset-4 hover:text-ink" onClick={onCancel}>
           {w.cancel}
         </button>
       </div>
@@ -366,9 +369,9 @@ function NoteCard({
   const title = sayWho(note.kind === "lent" ? w.owesYou : w.youOweThem, note.who);
 
   return (
-    <li className={"border p-4 " + (note.kind === "lent" ? "border-pine/30 bg-surface" : "border-mist bg-surface")}>
+    <li className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-base font-medium text-ink">{title}</p>
+        <p className="text-base font-semibold text-ink">{title}</p>
         <p className="font-serif text-2xl text-ink nums">{money(left)}</p>
       </div>
       <p className="mt-1 text-sm text-sage">
@@ -409,13 +412,13 @@ function NoteCard({
           <button type="submit" className="btn-primary">
             {w.save}
           </button>
-          <button type="button" className="text-sm text-sage" onClick={() => setPaying(false)}>
+          <button type="button" className="inline-flex min-h-[44px] items-center text-label font-medium text-sage underline decoration-sage/40 underline-offset-4 hover:text-ink" onClick={() => setPaying(false)}>
             {w.cancel}
           </button>
         </form>
       ) : forgiving ? (
-        <div className="mt-3 border-s-2 border-brass ps-3">
-          <p className="text-sm text-ink">{w.verse}</p>
+        <div className="mt-3 border-s-2 border-brass ps-4">
+          <p className="text-base text-ink">{w.verse}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <button
               type="button"
@@ -424,7 +427,7 @@ function NoteCard({
             >
               {fmt(w.forgiveLeft, { amount: money(left) })}
             </button>
-            <button type="button" className="text-sm text-sage" onClick={() => setForgiving(false)}>
+            <button type="button" className="inline-flex min-h-[44px] items-center text-label font-medium text-sage underline decoration-sage/40 underline-offset-4 hover:text-ink" onClick={() => setForgiving(false)}>
               {w.notNow}
             </button>
           </div>
@@ -522,8 +525,8 @@ function ForZakat({
   }
 
   return (
-    <section aria-labelledby="debts-zakat" className="border border-mist bg-paper/60 p-4">
-      <h2 id="debts-zakat" className="font-serif text-xl text-ink">
+    <section aria-labelledby="debts-zakat" className="border-t-2 border-ink pt-5">
+      <h2 id="debts-zakat" className="font-serif text-h2 text-ink">
         {z.title}
       </h2>
       <p className="mt-1 text-base text-sage">
@@ -537,14 +540,14 @@ function ForZakat({
       {otherCurrency ? (
         <p className="mt-2 text-sm text-sage">{fmt(z.otherCurrency, { currency: otherCurrency })}</p>
       ) : done ? (
-        <p className="mt-2 text-sm font-medium text-pine" role="status">
+        <p className="mt-3 border-s-2 border-pine ps-4 text-base font-semibold text-pine" role="status">
           {z.added}{" "}
-          <Link href={localePath(locale, "/guide")} className="underline underline-offset-2">
+          <Link href={localePath(locale, "/guide")} className="underline decoration-pine/40 underline-offset-4 hover:decoration-pine">
             {z.see}
           </Link>
         </p>
       ) : (
-        <button type="button" className="btn-ghost mt-3" onClick={use}>
+        <button type="button" className="btn-ghost mt-4 px-5" onClick={use}>
           {z.use}
         </button>
       )}

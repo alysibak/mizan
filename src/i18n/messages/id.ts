@@ -122,7 +122,7 @@ const id: Messages = {
     start: {
       button: "Mulai: hitung zakat saya",
       time: "Sekitar 3 menit. Satu pertanyaan setiap kali.",
-      promises: ["Gratis", "Tanpa daftar", "Tersimpan di ponsel Anda"],
+      privacy: "Gratis, tanpa daftar. Yang Anda ketik tetap di ponsel Anda.",
       other: "Pertanyaan lain",
     },
     back: {
@@ -133,6 +133,7 @@ const id: Messages = {
       saved: "Angka Anda tersimpan.",
       day: "Hari zakat Anda: {day}. Berikutnya: {date}.",
       fresh: "Bukan Anda? Mulai dari awal",
+      given: "Sudah diberikan {amount}",
     },
     quick: {
       label: "Tabungan, uang tunai, dan emas Anda, semuanya",
@@ -405,6 +406,9 @@ const id: Messages = {
     netWealth: "Harta bersih wajib zakat",
     nisabSilver: "Nisab (perak)",
     nisabGold: "Nisab (emas)",
+    balanceAbove: "Di atas nisab",
+    balanceBelow: "Di bawah nisab: belum wajib zakat",
+    rateOf: "{rate} dari {net}",
     weightPriceMissing:
       "Ada harta yang dimasukkan menurut berat, tetapi harga per gramnya belum diisi.",
     hawlNote:

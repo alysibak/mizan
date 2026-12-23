@@ -34,19 +34,25 @@ export default function SourcesView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-2xl px-5 pb-20 pt-6 md:px-10">
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-10 md:pt-10">
+        {/* One column at the start of the header's frame. */}
+        <div className="max-w-2xl">
         <header>
           <p className="eyebrow">{m.eyebrow}</p>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
         </header>
         <ReviewNote locale={locale} m={m.review} />
-        <ol className="mt-10 space-y-6">
+        {/* A numbered register, each rule over the text it rests on. */}
+        <ol className="mt-10 border-t border-mist">
           {m.items.map((item, i) => (
-            <li key={item.rule} className="card p-5">
+            <li key={item.rule} className="flex gap-4 border-b border-mist py-6">
+              <span aria-hidden="true" className="w-6 shrink-0 font-serif text-2xl leading-none text-brassDeep nums">
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 <p className="font-serif text-xl leading-snug text-ink">
-                  <span className="text-brassDeep nums">{i + 1}. </span>
                   {item.rule}
                 </p>
                 <ReadAloud
@@ -59,6 +65,7 @@ export default function SourcesView({ locale }: { locale: Locale }) {
               <p className="mt-3 border-s-2 border-brass/60 ps-3 text-base leading-relaxed text-sage">
                 {item.source}
               </p>
+              </div>
             </li>
           ))}
         </ol>
@@ -68,6 +75,7 @@ export default function SourcesView({ locale }: { locale: Locale }) {
             {all.start.ctaGuide}
           </Link>
         </div>
+      </div>
       </main>
       <SiteFooter locale={locale} path={PATH} />
     </div>
@@ -80,7 +88,7 @@ function ReviewNote({ locale, m }: { locale: Locale; m: { none: string; done: st
   const review = scholarReview();
   const email = contactEmail();
   return (
-    <div role="note" className={"mt-6 border-s-4 px-4 py-3 text-base leading-relaxed " + (review ? "border-pine bg-pine/5 text-ink" : "border-brass bg-brass/5 text-ink")}>
+    <div role="note" className={"mt-6 border-s-2 py-1 ps-4 text-base leading-relaxed text-ink " + (review ? "border-pine" : "border-brass")}>
       {review ? (
         <p>{fmt(m.done, { name: review.by, date: readableDay(review.on, LOCALE_INFO[locale].intl) })}</p>
       ) : (
