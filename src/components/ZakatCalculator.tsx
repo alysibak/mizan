@@ -44,8 +44,10 @@ import { useTodaysRates } from "@/components/public/useTodaysRates";
 import { KARAT_PURITY, TOLA_GRAMS, usesTola } from "@/lib/metals";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { amountInWords } from "@/lib/number-words";
-import { readStoredValue, setStoredValue, useHydrated } from "@/lib/client-store";
+import { readStoredValue, setStoredValue, useHydrated, useStoredState } from "@/lib/client-store";
 import { GUIDE_KEY } from "@/lib/guide-state";
+import { MY_KEY, parseMy } from "@/lib/my-zakat";
+import { typeTotal, yearNow, type Giving } from "@/lib/zakat-year";
 import { track } from "@/lib/analytics";
 import { CurrencyOptions } from "@/components/public/VisitorCurrency";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
@@ -783,14 +785,12 @@ function Calculator({
                     </Link>
                   ) : null}
                 </div>
-                <GivenTracker
+                <GivenThisYear
                   id="calc-given"
+                  draft={draft}
                   due={result.zakatDue}
-                  value={draft.given}
-                  decimal={draft.decimal}
-                  currency={c}
                   money={money}
-                  onChange={(v) => update({ given: v })}
+                  onChange={update}
                   m={m}
                   intl={intl}
                 />
@@ -970,6 +970,7 @@ export function GivenTracker({
   onChange,
   m,
   intl,
+  done = false,
   className = "mt-5 border-t border-mist pt-2",
 }: {
   id: string;
@@ -982,6 +983,8 @@ export function GivenTracker({
   m: CalcMessages;
   /** The page's number format, to say a large amount in words. */
   intl?: string;
+  /** All of it is given and settled: only that is said. */
+  done?: boolean;
   /** Where it sits: by default under a rule, after what comes before it. */
   className?: string;
 }) {
@@ -990,6 +993,22 @@ export function GivenTracker({
   const share = due > 0 ? Math.min(1, given / due) : 0;
   // Folded for the many who give it all at once; open once something is noted.
   const [opened, setOpened] = useState(false);
+  const accepted = (
+    <figure className="mt-3 border border-brass/40 bg-brass/5 px-4 py-4 text-center">
+      <blockquote lang="ar" dir="rtl" className="quran text-2xl text-pine sm:text-3xl">
+        رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
+      </blockquote>
+      <figcaption className="mt-2 text-sm leading-relaxed text-sage">{m.acceptDua}</figcaption>
+    </figure>
+  );
+  if (done) {
+    return (
+      <div className={className}>
+        <p className="text-base font-medium text-ink">{m.allGiven}</p>
+        {accepted}
+      </div>
+    );
+  }
   return (
     <details
       className={className}
@@ -1017,17 +1036,51 @@ export function GivenTracker({
           <p className="mt-2 text-sm font-medium text-ink nums" aria-live="polite">
             {left > 0 ? fmt(m.stillToGive, { amount: money(left) }) : m.allGiven}
           </p>
-          {left === 0 ? (
-            <figure className="mt-3 border border-brass/40 bg-brass/5 px-4 py-4 text-center">
-              <blockquote lang="ar" dir="rtl" className="quran text-2xl text-pine sm:text-3xl">
-                رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
-              </blockquote>
-              <figcaption className="mt-2 text-sm leading-relaxed text-sage">{m.acceptDua}</figcaption>
-            </figure>
-          ) : null}
+          {left === 0 ? accepted : null}
         </>
       ) : null}
     </details>
+  );
+}
+
+/**
+ * The tracker for this zakat year, in the guide and the calculator. It is
+ * read with My zakat, so what was given for a year that has passed is not
+ * taken for this one's, and a year closed there asks for nothing here.
+ */
+export function GivenThisYear({
+  draft,
+  due,
+  onChange,
+  ...shown
+}: {
+  id: string;
+  draft: CalcDraft;
+  /** The zakat on the figures as they are now. */
+  due: number;
+  money: (n: number) => string;
+  onChange: (giving: Giving) => void;
+  m: CalcMessages;
+  intl?: string;
+  className?: string;
+}) {
+  const [my, saveMy] = useStoredState(MY_KEY, parseMy);
+  const now = yearNow(my, draft, due, new Date());
+  const { year } = now;
+  return (
+    <GivenTracker
+      {...shown}
+      due={year.due}
+      value={now.giving.given}
+      decimal={draft.decimal}
+      currency={draft.currency}
+      done={year.closed !== null && !year.changed}
+      onChange={(typed) => {
+        const next = typeTotal(now, draft, typed, new Date());
+        if (now.tidied) saveMy(next.my);
+        onChange(next.giving);
+      }}
+    />
   );
 }
 

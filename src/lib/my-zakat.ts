@@ -51,6 +51,8 @@ export interface YearRecord {
   given: number;
   /** YYYY-MM-DD the year was closed. */
   closed: string;
+  /** The figures it was closed on (see figuresMark), to tell if they are changed after. */
+  figures?: number;
 }
 
 export interface MyZakat {
@@ -106,6 +108,7 @@ export function parseMy(raw: string | null): MyZakat {
       due: num(h?.due),
       given: num(h?.given),
       closed: DAY.test(text(h?.closed)) ? text(h?.closed) : "",
+      ...(typeof h?.figures === "number" && h.figures >= 0 ? { figures: h.figures } : {}),
     }))
     .filter((h: YearRecord) => h.hijriYear > 0 && h.closed);
   return { zakatDay, payments, history };
@@ -161,7 +164,7 @@ export function removePayment(my: MyZakat, id: string): MyZakat {
 /** This year written into the record, ready for the next one. */
 export function closeYear(
   my: MyZakat,
-  year: { hijriYear: number; currency: string; due: number; given: number },
+  year: Omit<YearRecord, "closed">,
   today: Date,
 ): MyZakat {
   const closed = utcDay(today).toISOString().slice(0, 10);
@@ -183,6 +186,8 @@ export interface Snapshot {
     pricesAgeDays: number | null;
     /** On a monthly plan: a share is due now, or this month's is given. */
     plan?: "now" | "later";
+    /** All given and closed: nothing to do until the next zakat day is near. */
+    closed?: boolean;
   } | null;
   missedLeft: number;
   interestToGive: number;
@@ -191,7 +196,7 @@ export interface Snapshot {
   ramadanIn: number;
   /** Signed in: their ledger keeps this year's zakat. */
   signedIn?: boolean;
-  /** Days since a zakat day that is not yet closed (see overdueDays). */
+  /** Days since a zakat day whose year is not yet closed. */
   overdueDays?: number | null;
   /** Missed fasts still to make up, and fidya or oath food still to give. */
   fastsLeft?: number;
@@ -262,7 +267,7 @@ export function todos(s: Snapshot, today: Date, w: TodoWords = TODO_WORDS, intl 
     list.push({ key: "work", text: w.work, href: "/guide", rank: 1 });
   } else {
     const left = s.zakat.due - s.zakat.given;
-    if (s.zakat.pricesAgeDays !== null && s.zakat.pricesAgeDays > 14) {
+    if (!s.zakat.closed && s.zakat.pricesAgeDays !== null && s.zakat.pricesAgeDays > 14) {
       list.push({ key: "prices", text: w.prices, href: "/calculator", rank: 2 });
     }
     const overdue = s.overdueDays ?? 0;
@@ -280,7 +285,7 @@ export function todos(s: Snapshot, today: Date, w: TodoWords = TODO_WORDS, intl 
     list.push({ key: "day", text: w.day, href: "#zakat-day", rank: 5 });
   } else {
     const away = daysUntil(nextZakatDay(s.zakatDay, today), today);
-    if (away <= 14) {
+    if (away <= 14 && !(away === 0 && s.zakat?.closed)) {
       list.push({
         key: "soon",
         text: away === 0 ? w.today : fmt(w.soon, { days: days(away) }),
@@ -382,21 +387,6 @@ export function monthlyPlan(
     day: d.toISOString().slice(0, 10),
     amount: i < n - 1 ? per : toCents(left - per * (n - 1)),
   }));
-}
-
-/**
- * Days since the zakat day passed with the year not yet closed: zakat due
- * then is owed now, not something to spread over months. Null once the year
- * is closed, with no zakat day, or long after it (by then the figures are
- * for the next one).
- */
-export function overdueDays(my: MyZakat, today: Date, window = 60): number | null {
-  if (!my.zakatDay) return null;
-  const last = lastZakatDay(my.zakatDay, today);
-  const since = Math.abs(daysUntil(last, today));
-  if (since > window) return null;
-  const lastDay = last.toISOString().slice(0, 10);
-  return my.history.some((h) => h.closed >= lastDay) ? null : since;
 }
 
 /** A date's Hijri day as a zakat day, the 30th kept to the 29th so every year has it. */

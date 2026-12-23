@@ -1418,6 +1418,10 @@ const tr: Messages = {
       chooseLink: "Zekât gününüzü seçin",
       remove: "{date} tarihinde verilen {amount} kaydını sil",
       close: "Bu yılı kapat ve kaydını sakla",
+      ahead: "Zekât gününüz {date}. O gün rakamlarınıza yeniden bakın: daha fazlası gerekiyorsa kalanını verin.",
+      done: "Sonraki zekât gününüze kadar ({date}) verecek başka bir şey yok.",
+      reopen: "Bir şey mi unuttunuz? Bu yılı yeniden açın",
+      early: "Gelecek yılın zekâtından bir kısmını şimdiden verin",
       event: {
         title: "Zekât: {amount} verin veya kenara koyun",
         titleEach: "Zekât: ayda {amount} verin veya kenara koyun",

@@ -22,19 +22,13 @@ import type { GoogleEvent } from "@/lib/google-calendar";
 import { formatMoney } from "@/lib/money";
 import {
   MY_KEY,
-  addPayment,
   backupFile,
-  closeYear,
   comingZakatDay,
   daysUntil,
-  draftAmount,
-  hijriYearOf,
   monthlyPlan,
   nextZakatDay,
-  overdueDays,
   parseMy,
   readBackup,
-  removePayment,
   summaryText,
   todos,
   zakatDays,
@@ -44,6 +38,16 @@ import {
   islamicYearEvents,
 } from "@/lib/my-zakat";
 import { PHONE_KEYS, phoneDues, phoneLines } from "@/lib/phone-features";
+import {
+  closeThisYear,
+  dropPayment,
+  notePayment,
+  recordLeft,
+  reopenYear,
+  settleYear,
+  yearNow,
+  type Kept,
+} from "@/lib/zakat-year";
 import ReminderButton from "@/components/ReminderButton";
 import ZakatDayTiles, { type ZakatDayTile } from "@/components/ZakatDayTiles";
 import { LOCALE_INFO, daysText, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
@@ -416,7 +420,7 @@ export default function MyZakatHub({
   const hydrated = useHydrated();
   const [visitorCurrency] = useVisitorCurrency();
   const mine = useMyDraft(visitorCurrency, LOCALE_INFO[locale].intl);
-  const [my, save] = useStoredState(MY_KEY, parseMy);
+  const [stored, saveMy] = useStoredState(MY_KEY, parseMy);
   // Every other tool that remembers something, from the one registry.
   const phone = useStoredValues(PHONE_KEYS);
   const [amount, setAmount] = useState("");
@@ -472,10 +476,28 @@ export default function MyZakatHub({
           : (w.fields[l.key] ?? l.label);
   const { result, needsPrices } = outcome;
   const figures = started && !needsPrices;
-  const given = parseAmount(draft.given, draft.decimal);
-  const due = figures ? result.zakatDue : 0;
-  const left = Math.max(0, due - given);
-  const lastYear = comparedToLastYear(my.history, due, currency);
+  // Where they are in their zakat year: what counts as given for it, and
+  // whether it is closed. What is kept here and the total given beside the
+  // figures change together.
+  const now = yearNow(stored, draft, figures ? result.zakatDue : 0, today);
+  const { my, year } = now;
+  const { closed } = year;
+  const keep = (next: Kept) => {
+    saveMy(next.my);
+    update(next.giving);
+  };
+  const save = (next: MyZakat) => {
+    saveMy(next);
+    if (now.tidied) update(now.giving);
+  };
+  const due = figures ? year.due : 0;
+  const given = year.given;
+  const left = closed ? 0 : Math.max(0, due - given);
+  const lastYear = comparedToLastYear(
+    my.history.filter((h) => h.hijriYear !== year.hijriYear),
+    due,
+    currency,
+  );
 
   const phoneCtx = { today, money: visitorMoney, decimal: decimalMarkFor(intl), intl };
   const kept = phoneLines(phone, phoneCtx, w.lines);
@@ -488,18 +510,26 @@ export default function MyZakatHub({
     ? Math.floor((today.getTime() - new Date(draft.pricesAsOf).getTime()) / 86_400_000)
     : null;
 
-  // What is left, a share a month until the zakat day, once there is a day.
-  const zakatDue = my.zakatDay ? nextZakatDay(my.zakatDay, today) : null;
+  // What is left, a share a month until the zakat day, once there is a day;
+  // after a year is closed, the next one's.
+  const coming = my.zakatDay ? comingZakatDay(my.zakatDay, today) : null;
   const lastPaid = my.payments.reduce((latest, p) => (p.day > latest ? p.day : latest), "");
   const givenThisMonth = lastPaid !== "" && daysUntil(new Date(`${lastPaid}T00:00:00Z`), today) > -28;
   // Zakat whose day has passed is owed now: no plan then.
-  const overdue = overdueDays(my, today);
-  const plan = zakatDue && left > 0.005 && overdue === null ? monthlyPlan(left, zakatDue, today, givenThisMonth) : [];
+  const overdue = closed ? null : year.since;
+  const toSpread = closed && figures ? result.zakatDue : left;
+  const plan = coming && toSpread > 0.005 && overdue === null ? monthlyPlan(toSpread, coming, today, givenThisMonth) : [];
   const list = todos(
     {
       zakatDay: my.zakatDay,
       zakat: figures
-        ? { due, given, pricesAgeDays, plan: plan.length ? (plan[0].day === isoToday() ? "now" : "later") : undefined }
+        ? {
+            due,
+            given: closed ? due : given,
+            pricesAgeDays,
+            plan: plan.length ? (plan[0].day === isoToday() ? "now" : "later") : undefined,
+            closed: closed !== null,
+          }
         : null,
       ...dues,
       ramadanIn: ramadan.inRamadan ? 0 : ramadan.daysUntil,
@@ -512,8 +542,17 @@ export default function MyZakatHub({
   );
   // The zakat day close, or prices that have moved: said beside the figure.
   const urgent = list.filter((t) => t.key === "soon" || t.key === "prices");
-  // Everything else to do (bank interest, fasts, debts…), after the steps.
-  const alsoToDo = list.filter((t) => !SAID_ABOVE.has(t.key));
+  // Everything else to do (a past year's rest, bank interest, fasts, debts…), after the steps.
+  const alsoToDo = [
+    ...my.history
+      .filter((h) => recordLeft(h) > 0)
+      .map((h) => ({
+        key: `year-${h.hijriYear}`,
+        text: `${fmt(w.year, { year: h.hijriYear })} · ${fmt(w.give.left, { amount: formatMoney(recordLeft(h), h.currency, intl) })}`,
+        href: "#record",
+      })),
+    ...list.filter((t) => !SAID_ABOVE.has(t.key)),
+  ];
 
   // The guide asks about everything typed; registered accounts and money in
   // other currencies are changed in the calculator.
@@ -533,23 +572,15 @@ export default function MyZakatHub({
     e.preventDefault();
     const n = parseAmount(amount, draft.decimal);
     if (!(n > 0)) return;
-    save(addPayment(my, { day: when || isoToday(), amount: n, to: to.trim() }));
-    update({ given: draftAmount(given + n, draft.decimal) });
+    keep(notePayment(now, draft, { day: when || isoToday(), amount: n, to: to.trim() }, today));
     setAmount("");
     setTo("");
     setWhen("");
   }
   // All of what is left, given today: one tap.
   function gaveAll() {
-    save(addPayment(my, { day: isoToday(), amount: left, to: "" }));
-    update({ given: draftAmount(given + left, draft.decimal) });
+    keep(notePayment(now, draft, { day: isoToday(), amount: left, to: "" }, today));
     setNoting(false);
-  }
-  function removeGiven(id: string) {
-    const p = my.payments.find((x) => x.id === id);
-    if (!p) return;
-    save(removePayment(my, id));
-    update({ given: draftAmount(Math.max(0, given - p.amount), draft.decimal) });
   }
   function remindMonthly() {
     const events = plan.map((p) => ({
@@ -589,10 +620,10 @@ export default function MyZakatHub({
 
   const summary = summaryText({
     money,
-    hijriYear: hijriYearOf(today),
+    hijriYear: year.hijriYear,
     zakatDay: my.zakatDay ? `${named(my.zakatDay)} (${longDate(nextZakatDay(my.zakatDay, today))})` : null,
-    isDue: result.isDue,
-    zakat: result.zakatDue,
+    isDue: due > 0,
+    zakat: due,
     net: result.netZakatable,
     nisab: result.nisab,
     given,
@@ -606,10 +637,6 @@ export default function MyZakatHub({
     words: w.summary,
   });
 
-  function close() {
-    save(closeYear(my, { hijriYear: hijriYearOf(today), currency, due, given }, today));
-    update({ given: "" });
-  }
   function restore(file: File) {
     file.text().then((body) => {
       const data = readBackup(body);
@@ -676,7 +703,7 @@ export default function MyZakatHub({
     </ul>
   ) : null;
 
-  const figure = result.isDue ? money(result.zakatDue) : w.noneDue;
+  const figure = due > 0 ? money(due) : w.noneDue;
   // Gold jewellery worn is never left out unsaid, here as on the answer.
   const worn = figures ? (outcome.lines.find((l) => l.key === "jewellery" && l.amount > 0) ?? null) : null;
   const ifCounted = worn && !draft.jewelleryCounted ? computeDraft({ ...draft, jewelleryCounted: true }).result : null;
@@ -696,14 +723,17 @@ export default function MyZakatHub({
       </h2>
       <p
         className={
-          "mt-2 font-serif leading-none text-pine nums [overflow-wrap:anywhere] " + (result.isDue ? bigFigure(figure) : "text-4xl")
+          "mt-2 font-serif leading-none text-pine nums [overflow-wrap:anywhere] " + (due > 0 ? bigFigure(figure) : "text-4xl")
         }
       >
         {figure}
       </p>
-      <p className="mt-3 text-base text-sage nums">
-        {fmt(result.isDue ? w.top.due : w.top.below, { net: money(result.netZakatable), nisab: money(result.nisab) })}
-      </p>
+      {/* Prices may have moved since it was all given; the figure then is not today's. */}
+      {Math.abs(due - result.zakatDue) < 0.5 ? (
+        <p className="mt-3 text-base text-sage nums">
+          {fmt(result.isDue ? w.top.due : w.top.below, { net: money(result.netZakatable), nisab: money(result.nisab) })}
+        </p>
+      ) : null}
       {lastYear ? (
         <p className="mt-1 text-sm text-sage nums">
           {fmt(w.top.lastYear, { year: fmt(w.year, { year: lastYear.hijriYear }), amount: money(lastYear.lastDue) })}{" "}
@@ -793,14 +823,101 @@ export default function MyZakatHub({
   }
   if (due > 0) {
     const allGiven = left <= 0.005;
+    const again = reopenYear(now, draft, today);
+    // Given and closed: nothing until the next day. Given before the day: a look at the figures when it comes.
+    const next =
+      closed && coming
+        ? fmt(w.give.done, { date: longDate(coming) })
+        : year.closes === null && year.day
+          ? fmt(w.give.ahead, { date: longDate(year.day) })
+          : null;
+    // How much, to whom and when: for part of it, or for next year's early.
+    const noteForm = (
+      <form className="grid gap-3 border border-mist bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:hidden" onSubmit={addGiven}>
+        <MoneyInput id="my-amount" label={w.give.amount} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={draft.decimal} />
+        <div>
+          <label className="label mb-1.5" htmlFor="my-to">
+            {w.give.to}
+          </label>
+          <input
+            id="my-to"
+            list="my-to-list"
+            className="field"
+            autoComplete="off"
+            placeholder={w.give.toHint}
+            value={to}
+            maxLength={60}
+            onChange={(e) => setTo(e.target.value)}
+          />
+          <datalist id="my-to-list">
+            {w.give.toChoices.map((choice) => (
+              <option key={choice} value={choice} />
+            ))}
+          </datalist>
+        </div>
+        <div>
+          <label className="label mb-1.5" htmlFor="my-when">
+            {w.give.on}
+          </label>
+          <input id="my-when" type="date" className="field" value={when || isoToday()} max={isoToday()} onChange={(e) => setWhen(e.target.value)} />
+        </div>
+        <div className="flex items-end">
+          <button type="submit" className="btn-primary min-h-[48px] w-full px-5 text-base">
+            {w.give.add}
+          </button>
+        </div>
+      </form>
+    );
+    // A share a month, offered folded: the amount says enough.
+    const monthly = plan.length ? (
+      <details className="group border border-brass/50 bg-brass/5 px-4 print:hidden">
+        <summary
+          id="plan-title"
+          className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink nums [&::-webkit-details-marker]:hidden"
+        >
+          {fmt(w.give.plan, { amount: money(plan[0].amount) })}
+          <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
+            +
+          </span>
+        </summary>
+        <section className="pb-4" aria-labelledby="plan-title">
+          <p className="text-sm text-sage">{w.give.planBody}</p>
+          <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {plan.map((p) => (
+              <li key={p.day} className="border border-mist bg-surface px-2 py-2 text-center">
+                <span className="block text-xs text-sage">{p.day === isoToday() ? w.give.today : monthDay(p.day)}</span>
+                <span className="block text-sm font-medium text-ink nums">{money(p.amount)}</span>
+              </li>
+            ))}
+          </ol>
+          <CalendarButton
+            className="btn-ghost mt-3 px-4"
+            label={w.give.remind}
+            onDownload={remindMonthly}
+            event={monthlyEvent}
+            googleLabel={w.give.google}
+            fileLabel={w.reminders.file}
+          />
+        </section>
+      </details>
+    ) : null;
     steps.push(
       <Step key="given" id="given" n={++n} title={w.give.title} done={allGiven}>
         <div>
           <div className="h-3 overflow-hidden bg-mist" aria-hidden>
-            <div className="h-full bg-pine transition-all" style={{ width: `${Math.min(100, Math.round((given / due) * 100))}%` }} />
+            <div
+              className="h-full bg-pine transition-all"
+              style={{ width: `${allGiven ? 100 : Math.min(100, Math.round((given / due) * 100))}%` }}
+            />
           </div>
           <p className="mt-2 text-base font-medium text-ink nums" aria-live="polite">
-            {fmt(w.give.of, { given: money(given), due: money(due) })} ·{" "}
+            {closed
+              ? fmt(w.give.of, {
+                  given: formatMoney(closed.given, closed.currency, intl),
+                  due: formatMoney(closed.due, closed.currency, intl),
+                })
+              : fmt(w.give.of, { given: money(given), due: money(due) })}{" "}
+            ·{" "}
             {allGiven ? w.give.allGiven : fmt(w.give.left, { amount: money(left) })}
           </p>
         </div>
@@ -828,42 +945,7 @@ export default function MyZakatHub({
                 {w.give.part}
               </button>
             </div>
-            {noting ? (
-              <form className="grid gap-3 border border-mist bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:hidden" onSubmit={addGiven}>
-                <MoneyInput id="my-amount" label={w.give.amount} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={draft.decimal} />
-                <div>
-                  <label className="label mb-1.5" htmlFor="my-to">
-                    {w.give.to}
-                  </label>
-                  <input
-                    id="my-to"
-                    list="my-to-list"
-                    className="field"
-                    autoComplete="off"
-                    placeholder={w.give.toHint}
-                    value={to}
-                    maxLength={60}
-                    onChange={(e) => setTo(e.target.value)}
-                  />
-                  <datalist id="my-to-list">
-                    {w.give.toChoices.map((choice) => (
-                      <option key={choice} value={choice} />
-                    ))}
-                  </datalist>
-                </div>
-                <div>
-                  <label className="label mb-1.5" htmlFor="my-when">
-                    {w.give.on}
-                  </label>
-                  <input id="my-when" type="date" className="field" value={when || isoToday()} max={isoToday()} onChange={(e) => setWhen(e.target.value)} />
-                </div>
-                <div className="flex items-end">
-                  <button type="submit" className="btn-primary min-h-[48px] w-full px-5 text-base">
-                    {w.give.add}
-                  </button>
-                </div>
-              </form>
-            ) : null}
+            {noting ? noteForm : null}
             <ul className="print:hidden">
               <li>
                 <Link href={linkTo("/who-can-receive")} className={QUIET + " gap-2"}>
@@ -885,38 +967,8 @@ export default function MyZakatHub({
                 </li>
               ) : null}
             </ul>
-            {plan.length ? (
-              // A share a month, offered folded: the amount says enough.
-              <details className="group border border-brass/50 bg-brass/5 px-4 print:hidden">
-                <summary
-                  id="plan-title"
-                  className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink nums [&::-webkit-details-marker]:hidden"
-                >
-                  {fmt(w.give.plan, { amount: money(plan[0].amount) })}
-                  <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
-                    +
-                  </span>
-                </summary>
-                <section className="pb-4" aria-labelledby="plan-title">
-                  <p className="text-sm text-sage">{w.give.planBody}</p>
-                  <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {plan.map((p) => (
-                      <li key={p.day} className="border border-mist bg-surface px-2 py-2 text-center">
-                        <span className="block text-xs text-sage">{p.day === isoToday() ? w.give.today : monthDay(p.day)}</span>
-                        <span className="block text-sm font-medium text-ink nums">{money(p.amount)}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <CalendarButton
-                    className="btn-ghost mt-3 px-4"
-                    label={w.give.remind}
-                    onDownload={remindMonthly}
-                    event={monthlyEvent}
-                    googleLabel={w.give.google}
-                    fileLabel={w.reminders.file}
-                  />
-                </section>
-              </details>
+            {monthly ? (
+              monthly
             ) : !my.zakatDay ? (
               <p className="text-sm text-sage">
                 {withLink(
@@ -945,7 +997,7 @@ export default function MyZakatHub({
                   type="button"
                   className="flex h-10 w-10 items-center justify-center text-xl text-sage hover:text-ink print:hidden"
                   aria-label={fmt(w.give.remove, { amount: money(p.amount), date: shortDay(p.day) })}
-                  onClick={() => removeGiven(p.id)}
+                  onClick={() => keep(dropPayment(now, draft, p.id, today))}
                 >
                   ×
                 </button>
@@ -960,10 +1012,37 @@ export default function MyZakatHub({
               رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
             </p>
             <p className="mt-1 text-sm text-sage">{w.dua}</p>
-            <button type="button" className="btn-primary mt-4 px-5 py-3 text-base print:hidden" onClick={close}>
-              {w.give.close}
-            </button>
+            {next ? <p className="mt-3 text-base leading-relaxed text-ink">{next}</p> : null}
+            {year.closes !== null ? (
+              <button
+                type="button"
+                className="btn-primary mt-4 px-5 py-3 text-base print:hidden"
+                onClick={() => keep(closeThisYear(now, draft, today))}
+              >
+                {w.give.close}
+              </button>
+            ) : null}
+            {again ? (
+              <button type="button" className={QUIET + " mt-1 print:hidden"} onClick={() => keep(again)}>
+                {w.give.reopen}
+              </button>
+            ) : null}
           </div>
+        ) : null}
+
+        {closed ? (
+          <details className="group/early border-t border-mist pt-1 print:hidden">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden">
+              {w.give.early}
+              <span className="text-xl text-sage transition group-open/early:rotate-45" aria-hidden>
+                +
+              </span>
+            </summary>
+            <div className="mt-2 space-y-4">
+              {noteForm}
+              {monthly}
+            </div>
+          </details>
         ) : null}
       </Step>,
     );
@@ -1070,12 +1149,20 @@ export default function MyZakatHub({
         <Card id="record" title={w.record}>
           <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {[...my.history].reverse().map((h) => (
-              <li key={h.hijriYear} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="font-medium text-ink nums">{fmt(w.year, { year: h.hijriYear })}</span>
-                <span className="text-sage nums">
-                  {fmt(w.recordLine, { given: formatMoney(h.given, h.currency, intl), due: formatMoney(h.due, h.currency, intl) })}
-                </span>
-                {h.given >= h.due ? <IconCheckCircle className="h-5 w-5 text-pine" /> : <span className="w-5" />}
+              <li key={h.hijriYear} className="py-2 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-ink nums">{fmt(w.year, { year: h.hijriYear })}</span>
+                  <span className="text-sage nums">
+                    {fmt(w.recordLine, { given: formatMoney(h.given, h.currency, intl), due: formatMoney(h.due, h.currency, intl) })}
+                  </span>
+                  {recordLeft(h) > 0 ? <span className="w-5" /> : <IconCheckCircle className="h-5 w-5 text-pine" />}
+                </div>
+                {/* A year that passed with some of it not given: still owed. */}
+                {recordLeft(h) > 0 ? (
+                  <button type="button" className={QUIET + " nums print:hidden"} onClick={() => save(settleYear(my, h.hijriYear))}>
+                    {fmt(w.give.rest, { amount: formatMoney(recordLeft(h), h.currency, intl) })}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>

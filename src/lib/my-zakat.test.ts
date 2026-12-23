@@ -218,17 +218,20 @@ describe("monthlyPlan", () => {
   });
 });
 
-describe("overdueDays", () => {
-  it("counts the days since a zakat day that is not closed, for two months", async () => {
-    const { overdueDays } = await import("./my-zakat");
-    const my = { ...EMPTY_MY, zakatDay: { month: 9, day: 1 } };
+describe("once the zakat day has come", () => {
+  it("asks for nothing more that day when the year is closed", () => {
+    const kept = {
+      zakatDay: { month: 9, day: 1 },
+      missedLeft: 0,
+      interestToGive: 0,
+      farmDue: false,
+      ramadanIn: 100,
+    };
+    const zakat = { due: 500, given: 500, pricesAgeDays: 30 };
     // 1 Ramadan 1448 is 8 February 2027.
-    expect(overdueDays(my, new Date(2027, 1, 18))).toBe(10);
-    expect(overdueDays(my, new Date(2027, 1, 8))).toBe(0);
-    expect(overdueDays(my, new Date(2027, 5, 1))).toBeNull();
-    expect(overdueDays({ ...EMPTY_MY }, new Date(2027, 1, 18))).toBeNull();
-    const closed = { ...my, history: [{ hijriYear: 1448, currency: "USD", due: 1, given: 1, closed: "2027-02-10" }] };
-    expect(overdueDays(closed, new Date(2027, 1, 18))).toBeNull();
+    const day = new Date(2027, 1, 8);
+    expect(todos({ ...kept, zakat }, day).map((t) => t.key)).toEqual(["soon", "prices"]);
+    expect(todos({ ...kept, zakat: { ...zakat, closed: true } }, day)).toEqual([]);
   });
 
   it("asks for what is left at once when the day has passed", () => {

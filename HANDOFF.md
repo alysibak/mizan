@@ -199,6 +199,18 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   language. Counts use `Intl.PluralRules` (`counted` in `src/i18n/config.ts`),
   with Arabic's two, few and many forms. Its links to English-only tools say
   so, as the footer does.
+- Which year zakat given on the phone belongs to is decided in one place,
+  `yearNow` in `src/lib/zakat-year.ts`, read by My zakat, the home page, the
+  guide and the calculator. Giving begun up to 60 days after a zakat day is
+  for that day; later, for the next. Given before the day, it counts when
+  the day comes, and the year is closed only then. A closed year asks for
+  nothing until the next day is 60 days away; before that it can be opened
+  again (for two months), or the next year's started early. A year never
+  closed goes into the record by itself, with what was left of it still to
+  give. A price that moves after all of it is given changes nothing, but a
+  changed figure does: the draft's `noted` and the record's `figures`
+  (`figuresMark`) tell the two apart. `my` and the total beside the figures
+  change together, through the functions there; do not write one alone.
 - The top bar fits a 360-wide phone in every language. On a phone the
   language is its globe alone, and once the phone keeps something "My zakat"
   takes the place of "Sign in", which is then in the Menu, after the tools,

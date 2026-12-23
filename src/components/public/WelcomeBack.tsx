@@ -15,11 +15,12 @@ import {
   IconNecklace,
   IconReceipt,
 } from "@/components/icons";
-import { CALC_STORAGE_KEY, computeDraft, draftIsEmpty, emptyDraft, parseAmount, parseDraft } from "@/lib/calculator";
+import { CALC_STORAGE_KEY, computeDraft, draftIsEmpty, emptyDraft, parseDraft } from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { GUIDE_KEY, isReturning, parseGuideState, stoppedPartWay, type GuideStep } from "@/lib/guide-state";
 import { MY_KEY, nextZakatDay, parseMy } from "@/lib/my-zakat";
 import { formatMoney } from "@/lib/money";
+import { yearNow } from "@/lib/zakat-year";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 
 export interface WelcomeBackLabels {
@@ -170,7 +171,8 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   ) : null;
 
   // Their zakat day, as chosen on the answer or in My zakat.
-  const zakatDay = parseMy(myRaw).zakatDay;
+  const my = parseMy(myRaw);
+  const { zakatDay } = my;
   let dayLine: string | null = null;
   if (zakatDay) {
     const next = nextZakatDay(zakatDay, new Date());
@@ -258,13 +260,19 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   if (draft && hasFigures) {
     const { result, needsPrices, needsRates } = computeDraft(draft);
     const money = (n: number) => formatMoney(n, draft.currency, intl);
+    const { year } = yearNow(my, draft, result.zakatDue, new Date());
     if (needsPrices || needsRates) figure = { label: labels.saved, amount: null, status: null };
-    else if (result.isDue) {
-      const left = result.zakatDue - parseAmount(draft.given, draft.decimal);
+    else if (year.due > 0) {
+      const left = year.due - year.given;
       figure = {
         label: labels.yours,
-        amount: money(result.zakatDue),
-        status: left > 0.005 ? fmt(labels.stillToGive, { amount: money(left) }) : labels.allGiven,
+        amount: money(year.due),
+        // Figures changed since the year was closed: neither can be said of them.
+        status: year.changed
+          ? null
+          : left > 0.005
+            ? fmt(labels.stillToGive, { amount: money(left) })
+            : labels.allGiven,
       };
     } else figure = { label: labels.none, amount: null, status: null };
   }

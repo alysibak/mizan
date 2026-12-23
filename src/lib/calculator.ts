@@ -161,6 +161,8 @@ export interface CalcDraft {
   debts: string;
   /** What has been given so far toward this zakat, for those who give in parts. */
   given: string;
+  /** About `given`: when it was noted, and what was due then. */
+  noted?: GivenNote;
   /**
    * The unit weights were typed in. Null: not chosen yet, so it follows the
    * currency (tola where gold is weighed in tola, else grams).
@@ -173,6 +175,20 @@ export interface CalcDraft {
    * each with the rate to this draft's currency, as typed.
    */
   foreign?: ForeignHolding[];
+}
+
+/**
+ * What was so when `given` was noted. It tells one year's giving from the
+ * next, and a price that has moved from a figure that was changed.
+ */
+export interface GivenNote {
+  /** YYYY-MM-DD the first of it was noted, and the last. */
+  since: string;
+  last: string;
+  /** What was due when it was last noted. */
+  due: number;
+  /** The figures that was due on (see figuresMark); null where not known. */
+  figures: number | null;
 }
 
 export interface ForeignHolding {
@@ -613,6 +629,18 @@ export function computeDraft(draft: CalcDraft): CalcOutcome {
   return { lines, debts, result, needsPrices, needsWeightPrice, needsRates };
 }
 
+/**
+ * What was typed, as one number: the zakat on it at set prices and rates. It
+ * changes when a figure does, and stays when gold, silver or a currency moves.
+ */
+export function figuresMark(draft: CalcDraft): number {
+  const { result } = computeDraft({
+    ...withPrices(draft, { gold: 100, silver: 1, asOf: null }),
+    foreign: draft.foreign?.map((f) => ({ ...f, rate: "1" })),
+  });
+  return toCents(result.netZakatable * result.rate);
+}
+
 /** True when nothing has been entered yet. */
 export function draftIsEmpty(draft: CalcDraft): boolean {
   return draftLines(draft).length === 0 && !(parseAmount(draft.debts, draft.decimal) > 0);
@@ -646,6 +674,22 @@ function parseForeign(raw: unknown): ForeignHolding[] {
     .slice(0, MAX_FOREIGN)
     .filter((f): f is Record<string, unknown> => Boolean(f) && typeof f === "object")
     .map((f) => ({ currency: /^[A-Z]{3}$/.test(String(f.currency)) ? String(f.currency) : "USD", amount: str(f.amount), rate: str(f.rate) }));
+}
+
+/** When the giving was noted, if all of it can be read. */
+function parseNoted(raw: unknown): { noted?: GivenNote } {
+  const n = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const day = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const amount = (v: unknown) => typeof v === "number" && v >= 0 && v <= MAX;
+  if (!day(n.since) || !day(n.last) || !amount(n.due)) return {};
+  return {
+    noted: {
+      since: n.since as string,
+      last: n.last as string,
+      due: n.due as number,
+      figures: amount(n.figures) ? (n.figures as number) : null,
+    },
+  };
 }
 
 function parseAccounts(raw: unknown): Partial<Record<AccountKey, AccountDraft>> {
@@ -702,6 +746,7 @@ export function parseDraft(raw: string | null | undefined): CalcDraft | null {
     portions: strMap(data.portions, PORTION_KEYS),
     debts: str(data.debts),
     given: str(data.given),
+    ...parseNoted(data.noted),
     // Drafts from before the choice existed were typed in grams.
     weightUnit:
       data.weightUnit === "g" || data.weightUnit === "tola"

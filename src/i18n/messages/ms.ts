@@ -1417,6 +1417,10 @@ const ms: Messages = {
       chooseLink: "Pilih hari zakat anda",
       remove: "Buang {amount} yang diberi pada {date}",
       close: "Tutup tahun ini dan simpan rekodnya",
+      ahead: "Hari zakat anda {date}. Semak semula angka anda pada hari itu: jika yang wajib lebih besar, tunaikan bakinya.",
+      done: "Tiada lagi yang perlu diberi sehingga hari zakat anda yang seterusnya, {date}.",
+      reopen: "Ada yang tertinggal? Buka semula tahun ini",
+      early: "Beri sebahagian zakat tahun depan lebih awal",
       event: {
         title: "Zakat: beri atau asingkan {amount}",
         titleEach: "Zakat: beri atau asingkan {amount} sebulan",

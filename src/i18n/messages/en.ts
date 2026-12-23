@@ -1530,6 +1530,12 @@ const en = {
       chooseLink: "Choose your zakat day",
       remove: "Remove {amount} given on {date}",
       close: "Close this year and keep a record",
+      /** All of it given before the zakat day has come. */
+      ahead: "Your zakat day is {date}. Look at your figures again that day: if more is due by then, give the rest.",
+      /** Once the year is closed: what comes next, a way back, and next year's. */
+      done: "Nothing more to give until your next zakat day, {date}.",
+      reopen: "Left something out? Open this year again",
+      early: "Give some of next year’s zakat early",
       /** The monthly plan in a calendar. */
       event: {
         title: "Zakat: give or put aside {amount}",

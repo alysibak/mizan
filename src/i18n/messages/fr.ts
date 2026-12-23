@@ -1414,6 +1414,10 @@ const fr: Messages = {
       chooseLink: "Choisissez votre jour de zakat",
       remove: "Retirer {amount} donnés le {date}",
       close: "Clore cette année et en garder la trace",
+      ahead: "Votre jour de zakat est le {date}. Revoyez vos chiffres ce jour-là : s’il faut donner plus, donnez le reste.",
+      done: "Plus rien à donner jusqu’à votre prochain jour de zakat, le {date}.",
+      reopen: "Vous avez oublié quelque chose ? Rouvrir cette année",
+      early: "Donner d’avance une partie de la zakat de l’an prochain",
       event: {
         title: "Zakat : donner ou mettre de côté {amount}",
         titleEach: "Zakat : donner ou mettre de côté {amount} par mois",

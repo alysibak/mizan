@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CALC_STORAGE_KEY, computeDraft, decimalMarkFor, draftIsEmpty, emptyDraft, parseDraft } from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { formatMoney } from "@/lib/money";
 import { PLEDGE_HOLD_DAYS, readTime, showPledgeCode } from "@/lib/neighbours";
 import { PLEDGES_KEY, forgetPledge, markNoted, parsePledges, writePledges, type KeptPledge } from "@/lib/neighbours-phone";
-import { MY_KEY, addPayment, parseMy } from "@/lib/my-zakat";
+import { MY_KEY, parseMy } from "@/lib/my-zakat";
+import { notePayment, yearNow } from "@/lib/zakat-year";
 
 interface Status {
   status: "pledged" | "received" | "lapsed" | "cancelled";
@@ -32,6 +34,9 @@ export default function MyPromises() {
   const hydrated = useHydrated();
   const raw = useStoredValue(PLEDGES_KEY);
   const list = parsePledges(raw);
+  // Their own figures, if they have worked out any: what is given counts in that currency.
+  const figures = parseDraft(useStoredValue(CALC_STORAGE_KEY));
+  const mine = figures && (figures.given || !draftIsEmpty(figures)) ? figures : null;
   const [statuses, setStatuses] = useState<Record<string, Status | "unknown">>({});
   const codes = list.map((p) => p.code).join(",");
 
@@ -69,10 +74,15 @@ export default function MyPromises() {
     setStoredValue(PLEDGES_KEY, writePledges(next));
   }
 
+  // In My zakat's list, and in the total given that every page reads beside the figures.
   function noteInMyZakat(p: KeptPledge, s: Status) {
-    const my = parseMy(readStoredValue(MY_KEY));
-    const day = (s.receivedAt ?? new Date().toISOString()).slice(0, 10);
-    setStoredValue(MY_KEY, JSON.stringify(addPayment(my, { day, amount: s.received ?? p.amount, to: p.partner })));
+    const today = new Date();
+    const day = (s.receivedAt ?? today.toISOString()).slice(0, 10);
+    const draft = mine ?? emptyDraft(p.currency, decimalMarkFor(navigator.language));
+    const now = yearNow(parseMy(readStoredValue(MY_KEY)), draft, computeDraft(draft).result.zakatDue, today);
+    const next = notePayment(now, draft, { day, amount: s.received ?? p.amount, to: p.partner }, today);
+    setStoredValue(MY_KEY, JSON.stringify(next.my));
+    setStoredValue(CALC_STORAGE_KEY, JSON.stringify({ ...draft, ...next.giving }));
     save(markNoted(list, p.code));
   }
 
@@ -109,9 +119,15 @@ export default function MyPromises() {
             ) : null}
             <div className="flex flex-wrap gap-2">
               {known?.status === "received" && p.zakat && !p.noted ? (
-                <button type="button" className="btn-primary" onClick={() => noteInMyZakat(p, known)}>
-                  Count it as zakat given
-                </button>
+                mine && mine.currency !== p.currency ? (
+                  <Link href="/my#given" className="btn-ghost">
+                    Note it in My zakat, in {mine.currency}
+                  </Link>
+                ) : (
+                  <button type="button" className="btn-primary" onClick={() => noteInMyZakat(p, known)}>
+                    Count it as zakat given
+                  </button>
+                )
               ) : null}
               {p.noted ? <span className="text-base text-sage">Counted in My zakat</span> : null}
               {known && known.status !== "pledged" ? (

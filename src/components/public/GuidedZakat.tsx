@@ -23,6 +23,7 @@ import { gramsText, nisabGrams, usesTolaNisab } from "@/lib/nisab";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { MY_KEY, comingZakatDay, nextZakatDay, parseMy, zakatDayOf, type ZakatDay } from "@/lib/my-zakat";
+import type { Giving } from "@/lib/zakat-year";
 import { isRoughStep, perDollarFrom, roughAmounts } from "@/lib/quick-amounts";
 import {
   GUIDE_ASSETS,
@@ -54,7 +55,7 @@ import {
 } from "@/components/icons";
 import {
   Choice,
-  GivenTracker,
+  GivenThisYear,
   MoneyInput,
   WeightUnitSwitch,
   purityOptionsFor,
@@ -821,7 +822,7 @@ function Guide({
           outcome={outcome}
           money={money}
           onChange={() => go(1)}
-          onGiven={(v) => update({ given: v })}
+          onGiven={update}
           ratesMissing={outcome.needsRates && ratesLooked}
           share={share}
           easy={easy}
@@ -1300,7 +1301,7 @@ function Result({
   outcome: ReturnType<typeof computeDraft>;
   money: (n: number) => string;
   onChange: () => void;
-  onGiven: (v: string) => void;
+  onGiven: (giving: Giving) => void;
   onStandard: (standard: "silver" | "gold") => void;
   /** Count gold jewellery worn (the Hanafi view), or not. */
   onJewellery: (counted: boolean) => void;
@@ -1617,12 +1618,10 @@ function Result({
                 </li>
               ) : null}
             </ul>
-            <GivenTracker
+            <GivenThisYear
               id="guide-given"
+              draft={draft}
               due={result.zakatDue}
-              value={draft.given}
-              decimal={draft.decimal}
-              currency={draft.currency}
               money={money}
               onChange={onGiven}
               m={calc}

@@ -300,6 +300,148 @@ test("zakat whose day has passed is owed now, not spread over months", async ({ 
   await expect(given.getByText(/Too much at once/)).toHaveCount(0);
 });
 
+test("zakat given before its day counts when the day comes, and a closed year asks for nothing until the next", async ({ page }) => {
+  // 1 Ramadan is 8 February 2027, then 28 January 2028.
+  await page.clock.setFixedTime(new Date("2027-01-20T10:00:00"));
+  await page.goto("/shop");
+  await page.locator("#tool-currency").selectOption("USD");
+  await page.locator("#shop-business").fill("20000");
+  await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
+  await page.goto("/my");
+  const given = page.getByRole("region", { name: "Give it", exact: true });
+  const record = page.getByRole("region", { name: "Your record" });
+  const close = given.getByRole("button", { name: "Close this year and keep a record" });
+  await given.getByRole("button", { name: "I gave all US$500" }).click();
+  await expect(given).toContainText("US$500 of US$500 · all given");
+  // The day is still to come: nothing to close yet, and when to look again.
+  await expect(given).toContainText("Your zakat day is Monday, February 8, 2027. Look at your figures again that day");
+  await expect(close).toHaveCount(0);
+
+  // On the day there is more to count: only what is missing is asked for.
+  await page.clock.setFixedTime(new Date("2027-02-08T10:00:00"));
+  await page.goto("/shop");
+  await page.locator("#shop-business").fill("24000");
+  await page.goto("/my");
+  await expect(given).toContainText("US$500 of US$600 · US$100 left");
+  await given.getByRole("button", { name: "I gave the US$100 left" }).click();
+  await close.click();
+  await expect(record).toContainText("1448 AH");
+  await expect(record).toContainText("US$600 given of US$600");
+
+  // Closed: My zakat, the home page and the calculator all say so.
+  await expect(given).toContainText("US$600 of US$600 · all given");
+  await expect(given).toContainText("Nothing more to give until your next zakat day, Friday, January 28, 2028.");
+  await page.goto("/");
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome).toContainText("US$600");
+  await expect(welcome).toContainText("All given. May Allah accept it from you.");
+  await page.goto("/calculator");
+  await expect(page.getByText("All given. May Allah accept it from you.")).toBeVisible();
+  await expect(page.locator("#calc-given")).toHaveCount(0);
+
+  // The next year's can be started early, and is not mixed with this one's.
+  await page.clock.setFixedTime(new Date("2027-03-15T10:00:00"));
+  await page.goto("/my");
+  await given.getByText("Give some of next year’s zakat early").click();
+  await expect(given.getByText(/Too much at once\? US\$\d+ a month/)).toBeVisible();
+  await page.locator("#my-amount").fill("50");
+  await page.getByRole("button", { name: "Add to what I have given" }).click();
+  await expect(given).toContainText("US$50 of US$600 · US$550 left");
+  await expect(record).toContainText("US$600 given of US$600");
+  await page.clock.setFixedTime(new Date("2028-01-28T10:00:00"));
+  await page.goto("/");
+  await expect(welcome).toContainText("Still to give: US$550");
+});
+
+test("a year that was never closed goes into the record by itself, and what was left of it can still be given", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-02-10T10:00:00"));
+  await page.goto("/shop");
+  await page.locator("#tool-currency").selectOption("USD");
+  await page.locator("#shop-business").fill("20000");
+  await page.evaluate(() => localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } })));
+  await page.goto("/calculator");
+  await page.getByText("Giving it in parts?").click();
+  await page.locator("#calc-given").fill("300");
+  await page.goto("/my");
+  const given = page.getByRole("region", { name: "Give it", exact: true });
+  await expect(given).toContainText("US$300 of US$500 · US$200 left");
+
+  // Nearly a year on, last year's giving is not taken for this one's.
+  await page.clock.setFixedTime(new Date("2028-01-10T10:00:00"));
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Welcome back" })).toContainText("Still to give: US$500");
+  await page.goto("/calculator");
+  await page.getByText("Giving it in parts?").click();
+  await expect(page.locator("#calc-given")).toHaveValue("");
+  await page.locator("#calc-given").fill("100");
+  await expect(page.getByText("Still to give: US$400")).toBeVisible();
+  await page.goto("/my");
+  await expect(given).toContainText("US$100 of US$500 · US$400 left");
+  const record = page.getByRole("region", { name: "Your record" });
+  await expect(record).toContainText("1448 AH");
+  await expect(record).toContainText("US$300 given of US$500");
+  // What was left of it is still owed.
+  const todo = page.getByRole("link", { name: "1448 AH · US$200 left" });
+  await expect(todo).toBeVisible();
+  await record.getByRole("button", { name: "I gave the US$200 left" }).click();
+  await expect(record).toContainText("US$500 given of US$500");
+  await expect(todo).toHaveCount(0);
+  await expect(given).toContainText("US$100 of US$500 · US$400 left");
+});
+
+test("gold moving after it is all given asks for no more; something left out does, once the year is open again", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-02-08T10:00:00"));
+  await page.goto("/my");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "mizan-calculator-v1",
+      JSON.stringify({
+        v: 1,
+        currency: "USD",
+        decimal: ".",
+        goldPrice: "100",
+        silverPrice: "1.2",
+        pricesAsOf: "2027-02-08T09:00:00.000Z",
+        amounts: { cash: "19000" },
+        byWeight: { gold: true },
+        grams: { gold: "10" },
+        purity: { gold: "1" },
+      }),
+    );
+    localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 } }));
+  });
+  await page.reload();
+  const year = page.getByRole("region", { name: "This year’s zakat" });
+  const given = page.getByRole("region", { name: "Give it", exact: true });
+  await given.getByRole("button", { name: "I gave all US$500" }).click();
+
+  // Gold rises, before the year is closed and after: what was given then was all of it.
+  await page.route("**/api/metals?*", (route) =>
+    route.fulfill({ json: { currency: "USD", goldPricePerGram: 180, silverPricePerGram: 1.2, source: "test" } }),
+  );
+  await page.clock.setFixedTime(new Date("2027-02-14T10:00:00"));
+  await page.reload();
+  await expect(given).toContainText("US$500 of US$500 · all given");
+  await given.getByRole("button", { name: "Close this year and keep a record" }).click();
+  await page.reload();
+  await expect(given).toContainText("US$500 of US$500 · all given");
+  await expect(year).toContainText("US$500");
+
+  // A bank account left out: the figures say more, and the year can be opened again for it.
+  await page.goto("/calculator");
+  await page.locator("#calc-bank").fill("4000");
+  await expect(page.locator("#result")).toContainText("US$620");
+  await page.goto("/");
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome).toContainText("US$620");
+  await expect(welcome).not.toContainText("All given");
+  await page.goto("/my");
+  await expect(year).toContainText("US$620");
+  await given.getByRole("button", { name: "Left something out? Open this year again" }).click();
+  await expect(given).toContainText("US$500 of US$620 · US$120 left");
+  await expect(page.getByRole("region", { name: "Your record" })).toHaveCount(0);
+});
+
 test("close to the zakat day, the figure says so and leads back to the answers", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2027-01-30T10:00:00"));
   await page.goto("/shop");

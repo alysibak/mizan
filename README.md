@@ -643,6 +643,8 @@ src/
                        setup and What I own ask with, and what each becomes
     my-zakat.ts        zakat day, payments, record, to-dos, monthly plan,
                        backup (pure)
+    zakat-year.ts      which year giving on the phone is for, and when a year
+                       is closed (pure)
     phone-features.ts  the registry of tools that remember something (pure)
     guide-state.ts     where someone is in the guide, and "coming back?" (pure)
     move.ts            codes and sealing for moving to a new phone

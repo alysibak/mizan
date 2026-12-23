@@ -134,6 +134,11 @@ test("a mosque lists a checked need, a visitor promises and pays, and hears it a
   await expect(giver.getByText("Counted in My zakat")).toBeVisible();
   const kept = await giver.evaluate(() => JSON.parse(localStorage.getItem("mizan-my-v1") ?? "{}"));
   expect(kept.payments).toEqual([expect.objectContaining({ amount: 400, to: "Masjid Al-Test" })]);
+  // It is in the total too, for whenever they work out their zakat.
+  await giver.goto("/calculator");
+  await giver.locator("#calc-cash").fill("40000");
+  await expect(giver.locator("#calc-given")).toHaveValue("400");
+  await expect(giver.getByText("Still to give: $600")).toBeVisible();
 
   // A second giver promises the rest: it is fully promised, and no one can promise more.
   const second = await freshPage(browser);
