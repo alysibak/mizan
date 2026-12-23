@@ -39,23 +39,25 @@ function Independence({ locale }: { locale: Locale }) {
   );
   return (
     <>
-      <p className="eyebrow mt-4">{m.eyebrow}</p>
-      <h1 className="mt-2 font-serif text-4xl text-ink">{m.title}</h1>
+      <p className="eyebrow">{m.eyebrow}</p>
+      <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
       <p className="mt-4 text-base leading-relaxed text-sage">{m.lede}</p>
 
       <section className="mt-8 space-y-4">
-        <h2 className="font-serif text-2xl text-ink">{m.neverTitle}</h2>
-        <ul className="list-disc space-y-3 ps-5 text-base leading-relaxed text-sage">
+        <h2 className="font-serif text-h2 text-ink">{m.neverTitle}</h2>
+        {/* Each promise on its own line: what, then what it means. */}
+        <ul className="border-t border-mist">
           {[m.ads, m.data, m.money, m.steering].map((promise) => (
-            <li key={promise.lead}>
-              <strong className="text-ink">{promise.lead}</strong> {withParts(promise.text, { link: privacy })}
+            <li key={promise.lead} className="border-b border-mist py-4">
+              <p className="text-lg font-semibold text-ink">{promise.lead}</p>
+              <p className="mt-1 text-base leading-relaxed text-sage">{withParts(promise.text, { link: privacy })}</p>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="mt-10 space-y-3">
-        <h2 className="font-serif text-2xl text-ink">{m.reviewTitle}</h2>
+        <h2 className="font-serif text-h2 text-ink">{m.reviewTitle}</h2>
         <p className="text-base leading-relaxed text-sage">
           {review
             ? fmt(m.reviewed, { name: review.by, date: readableDay(review.on, LOCALE_INFO[locale].intl) })
@@ -71,14 +73,14 @@ function Independence({ locale }: { locale: Locale }) {
       </section>
 
       <section className="mt-10 space-y-3">
-        <h2 className="font-serif text-2xl text-ink">{m.runTitle}</h2>
+        <h2 className="font-serif text-h2 text-ink">{m.runTitle}</h2>
         <p className="text-base leading-relaxed text-sage">
           {operator ? fmt(m.runBy.named, { name: operator }) : m.runBy.nobody} {m.code}{" "}
           {donate ? m.paidBy.gifts : m.paidBy.own}
         </p>
         {donate ? (
           <p>
-            <Link href={localePath(locale, "/donate")} className="btn-primary">
+            <Link href={localePath(locale, "/donate")} className="btn-primary px-5">
               {all.donatePage.title}
             </Link>
           </p>

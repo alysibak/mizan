@@ -122,7 +122,7 @@ const tr: Messages = {
     start: {
       button: "Başla: zekâtımı hesapla",
       time: "Yaklaşık 3 dakika. Her seferinde tek soru.",
-      promises: ["Ücretsiz", "Üyelik yok", "Telefonunuzda kalır"],
+      privacy: "Ücretsiz, üyelik yok. Yazdıklarınız telefonunuzda kalır.",
       other: "Diğer sorular",
     },
     back: {
@@ -133,6 +133,7 @@ const tr: Messages = {
       saved: "Rakamlarınız kayıtlı.",
       day: "Zekât gününüz: {day}. Bir sonraki: {date}.",
       fresh: "Siz değil misiniz? Baştan başlayın",
+      given: "{amount} verildi",
     },
     quick: {
       label: "Birikiminiz, nakdiniz ve altınınız, hepsi birlikte",
@@ -405,6 +406,9 @@ const tr: Messages = {
     netWealth: "Zekâta tabi net servet",
     nisabSilver: "Nisap (gümüş)",
     nisabGold: "Nisap (altın)",
+    balanceAbove: "Nisabın üzerinde",
+    balanceBelow: "Nisabın altında: henüz verilecek zekât yok",
+    rateOf: "{net} tutarının {rate} kadarı",
     weightPriceMissing: "Bir varlık gramla girilmiş ama gram fiyatı eksik.",
     hawlNote:
       "Zekât, tam bir kameri yıl (havl) boyunca nisap seviyesinde veya üzerinde kalan servete düşer. Bu bir tahmindir, fetva değildir.",

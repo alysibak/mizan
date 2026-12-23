@@ -39,7 +39,9 @@ export default function MissedView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-6 md:px-10">
+      {/* One column at the start of the header's frame, as on every tool. */}
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+        <div className="max-w-3xl">
         <header className="max-w-2xl">
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow">{m.eyebrow}</p>
@@ -50,17 +52,17 @@ export default function MissedView({ locale }: { locale: Locale }) {
               stop={all.common.stopListening}
             />
           </div>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
+          <p className="mt-3 text-lg leading-relaxed text-sage">{m.lede}</p>
         </header>
 
-        <div className="mt-10">
+        <div className="mt-8">
           <MissedTally m={m} calc={all.calc} locale={locale} />
         </div>
 
         <section className="mt-14" aria-labelledby="steps">
           <div className="flex items-start justify-between gap-3">
-            <h2 id="steps" className="font-serif text-3xl text-ink">
+            <h2 id="steps" className="font-serif text-h2 text-ink">
               {m.stepsTitle}
             </h2>
             <ReadAloud
@@ -70,36 +72,33 @@ export default function MissedView({ locale }: { locale: Locale }) {
               stop={all.common.stopListening}
             />
           </div>
-          <ol className="mt-5 space-y-4">
+          <ol className="mt-4 divide-y divide-mist border-y border-mist">
             {m.steps.map((step, i) => (
-              <li key={step} className="flex gap-4">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-sm font-medium text-pine nums"
-                  aria-hidden
-                >
+              <li key={step} className="flex gap-4 py-4">
+                <span className="w-4 shrink-0 font-serif text-xl leading-snug text-brassDeep nums" aria-hidden>
                   {i + 1}
                 </span>
-                <p className="pt-1 text-base leading-relaxed text-sage">{step}</p>
+                <p className="text-base leading-relaxed text-ink">{step}</p>
               </li>
             ))}
           </ol>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={localePath(locale, "/guide")} className="btn-primary px-5 py-3 text-base">
+            <Link href={localePath(locale, "/guide")} className="btn-primary px-5">
               {m.guideLink}
             </Link>
-            <Link href={localePath(locale, "/who-can-receive")} className="btn-ghost px-5 py-3 text-base">
+            <Link href={localePath(locale, "/who-can-receive")} className="btn-ghost px-5">
               {m.whoLink}
             </Link>
           </div>
         </section>
 
-        <section className="mt-16" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-serif text-3xl text-ink">
+        <section className="mt-14" aria-labelledby="faq-title">
+          <h2 id="faq-title" className="font-serif text-h2 text-ink">
             {m.faqTitle}
           </h2>
           <FaqList items={m.faq} />
         </section>
-
+        </div>
       </main>
       <SiteFooter locale={locale} path={PATH} />
       <JsonLd data={faqJsonLd(m.faq)} />

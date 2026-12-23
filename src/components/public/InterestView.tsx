@@ -44,7 +44,7 @@ export default function InterestView({ locale }: { locale: Locale }) {
       <div className="space-y-8">
         <InterestHelper locale={locale} words={m.helper} />
         <div>
-          <h2 className="font-serif text-xl text-ink">{m.why}</h2>
+          <h2 className="font-serif text-h2 text-ink">{m.why}</h2>
           <EvidenceFor caseKey="interest" suffix={all.common.inEnglish} />
         </div>
       </div>

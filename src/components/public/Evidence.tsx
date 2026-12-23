@@ -5,6 +5,7 @@ import {
   type Evidence as EvidenceItem,
   type Tier,
 } from "@/content/evidence";
+import { IconChevron } from "@/components/icons";
 import { gradesReview } from "@/lib/review";
 
 /**
@@ -27,7 +28,7 @@ export function TierTag({ tier, count }: { tier: Tier; count?: number }) {
   return (
     <span
       className={
-        "inline-flex shrink-0 items-center gap-1 border px-1.5 py-0.5 text-xs font-medium " + TIER_CLASS[tier]
+        "inline-flex shrink-0 items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-sm font-medium leading-tight " + TIER_CLASS[tier]
       }
     >
       {TIER_LABEL[tier]}
@@ -47,7 +48,7 @@ function Item({ e, showGrade }: { e: EvidenceItem; showGrade: boolean }) {
       ) : null}
       <div className="min-w-0">
         <p className="text-sm leading-relaxed text-ink">{e.text}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-sage">
+        <p className="mt-0.5 text-sm leading-relaxed text-sage">
           {/* The Quran and the two Sahihs name themselves in the reference. */}
           {!showGrade || e.strength === "quran" || e.strength === "agreed" ? e.ref : `${label} · ${e.ref}`}
         </p>
@@ -82,27 +83,26 @@ export default function EvidenceFor({ caseKey, suffix = "" }: { caseKey: string;
   }
   const tiers = showGrade ? (["strong", "sound", "maybe"] as const).filter((t) => counts.has(t)) : [];
   return (
-    <details className="group/ev mt-4 border border-mist bg-paper/60">
-      <summary className="flex min-h-[44px] cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
-        <span className="text-sm font-medium text-pine">
+    // Folded as every other aside is: a brass rule, and a chevron that turns.
+    <details className="group/ev mt-4 border-s-2 border-brass/60 ps-3">
+      <summary className="flex min-h-[44px] cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 py-1.5 [&::-webkit-details-marker]:hidden">
+        <span className="text-sm font-semibold text-pine">
           Evidence{suffix}
         </span>
         {tiers.map((t) => (
           <TierTag key={t} tier={t} count={counts.get(t)} />
         ))}
         {showGrade ? null : (
-          <span className="text-xs text-sage nums">
+          <span className="text-sm text-sage nums">
             {items.size} {items.size === 1 ? "source" : "sources"}
           </span>
         )}
         {data.views?.length ? (
-          <span className="text-xs text-sage nums">· {data.views.length} views</span>
+          <span className="text-sm text-sage nums">· {data.views.length} views</span>
         ) : null}
-        <span className="ms-auto text-sage transition group-open/ev:rotate-45" aria-hidden>
-          +
-        </span>
+        <IconChevron className="h-4 w-4 shrink-0 text-pine transition-transform group-open/ev:rotate-180" />
       </summary>
-      <div className="space-y-4 border-t border-mist px-3 pb-4 pt-3">
+      <div className="space-y-4 pb-3 pt-2">
         {data.evidence.length ? (
           <ul className="space-y-3">
             {data.evidence.map((e) => (
@@ -143,14 +143,14 @@ export function EvidenceKey({ suffix = "" }: { suffix?: string }) {
   const review = gradesReview();
   if (!review) {
     return (
-      <p className="text-xs leading-relaxed text-sage">
+      <p className="text-sm leading-relaxed text-sage">
         <span className="font-medium text-ink">The evidence{suffix}:</span> each answer shows its sources. How strong
         each hadith is will be shown once a scholar has checked the gradings.
       </p>
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs leading-relaxed text-sage">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm leading-relaxed text-sage">
       <span className="font-medium text-ink">
         How strong the evidence is{suffix}, as checked by {review.by}:
       </span>

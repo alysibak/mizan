@@ -33,12 +33,15 @@ export default function ReadAloud({
   listen,
   stop,
   className = "",
+  withLabel = false,
 }: {
   text: string;
   lang: string;
   listen: string;
   stop: string;
   className?: string;
+  /** The word beside the speaker, where there is a line for it (the guide). */
+  withLabel?: boolean;
 }) {
   const available = useDeviceVoice(lang);
   const [speaking, setSpeaking] = useState(false);
@@ -90,28 +93,30 @@ export default function ReadAloud({
     setSpeaking(parts.length > 0);
   }
 
-  // A small round button beside a heading: the words are its accessible
-  // name and tooltip, so it takes no line of its own.
+  // A speaker beside a heading, no circle behind it: the words are its
+  // accessible name and tooltip, and shown beside it where there is room.
   const label = speaking ? stop : listen;
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={label}
+      aria-label={withLabel ? undefined : label}
       title={label}
       className={
-        "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 transition " +
-        (speaking ? "bg-pine text-surface" : "bg-pine/5 text-pine hover:bg-pine/10") +
-        " " +
+        "inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-control text-pine transition-colors " +
+        (withLabel ? "-ms-1 px-1 text-label font-semibold hover:text-ink " : "min-w-[44px] hover:bg-pine/[0.07] ") +
+        (speaking && !withLabel ? "bg-pine/[0.07] " : "") +
         className
       }
     >
       {speaking ? (
-        <span className="block h-3 w-3 rounded-[1px] bg-current" aria-hidden />
+        <span className="flex h-5 w-5 items-center justify-center" aria-hidden>
+          <span className="block h-3 w-3 rounded-[2px] bg-current" />
+        </span>
       ) : (
         <IconSpeaker className="h-5 w-5" />
       )}
+      {withLabel ? <span>{label}</span> : null}
     </button>
   );
 }
-

@@ -6,6 +6,7 @@ import {
   IconBeads,
   IconBook,
   IconBowl,
+  IconChevron,
   IconDate,
   IconHeart,
   IconHourglass,
@@ -75,18 +76,18 @@ export function TodaysDeed({
   const w = words.deeds[deed.key];
   const ref = graded ? w.ref : withoutGrade(w.ref);
   return (
-    <section className="card border-brass/50 p-5 text-center sm:p-8" aria-labelledby="today-deed">
-      <p className="eyebrow">{skip === 0 ? words.today : words.orThis}</p>
-      <span className="mx-auto mt-4 flex h-24 w-24 items-center justify-center rounded-full border border-brass/50 bg-brass/10 text-brassDeep" aria-hidden>
-        {Icon ? <Icon className="h-12 w-12" /> : null}
-      </span>
-      <h2 id="today-deed" className="mt-4 font-serif text-3xl leading-tight text-ink" aria-live="polite">
+    <section className="card p-5 sm:p-8" aria-labelledby="today-deed">
+      <div className="flex items-start justify-between gap-4">
+        <p className="eyebrow">{skip === 0 ? words.today : words.orThis}</p>
+        {Icon ? <Icon className="h-12 w-12 shrink-0 text-brassDeep" /> : null}
+      </div>
+      <h2 id="today-deed" className="mt-2 font-serif text-[1.75rem] font-medium leading-tight text-ink sm:text-[2rem]" aria-live="polite">
         {w.title}
       </h2>
-      <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-sage">{w.text}</p>
-      <p className="mt-1 text-xs text-sage">{ref}</p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <button type="button" className="btn-ghost px-5 py-2.5" onClick={() => setSkip((s) => s + 1)}>
+      <p className="mt-3 max-w-xl text-base leading-relaxed text-ink">{w.text}</p>
+      <p className="mt-2 text-sm text-sage">{ref}</p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-ghost px-5" onClick={() => setSkip((s) => s + 1)}>
           {words.another}
         </button>
         <ShareButton label={words.share} text={`${w.title}: ${w.text} (${ref})`} path={path} labels={share} />
@@ -101,23 +102,25 @@ export function TodaysDeed({
  */
 export function DeedCards({ words, graded = false }: { words: Words; graded?: boolean }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
       {DEEDS.map((d) => {
         const Icon = DEED_ICONS[d.key];
         const w = words.deeds[d.key];
         return (
           <li key={d.key} id={d.key}>
-            <details className="group card h-full p-3">
-              <summary className="flex cursor-pointer list-none flex-col items-center gap-2 text-center [&::-webkit-details-marker]:hidden">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
-                  {Icon ? <Icon className="h-8 w-8" /> : null}
+            {/* A picture tile, as the guide's, that opens to the words and where they are found. */}
+            <details className="group h-full rounded-tile border border-mist bg-surface p-4 transition-colors hover:border-edge open:border-edge">
+              <summary className="flex min-h-[6.5rem] cursor-pointer list-none flex-col justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-start justify-between gap-2">
+                  {Icon ? <Icon className="h-8 w-8 shrink-0 text-pine" /> : <span />}
+                  <IconChevron className="h-4 w-4 shrink-0 text-sage transition-transform group-open:rotate-180" />
                 </span>
-                <span className="text-sm font-medium leading-snug text-ink">{w.title}</span>
+                <span className="text-base font-medium leading-snug text-ink">{w.title}</span>
                 {graded ? <TierTag tier={STRENGTH[d.strength].tier} /> : null}
               </summary>
-              <div className="mt-3 border-t border-mist pt-3 text-start">
+              <div className="mt-3 border-t border-mist pt-3">
                 <p className="text-sm leading-relaxed text-ink">{w.text}</p>
-                <p className="mt-1 text-xs leading-relaxed text-sage">{graded ? w.ref : withoutGrade(w.ref)}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-sage">{graded ? w.ref : withoutGrade(w.ref)}</p>
               </div>
             </details>
           </li>

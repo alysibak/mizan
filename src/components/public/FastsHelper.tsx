@@ -145,11 +145,11 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
 
   return (
     <div className="space-y-6">
-      <section className="card p-5 sm:p-6" aria-labelledby="why-title">
-        <h2 id="why-title" className="font-serif text-2xl text-ink">
+      <section className="card p-5 sm:p-7" aria-labelledby="why-title">
+        <h2 id="why-title" className="font-serif text-h2 text-ink">
           {w.whyTitle}
         </h2>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {REASONS.map((key) => (
             <button
               key={key}
@@ -157,8 +157,8 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
               aria-pressed={reason === key}
               onClick={() => setReason(reason === key ? null : key)}
               className={
-                "min-h-[52px] border px-4 py-3 text-start text-base font-medium transition " +
-                (reason === key ? "border-pine bg-pine text-surface" : "border-mist bg-surface text-ink hover:border-pine")
+                "min-h-[56px] rounded-tile border px-4 py-3 text-start text-base font-medium text-ink transition-colors " +
+                (reason === key ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist bg-surface hover:border-edge")
               }
             >
               {words.reasons[key].label}
@@ -166,45 +166,47 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
           ))}
         </div>
         {chosen ? (
-          <p className="mt-4 border-s-4 border-pine bg-pine/5 p-4 text-base leading-relaxed text-ink" role="status">
+          <p className="mt-5 border-s-2 border-pine py-1 ps-4 text-base leading-relaxed text-ink" role="status">
             {chosen.answer}
           </p>
         ) : null}
       </section>
 
       {showMakeUp ? (
-        <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="make-up-title">
-          <h2 id="make-up-title" className="font-serif text-2xl text-ink">
+        <section className="card space-y-5 p-5 sm:p-7" aria-labelledby="make-up-title">
+          <h2 id="make-up-title" className="font-serif text-h2 text-ink">
             {w.makeUpTitle}
           </h2>
           <div className="sm:max-w-xs">
             <DaysInput id="fasts-owed" label={w.howMany} value={kept.owed} onChange={(v) => set({ owed: v })} />
-            <p className="mt-1 text-xs text-sage">{w.notSure}</p>
+            <p className="mt-1.5 text-sm text-sage">{w.notSure}</p>
           </div>
           {total > 0 ? (
             <div className="space-y-3 border-t border-mist pt-4">
-              <div className="h-3 overflow-hidden bg-mist" aria-hidden>
-                <div className="h-full bg-pine transition-all" style={{ width: `${Math.min(100, Math.round((kept.madeUp / total) * 100))}%` }} />
+              <div className="bar" aria-hidden>
+                {kept.madeUp > 0 ? (
+                  <span className="bar-fill" style={{ width: `${Math.min(100, Math.round((kept.madeUp / total) * 100))}%` }} />
+                ) : null}
               </div>
-              <p className="text-lg font-medium text-ink nums" aria-live="polite">
+              <p className="text-lg font-semibold text-ink nums" aria-live="polite">
                 {owed.left > 0
                   ? `${counted(w.left, owed.left, intl)} · ${counted(w.madeUp, Math.min(kept.madeUp, total), intl)}`
                   : w.allDone}
               </p>
               <div className="flex flex-wrap gap-3">
                 {owed.left > 0 ? (
-                  <button type="button" className="btn-primary px-5 py-3 text-base" onClick={() => set({ madeUp: kept.madeUp + 1 })}>
+                  <button type="button" className="btn-primary px-5" onClick={() => set({ madeUp: kept.madeUp + 1 })}>
                     {w.madeOne}
                   </button>
                 ) : null}
                 {kept.madeUp > 0 ? (
-                  <button type="button" className="btn-ghost px-4 py-3 text-base" onClick={() => set({ madeUp: kept.madeUp - 1 })}>
+                  <button type="button" className="btn-ghost px-5" onClick={() => set({ madeUp: kept.madeUp - 1 })}>
                     {w.undo}
                   </button>
                 ) : null}
                 {owed.left > 0 ? (
                   <CalendarButton
-                    className="btn-ghost px-5 py-3 text-base"
+                    className="btn-ghost px-5"
                     label={w.remind}
                     onDownload={remind}
                     event={makeUpEvent}
@@ -219,8 +221,8 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
       ) : null}
 
       {showFood ? (
-        <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="food-title">
-          <h2 id="food-title" className="font-serif text-2xl text-ink">
+        <section className="card space-y-5 p-5 sm:p-7" aria-labelledby="food-title">
+          <h2 id="food-title" className="font-serif text-h2 text-ink">
             {w.foodTitle}
           </h2>
           <p className="text-base text-sage">{w.foodLede}</p>
@@ -237,7 +239,11 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
             />
           </div>
           {!kept.perDay && fitr.perPerson ? (
-            <button type="button" className="text-sm font-medium text-pine hover:underline" onClick={() => set({ perDay: fitr.perPerson })}>
+            <button
+              type="button"
+              className="inline-flex min-h-[44px] items-center text-start text-label font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
+              onClick={() => set({ perDay: fitr.perPerson })}
+            >
               {fmt(w.useFitr, { amount: money(parseAmount(fitr.perPerson, ".")) })}
             </button>
           ) : null}
@@ -317,13 +323,13 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
           ) : null}
           <p className="text-sm text-sage">
             {w.giveTo}{" "}
-            <Link href={localePath(locale, "/give")} className="font-medium text-pine hover:underline">
+            <Link href={localePath(locale, "/give")} className="font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine">
               {w.whereToGive}
             </Link>
           </p>
         </section>
       ) : (
-        <p className="text-sm text-sage">{w.otherReasons}</p>
+        <p className="text-base text-sage">{w.otherReasons}</p>
       )}
     </div>
   );

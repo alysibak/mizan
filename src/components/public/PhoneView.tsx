@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { renderSVG } from "uqr";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { IconTick } from "@/components/icons";
 import PhoneGuides from "@/components/public/PhoneGuides";
 import PhoneInstall from "@/components/public/PhoneInstall";
 import { HomeScreenPicture } from "@/components/public/PhonePictures";
@@ -54,15 +53,17 @@ export default function PhoneView({ locale }: { locale: Locale }) {
         <header className="flex max-w-2xl items-end gap-8">
           <div className="min-w-0 flex-1">
             <p className="eyebrow">{m.eyebrow}</p>
-            <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
-            <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {m.benefits.map((b) => (
-                <li
-                  key={b}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-pine/25 bg-pine/5 px-3 py-1.5 text-sm font-medium text-pine"
-                >
-                  <IconTick />
+            <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
+            <p className="mt-3 text-lg leading-relaxed text-sage">{m.lede}</p>
+            {/* Three plain facts, said in one quiet line. */}
+            <ul className="mt-3 flex flex-wrap gap-x-2 text-label font-medium text-ink">
+              {m.benefits.map((b, i) => (
+                <li key={b}>
+                  {i > 0 ? (
+                    <span className="me-2 text-sage" aria-hidden>
+                      ·
+                    </span>
+                  ) : null}
                   {b}
                 </li>
               ))}

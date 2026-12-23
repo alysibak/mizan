@@ -122,7 +122,7 @@ const fr: Messages = {
     start: {
       button: "Commencer : calculer ma zakat",
       time: "Environ 3 minutes. Une question à la fois.",
-      promises: ["Gratuit", "Sans inscription", "Reste sur votre téléphone"],
+      privacy: "Gratuit, sans inscription. Ce que vous saisissez reste sur votre téléphone.",
       other: "Autres questions",
     },
     back: {
@@ -133,6 +133,7 @@ const fr: Messages = {
       saved: "Vos chiffres sont enregistrés.",
       day: "Votre jour de zakat : {day}. Prochain : {date}.",
       fresh: "Ce n’est pas vous ? Recommencer",
+      given: "Déjà donné : {amount}",
     },
     quick: {
       label: "Votre épargne, vos espèces et votre or, en tout",
@@ -407,6 +408,9 @@ const fr: Messages = {
     netWealth: "Patrimoine net soumis à la zakat",
     nisabSilver: "Nisab (argent)",
     nisabGold: "Nisab (or)",
+    balanceAbove: "Au-dessus du nisab",
+    balanceBelow: "Sous le nisab : pas encore de zakat à donner",
+    rateOf: "{rate} de {net}",
     weightPriceMissing: "Un bien est saisi au poids, mais son prix au gramme manque.",
     hawlNote:
       "La zakat est due sur les biens restés au niveau du nisab ou au-dessus pendant une année lunaire complète (le hawl). Ceci est une estimation, pas une fatwa.",

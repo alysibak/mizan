@@ -44,6 +44,9 @@ function shopWords(locale: Locale): ShopWords {
     ...all.shopPage.planner,
     calcFields: Object.fromEntries(Object.entries(all.calc.fields).map(([key, f]) => [key, f.label])),
     inCurrency: all.my.top.inCurrency,
+    above: all.calc.balanceAbove,
+    nisabSilver: all.calc.nisabSilver,
+    nisabGold: all.calc.nisabGold,
   };
 }
 
@@ -55,7 +58,7 @@ export default function ShopView({ locale }: { locale: Locale }) {
       <div className="space-y-8">
         <ShopPlanner locale={locale} words={shopWords(locale)} />
         <div>
-          <h2 className="font-serif text-xl text-ink">{all.shopPage.why}</h2>
+          <h2 className="font-serif text-h2 text-ink">{all.shopPage.why}</h2>
           <EvidenceFor caseKey="business" suffix={all.common.inEnglish} />
         </div>
       </div>

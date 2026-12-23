@@ -37,7 +37,7 @@ export default function ReportProblem({ m, locale }: { m: Messages["common"]["re
 
   if (state === "sent") {
     return (
-      <p role="status" className="border-2 border-pine bg-pine/5 px-5 py-4 text-lg text-ink">
+      <p role="status" className="border-s-2 border-pine py-1 ps-4 text-lg text-ink">
         {m.thanks}
       </p>
     );
@@ -47,16 +47,22 @@ export default function ReportProblem({ m, locale }: { m: Messages["common"]["re
     <form onSubmit={send} className="space-y-5">
       <fieldset>
         <legend className="label">{m.kind}</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
           {PROBLEM_KINDS.map((k) => (
             <label
               key={k}
               className={
-                "flex min-h-[52px] items-center gap-3 border-2 px-3 text-base text-ink " +
-                (kind === k ? "border-pine bg-pine/10" : "border-mist bg-surface")
+                "flex min-h-[56px] cursor-pointer items-center gap-3 rounded-tile border px-4 py-3 text-base font-medium text-ink transition-colors " +
+                (kind === k ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist bg-surface hover:border-edge")
               }
             >
-              <input type="radio" name="problem-kind" checked={kind === k} onChange={() => setKind(k)} />
+              <input
+                type="radio"
+                name="problem-kind"
+                className="h-[1.125rem] w-[1.125rem] shrink-0 accent-[rgb(var(--c-pine))]"
+                checked={kind === k}
+                onChange={() => setKind(k)}
+              />
               {m.kinds[k]}
             </label>
           ))}

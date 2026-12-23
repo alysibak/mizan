@@ -48,11 +48,11 @@ export default function FarmView({ locale }: { locale: Locale }) {
       <div className="space-y-8">
         <FarmPlanner locale={locale} words={m.planner} />
         <div>
-          <h2 className="font-serif text-xl text-ink">{m.why.harvest}</h2>
+          <h2 className="font-serif text-h2 text-ink">{m.why.harvest}</h2>
           <EvidenceFor caseKey="crops" suffix={all.common.inEnglish} />
         </div>
         <div>
-          <h2 className="font-serif text-xl text-ink">{m.why.animals}</h2>
+          <h2 className="font-serif text-h2 text-ink">{m.why.animals}</h2>
           <EvidenceFor caseKey="livestock" suffix={all.common.inEnglish} />
         </div>
       </div>
