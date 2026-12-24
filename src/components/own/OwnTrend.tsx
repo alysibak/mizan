@@ -21,9 +21,10 @@ const DAY = 86_400_000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 
 /**
- * What you own across the zakat year, as the register's year line: a pen
+ * What you own across the zakat year, as the register's year line: an ink
  * line in steps from the year's first day to today, each step a day the
- * figures changed, and today's pine dot at the end. Point at it, or tab to
+ * figures changed, and today's pine dot at the end. No wash under it: the
+ * box fits the year's figures rather than starting at nothing. Point at it, or tab to
  * it and use the arrow keys, to read the whole on any day; "Each change"
  * lists the same as a table.
  */
@@ -136,12 +137,11 @@ export default function OwnTrend({
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full overflow-visible rtl:-scale-x-100"
         >
-          <path d={shape.area} className="fill-pine/[0.07]" />
           <line x1="0" x2="1000" y1="100" y2="100" className="stroke-mist" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <path
             d={shape.line}
             fill="none"
-            className="stroke-pine"
+            className="stroke-ink"
             strokeWidth="2"
             strokeLinejoin="round"
             strokeLinecap="round"

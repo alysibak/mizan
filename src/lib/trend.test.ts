@@ -43,7 +43,7 @@ describe("trendSteps", () => {
 });
 
 describe("trendShape", () => {
-  it("draws steps from the first day to the last, with nothing at the bottom", () => {
+  it("draws steps from the first day to the last, fitting the figures with room at each edge", () => {
     const shape = trendShape(
       [
         { day: "2026-01-01", value: 100 },
@@ -51,14 +51,13 @@ describe("trendShape", () => {
       ],
       { start: "2026-01-01", end: "2026-01-21" },
     );
-    // 115 is the highest, drawn a little below the top: 115 / (115 × 1.15) of the way up.
+    // 15 is less than a quarter of 115, so the box spans 28.75 and a little more, centred on the two.
     expect(shape.points).toEqual([
-      { x: 0, y: 24.4 },
-      { x: 500, y: 13 },
+      { x: 0, y: 71 },
+      { x: 500, y: 29 },
     ]);
-    expect(shape.line).toBe("M0 24.4H500V13H1000");
-    expect(shape.area).toBe("M0 24.4H500V13H1000V100H0Z");
-    expect(shape.last).toEqual({ x: 1000, y: 13 });
+    expect(shape.line).toBe("M0 71H500V29H1000");
+    expect(shape.last).toEqual({ x: 1000, y: 29 });
   });
 
   it("stops the line at today, with the rest of the year still ahead", () => {
@@ -69,15 +68,25 @@ describe("trendShape", () => {
       ],
       { start: "2026-01-01", end: "2026-01-21", through: "2026-01-11" },
     );
-    expect(shape.line).toBe("M0 13H250V56.5H500");
-    expect(shape.last).toEqual({ x: 500, y: 56.5 });
+    // Halved: the change fills the box but for its edges.
+    expect(shape.line).toBe("M0 9.7H250V90.3H500");
+    expect(shape.last).toEqual({ x: 500, y: 90.3 });
     expect(shape.x("2026-01-21")).toBe(1000);
   });
 
-  it("keeps a whole that never moved, or came to nothing, inside the box", () => {
+  it("keeps a small change small, and a whole that never moved, or came to nothing, inside the box", () => {
+    const small = trendShape(
+      [
+        { day: "2026-01-01", value: 5000 },
+        { day: "2026-01-02", value: 5010 },
+      ],
+      { start: "2026-01-01", end: "2026-01-03" },
+    ).points;
+    expect(Math.abs(small[0].y - small[1].y)).toBeLessThan(1);
+    expect(trendShape([{ day: "2026-01-01", value: 200 }], { start: "2026-01-01", end: "2026-01-02" }).points[0].y).toBe(50);
     expect(trendShape([{ day: "2026-01-01", value: 0 }, { day: "2026-01-02", value: 0 }], { start: "2026-01-01", end: "2026-01-02" }).line).toBe(
       "M0 100H1000V100H1000",
     );
-    expect(trendShape([], { start: "2026-01-01", end: "2026-01-02" })).toMatchObject({ line: "", area: "", points: [], last: null });
+    expect(trendShape([], { start: "2026-01-01", end: "2026-01-02" })).toMatchObject({ line: "", points: [], last: null });
   });
 });

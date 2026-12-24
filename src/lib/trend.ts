@@ -48,8 +48,6 @@ export function trendSteps(
 export interface TrendShape {
   /** The line, step by step, out to `through`. */
   line: string;
-  /** The same, closed down to nothing: the wash under the line. */
-  area: string;
   /** Where each step begins. */
   points: { x: number; y: number }[];
   /** Where the line ends: `through`, at the last value. */
@@ -62,9 +60,10 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /**
  * The steps drawn in a box `width` by `height`, days running from `start` to
- * `end`, the line stopping at `through` (today). The bottom of the box is
- * nothing, so a change looks as large as it is, and the highest value sits a
- * little below the top. Each value holds until the next change: steps, never
+ * `end`, the line stopping at `through` (today). Up and down, the box fits the
+ * year's figures, a little in from each edge, so the changes can be seen; but
+ * it always spans at least a quarter of the largest whole, so a small change
+ * still looks small. Each value holds until the next change: steps, never
  * slopes, as the figures were.
  */
 export function trendShape(
@@ -78,14 +77,23 @@ export function trendShape(
   }: { start: string; end: string; through?: string; width?: number; height?: number },
 ): TrendShape {
   const span = Math.max(1, dayNumber(end) - dayNumber(start));
-  const top = Math.max(...steps.map((s) => s.value), 0) * 1.15 || 1;
+  const values = steps.map((s) => Math.max(0, s.value));
+  const least = Math.min(...values);
+  const most = Math.max(...values);
+  const band = Math.max(most - least, most * 0.25, 1);
+  let low = (least + most) / 2 - band * 0.62;
+  let high = (least + most) / 2 + band * 0.62;
+  if (low < 0) {
+    high -= low;
+    low = 0;
+  }
   const x = (day: string) => r1(width * Math.min(1, Math.max(0, (dayNumber(day) - dayNumber(start)) / span)));
-  const y = (value: number) => r1(height * (1 - Math.max(0, value) / top));
+  const y = (value: number) => r1(height * (1 - (Math.max(0, value) - low) / (high - low)));
   const points = steps.map((s) => ({ x: x(s.day), y: y(s.value) }));
-  if (points.length === 0) return { line: "", area: "", points, last: null, x };
+  if (points.length === 0) return { line: "", points, last: null, x };
   const last = { x: Math.max(x(through), points.at(-1)!.x), y: points.at(-1)!.y };
   let line = `M${points[0].x} ${points[0].y}`;
   for (const p of points.slice(1)) line += `H${p.x}V${p.y}`;
   line += `H${last.x}`;
-  return { line, area: `${line}V${height}H${points[0].x}Z`, points, last, x };
+  return { line, points, last, x };
 }
