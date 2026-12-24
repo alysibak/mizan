@@ -57,7 +57,7 @@ export default function NisabLine({
           {verdict ? (
             <p className={"text-label font-semibold " + (above ? "text-gain" : "text-warn")}>{above ? labels.above : labels.below}</p>
           ) : null}
-          <p className="flex items-baseline gap-2 text-sm text-sage">
+          <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-sage">
             {labels.counts}
             <Money amount={net} currency={currency} locale={intl} className="font-serif text-xl font-medium text-ink" />
           </p>

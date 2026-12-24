@@ -1665,8 +1665,8 @@ function Result({
           {outcome.lines.length > 0 ? (
             <dl className="divide-y divide-mist border-y border-mist">
               {outcome.lines.map((line, i) => (
-                <div key={`${line.account ?? line.key}-${i}`} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="text-base text-ink">
+                <div key={`${line.account ?? line.key}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
+                  <dt className="min-w-0 grow basis-[8rem] text-base text-ink">
                     {line.account ? calc.accounts.kinds[line.account].label : calc.fields[line.key].label}
                     {line.currency ? ` (${line.currency})` : ""}
                     {line.zakatablePortion === 0 && line.key === "jewellery" ? (
@@ -1680,15 +1680,15 @@ function Result({
                       </span>
                     ) : null}
                   </dt>
-                  <dd className="shrink-0 font-serif text-lg text-ink nums">
+                  <dd className="ms-auto shrink-0 font-serif text-lg text-ink nums">
                     {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
                   </dd>
                 </div>
               ))}
               {outcome.debts > 0 ? (
-                <div className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="text-base text-ink">{calc.debtsDueNow}</dt>
-                  <dd className="shrink-0 font-serif text-lg text-danger nums">−{money(outcome.debts)}</dd>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
+                  <dt className="min-w-0 grow basis-[8rem] text-base text-ink">{calc.debtsDueNow}</dt>
+                  <dd className="ms-auto shrink-0 font-serif text-lg text-danger nums">−{money(outcome.debts)}</dd>
                 </div>
               ) : null}
             </dl>

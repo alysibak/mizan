@@ -788,19 +788,19 @@ export default function MyZakatHub({
         <div className="mb-4 mt-1">
           <dl className="divide-y divide-mist border-y border-mist">
             {outcome.lines.map((l, i) => (
-              <div key={`${l.account ?? l.key}-${i}`} className="flex items-baseline justify-between gap-4 py-2.5">
-                <dt className="text-base text-ink">{lineLabel(l)}</dt>
+              <div key={`${l.account ?? l.key}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
+                <dt className="min-w-0 grow basis-[8rem] text-base text-ink">{lineLabel(l)}</dt>
                 {l.zakatablePortion === 0 && l.key === "jewellery" ? (
-                  <dd className="text-end text-sm text-sage nums">{fmt(w.top.notCounted, { amount: money(l.amount) })}</dd>
+                  <dd className="ms-auto text-end text-sm text-sage nums">{fmt(w.top.notCounted, { amount: money(l.amount) })}</dd>
                 ) : (
-                  <dd className="shrink-0 font-serif text-lg text-ink nums">{money(l.amount * l.zakatablePortion)}</dd>
+                  <dd className="ms-auto shrink-0 font-serif text-lg text-ink nums">{money(l.amount * l.zakatablePortion)}</dd>
                 )}
               </div>
             ))}
             {result.deductibleLiabilities > 0 ? (
-              <div className="flex items-baseline justify-between gap-4 py-2.5">
-                <dt className="text-base text-ink">{w.debts}</dt>
-                <dd className="shrink-0 font-serif text-lg text-danger nums">−{money(result.deductibleLiabilities)}</dd>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
+                <dt className="min-w-0 grow basis-[8rem] text-base text-ink">{w.debts}</dt>
+                <dd className="ms-auto shrink-0 font-serif text-lg text-danger nums">−{money(result.deductibleLiabilities)}</dd>
               </div>
             ) : null}
           </dl>
@@ -913,9 +913,9 @@ export default function MyZakatHub({
           <p className="text-base text-sage">{w.give.planBody}</p>
           <ol className="mt-3 divide-y divide-mist border-y border-mist">
             {plan.map((p) => (
-              <li key={p.day} className="flex items-baseline justify-between gap-4 py-2">
+              <li key={p.day} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
                 <span className="text-base text-ink">{p.day === isoToday() ? w.give.today : monthDay(p.day)}</span>
-                <Money amount={p.amount} currency={currency} locale={intl} className="font-serif text-lg text-ink" />
+                <Money amount={p.amount} currency={currency} locale={intl} className="ms-auto font-serif text-lg text-ink" />
               </li>
             ))}
           </ol>
@@ -953,20 +953,22 @@ export default function MyZakatHub({
         {my.payments.length ? (
           <ul className="divide-y divide-mist border-y border-mist">
             {[...my.payments].reverse().map((p) => (
-              <li key={p.id} className="flex min-h-[56px] items-center gap-3 py-1.5">
-                <span className="min-w-0 flex-1">
+              <li key={p.id} className="flex min-h-[56px] flex-wrap items-center gap-x-3 py-1.5">
+                <span className="min-w-0 grow basis-[7rem]">
                   <span className="block truncate text-base text-ink">{p.to || shortDay(p.day)}</span>
                   {p.to ? <span className="block text-sm text-sage">{shortDay(p.day)}</span> : null}
                 </span>
-                <Money amount={p.amount} currency={currency} locale={intl} className="shrink-0 font-serif text-lg font-medium text-ink" />
-                <button
-                  type="button"
-                  className="-me-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-sage hover:bg-paper hover:text-ink print:hidden"
-                  aria-label={fmt(w.give.remove, { amount: money(p.amount), date: shortDay(p.day) })}
-                  onClick={() => keep(dropPayment(now, draft, p.id, today))}
-                >
-                  <IconClose className="h-4 w-4" />
-                </button>
+                <span className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3">
+                  <Money amount={p.amount} currency={currency} locale={intl} className="font-serif text-lg font-medium text-ink" />
+                  <button
+                    type="button"
+                    className="-me-[min(0.625rem,4vw)] flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-control text-sage hover:bg-paper hover:text-ink print:hidden"
+                    aria-label={fmt(w.give.remove, { amount: money(p.amount), date: shortDay(p.day) })}
+                    onClick={() => keep(dropPayment(now, draft, p.id, today))}
+                  >
+                    <IconClose className="h-4 w-4" />
+                  </button>
+                </span>
               </li>
             ))}
           </ul>

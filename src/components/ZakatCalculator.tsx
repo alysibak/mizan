@@ -731,8 +731,8 @@ function Calculator({
         {!empty ? (
           <dl className="mt-5 divide-y divide-mist border-y border-mist">
             {outcome.lines.map((line, i) => (
-              <div key={`${line.account ?? line.key}-${i}`} className="flex items-baseline justify-between gap-4 py-2">
-                <dt className="text-base text-ink">
+              <div key={`${line.account ?? line.key}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
+                <dt className="min-w-0 grow basis-[8rem] text-base text-ink">
                   {line.account ? m.accounts.kinds[line.account].label : m.fields[line.key].label}
                   {line.currency ? ` (${line.currency})` : ""}
                   {line.zakatablePortion === 0 && line.key === "jewellery" ? (
@@ -746,31 +746,31 @@ function Calculator({
                     </span>
                   ) : null}
                 </dt>
-                <dd className="shrink-0 font-serif text-lg text-ink nums">
+                <dd className="ms-auto shrink-0 font-serif text-lg text-ink nums">
                   {line.zakatablePortion === 0 ? "—" : money(line.amount * line.zakatablePortion)}
                 </dd>
               </div>
             ))}
             {outcome.needsRates && ratesLooked ? (
-              <div className="flex items-baseline justify-between gap-4 py-2">
-                <dt className="text-base text-ink">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
+                <dt className="min-w-0 grow basis-[8rem] text-base text-ink">
                   {m.fields.foreign.label}
                   <span className="block text-sm text-warn">{m.foreign.failed}</span>
                 </dt>
-                <dd className="shrink-0 font-serif text-lg text-ink">—</dd>
+                <dd className="ms-auto shrink-0 font-serif text-lg text-ink">—</dd>
               </div>
             ) : null}
             {outcome.debts > 0 ? (
-              <div className="flex items-baseline justify-between gap-4 py-2">
-                <dt className="text-base text-ink">{m.debtsDueNow}</dt>
-                <dd className="shrink-0 font-serif text-lg text-danger nums">−{money(outcome.debts)}</dd>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
+                <dt className="min-w-0 grow basis-[8rem] text-base text-ink">{m.debtsDueNow}</dt>
+                <dd className="ms-auto shrink-0 font-serif text-lg text-danger nums">−{money(outcome.debts)}</dd>
               </div>
             ) : null}
             {/* With no nisab yet, the total is said here instead of on the line. */}
             {outcome.needsPrices ? (
-              <div className="flex items-baseline justify-between gap-4 py-2">
-                <dt className="text-base font-semibold text-ink">{m.netWealth}</dt>
-                <dd className="shrink-0 font-serif text-lg font-medium text-ink nums">{money(result.netZakatable)}</dd>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
+                <dt className="min-w-0 grow basis-[8rem] text-base font-semibold text-ink">{m.netWealth}</dt>
+                <dd className="ms-auto shrink-0 font-serif text-lg font-medium text-ink nums">{money(result.netZakatable)}</dd>
               </div>
             ) : null}
           </dl>
@@ -872,14 +872,14 @@ function Calculator({
 
       {/* Phone: the answer stays in view while typing, a tap from the whole of it. */}
       {!empty && !outcome.needsPrices ? (
-        <a href="#result" className="bottom-bar fixed inset-x-0 flex items-center justify-between gap-4 lg:hidden print:hidden">
+        <a href="#result" className="bottom-bar fixed inset-x-0 flex flex-wrap items-center justify-between gap-x-4 lg:hidden print:hidden">
           <span className="text-label font-semibold text-ink">{result.isDue ? m.barDue : m.barBelow}</span>
-          <span className="flex items-center gap-2">
+          <span className="ms-auto flex items-center gap-2">
             <Money
               amount={result.isDue ? result.zakatDue : 0}
               currency={c}
               locale={intl}
-              className="font-serif text-[1.375rem] font-medium leading-none text-ink"
+              className="font-serif text-[min(1.375rem,9vw)] font-medium leading-none text-ink"
             />
             <IconChevron className="h-5 w-5 shrink-0 text-pine" />
           </span>

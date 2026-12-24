@@ -230,6 +230,10 @@
     @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control px-4 py-2 text-label
       font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50;
   }
+  /* Its picture keeps its size when the words need the room. */
+  :is(.btn, .btn-primary, .btn-ghost, .btn-danger) > svg {
+    @apply shrink-0;
+  }
 
   /* The one action on a screen: 52px on a phone, 48px from tablet. */
   .btn-primary {

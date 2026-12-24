@@ -92,6 +92,55 @@ test("the top bar fits a small phone in every language, before and after somethi
   await page.waitForURL("**/login");
 });
 
+// Someone who sets their phone's text as large as it goes, with sums as long
+// as rupiah ones: a sum goes under its name rather than off the side.
+test("long sums stay on a small phone's screen with the text at double size", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.route("**/api/metals?*", (route) => route.fulfill({ json: { ...PRICES, currency: "IDR", goldPricePerGram: 2_150_000, silverPricePerGram: 27_000 } }));
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.fontSize = "200%";
+    }),
+  );
+  await page.goto("/privacy");
+  await page.evaluate(() => {
+    const kept = { v: 1, currency: "IDR", decimal: ".", goldPrice: "2150000", silverPrice: "27000", pricesAsOf: new Date().toISOString(), standard: "silver", basis: "lunar", amounts: { bank: "512500000" }, debts: "62500000" };
+    localStorage.setItem("mizan-calculator-v1", JSON.stringify(kept));
+    const payments = [{ id: "a", day: new Date().toISOString().slice(0, 10), amount: 5_000_000, to: "Masjid al-Noor" }];
+    localStorage.setItem("mizan-my-v1", JSON.stringify({ zakatDay: { month: 9, day: 1 }, payments }));
+    localStorage.setItem("mizan-visitor-currency", "IDR");
+  });
+  const found: string[] = [];
+  for (const locale of LOCALES) {
+    for (const path of ["/my", "/calculator", "/guide?answer", "/no-such-page"]) {
+      await page.goto(locale + path);
+      await page.waitForLoadState("load");
+      // The sum has arrived, however the language groups its digits (1,12,50,000 in Bengali).
+      if (path !== "/no-such-page") {
+        await expect.poll(async () => (await page.locator("main").innerText()).replace(/\D/g, "")).toContain("11250000");
+      }
+      // How it was worked out, a line for each thing: open, as someone checking would have it.
+      await page.locator("main details").evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+      const outside = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const out = [...document.querySelectorAll("header *, main *")]
+          .filter((e) => e.matches("svg") || (e.children.length === 0 && !e.closest("svg")))
+          .filter((e) => !e.closest(".sr-only, [class*=absolute]"))
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 1 && (r.right > vw + 1 || r.left < -1);
+          })
+          .map((e) => (e.matches("svg") ? `the picture in "${(e.closest("a, button, li")?.textContent ?? "").trim().slice(0, 40)}"` : `"${(e.textContent ?? "").trim().slice(0, 40)}"`));
+        if (document.documentElement.scrollWidth > vw + 1) out.push(`page ${document.documentElement.scrollWidth}px wide`);
+        return out;
+      });
+      for (const o of outside) found.push(`${locale + path}: ${o}`);
+    }
+  }
+  expect(found).toEqual([]);
+});
+
 test("the home page stays light for slow phones", async ({ page }) => {
   let script = 0;
   page.on("response", async (res) => {

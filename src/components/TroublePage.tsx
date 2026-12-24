@@ -110,7 +110,7 @@ export default function TroublePage({
                 <li key={path} className="border-b border-mist">
                   <a href={localePath(reader, path)} className="group flex min-h-[64px] items-center gap-4 py-3">
                     <Icon className="h-6 w-6 shrink-0 text-sage" />
-                    <span className="flex-1 text-base font-semibold text-ink">{w[word]}</span>
+                    <span className="min-w-0 flex-1 break-words text-base font-semibold text-ink">{w[word]}</span>
                     <IconArrow className="h-5 w-5 shrink-0 text-pine transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                   </a>
                 </li>

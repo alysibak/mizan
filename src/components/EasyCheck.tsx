@@ -117,7 +117,7 @@ export default function EasyCheck({
       {stage === "ask" ? (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <p className="text-base text-ink">{m.question}</p>
-          <div className="flex gap-2.5">
+          <div className="flex flex-wrap gap-2.5">
             <button type="button" className="btn-ghost gap-2 px-4" onClick={() => answer(true)}>
               <IconSmile className="h-5 w-5" />
               {m.yes}
