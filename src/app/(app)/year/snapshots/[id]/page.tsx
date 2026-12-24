@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { yearSnapshots } from "@/db/schema";
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { parseSnapshotPayload } from "@/lib/snapshot";
 import { isoDay, readableDay } from "@/lib/dates";
@@ -18,7 +18,7 @@ import RollHawlButton from "@/components/RollHawlButton";
 type Ctx = { params: Promise<{ id: string }> };
 
 export default async function SnapshotPage({ params }: Ctx) {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const { id } = await params;
   const [[row], reckoning] = await Promise.all([
     db

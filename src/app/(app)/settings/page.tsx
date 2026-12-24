@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCurrentUser, getUserSettings } from "@/lib/session";
+import { getUserSettings, pageUser } from "@/lib/session";
 import SettingsForm from "@/components/SettingsForm";
 import SignOutButton from "@/components/SignOutButton";
 import DataBackup from "@/components/DataBackup";
@@ -20,7 +20,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ recovered?: string; email?: string; google?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const { recovered, email, google } = await searchParams;
   // Back from a Google sign-in that took over an account whose email was
   // never confirmed: say what stopped working.

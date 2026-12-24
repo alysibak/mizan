@@ -1,10 +1,10 @@
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { toCents } from "@/lib/money";
 import EnvelopeTool from "@/components/EnvelopeTool";
 
 export default async function EnvelopesPage() {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const { settings, result, outstanding, phase } = await loadReckoning(user.id);
   const defaultTotal =
     phase === "payable" && outstanding > 0

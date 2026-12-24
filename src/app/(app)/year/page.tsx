@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { yearSnapshots } from "@/db/schema";
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { hawlStatus, formatHijri } from "@/lib/hijri";
 import { isIsoDay, isoDay, readableDay } from "@/lib/dates";
@@ -25,7 +25,7 @@ export default async function YearPage({
 }: {
   searchParams: Promise<{ rolled?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const { rolled } = await searchParams;
   const [reckoning, snaps] = await Promise.all([
     loadReckoning(user.id),

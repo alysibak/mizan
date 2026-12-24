@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { neighboursMode } from "@/lib/neighbours-store";
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { formatMoney, sumCents, toCents } from "@/lib/money";
 import { parseGivingType } from "@/lib/giving";
@@ -20,7 +20,7 @@ export default async function GivingPage({
 }: {
   searchParams: Promise<{ type?: string; amount?: string; asnaf?: string; cleared?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const params = await searchParams;
   // Sadaqah is given and let go, not noted: an old link to it opens zakat.
   const asked = parseGivingType(params.type);

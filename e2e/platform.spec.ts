@@ -32,6 +32,18 @@ test("an old sign-in is cleared on the way to login; a link to that address sign
   expect((await context.cookies()).some((c) => c.name === "mizan_session")).toBe(false);
 });
 
+test("signed out elsewhere with a page still open, the next tap leads to signing in", async ({ page }) => {
+  await registerWithNothing(page, uniqueEmail("elsewhere"));
+  // As when the password is changed on another phone: this one's cookie is still here, and opens nothing.
+  const context = page.context();
+  const session = (await context.cookies()).find((c) => c.name === "mizan_session")!;
+  await context.addCookies([{ ...session, value: "no-longer-there" }]);
+  await page.getByRole("link", { name: "What I own" }).first().click();
+  await page.waitForURL("**/login");
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  expect((await context.cookies()).some((c) => c.name === "mizan_session")).toBe(false);
+});
+
 test("installable: manifest, icons, service worker, offline page", async ({ page, request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest.display).toBe("standalone");

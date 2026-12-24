@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCurrentUser, getUserSettings } from "@/lib/session";
+import { getUserSettings, pageUser } from "@/lib/session";
 import { accountLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
 import { messagesFor } from "@/i18n/messages";
@@ -9,13 +9,13 @@ import { haveText } from "@/lib/have-kinds";
 import BeginWizard from "@/components/BeginWizard";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const settings = await getUserSettings(user.id);
   return { title: appMessagesFor(await accountLocale(settings.locale)).begin.metaTitle };
 }
 
 export default async function BeginPage() {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const settings = await getUserSettings(user.id);
   const locale = await accountLocale(settings.locale);
   const words = messagesFor(locale);

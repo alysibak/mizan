@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { RECKONING_STEPS } from "@/lib/reckoning-path";
-import { getCurrentUser, getUserSettings } from "@/lib/session";
+import { getUserSettings, pageUser } from "@/lib/session";
 import { accountText } from "@/lib/account-locale";
 import { fmt } from "@/i18n/config";
 
 export default async function ReckoningNightPage() {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const settings = await getUserSettings(user.id);
   const { t, intl } = await accountText(settings.locale);
   const k = t.closeYear;

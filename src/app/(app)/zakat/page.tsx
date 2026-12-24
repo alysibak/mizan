@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { accountText } from "@/lib/account-locale";
 import { formatMoney, formatPercent } from "@/lib/money";
@@ -52,7 +52,7 @@ function phaseSentence(t: AppMessages, phase: DuePhase, hasZakatDay: boolean): s
 }
 
 export default async function ZakatPage() {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const {
     settings,
     assets: assetRows,

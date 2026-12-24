@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { loadReckoning, sumTypeInWindow } from "@/lib/reckoning";
 import { formatHijri, gregorianToHijri } from "@/lib/hijri";
 import { readableDay } from "@/lib/dates";
@@ -16,7 +16,7 @@ import CycleActions from "@/components/CycleActions";
 import { ASNAF } from "@/lib/asnaf";
 
 export default async function StatementPage() {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const {
     settings,
     liabilities: liabilityRows,

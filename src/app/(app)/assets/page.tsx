@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { assets, liabilities } from "@/db/schema";
-import { getCurrentUser, getUserSettings } from "@/lib/session";
+import { getUserSettings, pageUser } from "@/lib/session";
 import { accountText, ledgerLabels } from "@/lib/account-locale";
 import { isDemoUser } from "@/lib/demo";
 import { parseMadhhab } from "@/lib/madhhab";
@@ -16,7 +16,7 @@ export default async function AssetsPage({
 }: {
   searchParams: Promise<{ category?: string; label?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const settings = await getUserSettings(user.id);
   const { locale, t } = await accountText(settings.locale);
   const params = await searchParams;

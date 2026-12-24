@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/session";
+import { pageUser } from "@/lib/session";
 import { isDemoUser } from "@/lib/demo";
 import { loadReckoning } from "@/lib/reckoning";
 import { formatHijri } from "@/lib/hijri";
@@ -28,7 +28,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ welcome?: string }>;
 }) {
   const { welcome } = await searchParams;
-  const user = (await getCurrentUser())!;
+  const user = await pageUser();
   const desks = neighboursMode() === "off" ? [] : await membershipsOf(user.id);
   const {
     settings,

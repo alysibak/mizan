@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { sessions, users, settings } from "@/db/schema";
@@ -27,6 +28,19 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 
   return rows[0]?.user ?? null;
 });
+
+/**
+ * For a page of the account: whoever is signed in, or on to signing in. The
+ * layout around the page asks as well, but going from page to page draws only
+ * the page, and a sign-in can end while one is open (the password changed on
+ * another phone). The address clears the old cookie first: with it still
+ * there, /login would lead straight back.
+ */
+export async function pageUser(): Promise<User> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/api/auth/clear-stale");
+  return user;
+}
 
 /** Defaults applied in memory when a user has no settings row yet. */
 export const DEFAULT_SETTINGS: Omit<Settings, "userId" | "updatedAt"> = {
