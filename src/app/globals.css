@@ -160,6 +160,55 @@
   textarea.field {
     @apply min-h-[6rem];
   }
+  /* A tab's name: its usual size, but when a quarter of the bar is narrow for
+     the text (large text on a small phone) it may come down to three quarters
+     of a rem, still growing with the person's text size. A word wider even
+     then breaks, with a hyphen where the browser can, rather than run into
+     the next tab. Arabic script never breaks inside a word: its letters join.
+     The tab (li) is the container that cqi measures. */
+  .tab-label {
+    font-size: min(0.875rem, max(0.75rem, 17.5cqi));
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .script-arabic .tab-label {
+    overflow-wrap: normal;
+  }
+  /* A quiet list of tools: two to a row on a phone, three on a wider screen
+     (four on a large one with .tool-grid-4), and one to a row when the text is
+     too large for two, so each name keeps room beside its icon. The narrowest
+     column is in rem, so it grows with the person's text size. */
+  .tool-grid {
+    --tool-cols: 2;
+    display: grid;
+    column-gap: 1.25rem;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, max(8rem, (100% - (var(--tool-cols) - 1) * 1.25rem) / var(--tool-cols))), 1fr)
+    );
+  }
+  @media (min-width: 640px) {
+    .tool-grid {
+      --tool-cols: 3;
+    }
+  }
+  @media (min-width: 1024px) {
+    .tool-grid-4 {
+      --tool-cols: 4;
+    }
+  }
+  /* Amounts and prices are typed or spoken, not nudged a cent at a time, so
+     they have no spin arrows (which also crowd the microphone button). Whole
+     counts (step 1), such as people or days, keep theirs. */
+  input[type="number"]:not([step="1"])::-webkit-inner-spin-button,
+  input[type="number"]:not([step="1"])::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"]:not([step="1"]) {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
 
   /* Every button is at least 44px tall: easy to hit with a thumb. */
   .btn {

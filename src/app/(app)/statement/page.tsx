@@ -184,8 +184,9 @@ export default async function StatementPage() {
             <Line
               label={k.prices}
               value={
-                <span className="whitespace-nowrap nums">
-                  {money(settings.goldPricePerGram)} / {money(settings.silverPricePerGram)}
+                <span className="nums">
+                  <span className="whitespace-nowrap">{money(settings.goldPricePerGram)}</span> /{" "}
+                  <span className="whitespace-nowrap">{money(settings.silverPricePerGram)}</span>
                 </span>
               }
             />

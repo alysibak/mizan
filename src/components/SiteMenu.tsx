@@ -122,7 +122,7 @@ export default function SiteMenu({
               <h3 id={`${id}-${g.key}`} className="eyebrow">
                 {g.title}
               </h3>
-              <ul className="mt-2 grid grid-cols-2 gap-x-5 sm:grid-cols-3">
+              <ul className="tool-grid mt-2">
                 {g.items.map((item) => {
                   const Icon = ICONS[item.icon] ?? IconQuestion;
                   return (

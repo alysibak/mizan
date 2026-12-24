@@ -69,11 +69,11 @@ export default function EverythingElse({
       <h2 id="else-title" className="font-serif text-h2 text-ink">
         {t.home.everythingElse}
       </h2>
-      {/* A quiet list, two to a row even on a phone: every tool a tap away,
-          none of them asking for attention. */}
-      <ul className="mt-3 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
+      {/* A quiet list, two to a row even on a phone (one at large text): every
+          tool a tap away, none of them asking for attention. */}
+      <ul className="tool-grid tool-grid-4 mt-3">
         {desk ? (
-          <li className="col-span-2 border-t border-mist sm:col-span-3 lg:col-span-4">
+          <li className="col-span-full border-t border-mist">
             <Link href="/partner" className="flex min-h-[56px] items-center gap-3 py-2.5 text-ink transition-colors hover:text-pine">
               <IconDome className="h-5 w-5 shrink-0 text-pine" />
               <span className="min-w-0">

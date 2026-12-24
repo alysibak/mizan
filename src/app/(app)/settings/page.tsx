@@ -80,7 +80,7 @@ export default async function SettingsPage({
           id="account"
           icon={<IconKey />}
           title={t.settings.account}
-          now={<bdi dir="ltr">{user.email}</bdi>}
+          now={<bdi dir="ltr" className="[overflow-wrap:anywhere]">{user.email}</bdi>}
           // Back from a recovery code, an email link or a Google claim: what
           // happened is in here.
           open={Boolean(recovered || email || claimed)}

@@ -46,19 +46,19 @@ export default function MobileTabBar() {
         {PLACES.map(({ href, word, Icon, match }) => {
           const active = match.some((m) => pathname.startsWith(m));
           return (
-            <li key={href}>
+            <li key={href} className="[container-type:inline-size]">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "relative flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 pb-1 pt-2 text-center text-sm leading-tight transition-colors " +
+                  "relative flex min-h-[60px] flex-col items-center justify-center gap-1 px-0.5 pb-1 pt-2 text-center text-sm leading-tight transition-colors " +
                   (active ? "font-semibold text-pine" : "text-sage hover:text-ink")
                 }
               >
                 {/* Where you are: a short pine rule at the top edge, as well as the colour. */}
                 {active ? <span className="absolute inset-x-7 top-0 h-0.5 rounded-b-sm bg-pine" aria-hidden /> : null}
                 <Icon className="h-6 w-6" />
-                <span>{t.nav[word]}</span>
+                <span className="tab-label">{t.nav[word]}</span>
               </Link>
             </li>
           );

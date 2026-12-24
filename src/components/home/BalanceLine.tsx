@@ -38,7 +38,7 @@ export default function BalanceLine({
         <h2 id="balance-title" className={"text-label font-semibold " + (above ? "text-gain" : "text-warn")}>
           {above ? b.above : b.below}
         </h2>
-        <p className="flex items-baseline gap-2 text-sm text-sage">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-sage">
           {b.counts}
           <Money amount={net} currency={currency} locale={intl} className="font-serif text-xl font-medium text-ink" />
         </p>

@@ -168,7 +168,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
               {m.start.other}
             </h2>
             <nav aria-label={m.chooseTitle} className="mt-3">
-              <ul className="grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
+              <ul className="tool-grid tool-grid-4">
                 {others.map(([path, label, icon]) => {
                   const Icon = PAGE_ICONS[icon] ?? IconQuestion;
                   return (
