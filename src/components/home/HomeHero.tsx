@@ -15,7 +15,7 @@ import { plainMoney } from "@/components/plain-money";
 
 /** A light button on the night panel: the panel's one action. */
 const ACTION =
-  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-nightInk px-5 text-base font-semibold text-night transition-colors hover:bg-white";
+  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-nightInk px-5 text-center text-base font-semibold text-night transition-colors [overflow-wrap:anywhere] hover:bg-white";
 
 /**
  * The top of Home, on the one night panel: this year's zakat in gold, what is

@@ -70,7 +70,8 @@ export default function SiteMenu({
         className={TRIGGER[look]}
       >
         <IconMenu className={look === "row" ? "h-5 w-5 shrink-0" : "h-5 w-5"} />
-        {labels.open}
+        {/* In a top bar with no room for the word (the public header's container), the pictogram alone. */}
+        <span className={look === "quiet" ? "[@container(max-width:13rem)]:sr-only" : undefined}>{labels.open}</span>
       </button>
       <dialog
         ref={dialog}

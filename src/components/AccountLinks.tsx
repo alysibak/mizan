@@ -33,12 +33,13 @@ export default function AccountLinks({
   }
   // On a phone there is room for one: "Sign in" for returning visitors, or
   // "My zakat" once this phone keeps something. On a phone the Menu also
-  // has "Sign in" and "Make an account", after the tools.
+  // has "Sign in" and "Make an account", after the tools, so on a top bar
+  // too narrow for it (the header's container) Sign in leaves it to the Menu.
   return (
     <>
       <Link
         href="/login"
-        className={`${kept ? "hidden sm:inline-flex" : "inline-flex"} min-h-[44px] items-center whitespace-nowrap text-sage hover:text-ink`}
+        className={`${kept ? "hidden sm:inline-flex" : "inline-flex"} min-h-[44px] items-center whitespace-nowrap text-sage hover:text-ink [@container(max-width:19rem)]:hidden`}
       >
         {signIn}
       </Link>

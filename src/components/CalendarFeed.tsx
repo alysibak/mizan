@@ -72,7 +72,8 @@ export default function CalendarFeed({ enabled }: { enabled: boolean }) {
           ) : null}
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-3">
+      {/* Each button takes a line of its own before a long word in it breaks (large text, a small phone). */}
+      <div className="flex flex-wrap gap-3 [&>button]:text-center [&>button]:[overflow-wrap:anywhere]">
         {!url && (
           <button type="button" className="btn-ghost" onClick={create} disabled={busy}>
             {on ? c.newLink : c.turnOn}

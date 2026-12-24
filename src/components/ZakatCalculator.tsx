@@ -558,7 +558,7 @@ function Calculator({
             onToggle={(e) => setMoreOpen(e.currentTarget.open)}
           >
             <summary className={FOLD + " py-3"}>
-              <span>
+              <span className="min-w-0">
                 <span className="block text-base font-semibold text-pine">{m.moreKinds}</span>
                 <span className="mt-0.5 block text-sm text-sage">{m.moreKindsHint}</span>
               </span>
@@ -611,7 +611,7 @@ function Calculator({
         {/* The choices scholars differ on, already set to the common ones. */}
         <details className="card group px-5 py-2 sm:px-7 sm:py-3">
           <summary className={FOLD + " py-2"}>
-            <span>
+            <span className="min-w-0">
               <span className="block font-serif text-xl text-ink">{m.optionsTitle}</span>
               <span className="mt-0.5 block text-sm text-sage">{m.optionsHint}</span>
             </span>
@@ -622,7 +622,7 @@ function Calculator({
             <div className="mb-2">
               <Difference label={m.difference} text={explain?.nisab.difference} />
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Choice
                 name="standard"
                 checked={draft.standard === "silver"}
@@ -656,7 +656,7 @@ function Calculator({
             <div className="mb-2">
               <Difference label={m.difference} text={m.basisDifference} />
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Choice
                 name="basis"
                 checked={draft.basis === "lunar"}

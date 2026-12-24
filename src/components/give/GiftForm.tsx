@@ -120,7 +120,7 @@ export default function GiftForm({
                   onChange={() => setType(k)}
                   className="h-5 w-5 shrink-0 accent-pine"
                 />
-                {label(k)}
+                <span className="min-w-0">{label(k)}</span>
               </label>
             ))}
           </div>

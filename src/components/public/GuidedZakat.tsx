@@ -1639,7 +1639,7 @@ function Result({
       {/* Folded: the sums, and the nisab to use. */}
       <details className="group border-y border-mist">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-pine [&::-webkit-details-marker]:hidden">
-          {m.howWorked}
+          <span className="min-w-0">{m.howWorked}</span>
           <IconChevron className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
         <div className="mb-6 mt-1 space-y-5">

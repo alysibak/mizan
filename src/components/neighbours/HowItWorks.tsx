@@ -103,7 +103,7 @@ export function NeighboursFolds() {
         {folds.map((f) => (
           <details key={f.q} className="group">
             <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
-              {f.q}
+              <span className="min-w-0">{f.q}</span>
               <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
             </summary>
             <div className="max-w-2xl space-y-3 pb-5 text-base leading-relaxed text-sage">{f.a}</div>
