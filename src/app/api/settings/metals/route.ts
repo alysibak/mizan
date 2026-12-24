@@ -6,6 +6,7 @@ import { getUserSettings } from "@/lib/session";
 import { firstIssue, metalPricesSchema } from "@/lib/validation";
 import { assetRevaluations } from "@/lib/asset-revalue";
 import { errorJson, readJson, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 /**
  * Save today's gold and silver prices, and nothing else: the one-tap update
@@ -27,5 +28,6 @@ export async function PUT(request: Request) {
       .where(eq(settings.userId, user.id)),
     ...(await assetRevaluations(user.id, parsed.data, current.currency)),
   ]);
+  await recordFigureDay(user.id);
   return NextResponse.json({ ok: true });
 }

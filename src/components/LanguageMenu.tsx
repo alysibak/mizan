@@ -14,6 +14,7 @@ import {
 import { setStoredValue } from "@/lib/client-store";
 import { rememberLanguage } from "./RememberLanguage";
 import { IconGlobe } from "./icons";
+import { keepListInView } from "./keep-in-view";
 
 /** The language a visitor picked from the menu; it outranks the browser's. */
 export const CHOSEN_LOCALE_KEY = "mizan-locale";
@@ -50,7 +51,7 @@ export default function LanguageMenu({ locale, label }: { locale: Locale; label:
   }, []);
 
   return (
-    <details ref={ref} className="relative">
+    <details ref={ref} className="relative" onToggle={(e) => keepListInView(e.currentTarget)}>
       {/* On a phone, the globe alone: the names of some languages would push the row off the screen. */}
       <summary className="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center gap-1.5 text-sage hover:text-ink sm:justify-start [&::-webkit-details-marker]:hidden">
         <IconGlobe className="h-6 w-6 sm:h-5 sm:w-5" />
@@ -59,7 +60,7 @@ export default function LanguageMenu({ locale, label }: { locale: Locale; label:
           {LOCALE_INFO[locale].name}
         </span>
       </summary>
-      <ul className="absolute end-0 top-full z-50 mt-1 min-w-[12rem] border border-mist bg-paper py-1 shadow-lg">
+      <ul className="absolute end-0 top-full z-50 mt-1 min-w-[min(12rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] border border-mist bg-paper py-1 shadow-lg">
         {LOCALES.map((l) => (
           <li key={l}>
             <Link

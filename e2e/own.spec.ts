@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { daysAgo, expectNoHorizontalScroll, registerAndSetUp, uniqueEmail, watchConsole } from "./helpers";
 
 // What I own as a register: each line on its own page, a debt added the same
@@ -95,10 +96,58 @@ test("What I own: add, change, bring up to date, remove", async ({ page }) => {
     await expect(page.getByRole("link", { name: /^Credit card/ })).toHaveCount(0);
   });
 
+  await test.step("each change keeps the day's figures; the year's line waits for a second day", async () => {
+    const backup = await (await page.request.get("/api/export")).json();
+    expect(backup.days).toHaveLength(1);
+    expect(backup.days[0]).toMatchObject({ currency: "CAD", own: 5350.25, counted: 5350.25 });
+    await expect(page.getByRole("region", { name: "This zakat year" })).toHaveCount(0);
+  });
+
   await test.step("an address that is not one of your lines is not found", async () => {
     const res = await page.request.get("/assets/not-one-of-mine");
     expect(res.status()).toBe(404);
   });
 
+  expect(errors).toEqual([]);
+});
+
+// The days kept draw what you own across the zakat year: the demo's year, from
+// what was carried in to today, read by pointer or keyboard, and as a list.
+test("What I own draws the zakat year from the days kept", async ({ page }) => {
+  const errors = watchConsole(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Try a demo account" }).click();
+  await page.waitForURL("**/dashboard");
+  await page.goto("/assets");
+
+  const year = page.getByRole("region", { name: "This zakat year" });
+  await expect(year.getByText("+$6,680.52")).toBeVisible();
+  const line = year.getByRole("img", { name: /^\$29,840 on .+, \$36,520\.52 today$/ });
+  await expect(line).toBeVisible();
+
+  // From the keyboard: today first, then the year's first day.
+  await line.focus();
+  await expect(line).toContainText("$36,520.52");
+  await expect(line).toContainText("Today");
+  await page.keyboard.press("Home");
+  await expect(line).toContainText("$29,840");
+  await page.keyboard.press("ArrowRight");
+  await expect(line).toContainText("$31,260");
+  await page.keyboard.press("Escape");
+  await expect(line).not.toContainText("$31,260");
+
+  // The same as a list, newest first, each with what it changed by.
+  await year.getByText("Each change").click();
+  const rows = year.locator("ol > li");
+  await expect(rows).toHaveCount(7);
+  await expect(rows.first()).toContainText("+$1,195.02");
+  await expect(rows.first()).toContainText("$36,520.52");
+  await expect(rows.nth(4)).toContainText("\u2212$845");
+  await expect(rows.last()).toContainText("$29,840");
+
+  const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(found.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+  await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

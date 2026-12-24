@@ -6,6 +6,7 @@ import { getUserSettings } from "@/lib/session";
 import { assetSchema, firstIssue } from "@/lib/validation";
 import { normalizeAsset } from "@/lib/asset-write";
 import { errorJson, overRowLimit, readJson, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 const bodySchema = z.object({
   rows: z.array(assetSchema).min(1, "Nothing to import").max(200),
@@ -34,5 +35,6 @@ export async function POST(request: Request) {
     )
     .returning({ id: assets.id });
 
+  await recordFigureDay(user.id);
   return NextResponse.json({ ok: true, count: inserted.length }, { status: 201 });
 }

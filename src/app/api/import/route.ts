@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import {
   assets,
+  figureDays,
   liabilities,
   givingRecords,
   settings,
@@ -13,6 +14,7 @@ import {
 import { LOCALES } from "@/i18n/config";
 import { MAX_BACKUP_BYTES, ROW_LIMITS, errorJson, readJson, writableUser } from "@/lib/api";
 import {
+  MAX_AMOUNT,
   assetSchema,
   currencySchema,
   firstIssue,
@@ -43,6 +45,17 @@ const snapshotBackupSchema = z.object({
     }, "A frozen year in this backup is damaged."),
 });
 
+const dayFigure = z.number().finite().min(0).max(MAX_AMOUNT);
+const dayBackupSchema = z.object({
+  day: isoDaySchema,
+  currency: currencySchema,
+  own: dayFigure,
+  counted: dayFigure,
+  nisab: dayFigure,
+});
+/** A day a year for half a century and more. */
+const MAX_BACKUP_DAYS = 20_000;
+
 const backupSchema = z.object({
   app: z.literal("mizan").optional(),
   version: z.number().optional(),
@@ -56,6 +69,7 @@ const backupSchema = z.object({
   liabilities: z.array(liabilitySchema.extend({ updatedAt: optionalTimestamp })).max(ROW_LIMITS.liabilities),
   giving: z.array(givingSchema).max(ROW_LIMITS.giving),
   snapshots: z.array(snapshotBackupSchema).max(ROW_LIMITS.snapshots).optional(),
+  days: z.array(dayBackupSchema).max(MAX_BACKUP_DAYS).optional(),
 });
 
 /** Rows per INSERT, well under SQLite's bound-parameter limit. */
@@ -108,6 +122,8 @@ export async function POST(request: Request) {
   }));
   const snaps = data.snapshots ?? [];
   const snapshotRows = snaps.map((s) => ({ userId: user.id, ...s }));
+  // One row a day: a hand-edited backup that repeats a day keeps the last.
+  const dayRows = [...new Map((data.days ?? []).map((d) => [d.day, { userId: user.id, ...d }])).values()];
 
   // One batch is one transaction: the old ledger is only removed if every
   // row of the backup lands. A failure part-way leaves the account untouched.
@@ -116,6 +132,7 @@ export async function POST(request: Request) {
     db.delete(liabilities).where(eq(liabilities.userId, user.id)),
     db.delete(givingRecords).where(eq(givingRecords.userId, user.id)),
     db.delete(yearSnapshots).where(eq(yearSnapshots.userId, user.id)),
+    db.delete(figureDays).where(eq(figureDays.userId, user.id)),
     db
       .insert(settings)
       .values({ userId: user.id, ...settingValues })
@@ -124,6 +141,7 @@ export async function POST(request: Request) {
     ...chunks(liabilityRows).map((rows) => db.insert(liabilities).values(rows)),
     ...chunks(givingRows).map((rows) => db.insert(givingRecords).values(rows)),
     ...chunks(snapshotRows).map((rows) => db.insert(yearSnapshots).values(rows)),
+    ...chunks(dayRows).map((rows) => db.insert(figureDays).values(rows)),
   ];
   await db.batch(statements as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
 

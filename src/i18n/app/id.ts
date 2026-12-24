@@ -539,6 +539,11 @@ const app: AppMessages = {
       updated: { one: "{count} angka diperbarui", other: "{count} angka diperbarui" },
       change: "{from} → {to}",
     },
+    trend: {
+      summary: "{start} pada {from}, {now} hari ini",
+      changes: "Setiap perubahan",
+      today: "Hari ini",
+    },
     update: {
       of: "{n} dari {total}",
       finish: "Selesai",

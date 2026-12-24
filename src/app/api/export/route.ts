@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { assets, liabilities, givingRecords, yearSnapshots } from "@/db/schema";
+import { assets, figureDays, liabilities, givingRecords, yearSnapshots } from "@/db/schema";
 import { getUserSettings } from "@/lib/session";
 import { signedInUser } from "@/lib/api";
 
@@ -11,12 +11,13 @@ export async function GET() {
   const { user, response } = await signedInUser();
   if (response) return response;
 
-  const [settings, assetRows, liabilityRows, givingRows, snapRows] = await Promise.all([
+  const [settings, assetRows, liabilityRows, givingRows, snapRows, dayRows] = await Promise.all([
     getUserSettings(user.id),
     db.select().from(assets).where(eq(assets.userId, user.id)),
     db.select().from(liabilities).where(eq(liabilities.userId, user.id)),
     db.select().from(givingRecords).where(eq(givingRecords.userId, user.id)),
     db.select().from(yearSnapshots).where(eq(yearSnapshots.userId, user.id)),
+    db.select().from(figureDays).where(eq(figureDays.userId, user.id)).orderBy(figureDays.day),
   ]);
 
   const payload = {
@@ -73,6 +74,14 @@ export async function GET() {
       takenAt: s.takenAt,
       currency: s.currency,
       payload: s.payload,
+    })),
+    // What the figures came to, day by day, for the trend on What I own.
+    days: dayRows.map((d) => ({
+      day: d.day,
+      currency: d.currency,
+      own: d.own,
+      counted: d.counted,
+      nisab: d.nisab,
     })),
   };
 

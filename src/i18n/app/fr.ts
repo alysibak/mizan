@@ -544,6 +544,11 @@ const app: AppMessages = {
       updated: { one: "{count} chiffre à jour", other: "{count} chiffres à jour" },
       change: "{from} → {to}",
     },
+    trend: {
+      summary: "{start} le {from}, {now} aujourd’hui",
+      changes: "Chaque changement",
+      today: "Aujourd’hui",
+    },
     update: {
       of: "{n} sur {total}",
       finish: "Terminer",

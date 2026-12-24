@@ -33,6 +33,8 @@ export function plainMoney(
     return parts
       .map((p) => {
         if (p.type === "integer") afterNumber = true;
+        // A change's minus is a true minus sign, as formatMoney writes it.
+        if (p.type === "minusSign" && signed) return "\u2212";
         return p.type === "currency" && afterNumber ? FSI + p.value + PDI : p.value;
       })
       .join("");

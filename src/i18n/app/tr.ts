@@ -539,6 +539,11 @@ const app: AppMessages = {
       updated: { one: "{count} rakam güncellendi", other: "{count} rakam güncellendi" },
       change: "{from} → {to}",
     },
+    trend: {
+      summary: "{from} tarihinde {start}, bugün {now}",
+      changes: "Her değişiklik",
+      today: "Bugün",
+    },
     update: {
       of: "{n} / {total}",
       finish: "Bitir",

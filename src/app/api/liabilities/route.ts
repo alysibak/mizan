@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { liabilities } from "@/db/schema";
 import { firstIssue, liabilitySchema } from "@/lib/validation";
 import { errorJson, overRowLimit, readJson, signedInUser, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 export async function GET() {
   const { user, response } = await signedInUser();
@@ -27,5 +28,6 @@ export async function POST(request: Request) {
     .insert(liabilities)
     .values({ userId: user.id, ...parsed.data, updatedAt: new Date().toISOString() })
     .returning();
+  await recordFigureDay(user.id);
   return NextResponse.json(row, { status: 201 });
 }

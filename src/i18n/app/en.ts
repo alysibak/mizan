@@ -583,6 +583,14 @@ const app = {
       /** Under "4 figures up to date": a total before and now, "$28,300 → $29,500". The arrow points the way the language reads. */
       change: "{from} → {to}",
     },
+    /** The line of what you own across the zakat year, on What I own. */
+    trend: {
+      /** Read out for the line: "$28,300 on 18 Jan 2026, $37,520.52 today". */
+      summary: "{start} on {from}, {now} today",
+      /** Opens the same as a list, newest first. */
+      changes: "Each change",
+      today: "Today",
+    },
     /** Update your figures: one line of What I own a screen. */
     update: {
       /** {n} is this line's place in the list, {total} how many there are. */

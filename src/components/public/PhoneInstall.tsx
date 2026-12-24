@@ -176,7 +176,7 @@ export default function PhoneInstall({
         </h2>
         <div className="mt-4 flex flex-wrap items-center gap-6">
           {code("h-36 w-36")}
-          <div className="min-w-[13rem] flex-1">
+          <div className="min-w-[min(13rem,100%)] flex-1">
             <p className="text-lg leading-snug text-ink">{m.helpBody}</p>
             {shareLink}
           </div>

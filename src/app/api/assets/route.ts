@@ -6,6 +6,7 @@ import { getUserSettings } from "@/lib/session";
 import { assetSchema, firstIssue } from "@/lib/validation";
 import { normalizeAsset } from "@/lib/asset-write";
 import { errorJson, overRowLimit, readJson, signedInUser, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 export async function GET() {
   const { user, response } = await signedInUser();
@@ -38,5 +39,6 @@ export async function POST(request: Request) {
       updatedAt: new Date().toISOString(),
     })
     .returning();
+  await recordFigureDay(user.id);
   return NextResponse.json(row, { status: 201 });
 }

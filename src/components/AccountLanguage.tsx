@@ -8,6 +8,7 @@ import { sendJson } from "@/lib/client-fetch";
 import { useAppText } from "./AppText";
 import { rememberLanguage } from "./RememberLanguage";
 import { IconGlobe, IconTick } from "./icons";
+import { keepListInView } from "./keep-in-view";
 
 /**
  * Switches the account's pages to another language: on this device, and for
@@ -71,13 +72,13 @@ export function LanguagePicker({ save = false }: { save?: boolean }) {
   }, []);
 
   return (
-    <details ref={ref} className="relative">
+    <details ref={ref} className="relative" onToggle={(e) => keepListInView(e.currentTarget)}>
       <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm text-sage hover:text-ink [&::-webkit-details-marker]:hidden">
         <IconGlobe className="h-5 w-5" />
         <span className="sr-only">{t.common.language}: </span>
         <span lang={locale}>{LOCALE_INFO[locale].name}</span>
       </summary>
-      <ul className="absolute end-0 top-full z-50 mt-1 min-w-[12rem] overflow-hidden rounded-card border border-mist bg-surface py-1 shadow-lift">
+      <ul className="absolute end-0 top-full z-50 mt-1 min-w-[min(12rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] overflow-hidden rounded-card border border-mist bg-surface py-1 shadow-lift">
         {LOCALES.map((l) => (
           <li key={l}>
             <button
@@ -101,7 +102,7 @@ export function LanguagePicker({ save = false }: { save?: boolean }) {
         ))}
       </ul>
       {error ? (
-        <p role="alert" className="absolute end-0 top-full z-50 mt-1 w-56 rounded-card border border-mist bg-surface p-3 text-sm text-danger shadow-lift">
+        <p role="alert" className="absolute end-0 top-full z-50 mt-1 w-56 max-w-[calc(100vw-1rem)] rounded-card border border-mist bg-surface p-3 text-sm text-danger shadow-lift">
           {error}
         </p>
       ) : null}
