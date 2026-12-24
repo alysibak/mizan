@@ -73,10 +73,10 @@ export default function GiveView({ locale }: { locale: Locale }) {
     <ToolPage copy={giveCopy(locale)} locale={locale}>
       <div className="space-y-10">
         <section aria-labelledby="near">
-          <h2 id="near" className="font-serif text-2xl text-ink">
+          <h2 id="near" className="font-serif text-h2 text-ink">
             {m.near.title}
           </h2>
-          <p className="mt-1 text-sm text-sage">{m.near.lede}</p>
+          <p className="mt-1 text-base text-sage">{m.near.lede}</p>
           <div className="mt-4">
             <NearFirst steps={m.near.steps} />
           </div>
@@ -84,17 +84,17 @@ export default function GiveView({ locale }: { locale: Locale }) {
         </section>
 
         <section aria-labelledby="ask-charity">
-          <h2 id="ask-charity" className="font-serif text-2xl text-ink">
+          <h2 id="ask-charity" className="font-serif text-h2 text-ink">
             {m.charity.title}
           </h2>
-          <p className="mt-1 text-sm text-sage">{m.charity.lede}</p>
+          <p className="mt-1 text-base text-sage">{m.charity.lede}</p>
           <div className="mt-4">
             <CharityQuestions words={m.charity} />
           </div>
         </section>
 
         <section aria-labelledby="quietly">
-          <h2 id="quietly" className="font-serif text-2xl text-ink">
+          <h2 id="quietly" className="font-serif text-h2 text-ink">
             {m.quietly.title}
           </h2>
           <p className="mt-1 text-base leading-relaxed text-sage">{m.quietly.body}</p>
@@ -102,7 +102,7 @@ export default function GiveView({ locale }: { locale: Locale }) {
         </section>
 
         <section aria-labelledby="soon">
-          <h2 id="soon" className="font-serif text-2xl text-ink">
+          <h2 id="soon" className="font-serif text-h2 text-ink">
             {m.soon.title}
           </h2>
           <p className="mt-1 text-base leading-relaxed text-sage">{m.soon.body}</p>

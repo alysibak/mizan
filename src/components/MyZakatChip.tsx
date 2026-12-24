@@ -19,7 +19,8 @@ export default function MyZakatChip({ href = "/my", label = "My zakat" }: { href
     <Link
       href={href}
       aria-current={here ? "page" : undefined}
-      className={`${signedIn ? "hidden sm:inline-flex" : "inline-flex"} min-h-[44px] items-center whitespace-nowrap px-1 text-sm font-medium text-pine hover:text-ink ${here ? "underline decoration-2 underline-offset-8" : ""}`}
+      // On the narrowest top bar (the header's container) it leaves My zakat to the Menu, which has it.
+      className={`${signedIn ? "hidden sm:inline-flex" : "inline-flex"} min-h-[44px] items-center whitespace-nowrap px-1 text-sm font-medium text-pine hover:text-ink [@container(max-width:13rem)]:hidden ${here ? "underline decoration-2 underline-offset-8" : ""}`}
     >
       {label}
     </Link>

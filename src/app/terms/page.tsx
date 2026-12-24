@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage, { LegalSection } from "@/components/LegalPage";
+import LegalPage, { LEGAL_LINK, LegalSection } from "@/components/LegalPage";
 import { LEGAL_UPDATED, contactEmail, operatorName } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default function TermsPage() {
   const email = contactEmail();
   return (
-    <LegalPage eyebrow="Terms" title="Terms of use" updated={LEGAL_UPDATED}>
+    <LegalPage title="Terms of use" updated={LEGAL_UPDATED}>
       <p className="text-base text-ink">
         Plainly: Mizan helps you do arithmetic about zakat. It is not a
         religious ruling, financial advice, or a payment service, and the
@@ -37,7 +37,7 @@ export default function TermsPage() {
           Treat every figure as an estimate to help you plan, check it, and ask a
           qualified person of knowledge about anything consequential. You are
           responsible for what you pay, to whom, and when.{" "}
-          <Link href="/method" className="text-pine hover:underline">
+          <Link href="/method" className={LEGAL_LINK}>
             How it works
           </Link>{" "}
           sets out what the code checks and what it does not.
@@ -50,7 +50,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection title="Your account">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-2 ps-5">
           <li>Give a real email address, keep your password private, and save your recovery code.</li>
           <li>
             Without a recovery code or a confirmed email address, a lost password may mean a lost
@@ -73,7 +73,7 @@ export default function TermsPage() {
         <p>
           What you enter remains yours. You let the operator store and process
           it only to run the service for you, as described in the{" "}
-          <Link href="/privacy" className="text-pine hover:underline">
+          <Link href="/privacy" className={LEGAL_LINK}>
             privacy policy
           </Link>
           . Keep your own backups: Settings lets you download everything.
@@ -106,7 +106,7 @@ export default function TermsPage() {
             <>
               {" "}
               Questions:{" "}
-              <a className="text-pine hover:underline" href={`mailto:${email}`}>
+              <a className={LEGAL_LINK} href={`mailto:${email}`}>
                 {email}
               </a>
               .

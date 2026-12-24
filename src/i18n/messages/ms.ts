@@ -106,7 +106,7 @@ const ms: Messages = {
     start: {
       button: "Mula: kira zakat saya",
       time: "Lebih kurang 3 minit. Satu soalan pada satu masa.",
-      promises: ["Percuma", "Tanpa daftar", "Kekal di telefon anda"],
+      privacy: "Percuma, tanpa daftar. Apa yang anda taip kekal di telefon anda.",
       other: "Soalan lain",
     },
     back: {
@@ -117,6 +117,7 @@ const ms: Messages = {
       saved: "Angka anda disimpan.",
       day: "Hari zakat anda: {day}. Seterusnya: {date}.",
       fresh: "Bukan anda? Mula semula",
+      given: "Sudah diberi {amount}",
       clearMine:
         "Padam “Zakat Saya” juga? Hari zakat, apa yang sudah diberi, tahun-tahun lalu dan hutang akan hilang daripada telefon ini untuk selama-lamanya.",
     },
@@ -339,6 +340,9 @@ const ms: Messages = {
     netWealth: "Harta bersih wajib zakat",
     nisabSilver: "Nisab (perak)",
     nisabGold: "Nisab (emas)",
+    balanceAbove: "Melebihi nisab",
+    balanceBelow: "Di bawah nisab: belum wajib zakat",
+    rateOf: "{rate} daripada {net}",
     weightPriceMissing: "Ada harta yang dimasukkan mengikut berat, tetapi harga segramnya tiada.",
     hawlNote:
       "Zakat wajib ke atas harta yang kekal mencapai nisab selama setahun qamariah penuh (haul). Ini anggaran, bukan fatwa.",
@@ -654,11 +658,8 @@ const ms: Messages = {
     eyebrow: "Di telefon anda",
     title: "Letak Mizan di telefon anda",
     lede: "Selepas itu ia dibuka dengan satu sentuhan, seperti aplikasi, tahun depan dan setiap tahun.",
-    benefits: [
-      "Percuma",
-      "Tanpa gedung aplikasi",
-      "Boleh tanpa internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "Percuma, tanpa gedung aplikasi, dan boleh digunakan tanpa internet.",
     installButton: "Tambah Mizan ke telefon saya",
     installHint: "Telefon anda akan bertanya sekali. Sentuh “Pasang”.",
     installed: "Mizan sudah ada di telefon anda. Bukalah dari skrin utama bila-bila masa.",

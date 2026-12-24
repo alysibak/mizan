@@ -133,8 +133,11 @@ export async function registerAndSetUp(
   await page.click("button:has-text('Continue')");
   // Figures already on this phone are offered first; these accounts add their own.
   const instead = page.getByRole("button", { name: "Add something else instead" });
-  await expect(page.locator("#alabel").or(instead).first()).toBeVisible();
+  const tiles = page.getByRole("list", { name: "What it is" });
+  await expect(tiles.or(instead).first()).toBeVisible();
   if (await instead.isVisible()) await instead.click();
+  // One question a screen: money in the bank starts picked, then how much.
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.fill("#alabel", "Chequing");
   await page.fill("#aamount", opts.amount);
   await page.click("text=Add and finish");

@@ -106,7 +106,7 @@ const fr: Messages = {
     start: {
       button: "Commencer : calculer ma zakat",
       time: "Environ 3 minutes. Une question à la fois.",
-      promises: ["Gratuit", "Sans inscription", "Reste sur votre téléphone"],
+      privacy: "Gratuit, sans inscription. Ce que vous saisissez reste sur votre téléphone.",
       other: "Autres questions",
     },
     back: {
@@ -117,6 +117,7 @@ const fr: Messages = {
       saved: "Vos chiffres sont enregistrés.",
       day: "Votre jour de zakat : {day}. Prochain : {date}.",
       fresh: "Ce n’est pas vous ? Recommencer",
+      given: "Déjà donné : {amount}",
       clearMine:
         "Effacer aussi « Ma zakat » ? Le jour de zakat, ce qui a été donné, les années passées et les dettes seront effacés définitivement de ce téléphone.",
     },
@@ -340,6 +341,9 @@ const fr: Messages = {
     netWealth: "Patrimoine net soumis à la zakat",
     nisabSilver: "Nisab (argent)",
     nisabGold: "Nisab (or)",
+    balanceAbove: "Au-dessus du nisab",
+    balanceBelow: "Sous le nisab : pas encore de zakat à donner",
+    rateOf: "{rate} de {net}",
     weightPriceMissing: "Un bien est saisi au poids, mais son prix au gramme manque.",
     hawlNote:
       "La zakat est due sur les biens restés au niveau du nisab ou au-dessus pendant une année lunaire complète (le hawl). Ceci est une estimation, pas une fatwa.",
@@ -652,11 +656,8 @@ const fr: Messages = {
     eyebrow: "Sur votre téléphone",
     title: "Mettez Mizan sur votre téléphone",
     lede: "Il s’ouvre ensuite d’un seul geste, comme une application, l’an prochain et chaque année.",
-    benefits: [
-      "Gratuit",
-      "Sans boutique d’applications",
-      "Fonctionne sans internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "C’est gratuit, sans boutique d’applications, et cela fonctionne sans internet.",
     installButton: "Ajouter Mizan à mon téléphone",
     installHint: "Votre téléphone vous le demandera une fois. Touchez « Installer ».",
     installed: "Mizan est sur votre téléphone. Ouvrez-le depuis l’écran d’accueil quand vous voulez.",

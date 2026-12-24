@@ -122,7 +122,8 @@ const en = {
     start: {
       button: "Start: work out my zakat",
       time: "About 3 minutes. One question at a time.",
-      promises: ["Free", "No sign-up", "Stays on your phone"],
+      /** One quiet line under Start: what it costs, and where the figures stay. */
+      privacy: "Free, no sign-up. What you type stays on your phone.",
       other: "Other questions",
     },
     /** The home page for someone coming back (WelcomeBack). */
@@ -134,6 +135,7 @@ const en = {
       saved: "Your figures are saved.",
       day: "Your zakat day: {day}. Next: {date}.",
       fresh: "Not you? Start again",
+      given: "Given {amount}",
       /** Asked next, when My zakat or a tool keeps something too. */
       clearMine:
         "Delete My zakat too? The zakat day, what was given, past years and debts will be gone from this phone for good.",
@@ -374,6 +376,11 @@ const en = {
     netWealth: "What counts",
     nisabSilver: "Nisab (silver)",
     nisabGold: "Nisab (gold)",
+    /** Over the balance line: whether what counts reaches the nisab. */
+    balanceAbove: "Above the nisab",
+    balanceBelow: "Below the nisab: no zakat due yet",
+    /** Under the zakat on the answer: what it is 2.5% of. */
+    rateOf: "{rate} of {net}",
     weightPriceMissing: "Something is entered by weight, but its price per gram is missing.",
     hawlNote:
       "Zakat is due on wealth that stayed at or above nisab for a full lunar year (the hawl). This is an estimate, not a ruling.",
@@ -714,11 +721,8 @@ const en = {
     eyebrow: "On your phone",
     title: "Put Mizan on your phone",
     lede: "Then it opens with one tap, like an app, next year and every year.",
-    benefits: [
-      "Free",
-      "No app store",
-      "Works without the internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "It is free, needs no app store, and works without the internet.",
     installButton: "Add Mizan to my phone",
     installHint: "Your phone will ask you once. Tap “Install”.",
     installed: "Mizan is on your phone. Open it from your home screen any time.",

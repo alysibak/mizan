@@ -9,6 +9,7 @@ import {
   uniqueEmail,
   untilInteractive,
 } from "./helpers";
+import frAccount from "../src/i18n/app/fr";
 import idAccount from "../src/i18n/app/id";
 import idWords from "../src/i18n/messages/id";
 
@@ -208,6 +209,8 @@ test.describe("in an account", () => {
     // Setup: the prices, and the first holding.
     await setPrices(page, "2.150.000", "27.000");
     await page.getByRole("button", { name: w.common.continue }).click();
+    await expect(page.getByRole("list", { name: w.begin.whatItIs })).toBeVisible();
+    await page.getByRole("button", { name: w.common.continue }).click();
     await page.fill("#aamount", "20.000.000");
     await page.getByRole("button", { name: w.begin.addFinish }).click();
     await page.waitForURL(/\/dashboard/);
@@ -215,43 +218,64 @@ test.describe("in an account", () => {
     expect(await saved("/api/settings")).toMatchObject({ goldPricePerGram: 2_150_000, silverPricePerGram: 27_000 });
 
     // What I own: added by hand, and opened again to change.
-    await page.goto("/assets");
+    await page.goto("/assets/new?kind=bank");
     await untilInteractive(page, "#asset-new-label");
     await page.fill("#asset-new-label", "Dompet");
-    const addForm = page.locator("form", { has: page.locator("#asset-new-label") });
     await page.fill("#asset-new-amount", "-500.000");
-    await addForm.getByRole("button", { name: w.assets.addIt }).click();
-    await expect(addForm.getByRole("alert")).toHaveText(w.errors["Amount cannot be negative"]);
+    await page.getByRole("button", { name: w.assets.addIt }).click();
+    await expect(page.locator("form").getByRole("alert")).toHaveText(w.errors["Amount cannot be negative"]);
     await page.fill("#asset-new-amount", "1.500.000");
-    await addForm.getByRole("button", { name: w.assets.addIt }).click();
-    const row = page.getByRole("button", { name: /Dompet/ });
-    await expect(row).toContainText(/Rp\s1\.500\.000/);
-    await expect(page.locator("#asset-new-amount")).toHaveValue("");
-    await row.click();
-    await expect(page.locator("form", { has: page.locator("input[value=Dompet]") }).locator("[id$='-amount']")).toHaveValue(
-      "1500000",
-    );
+    await page.getByRole("button", { name: w.assets.addIt }).click();
+    const wallet = page.getByRole("link", { name: /^Dompet/ });
+    await expect(wallet).toContainText(/Rp\s1\.500\.000/);
+    await wallet.click();
+    const amount = page.locator("input[id^='asset-'][id$='-amount']");
+    await expect(amount).toHaveValue("1500000");
+    await amount.fill("1.750.000");
+    await page.getByRole("button", { name: w.common.save, exact: true }).click();
+    await expect(wallet).toContainText(/Rp\s1\.750\.000/);
 
     // What I owe.
+    await page.goto("/assets/new?kind=debt");
+    await untilInteractive(page, "#liability-new-label");
     await page.fill("#liability-new-label", "Cicilan");
     await page.fill("#liability-new-amount", "500.000");
-    await page.locator("form", { has: page.locator("#liability-new-label") }).getByRole("button").click();
-    await expect(page.locator("#debts li")).toContainText(/Rp\s500\.000/);
-    await expect(page.locator("#liability-new-amount")).toHaveValue("");
+    await page.getByRole("button", { name: w.assets.addIt }).click();
+    await expect(page.getByRole("link", { name: /^Cicilan/ })).toContainText(/Rp\s500\.000/);
+
+    // The same figures brought up to date, one a screen: the wallet, the
+    // bank as it was, and the debt.
+    await page.goto("/assets/update");
+    const name = page.locator("#update-name");
+    const figure = page.locator("input[id^='update-']");
+    await expect(name).toHaveText("Dompet");
+    await untilInteractive(page, "input[id^='update-']");
+    await figure.fill("2.250.000");
+    await page.getByRole("button", { name: w.common.save, exact: true }).click();
+    await expect(name).not.toHaveText("Dompet");
+    await page.getByRole("button", { name: w.assets.update.skip }).click();
+    await expect(name).toHaveText("Cicilan");
+    await figure.fill("400.000");
+    await page.getByRole("button", { name: w.common.save, exact: true }).click();
+    await page.waitForURL(/\/assets\?done=updated&n=2/);
+    await expect(wallet).toContainText(/Rp\s2\.250\.000/);
+    await expect(page.getByRole("link", { name: /^Cicilan/ })).toContainText(/Rp\s400\.000/);
 
     // Rows from a spreadsheet.
-    await page.locator("summary", { hasText: w.importSheet.title }).click();
-    await page.getByRole("textbox", { name: w.importSheet.pasteLabel }).fill("Tabungan haji\t750.000");
+    await page.goto("/assets/import");
+    const sheet = page.getByRole("textbox", { name: w.importSheet.pasteLabel });
+    await untilInteractive(page, "textarea");
+    await sheet.fill("Tabungan haji\t750.000");
     await page.getByRole("button", { name: w.importSheet.preview }).click();
     await expect(page.getByRole("cell", { name: /Rp\s750\.000/ })).toBeVisible();
 
     // Zakat given.
-    await page.goto("/giving");
+    await page.goto("/giving/new");
     await untilInteractive(page, "#amount");
     await page.fill("#amount", "250.000");
     await page.getByRole("button", { name: w.give.save }).click();
-    await expect.poll(async () => (await saved("/api/giving"))[0]?.amount).toBe(250_000);
-    await expect(page.locator("#amount")).toHaveValue("");
+    await page.waitForURL(/\/giving\?done=noted/);
+    expect((await saved("/api/giving"))[0]).toMatchObject({ amount: 250_000 });
 
     // The amount to give out, as the year is closed.
     await page.goto("/tools/envelopes");
@@ -288,32 +312,32 @@ test.describe("in an account", () => {
   });
 
   test("weights, rates and shares take a decimal comma on a French page", async ({ page }) => {
+    const w = frAccount.assets;
     await registerAndSetUp(page, { email: uniqueEmail("virgule"), hawlStart: daysAgo(30), amount: "3000" });
     await page.request.post("/api/settings/language", { data: { locale: "fr" } });
-    const add = page.locator("form", { has: page.locator("#asset-new-label") }).locator("button[type=submit]");
 
     // 10.5 g of 22 carat gold at 120 a gram.
-    await page.goto("/assets?category=gold");
+    await page.goto("/assets/new?kind=gold");
     await untilInteractive(page, "#asset-new-label");
     await page.fill("#asset-new-label", "Pièces");
-    await page.locator("form", { has: page.locator("#asset-new-label") }).getByRole("checkbox").first().check();
+    await page.getByRole("checkbox", { name: w.byWeight.gold }).check();
     await page.fill("#asset-new-grams", "10,5");
     await page.fill("#asset-new-purity", "0,916");
-    await add.click();
-    await expect(page.getByRole("button", { name: /Pièces/ })).toContainText(/1\s154,16/);
+    await page.getByRole("button", { name: w.addIt }).click();
+    await expect(page.getByRole("link", { name: /^Pièces/ })).toContainText(/1\s154,16/);
 
-    // A thousand dollars at 1.3725, half of it counted.
-    await page.goto("/assets?category=stocks_longterm");
+    // A thousand dollars at 1.3725, two fifths of it counted.
+    await page.goto("/assets/new?category=stocks_longterm");
     await untilInteractive(page, "#asset-new-label");
     await page.fill("#asset-new-label", "Actions");
-    await page.locator("form", { has: page.locator("#asset-new-label") }).getByRole("checkbox").first().check();
+    await page.getByRole("checkbox", { name: w.foreign }).check();
     await page.fill("#asset-new-famount", "1 000,50");
     await page.fill("#asset-new-rate", "1,3725");
-    await page.fill("#asset-new-portion", "0,5");
-    await add.click();
-    const stocks = page.getByRole("button", { name: /Actions/ });
+    await page.fill("#asset-new-portion", "0,4");
+    await page.getByRole("button", { name: w.addIt }).click();
+    const stocks = page.getByRole("link", { name: /^Actions/ });
     await expect(stocks).toContainText(/1\s373,19/);
-    await expect(stocks).toContainText(/50\s%/);
+    await expect(stocks).toContainText("549,28");
   });
 
   test.describe("read in English in a German browser", () => {
@@ -322,11 +346,10 @@ test.describe("in an account", () => {
     test("a figure is typed and shown the German way", async ({ page }) => {
       await registerAndSetUp(page, { email: uniqueEmail("komma"), hawlStart: daysAgo(30), amount: "3.000,50" });
       await page.goto("/assets");
-      await expect(page.getByRole("button", { name: /Chequing/ })).toContainText("3,000.50");
-      await page.getByRole("button", { name: /Chequing/ }).click();
-      await expect(page.locator("form", { has: page.locator("input[value=Chequing]") }).locator("[id$='-amount']")).toHaveValue(
-        "3000,5",
-      );
+      const line = page.getByRole("link", { name: /^Chequing/ });
+      await expect(line).toContainText("3,000.50");
+      await line.click();
+      await expect(page.locator("input[id$='-amount']")).toHaveValue("3000,5");
     });
   });
 });

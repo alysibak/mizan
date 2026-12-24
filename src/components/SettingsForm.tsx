@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { nisabGrams } from "@/lib/nisab";
-import { formatMoney, formatPercent } from "@/lib/money";
+import { formatPercent } from "@/lib/money";
 import { MADHHABS, parseMadhhab, type Madhhab } from "@/lib/madhhab";
 import { zakatRate } from "@/lib/zakat";
 import type { Settings } from "@/db/schema";
@@ -17,6 +17,9 @@ import { inAccountLanguage, sendJson } from "@/lib/client-fetch";
 import { readableDay } from "@/lib/dates";
 import { fmt, localePath } from "@/i18n/config";
 import { nisabWeight } from "@/i18n/app/formats";
+import { IconBalance, IconGoldBar, IconTick, IconYear } from "@/components/icons";
+import { QUIET_LINK } from "@/components/quiet-link";
+import { plainMoney } from "@/components/plain-money";
 
 /** What the price lookup said: where today's prices came from, or why there are none. */
 type PriceHint = { source: string; asOf: string } | { error: string };
@@ -149,11 +152,16 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
 
   /** The Save button at the end of one part, with that part's result beside it. */
   const saveRow = (id: string, label: string) => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
       <button type="submit" data-part={id} disabled={busy || lookingUp} className="btn-primary">
         {busy && part === id ? t.common.saving : label}
       </button>
-      {saved === id ? <span className="text-base text-gain">{s.saved}</span> : null}
+      {saved === id ? (
+        <span className="inline-flex items-center gap-1.5 text-label font-semibold text-ink">
+          <IconTick className="h-5 w-5 text-gain" />
+          {s.saved}
+        </span>
+      ) : null}
       {error?.part === id ? (
         <span className="text-base text-danger" role="alert">
           {error.text}
@@ -161,18 +169,19 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
       ) : null}
     </div>
   );
-  const money = (n: number) => formatMoney(n, settings.currency, intl);
+  const money = (n: number) => plainMoney(n, settings.currency, intl);
   /** The minimum at the prices in the boxes, in the money chosen above. */
   const minimum = (n: number) => (
-    <span className="text-brassDeep nums">{n > 0 ? formatMoney(n, currency, intl) : "—"}</span>
+    <span className="font-semibold text-ink nums">{n > 0 ? plainMoney(n, currency, intl) : "—"}</span>
   );
   const standard = settings.nisabStandard === "gold" ? "gold" : "silver";
   const jewellery = madhhab === "general" || madhhab === "hanafi" ? madhhab : "others";
 
   return (
-    <form onSubmit={save} className="border-t border-mist">
+    <form onSubmit={save} className="card mt-6 divide-y divide-mist overflow-hidden">
       <SettingsGroup
         id="zakat-day"
+        icon={<IconYear />}
         title={t.home.dayTitle}
         now={
           settings.hawlStartDate
@@ -182,7 +191,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         open={!settings.hawlStartDate}
       >
         <p className="text-base text-sage">{s.day.intro}</p>
-        <div className="max-w-xs">
+        <div className="sm:max-w-xs">
           <label className="label mb-1.5" htmlFor="hawlStartDate">
             {s.day.label}
           </label>
@@ -194,7 +203,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
             defaultValue={settings.hawlStartDate ?? ""}
           />
         </div>
-        <div className="mt-4 max-w-xs">
+        <div className="sm:max-w-sm">
           <label className="label mb-1.5" htmlFor="hijriCalendar">
             {s.day.calendar}
           </label>
@@ -207,13 +216,14 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
             <option value="tabular">{s.day.calendars.tabular}</option>
             <option value="umalqura">{s.day.calendars.umalqura}</option>
           </select>
-          <p className="mt-1.5 text-xs text-sage">{s.day.calendarHelp}</p>
+          <p className="mt-1.5 text-sm text-sage">{s.day.calendarHelp}</p>
         </div>
         {saveRow("zakat-day", s.day.save)}
       </SettingsGroup>
 
       <SettingsGroup
         id="metal-prices"
+        icon={<IconGoldBar />}
         title={s.prices.title}
         now={fmt(s.prices.now, {
           gold: money(settings.goldPricePerGram),
@@ -221,47 +231,54 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         })}
         open={freshness.stale || typePrices}
       >
-        <p className="text-base text-sage">{s.prices.intro}</p>
-        <p className="text-sm text-sage">
-          {settings.metalsUpdatedAt
-            ? fmt(s.prices.lastSaved, {
-                date: readableDay(settings.metalsUpdatedAt, dates),
-                days: new Intl.NumberFormat(intl).format(METALS_STALE_DAYS),
-              })
-            : s.prices.notSaved}
-          {freshness.stale && freshness.reason === "aged" && freshness.ageDays != null
-            ? ` ${plural(s.prices.old, freshness.ageDays, intl)}`
-            : null}
-          {freshness.stale && freshness.reason === "defaults" ? ` ${s.prices.starting}` : null}
-        </p>
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={() => void suggestPrices(currency)}
-          disabled={lookingUp || currency.length !== 3}
-        >
-          {lookingUp ? s.prices.lookingUp : fmt(s.prices.getToday, { currency })}
-        </button>
-        {priceHint ? (
-          <p className="text-sm text-sage" role={"error" in priceHint ? "alert" : undefined}>
-            {"error" in priceHint
-              ? priceHint.error
-              : withParts(s.prices.suggested, {
-                  source: <bdi dir="ltr">{priceHint.source}</bdi>,
-                  date: new Date(priceHint.asOf).toLocaleString(dates, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }),
-                })}
+        <div className="space-y-1.5">
+          <p className="text-base text-sage">{s.prices.intro}</p>
+          <p className="text-sm text-sage">
+            {settings.metalsUpdatedAt
+              ? fmt(s.prices.lastSaved, {
+                  date: readableDay(settings.metalsUpdatedAt, dates),
+                  days: new Intl.NumberFormat(intl).format(METALS_STALE_DAYS),
+                })
+              : s.prices.notSaved}
+            {freshness.stale && freshness.reason === "aged" && freshness.ageDays != null
+              ? ` ${plural(s.prices.old, freshness.ageDays, intl)}`
+              : null}
+            {freshness.stale && freshness.reason === "defaults" ? ` ${s.prices.starting}` : null}
           </p>
-        ) : null}
+        </div>
+        <div className="space-y-2">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => void suggestPrices(currency)}
+            disabled={lookingUp || currency.length !== 3}
+          >
+            {lookingUp ? s.prices.lookingUp : fmt(s.prices.getToday, { currency })}
+          </button>
+          {priceHint ? (
+            <p
+              className={"text-sm " + ("error" in priceHint ? "text-danger" : "text-sage")}
+              role={"error" in priceHint ? "alert" : undefined}
+            >
+              {"error" in priceHint
+                ? priceHint.error
+                : withParts(s.prices.suggested, {
+                    source: <bdi dir="ltr">{priceHint.source}</bdi>,
+                    date: new Date(priceHint.asOf).toLocaleString(dates, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  })}
+            </p>
+          ) : null}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label mb-1.5" htmlFor="goldPricePerGram">
               {fmt(t.begin.goldGram, { currency })}
             </label>
             <NumberBox id="goldPricePerGram" value={gold} onChange={setGold} />
-            <p className="mt-1.5 text-xs text-sage">
+            <p className="mt-1.5 text-sm text-sage">
               {withParts(s.prices.byGold, { amount: minimum(goldNisab) })}
             </p>
           </div>
@@ -270,7 +287,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               {fmt(t.begin.silverGram, { currency })}
             </label>
             <NumberBox id="silverPricePerGram" value={silver} onChange={setSilver} />
-            <p className="mt-1.5 text-xs text-sage">
+            <p className="mt-1.5 text-sm text-sage">
               {withParts(s.prices.bySilver, { amount: minimum(silverNisab) })}
             </p>
           </div>
@@ -280,7 +297,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         freshness.reason !== "defaults" ? (
           <button
             type="button"
-            className="btn-ghost"
+            className={"text-label " + QUIET_LINK}
             disabled={busy}
             onClick={() => void confirmMetals()}
           >
@@ -292,6 +309,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
 
       <SettingsGroup
         id="how-counted"
+        icon={<IconBalance />}
         title={s.counted.title}
         now={fmt(s.counted.now[standard], {
           currency: settings.currency,
@@ -312,7 +330,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
             >
               <CurrencyOptions value={currency} locale={locale} />
             </select>
-            <p className="mt-1.5 text-xs text-sage">{s.counted.notConverted}</p>
+            <p className="mt-1.5 text-sm text-sage">{s.counted.notConverted}</p>
             {/* The prices are in their own part of the page: said here what became of them. */}
             {currency !== settings.currency ? (
               <p className="mt-1.5 text-sm text-ink" role="status">
@@ -321,14 +339,14 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
                 ) : pricesMissing ? (
                   <>
                     {s.prices.couldNotSuggest}{" "}
-                    <a href="#metal-prices" className="text-pine underline underline-offset-2">
+                    <a href="#metal-prices" className={QUIET_LINK}>
                       {s.prices.title}
                     </a>
                   </>
                 ) : (
                   fmt(t.begin.todaysPrices, {
-                    gold: formatMoney(goldPrice, currency, intl),
-                    silver: formatMoney(silverPrice, currency, intl),
+                    gold: plainMoney(goldPrice, currency, intl),
+                    silver: plainMoney(silverPrice, currency, intl),
                   })
                 )}
               </p>
@@ -351,11 +369,11 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
                 {fmt(s.counted.nisab.gold, { weight: nisabWeight(t, "gold", currency, intl) })}
               </option>
             </select>
-            <p className="mt-1.5 text-xs text-sage">{s.counted.nisabHelp}</p>
+            <p className="mt-1.5 text-sm text-sage">{s.counted.nisabHelp}</p>
           </div>
         </div>
 
-        <div className="mt-4">
+        <div>
           <label className="label mb-1.5" htmlFor="calendarBasis">
             {s.counted.yearBy}
           </label>
@@ -372,10 +390,10 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               {fmt(s.counted.year.solar, { rate: formatPercent(zakatRate("solar"), 3, intl) })}
             </option>
           </select>
-          <p className="mt-1.5 text-xs text-sage">{s.counted.yearHelp}</p>
+          <p className="mt-1.5 text-sm text-sage">{s.counted.yearHelp}</p>
         </div>
 
-        <div className="mt-4">
+        <div>
           <label className="label mb-1.5" htmlFor="madhhab">
             {s.counted.madhhab}
           </label>
@@ -392,10 +410,13 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-xs text-sage">{s.counted.jewellery[jewellery]}</p>
-          <p className="mt-1 text-xs text-sage">
+          <p className="mt-1.5 text-sm text-sage">{s.counted.jewellery[jewellery]}</p>
+          <p className="mt-1.5 text-sm text-sage">
             {s.counted.notShares}{" "}
-            <Link href={methodHref} className="text-pine underline underline-offset-2">
+            <Link
+              href={methodHref}
+              className="text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.2em] hover:decoration-pine"
+            >
               {t.zakat.methodLink}
             </Link>
           </p>

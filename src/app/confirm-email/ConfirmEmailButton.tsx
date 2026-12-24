@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
-import { IconCheckCircle } from "@/components/icons";
+import DoneNote from "@/components/DoneNote";
 
 /** One tap confirms the address; signed in, Settings then says so. */
 export default function ConfirmEmailButton({ token, signedIn }: { token: string; signedIn: boolean }) {
@@ -35,15 +35,10 @@ export default function ConfirmEmailButton({ token, signedIn }: { token: string;
   if (done) {
     return (
       <>
-        <p className="mt-4 flex items-center gap-2 text-lg text-pine" role="status">
-          <IconCheckCircle className="h-6 w-6 shrink-0" />
-          {t.confirmEmail.done}
-        </p>
-        <p className="mt-6">
-          <Link href="/login" className="btn-primary">
-            {t.login.signIn}
-          </Link>
-        </p>
+        <DoneNote className="mt-4 text-label font-semibold">{t.confirmEmail.done}</DoneNote>
+        <Link href="/login" className="btn-primary mt-8 w-full">
+          {t.login.signIn}
+        </Link>
       </>
     );
   }
@@ -51,19 +46,14 @@ export default function ConfirmEmailButton({ token, signedIn }: { token: string;
   return (
     <>
       <p className="mt-2 text-base text-sage">{t.confirmEmail.lead}</p>
-      <button
-        type="button"
-        onClick={confirm}
-        disabled={busy}
-        className="btn-primary mt-8 w-full py-3 text-base"
-      >
-        {busy ? t.common.saving : t.confirmEmail.button}
-      </button>
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-clay">
+        <p role="alert" className="mt-6 text-base text-danger">
           {error}
         </p>
       ) : null}
+      <button type="button" onClick={confirm} disabled={busy} className="btn-primary mt-8 w-full">
+        {busy ? t.common.saving : t.confirmEmail.button}
+      </button>
     </>
   );
 }

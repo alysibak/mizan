@@ -45,9 +45,10 @@ test("the home page plays the guide in thirty seconds, a line for each part, and
   await player.getByRole("button", { name: w.play }).click();
   await page.clock.runFor(25000);
   await expect(line).toHaveText(captions[3]);
-  // The answer: 2.5% of 20,000.
+  // The answer, as the guide shows it: 2.5% of 20,000, in gold on the night panel.
   const money = (n: number) => formatMoney(n, "USD", "ur-PK-u-nu-latn");
-  await expect(player.getByText(fmt(ur.guide.result.due, { amount: money(500) }))).toBeVisible();
+  await expect(player.getByText(ur.guide.result.yours)).toBeVisible();
+  await expect(player.getByText(money(500), { exact: true })).toBeVisible();
   await expect(player.getByRole("button", { name: w.replay })).toBeVisible();
   // Start now opens the guide as the Start button does, with what to have ready first.
   await expect(player.getByRole("link", { name: w.start })).toHaveAttribute("href", "/ur/guide?start");

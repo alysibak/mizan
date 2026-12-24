@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { IconCheckCircle } from "@/components/icons";
+import { IconArrow } from "@/components/icons";
 import { HAVE_KINDS, haveKind, type HaveKind, type HaveNames } from "@/lib/have-kinds";
 
 /**
- * One tile on "What do you have?": a picture and a name, pressed or not. The
- * guide, account setup and What I own all use it, so the question looks the
- * same wherever it is asked.
+ * One tile on "What do you have?": a picture and a name, pressed or not (a
+ * pine edge and a check). The guide, account setup and What I own all use
+ * it, so the question looks the same wherever it is asked.
  */
 export function HaveTile({
   on,
@@ -20,22 +20,9 @@ export function HaveTile({
 }) {
   return (
     <li>
-      <button
-        type="button"
-        aria-pressed={on}
-        onClick={onClick}
-        className={
-          "relative flex h-full min-h-[92px] w-full flex-col items-center justify-center gap-2 border-2 px-2 py-3 text-center transition " +
-          (on ? "border-pine bg-pine/10" : "border-mist bg-surface hover:border-sage")
-        }
-      >
-        <Icon className={"h-8 w-8 " + (on ? "text-pine" : "text-sage")} />
-        <span className="text-sm font-medium leading-snug text-ink">{label}</span>
-        {on ? (
-          <span className="absolute end-1.5 top-1.5 text-pine" aria-hidden>
-            <IconCheckCircle className="h-5 w-5" />
-          </span>
-        ) : null}
+      <button type="button" aria-pressed={on} onClick={onClick} className={"tile h-full w-full pe-9 " + (on ? "tile-on" : "")}>
+        <Icon className="h-8 w-8" />
+        <span className="text-label leading-snug">{label}</span>
       </button>
     </li>
   );
@@ -57,7 +44,7 @@ export function HaveTiles({
   className?: string;
 }) {
   return (
-    <ul className={"grid grid-cols-2 gap-2 sm:grid-cols-3 " + className} aria-label={label}>
+    <ul className={"fit-grid gap-y-2.5 [--fit-gap:0.625rem] [--fit-min:8.5rem] " + className} aria-label={label}>
       {HAVE_KINDS.map(({ value, Icon }) => (
         <HaveTile key={value} on={isOn(value)} label={names[value]} Icon={Icon} onClick={() => onPick(value)} />
       ))}
@@ -74,12 +61,11 @@ export function HaveElsewhere({ kind, line, href }: { kind: HaveKind; line: stri
   return (
     <Link
       href={href}
-      className="flex min-h-[44px] items-center gap-3 border-s-2 border-brass py-1 ps-3 text-base font-medium text-pine hover:underline"
+      className="group flex min-h-[48px] items-center gap-3 py-1.5 text-base font-medium text-pine"
     >
       <Icon className="h-6 w-6 shrink-0 text-sage" />
-      <span>
-        {line} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-      </span>
+      <span className="min-w-0 flex-1 group-hover:underline">{line}</span>
+      <IconArrow className="h-5 w-5 shrink-0" />
     </Link>
   );
 }

@@ -17,6 +17,7 @@ export default function HawlCalendarLink({
   next,
   locale = "en",
   labels,
+  className = "btn-ghost text-sm",
 }: {
   /** The hawl due day (YYYY-MM-DD), computed on the server in the user's calendar. */
   dueDate: string;
@@ -26,6 +27,8 @@ export default function HawlCalendarLink({
   next: string;
   locale?: Locale;
   labels: Messages["common"]["reminders"];
+  /** How the button looks where it sits: a framed button, or a quiet line on the night panel. */
+  className?: string;
 }) {
   const { t } = useAppText();
   function download() {
@@ -57,7 +60,7 @@ export default function HawlCalendarLink({
       calendar={download}
       google={{ event }}
       onText={fmt(labels.phoneDay, { date: next })}
-      className="btn-ghost text-sm"
+      className={className}
     >
       {t.home.remind}
     </ReminderButton>

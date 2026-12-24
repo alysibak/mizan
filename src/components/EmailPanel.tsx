@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText, withParts } from "@/components/AppText";
+import DoneNote from "@/components/DoneNote";
 
 export interface EmailState {
   verified: boolean;
@@ -50,42 +51,36 @@ export default function EmailPanel({ email, state }: { email: string; state: Ema
 
   return (
     <div id="email" className="scroll-mt-20 space-y-3">
-      <h3 className="font-serif text-base text-ink">{k.title}</h3>
-      {state.status === "confirmed" ? (
-        <p className="border border-pine/30 bg-pine/5 px-4 py-3 text-sm text-ink" role="status">
-          {k.confirmed}
-        </p>
-      ) : null}
+      <h2 className="text-base font-semibold text-ink">{k.title}</h2>
+      {state.status === "confirmed" ? <DoneNote>{k.confirmed}</DoneNote> : null}
       {state.status === "expired" ? (
-        <p className="border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {k.expired}
         </p>
       ) : null}
 
       {state.verified ? (
         <>
-          <p className="text-sm text-sage">{withParts(k.verified, { email: address })}</p>
-          <label className="flex items-start gap-3 text-sm text-ink">
+          <p className="text-base text-sage">{withParts(k.verified, { email: address })}</p>
+          <label className="flex cursor-pointer items-start gap-3 py-1 text-base text-ink">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-pine"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-pine"
               checked={reminders}
               disabled={busy}
               onChange={(e) => void toggle(e.target.checked)}
             />
             <span>
               {k.reminders}
-              <span className="block text-xs text-sage">{k.remindersNote}</span>
+              <span className="block text-sm text-sage">{k.remindersNote}</span>
             </span>
           </label>
         </>
       ) : (
         <>
-          <p className="text-sm text-sage">{withParts(k.confirm, { email: address })}</p>
+          <p className="text-base text-sage">{withParts(k.confirm, { email: address })}</p>
           {sent ? (
-            <p className="text-sm text-ink" role="status">
-              {k.sent}
-            </p>
+            <DoneNote>{k.sent}</DoneNote>
           ) : (
             <button type="button" className="btn-ghost" onClick={sendLink} disabled={busy}>
               {k.send}
@@ -94,7 +89,7 @@ export default function EmailPanel({ email, state }: { email: string; state: Ema
         </>
       )}
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText, withParts } from "@/components/AppText";
+import DoneNote from "@/components/DoneNote";
 
 interface Setup {
   secret: string;
@@ -67,14 +68,10 @@ export default function TwoFactorPanel({ enabled }: { enabled: boolean }) {
 
   return (
     <div id="two-step" className="scroll-mt-20 space-y-3">
-      <h3 className="font-serif text-base text-ink">{k.title}</h3>
-      <p className="text-sm text-sage">{on ? k.on : k.off}</p>
+      <h2 className="text-base font-semibold text-ink">{k.title}</h2>
+      <p className="text-base text-sage">{on ? k.on : k.off}</p>
 
-      {message ? (
-        <p className="border border-pine/30 bg-pine/5 px-4 py-3 text-sm text-ink" role="status">
-          {message}
-        </p>
-      ) : null}
+      {message ? <DoneNote>{message}</DoneNote> : null}
 
       {!on && !setup ? (
         <button type="button" className="btn-ghost" onClick={begin} disabled={busy}>
@@ -83,28 +80,31 @@ export default function TwoFactorPanel({ enabled }: { enabled: boolean }) {
       ) : null}
 
       {setup ? (
-        <form onSubmit={confirm} className="space-y-4 border border-mist p-4">
-          <p className="text-sm text-ink">{k.scan}</p>
+        <form onSubmit={confirm} className="space-y-4 pt-2">
+          <p className="text-base text-ink">{k.scan}</p>
           <div
-            className="h-44 w-44 bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
+            className="h-44 w-44 rounded-control border border-mist bg-white p-2 [&>svg]:h-full [&>svg]:w-full"
             role="img"
             aria-label={k.qr}
             // Rendered on the server from the otpauth link below.
             dangerouslySetInnerHTML={{ __html: setup.qr }}
           />
-          <p className="text-sm text-sage">
+          <p className="text-base text-sage">
             {withParts(k.onPhone, {
               link: (
-                <a href={setup.uri} className="text-pine hover:underline">
+                <a
+                  href={setup.uri}
+                  className="font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.2em] hover:decoration-pine"
+                >
                   {k.openApp}
                 </a>
               ),
             })}
           </p>
-          <p className="select-all break-all font-mono text-sm tracking-wider text-ink" dir="ltr">
+          <p className="select-all break-all text-start font-mono text-base text-ink" dir="ltr">
             {setup.secret}
           </p>
-          <div className="grid max-w-md gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:max-w-md sm:grid-cols-2">
             <div>
               <label className="label mb-1.5" htmlFor="totp-confirm">
                 {k.code}
@@ -117,7 +117,7 @@ export default function TwoFactorPanel({ enabled }: { enabled: boolean }) {
                 pattern="[0-9 ]{6,7}"
                 maxLength={7}
                 required
-                className="field nums tracking-widest"
+                className="field nums font-serif text-xl"
               />
             </div>
             <div>
@@ -134,7 +134,7 @@ export default function TwoFactorPanel({ enabled }: { enabled: boolean }) {
               />
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <button type="submit" className="btn-primary" disabled={busy}>
               {k.turnOn}
             </button>
@@ -146,9 +146,11 @@ export default function TwoFactorPanel({ enabled }: { enabled: boolean }) {
       ) : null}
 
       {on ? (
-        <details className="text-sm">
-          <summary className="cursor-pointer text-sage hover:text-ink">{k.turnOff}</summary>
-          <form onSubmit={turnOff} className="mt-3 grid max-w-md gap-3 sm:grid-cols-2">
+        <details>
+          <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center text-label font-semibold text-sage underline decoration-sage/40 decoration-1 underline-offset-[0.25em] hover:text-ink [&::-webkit-details-marker]:hidden">
+            {k.turnOff}
+          </summary>
+          <form onSubmit={turnOff} className="mt-3 grid gap-4 sm:max-w-md sm:grid-cols-2">
             <div>
               <label className="label mb-1.5" htmlFor="totp-off-password">
                 {k.offPassword}
@@ -187,7 +189,7 @@ export default function TwoFactorPanel({ enabled }: { enabled: boolean }) {
       ) : null}
 
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}

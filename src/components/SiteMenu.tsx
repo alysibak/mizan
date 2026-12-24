@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconMenu, IconQuestion, IconSearch, IconSpeech } from "@/components/icons";
+import { IconClose, IconMenu, IconQuestion, IconSearch, IconSpeech } from "@/components/icons";
 import { PAGE_ICONS as ICONS } from "@/components/pageIcons";
 import type { DirectoryGroup } from "@/lib/site-directory";
 import TextSizeToggle from "@/components/TextSizeToggle";
@@ -27,7 +27,28 @@ export interface MenuProps {
   account?: { signIn: string; register: string };
 }
 
-export default function SiteMenu({ labels, groups, search, largerText, report, account }: MenuProps) {
+/**
+ * How the "Menu" button looks where it sits: a quiet word with its pictogram
+ * in a top bar (public pages and the app's phone header), a line like the
+ * others in the app's sidebar.
+ */
+type MenuLook = "quiet" | "row";
+
+const TRIGGER: Record<MenuLook, string> = {
+  quiet:
+    "inline-flex min-h-[44px] items-center gap-2 rounded-control px-3 text-label font-semibold text-ink transition hover:bg-mist/60 [@container(max-width:13rem)]:px-2",
+  row: "flex min-h-[44px] w-full items-center gap-3 rounded-control px-3 text-start text-label font-medium text-sage transition hover:bg-mist/50 hover:text-ink",
+};
+
+export default function SiteMenu({
+  labels,
+  groups,
+  search,
+  largerText,
+  report,
+  account,
+  look = "quiet",
+}: MenuProps & { look?: MenuLook }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const signedIn = useSignedIn();
   // Signed in, the app has a Menu in its sidebar and in its phone header.
@@ -46,10 +67,11 @@ export default function SiteMenu({ labels, groups, search, largerText, report, a
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
-        className="inline-flex min-h-[44px] items-center gap-1.5 border border-pine/40 px-2.5 text-sm font-medium text-pine transition hover:border-pine hover:bg-pine/5"
+        className={TRIGGER[look]}
       >
-        <IconMenu className="h-5 w-5" />
-        {labels.open}
+        <IconMenu className={look === "row" ? "h-5 w-5 shrink-0" : "h-5 w-5"} />
+        {/* In a top bar with no room for the word (the public header's container), the pictogram alone. */}
+        <span className={look === "quiet" ? "[@container(max-width:13rem)]:sr-only" : undefined}>{labels.open}</span>
       </button>
       <dialog
         ref={dialog}
@@ -58,22 +80,22 @@ export default function SiteMenu({ labels, groups, search, largerText, report, a
           // A tap on the dimmed backdrop, outside the panel, closes it.
           if (e.target === e.currentTarget) close();
         }}
-        className="m-0 h-full max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/50 sm:m-auto sm:h-auto sm:max-h-[88vh] sm:max-w-3xl sm:border sm:border-mist"
+        className="m-0 h-full max-h-none w-full max-w-none bg-porcelain p-0 text-ink backdrop:bg-ink/50 sm:m-auto sm:h-auto sm:max-h-[88vh] sm:max-w-3xl sm:rounded-sheet sm:border sm:border-mist sm:shadow-lift"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-mist bg-paper px-5 py-3">
-          <h2 id={`${id}-title`} className="font-serif text-2xl text-ink">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-mist bg-porcelain px-5 py-2.5">
+          <h2 id={`${id}-title`} className="font-serif text-h2 text-ink">
             {labels.open}
           </h2>
           <button
             type="button"
             onClick={close}
             aria-label={labels.close}
-            className="flex h-11 w-11 items-center justify-center text-3xl leading-none text-sage hover:text-ink"
+            className="-me-2 flex h-11 w-11 items-center justify-center text-sage hover:text-ink"
           >
-            ×
+            <IconClose className="h-6 w-6" />
           </button>
         </div>
-        <div className="space-y-6 px-5 pb-8 pt-5">
+        <div className="space-y-8 px-5 pb-10 pt-5">
           {/* Type a word, see every answer about it. */}
           <form action={search.action} method="get" role="search">
             <label className="label mb-1.5 block" htmlFor={`${id}-q`}>
@@ -94,28 +116,25 @@ export default function SiteMenu({ labels, groups, search, largerText, report, a
               </button>
             </div>
           </form>
+          {/* A quiet list, two to a row, like the tools on Home: a pictogram
+              and a name, hairlines between, no boxes. */}
           {groups.map((g) => (
             <section key={g.key} aria-labelledby={`${id}-${g.key}`}>
               <h3 id={`${id}-${g.key}`} className="eyebrow">
                 {g.title}
               </h3>
-              <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <ul className="fit-grid mt-2">
                 {g.items.map((item) => {
                   const Icon = ICONS[item.icon] ?? IconQuestion;
                   return (
-                    <li key={item.href}>
+                    <li key={item.href} className="border-t border-mist">
                       <Link
                         href={item.href}
                         onClick={close}
-                        className="card flex h-full min-h-[64px] items-center gap-3 px-3 py-2 transition hover:border-pine"
+                        className="flex h-full min-h-[56px] items-start gap-3 py-3 text-ink transition-colors hover:text-pine"
                       >
-                        <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-                          aria-hidden
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="text-sm font-medium leading-snug text-ink">{item.label}</span>
+                        <Icon className="mt-px h-5 w-5 shrink-0 text-sage" />
+                        <span className="text-label leading-snug">{item.label}</span>
                       </Link>
                     </li>
                   );

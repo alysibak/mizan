@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { amountParam, formatMoney } from "@/lib/money";
-import NumberBox from "@/components/NumberBox";
+import { amountParam } from "@/lib/money";
 import ReckoningStepNav from "@/components/ReckoningStepNav";
+import AmountField from "@/components/AmountField";
 import { useAppText, withParts } from "@/components/AppText";
 import { fmt, localePath } from "@/i18n/config";
+import { plainMoney } from "@/components/plain-money";
 
 /** Closing the year, step 2: give it, then say so. */
 export default function EnvelopeTool({
@@ -23,14 +24,17 @@ export default function EnvelopeTool({
   const number = (n: number) => new Intl.NumberFormat(intl).format(n);
 
   return (
-    <div className="space-y-8">
+    <div className="max-w-2xl">
       <header>
         <p className="eyebrow">{fmt(k.stepEyebrow, { n: number(2), total: number(3) })}</p>
-        <h1 className="mt-1 font-serif text-3xl text-ink">{k.steps.envelopes}</h1>
-        <p className="mt-2 max-w-xl text-base text-sage">
+        <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{k.steps.envelopes}</h1>
+        <p className="mt-3 max-w-prose text-base text-sage">
           {withParts(k.envelopes.intro, {
             link: (
-              <Link href={localePath(locale, "/who-can-receive")} className="text-pine underline underline-offset-2">
+              <Link
+                href={localePath(locale, "/who-can-receive")}
+                className="font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.2em] hover:decoration-pine"
+              >
                 {k.envelopes.seeWho}
               </Link>
             ),
@@ -38,20 +42,26 @@ export default function EnvelopeTool({
         </p>
       </header>
 
-      <div className="max-w-xs">
-        <label className="label mb-1.5" htmlFor="total">
-          {fmt(k.envelopes.total, { currency })}
-        </label>
-        <NumberBox id="total" value={total} onChange={setTotal} />
+      <div className="mt-8 sm:max-w-xs">
+        <AmountField
+          id="total"
+          label={fmt(k.envelopes.total, { currency })}
+          value={total}
+          onChange={setTotal}
+          required={false}
+        />
       </div>
 
       {totalNum > 0 ? (
-        <Link href={`/giving?type=zakat&amount=${amountParam(totalNum)}`} className="btn-primary">
-          {fmt(k.envelopes.gave, { amount: formatMoney(totalNum, currency, intl) })}
+        <Link
+          href={`/giving?type=zakat&amount=${amountParam(totalNum)}`}
+          className="btn-primary mt-6 w-full px-6 sm:w-auto"
+        >
+          {fmt(k.envelopes.gave, { amount: plainMoney(totalNum, currency, intl) })}
         </Link>
       ) : null}
 
-      <ReckoningStepNav current="envelopes" />
+      <ReckoningStepNav current="envelopes" quietNext={totalNum > 0} />
     </div>
   );
 }

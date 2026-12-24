@@ -35,10 +35,10 @@ export function familyMetadata(locale: Locale): Metadata {
   return toolMetadata(familyCopy(locale), locale);
 }
 
-/** The planner's words, with the calculator's name for a karat. Plain data for the client. */
+/** The planner's words, with the calculator's name for a karat and its balance line's. Plain data for the client. */
 function familyWords(locale: Locale): FamilyWords {
   const all = messagesFor(locale);
-  return { ...all.familyPage.planner, karatOption: all.calc.karat };
+  return { ...all.familyPage.planner, karatOption: all.calc.karat, above: all.calc.balanceAbove };
 }
 
 /** Zakat for a household, one person at a time. */

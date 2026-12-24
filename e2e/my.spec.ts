@@ -216,9 +216,9 @@ test("someone already signed in adds what they worked out on this phone to the l
   await card.getByRole("checkbox", { name: /Money in the bank/ }).uncheck();
   await card.getByRole("button", { name: "Add the 2 ticked" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Added" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Cash in hand.*Edit$/ })).toContainText("2,000");
-  // Only the one bank account the ledger already had.
-  await expect(page.getByRole("button", { name: /Edit$/ })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /^Cash in hand/ })).toContainText("2,000");
+  // Only the one bank account the ledger already had: two lines in all.
+  await expect(page.getByRole("link", { name: /Updated today/ })).toHaveCount(2);
 
   await page.goto("/giving");
   await expect(page.getByText("Food bank").first()).toBeVisible();
@@ -369,7 +369,9 @@ test("a year that was never closed goes into the record by itself, and what was 
   // Nearly a year on, last year's giving is not taken for this one's.
   await page.clock.setFixedTime(new Date("2028-01-10T10:00:00"));
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Welcome back" })).toContainText("Still to give: US$500");
+  const welcome = page.getByRole("region", { name: "Welcome back" });
+  await expect(welcome).toContainText("US$500");
+  await expect(welcome).not.toContainText("Still to give");
   await page.goto("/calculator");
   await page.getByText("Giving it in parts?").click();
   await expect(page.locator("#calc-given")).toHaveValue("");
@@ -490,7 +492,7 @@ test("everything moves to a new phone with a code, once, without an account", as
   await move.getByRole("button", { name: "Move to a new phone" }).click();
   const shown = move.getByRole("status");
   await expect(shown).toContainText("Works once");
-  const code = (await shown.locator(".font-mono").innerText()).trim();
+  const code = (await shown.locator("[data-code]").innerText()).trim();
   expect(code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
   const picture = shown.getByRole("img", { name: /A picture to scan/ });
   await expect(picture).toBeVisible();
@@ -585,14 +587,26 @@ test("setup offers this phone's figures with one button, and Home asks for one t
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByRole("button", { name: "Bring these in and finish" })).toBeVisible();
   await page.getByRole("button", { name: "Add something else instead" }).click();
+  // Money in the bank starts picked; how much is the next screen.
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.fill("#aamount", "18000");
   await page.click("text=Add and finish");
   await page.waitForURL(/\/dashboard\?welcome=1/);
 
-  // The figures still on this phone are the one thing asked; "You are set up" waits.
+  // The figures still on this phone are the one thing asked; "You are set up"
+  // and what is left of getting started wait their turn.
   await expect(page.getByText("You have figures on this phone")).toBeVisible();
   await expect(page.getByText("You are set up.")).toHaveCount(0);
-  // What is left to do comes before the rest of Mizan.
+  await expect(page.getByText("Getting started")).toHaveCount(0);
+
+  // With the phone's figures gone, the welcome is next; dismissed, what is
+  // left to do follows, before the rest of Mizan.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const welcome = page.getByRole("region", { name: "You are set up." });
+  await expect(welcome).toBeVisible();
+  await expect(page.getByText("Getting started")).toHaveCount(0);
+  await welcome.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByText("Getting started")).toBeVisible();
   const order = await page.evaluate(() => {
     const at = (text: string) =>

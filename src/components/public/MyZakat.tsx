@@ -6,11 +6,12 @@ import { useSignedIn } from "@/components/useSignedIn";
 import CalendarButton from "@/components/CalendarButton";
 import InstallHint from "@/components/InstallHint";
 import MovePhone, { MoveFromLink } from "@/components/public/MovePhone";
-import { IconCheckCircle, IconHeart, IconQuestion, IconTick, IconYear } from "@/components/icons";
+import { IconArrow, IconCheckCircle, IconChevron, IconClose, IconHeart, IconQuestion, IconTick, IconYear } from "@/components/icons";
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { useMyDraft } from "@/components/public/useMyDraft";
-import { BalanceScale } from "@/components/public/BalanceScale";
+import NisabLine from "@/components/public/NisabLine";
+import { BigFigure, Money } from "@/components/home/Money";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import type { MyWords } from "@/components/public/my-words";
 import { computeDraft, decimalMarkFor, parseAmount, type CalcLine } from "@/lib/calculator";
@@ -19,7 +20,7 @@ import { readStoredValue, setStoredValue, useHydrated, useStoredState, useStored
 import { gregorianToHijri, ramadanStatus } from "@/lib/hijri";
 import { daysCalendar } from "@/lib/ics";
 import type { GoogleEvent } from "@/lib/google-calendar";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, formatPercent } from "@/lib/money";
 import {
   MY_KEY,
   backupFile,
@@ -51,6 +52,7 @@ import {
 import ReminderButton from "@/components/ReminderButton";
 import ZakatDayTiles, { type ZakatDayTile } from "@/components/ZakatDayTiles";
 import { LOCALE_INFO, daysText, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
+import { plainMoney } from "@/components/plain-money";
 
 /** Dates in the page's language. */
 function datesIn(intl: string) {
@@ -86,15 +88,6 @@ function linksIn(locale: Locale, inEnglish: string) {
   };
 }
 
-/** "→", pointing the way the page reads. */
-function Arrow() {
-  return (
-    <span aria-hidden className="inline-block rtl:-scale-x-100">
-      →
-    </span>
-  );
-}
-
 /** A sentence with a link set into it where "{link}" stands. */
 function withLink(template: string, link: React.ReactNode): React.ReactNode {
   const [before, after = ""] = template.split("{link}");
@@ -112,8 +105,22 @@ const isoToday = () => {
   return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())).toISOString().slice(0, 10);
 };
 
-/** Links that sit quietly under a step's one big button. */
-const QUIET = "inline-flex min-h-[44px] items-center text-base font-medium text-pine hover:underline";
+/** Links and buttons that sit quietly under a step's one big button: words, underlined. */
+const QUIET =
+  "inline-flex min-h-[44px] items-center text-start text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine";
+
+/** The same on the night panel, as Home writes them there. */
+const NIGHT_LINK =
+  "inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-1 underline-offset-[0.25em] hover:text-nightInk";
+
+/** A link on a line of its own, in a list set off by hairlines, with an arrow at the end. */
+const LINE_BASE = "group flex min-h-[52px] items-center justify-between gap-4 py-2 text-base font-semibold";
+const LINE = LINE_BASE + " text-pine";
+/** The same for something to do: the words in ink. */
+const LINE_INK = LINE_BASE + " text-ink hover:text-pine";
+const lineArrow = (
+  <IconArrow className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+);
 
 const RAMADAN_DAY: ZakatDay = { month: 9, day: 1 };
 
@@ -131,28 +138,33 @@ function download(name: string, body: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** The figure as large as it fits: short amounts very large, long ones smaller. */
-function bigFigure(text: string): string {
-  if (text.length <= 8) return "text-6xl";
-  if (text.length <= 11) return "text-5xl";
-  if (text.length <= 14) return "text-4xl";
-  return "text-3xl";
-}
-
-function Card({ id, title, children, className = "" }: { id: string; title: string; children: React.ReactNode; className?: string }) {
+/**
+ * The zakat year as a line, as Home draws it: the part gone in ink, a pine
+ * dot for today, a brass diamond for the zakat day at the end.
+ */
+function YearTrack({ progress, className = "" }: { progress: number; className?: string }) {
+  const pct = Math.round(Math.min(1, Math.max(0, progress)) * 1000) / 10;
+  // Today's dot stops short of the diamond; on the day itself it goes.
+  const dot = pct >= 100 ? null : `min(calc(${pct}% - 5px), calc(100% - 34px))`;
   return (
-    <section id={id} className={"card scroll-mt-24 p-5 sm:p-6 " + className} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-serif text-2xl text-ink">
-        {title}
-      </h2>
-      {children}
-    </section>
+    <div aria-hidden className={"relative h-3 " + className}>
+      <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-mist" />
+      <span className="absolute start-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-ink" style={{ width: `${pct}%` }} />
+      {dot ? (
+        <span
+          className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-pine ring-2 ring-porcelain"
+          style={{ insetInlineStart: dot }}
+        />
+      ) : null}
+      <span className="absolute end-px top-1/2 h-[9px] w-[9px] -translate-y-1/2 rotate-45 bg-brass ring-2 ring-porcelain" />
+    </div>
   );
 }
 
 /**
- * One of the numbered steps, drawn as the answer's are. A step that is done
- * shows a tick where its number was.
+ * One of the numbered steps, drawn as the answer's are: a hairline above,
+ * the number in Newsreader beside the title, no disc and no box. A step that
+ * is done shows a tick where its number was.
  */
 function Step({
   id,
@@ -170,23 +182,17 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <li className={className}>
-      <section id={id} className="scroll-mt-24 border-2 border-mist bg-surface p-4 sm:p-5" aria-labelledby={`${id}-title`}>
-        <div className="flex items-center gap-3">
-          <span
-            className={
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-semibold nums " +
-              (done ? "border-2 border-pine text-pine" : "bg-pine text-porcelain")
-            }
-            aria-hidden
-          >
-            {done ? <IconTick className="h-5 w-5" /> : n}
+    <li className={"border-t border-mist pb-8 pt-6 " + className}>
+      <section id={id} className="scroll-mt-24" aria-labelledby={`${id}-title`}>
+        <div className="flex items-baseline gap-3.5">
+          <span className="w-5 shrink-0 font-serif text-[1.75rem] leading-none text-brassDeep nums" aria-hidden>
+            {done ? <IconTick className="h-5 w-5 text-pine" /> : n}
           </span>
-          <h2 id={`${id}-title`} className="font-serif text-2xl leading-tight text-ink">
+          <h2 id={`${id}-title`} className="font-serif text-h2 text-ink">
             {title}
           </h2>
         </div>
-        <div className="mt-4 space-y-4">{children}</div>
+        <div className="mt-4 space-y-4 sm:ps-[2.125rem]">{children}</div>
       </section>
     </li>
   );
@@ -196,16 +202,16 @@ function Step({
  * Send this year's figures to someone who can check them: the phone's own
  * share sheet, or WhatsApp elsewhere. Only on the visitor's tap.
  */
-function SendSummary({ text, title, label }: { text: string; title: string; label: string }) {
+function SendSummary({ text, title, label, className }: { text: string; title: string; label: string; className: string }) {
   if (typeof navigator.share === "function") {
     return (
-      <button type="button" className={QUIET} onClick={() => navigator.share({ title, text }).catch(() => undefined)}>
+      <button type="button" className={className} onClick={() => navigator.share({ title, text }).catch(() => undefined)}>
         {label}
       </button>
     );
   }
   return (
-    <a className={QUIET} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+    <a className={className} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
       {label}
     </a>
   );
@@ -288,14 +294,12 @@ function ZakatDayStep({
     return (
       <Step id="zakat-day" n={n} title={w.day.title} done>
         <div>
-          <p className="font-serif text-4xl leading-tight text-pine">{named(zd)}</p>
+          <p className="font-serif text-display-md font-medium leading-tight text-ink">{named(zd)}</p>
           <p className="mt-1 text-base text-ink nums">
             {left === 0 ? w.day.today : fmt(w.day.inDays, { date: longDate(next), days: daysText(left, intl) })}
           </p>
-          <div className="mt-3 h-2 overflow-hidden bg-mist" aria-hidden>
-            <div className="h-full bg-brass" style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
-          <p className="mt-1 text-xs text-sage">{w.day.progress}</p>
+          <YearTrack progress={progress} className="mt-4" />
+          <p className="mt-2 text-sm text-sage">{w.day.progress}</p>
         </div>
         {/* On the phone where it can; else the calendar, through Google Calendar's link on Android. */}
         <div className="print:hidden">
@@ -310,7 +314,7 @@ function ZakatDayStep({
               hint: <p className="mt-1.5 text-sm text-sage">{w.day.googleHint}</p>,
             }}
             onText={fmt(w.reminders.phoneDay, { date: longDate(comingZakatDay(zd, today)) })}
-            className="btn-primary w-full gap-3 py-3 text-base"
+            className="btn-ghost w-full gap-3 text-base sm:w-auto sm:px-6"
           >
             <IconYear className="h-5 w-5" />
             {w.day.remind}
@@ -321,7 +325,7 @@ function ZakatDayStep({
             {w.day.change}
           </button>
           <CalendarButton
-            className={QUIET + " text-start"}
+            className={QUIET}
             label={w.day.yearCalendar}
             onDownload={() =>
               download(
@@ -362,12 +366,10 @@ function ZakatDayStep({
       <p className="text-base leading-relaxed text-ink">{w.day.body}</p>
       <ZakatDayTiles label={w.day.choose} days={days} />
       <p className="text-sm text-sage">{w.day.note}</p>
-      <details className="group border-t border-mist pt-1">
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden">
+      <details className="group border-t border-mist">
+        <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-pine [&::-webkit-details-marker]:hidden">
           {w.day.other}
-          <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
-            +
-          </span>
+          <IconChevron className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
         <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto]">
           <label className="sr-only" htmlFor="zd-day">
@@ -394,7 +396,7 @@ function ZakatDayStep({
             {w.day.use}
           </button>
         </div>
-        <p className="mt-1.5 text-xs text-sage nums">
+        <p className="mt-2 text-sm text-sage nums">
           {fmt(w.day.otherNext, { day: named({ month, day }), date: longDate(nextZakatDay({ month, day }, today)) })}
         </p>
       </details>
@@ -452,7 +454,7 @@ export default function MyZakatHub({
     return () => window.removeEventListener("hashchange", land);
   }, [hydrated]);
 
-  if (!hydrated) return <div className="card min-h-[24rem]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-[24rem]" aria-busy="true" />;
 
   const today = new Date();
   const intl = LOCALE_INFO[locale].intl;
@@ -548,7 +550,7 @@ export default function MyZakatHub({
       .filter((h) => recordLeft(h) > 0)
       .map((h) => ({
         key: `year-${h.hijriYear}`,
-        text: `${fmt(w.year, { year: h.hijriYear })} · ${fmt(w.give.left, { amount: formatMoney(recordLeft(h), h.currency, intl) })}`,
+        text: `${fmt(w.year, { year: h.hijriYear })} · ${fmt(w.give.left, { amount: plainMoney(recordLeft(h), h.currency, intl) })}`,
         href: "#record",
       })),
     ...list.filter((t) => !SAID_ABOVE.has(t.key)),
@@ -559,11 +561,11 @@ export default function MyZakatHub({
   const inGuide = !draft.foreign?.length && !outcome.lines.some((l) => l.key === "account");
   const change = inGuide ? (
     // A whole-page visit, not <Link>: the guide reads ?change as it opens.
-    <a href={linkTo("/guide?change")} className={QUIET}>
+    <a href={linkTo("/guide?change")} className={NIGHT_LINK}>
       {w.change}
     </a>
   ) : (
-    <Link href={linkTo("/calculator")} className={QUIET}>
+    <Link href={linkTo("/calculator")} className={NIGHT_LINK}>
       {w.top.changeFigures}
     </Link>
   );
@@ -673,16 +675,20 @@ export default function MyZakatHub({
   // The zakat day close, or prices that have moved. The figures are updated
   // where they are kept: the guide (or the calculator, for what the guide
   // does not ask), or the account for someone signed in with none here.
-  const note = "block border-s-4 border-brass bg-brass/5 px-4 py-3 text-base font-medium text-ink hover:underline";
+  const note =
+    "group flex min-h-[48px] items-center justify-between gap-4 border-s-2 border-brass py-1.5 ps-4 text-base font-semibold text-ink hover:text-pine";
   const soonHref = figures ? (inGuide ? "/guide?change" : "/calculator") : signedIn ? "/dashboard" : "/guide";
   const notes = urgent.length ? (
-    <ul className="space-y-2 text-start">
+    <ul className="space-y-3">
       {urgent.map((t) => {
         const href = t.key === "soon" ? soonHref : t.href;
         const said = (
           <>
-            {t.text}
-            {suffix(href)} <Arrow />
+            <span>
+              {t.text}
+              {suffix(href)}
+            </span>
+            {lineArrow}
           </>
         );
         return (
@@ -703,7 +709,6 @@ export default function MyZakatHub({
     </ul>
   ) : null;
 
-  const figure = due > 0 ? money(due) : w.noneDue;
   // Gold jewellery worn is never left out unsaid, here as on the answer.
   const worn = figures ? (outcome.lines.find((l) => l.key === "jewellery" && l.amount > 0) ?? null) : null;
   const ifCounted = worn && !draft.jewelleryCounted ? computeDraft({ ...draft, jewelleryCounted: true }).result : null;
@@ -714,95 +719,119 @@ export default function MyZakatHub({
       : `${fmt(w.jewellery.out, { amount: money(worn.amount) })} ${
           ifCounted?.isDue ? fmt(w.jewellery.ifCounted, { zakat: money(ifCounted.zakatDue) }) : w.jewellery.ifNone
         }`;
+  const rate = formatPercent(result.rate, draft.basis === "solar" ? 3 : 1, intl);
+  const nisabName = draft.standard === "gold" ? w.balance.nisabGold : w.balance.nisabSilver;
+  // Prices may have moved since it was all given: the figure is then not
+  // today's, and today's sums are not set beside it.
+  const asNow = Math.abs(due - result.zakatDue) < 0.5;
 
-  // The answer at the top, as large as the answer screen's.
+  // This year's zakat as Home and the guide's answer show it: the zakat in
+  // gold on the night panel, then what counts against the nisab, then the
+  // sums, folded.
   const top = figures ? (
-    <section id="this-year" className="card scroll-mt-24 p-5 text-center sm:p-6" aria-labelledby="this-year-title">
-      <h2 id="this-year-title" className="text-sm font-semibold uppercase tracking-wide text-sage">
-        {w.top.title}
-      </h2>
-      <p
-        className={
-          "mt-2 font-serif leading-none text-pine nums [overflow-wrap:anywhere] " + (due > 0 ? bigFigure(figure) : "text-4xl")
-        }
-      >
-        {figure}
-      </p>
-      {/* Prices may have moved since it was all given; the figure then is not today's. */}
-      {Math.abs(due - result.zakatDue) < 0.5 ? (
-        <p className="mt-3 text-base text-sage nums">
-          {fmt(result.isDue ? w.top.due : w.top.below, { net: money(result.netZakatable), nisab: money(result.nisab) })}
-        </p>
+    <section id="this-year" className="scroll-mt-24" aria-labelledby="this-year-title">
+      <div className="hero pb-4 md:pb-5">
+        <h2 id="this-year-title">
+          <span className="block text-label font-semibold text-nightSage">{w.top.title}</span>{" "}
+          {due > 0 ? (
+            <span className="mt-2 block text-gold">
+              <BigFigure amount={due} currency={currency} locale={intl} />
+            </span>
+          ) : (
+            <span className="mt-2 block py-1 font-serif text-display-md font-medium leading-tight text-nightInk md:text-display-lg">
+              {w.noneDue}
+            </span>
+          )}
+        </h2>
+        {asNow && result.isDue ? (
+          <p className="mt-3 text-base text-nightSage nums">{fmt(w.of, { rate, net: money(result.netZakatable) })}</p>
+        ) : null}
+        {lastYear ? (
+          <p className="mt-1 text-sm text-nightSage nums">
+            {fmt(w.top.lastYear, { year: fmt(w.year, { year: lastYear.hijriYear }), amount: money(lastYear.lastDue) })}{" "}
+            {Math.abs(lastYear.change) < 0.5
+              ? w.top.same
+              : fmt(lastYear.change > 0 ? w.top.more : w.top.less, { amount: money(Math.abs(lastYear.change)) })}
+          </p>
+        ) : null}
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-white/15 pt-1 print:hidden">
+          {change}
+          <SendSummary text={summary} title={w.eyebrow} label={w.top.send} className={NIGHT_LINK} />
+        </div>
+      </div>
+
+      {asNow ? (
+        <NisabLine
+          net={result.netZakatable}
+          nisab={result.nisab}
+          currency={currency}
+          intl={intl}
+          labels={{ above: w.balance.above, below: w.balance.below, counts: w.balance.counts, nisab: nisabName }}
+          className="mt-6"
+        />
       ) : null}
-      {lastYear ? (
-        <p className="mt-1 text-sm text-sage nums">
-          {fmt(w.top.lastYear, { year: fmt(w.year, { year: lastYear.hijriYear }), amount: money(lastYear.lastDue) })}{" "}
-          {Math.abs(lastYear.change) < 0.5
-            ? w.top.same
-            : fmt(lastYear.change > 0 ? w.top.more : w.top.less, { amount: money(Math.abs(lastYear.change)) })}
-        </p>
-      ) : null}
-      {jewellery ? (
-        <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-2 text-start text-sm leading-relaxed text-ink nums">{jewellery}</p>
-      ) : null}
+
+      {jewellery ? <p className="mt-6 border-s-2 border-brass ps-4 text-base text-ink nums">{jewellery}</p> : null}
       {ratesMissing ? (
-        <p className="mt-4 border-s-4 border-brass bg-brass/5 px-4 py-2 text-start text-sm leading-relaxed text-ink">
+        <p className="mt-6 border-s-2 border-brass ps-4 text-base text-ink">
           {w.fields.foreign}: {w.rateMissing}
         </p>
       ) : null}
-      {notes ? <div className="mt-4">{notes}</div> : null}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 print:hidden">
-        {change}
-        <SendSummary text={summary} title={w.eyebrow} label={w.top.send} />
-      </div>
-      <details className="group mt-3 border-t border-mist pt-1 text-start">
-        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
+      {notes ? <div className="mt-6">{notes}</div> : null}
+
+      {/* Its foot is the first step's hairline. */}
+      <details className="group mt-6 border-t border-mist">
+        <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-pine [&::-webkit-details-marker]:hidden">
           {w.top.workings}
-          <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
-            +
-          </span>
+          <IconChevron className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="mt-2 grid gap-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-center">
-          <ul className="space-y-1 text-sm">
+        <div className="mb-4 mt-1">
+          <dl className="divide-y divide-mist border-y border-mist">
             {outcome.lines.map((l, i) => (
-              <li key={`${l.account ?? l.key}-${i}`} className="flex justify-between gap-3 border-b border-mist/70 pb-1">
-                <span className="text-sage">{lineLabel(l)}</span>
+              <div key={`${l.account ?? l.key}-${i}`} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-base text-ink">{lineLabel(l)}</dt>
                 {l.zakatablePortion === 0 && l.key === "jewellery" ? (
-                  <span className="text-end text-sage nums">{fmt(w.top.notCounted, { amount: money(l.amount) })}</span>
+                  <dd className="text-end text-sm text-sage nums">{fmt(w.top.notCounted, { amount: money(l.amount) })}</dd>
                 ) : (
-                  <span className="text-ink nums">{money(l.amount * l.zakatablePortion)}</span>
+                  <dd className="shrink-0 font-serif text-lg text-ink nums">{money(l.amount * l.zakatablePortion)}</dd>
                 )}
-              </li>
+              </div>
             ))}
             {result.deductibleLiabilities > 0 ? (
-              <li className="flex justify-between gap-3 border-b border-mist/70 pb-1">
-                <span className="text-sage">{w.debts}</span>
-                <span className="text-danger nums">−{money(result.deductibleLiabilities)}</span>
-              </li>
+              <div className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-base text-ink">{w.debts}</dt>
+                <dd className="shrink-0 font-serif text-lg text-danger nums">−{money(result.deductibleLiabilities)}</dd>
+              </div>
             ) : null}
-          </ul>
-          <BalanceScale net={result.netZakatable} nisab={result.nisab} money={money} labels={{ you: w.top.yours, nisab: w.top.nisab }} />
+          </dl>
+          <Link href={linkTo("/calculator")} className={LINE + " mt-1 print:hidden"}>
+            <span>
+              {w.top.calculator}
+              {suffix("/calculator")}
+            </span>
+            {lineArrow}
+          </Link>
         </div>
-        <Link href={linkTo("/calculator")} className={QUIET + " gap-1 print:hidden"}>
-          {w.top.calculator} <Arrow />
-        </Link>
       </details>
     </section>
   ) : signedIn && !started ? (
-    <section id="this-year" className="card scroll-mt-24 p-5 text-center sm:p-6" aria-labelledby="this-year-title">
-      <h2 id="this-year-title" className="text-sm font-semibold uppercase tracking-wide text-sage">
-        {w.top.title}
-      </h2>
-      <p className="mt-2 text-base leading-relaxed text-ink">{w.top.inAccount}</p>
-      {notes ? <div className="mt-4">{notes}</div> : null}
-      <div className="mt-4 flex flex-wrap justify-center gap-3 print:hidden">
-        <Link href="/dashboard" className="btn-primary px-5 py-3 text-base">
-          {w.top.openAccount}
-        </Link>
-        <Link href="/giving?type=zakat" className="btn-ghost px-5 py-3 text-base">
-          {w.top.noteGiven}
-        </Link>
+    // Signed in with nothing worked out on this phone: the account has it.
+    <section id="this-year" className="scroll-mt-24" aria-labelledby="this-year-title">
+      <div className="hero pb-6 md:pb-7">
+        <h2 id="this-year-title" className="text-label font-semibold text-nightSage">
+          {w.top.title}
+        </h2>
+        <p className="mt-2 text-lg leading-relaxed text-nightInk">{w.top.inAccount}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden">
+          <Link href="/dashboard" className="btn-night">
+            {w.top.openAccount}
+          </Link>
+          <Link href="/giving?type=zakat" className={NIGHT_LINK}>
+            {w.top.noteGiven}
+          </Link>
+        </div>
       </div>
+      {notes ? <div className="mt-6">{notes}</div> : null}
     </section>
   ) : (
     notes
@@ -815,14 +844,16 @@ export default function MyZakatHub({
     steps.push(
       <Step key="work" id="work" n={++n} title={w.work.title}>
         <p className="text-base leading-relaxed text-ink">{started ? w.work.prices : w.work.new}</p>
-        <Link href={linkTo(started ? "/calculator" : "/guide")} className="btn-primary w-full py-3 text-base">
+        <Link href={linkTo(started ? "/calculator" : "/guide")} className="btn-primary w-full gap-3 sm:w-auto sm:px-6">
           {started ? w.work.finish : w.work.start}
+          <IconArrow className="h-5 w-5" />
         </Link>
       </Step>,
     );
   }
   if (due > 0) {
     const allGiven = left <= 0.005;
+    const share = allGiven ? 1 : Math.min(1, Math.max(0, given / due));
     const again = reopenYear(now, draft, today);
     // Given and closed: nothing until the next day. Given before the day: a look at the figures when it comes.
     const next =
@@ -833,7 +864,7 @@ export default function MyZakatHub({
           : null;
     // How much, to whom and when: for part of it, or for next year's early.
     const noteForm = (
-      <form className="grid gap-3 border border-mist bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:hidden" onSubmit={addGiven}>
+      <form className="card grid gap-4 p-4 sm:grid-cols-2 sm:p-5 print:hidden" onSubmit={addGiven}>
         <MoneyInput id="my-amount" label={w.give.amount} currency={currency} value={amount} onChange={setAmount} intl={intl} decimal={draft.decimal} />
         <div>
           <label className="label mb-1.5" htmlFor="my-to">
@@ -862,7 +893,7 @@ export default function MyZakatHub({
           <input id="my-when" type="date" className="field" value={when || isoToday()} max={isoToday()} onChange={(e) => setWhen(e.target.value)} />
         </div>
         <div className="flex items-end">
-          <button type="submit" className="btn-primary min-h-[48px] w-full px-5 text-base">
+          <button type="submit" className="btn-primary w-full">
             {w.give.add}
           </button>
         </div>
@@ -870,28 +901,26 @@ export default function MyZakatHub({
     );
     // A share a month, offered folded: the amount says enough.
     const monthly = plan.length ? (
-      <details className="group border border-brass/50 bg-brass/5 px-4 print:hidden">
+      <details className="group">
         <summary
           id="plan-title"
-          className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink nums [&::-webkit-details-marker]:hidden"
+          className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-ink nums [&::-webkit-details-marker]:hidden"
         >
           {fmt(w.give.plan, { amount: money(plan[0].amount) })}
-          <span className="text-xl text-sage transition group-open:rotate-45" aria-hidden>
-            +
-          </span>
+          <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <section className="pb-4" aria-labelledby="plan-title">
-          <p className="text-sm text-sage">{w.give.planBody}</p>
-          <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <section className="pb-5" aria-labelledby="plan-title">
+          <p className="text-base text-sage">{w.give.planBody}</p>
+          <ol className="mt-3 divide-y divide-mist border-y border-mist">
             {plan.map((p) => (
-              <li key={p.day} className="border border-mist bg-surface px-2 py-2 text-center">
-                <span className="block text-xs text-sage">{p.day === isoToday() ? w.give.today : monthDay(p.day)}</span>
-                <span className="block text-sm font-medium text-ink nums">{money(p.amount)}</span>
+              <li key={p.day} className="flex items-baseline justify-between gap-4 py-2">
+                <span className="text-base text-ink">{p.day === isoToday() ? w.give.today : monthDay(p.day)}</span>
+                <Money amount={p.amount} currency={currency} locale={intl} className="font-serif text-lg text-ink" />
               </li>
             ))}
           </ol>
           <CalendarButton
-            className="btn-ghost mt-3 px-4"
+            className="btn-ghost mt-4 px-5"
             label={w.give.remind}
             onDownload={remindMonthly}
             event={monthlyEvent}
@@ -903,42 +932,106 @@ export default function MyZakatHub({
     ) : null;
     steps.push(
       <Step key="given" id="given" n={++n} title={w.give.title} done={allGiven}>
+        {/* Given against due, as Home shows it, then each gift as a line of the register. */}
         <div>
-          <div className="h-3 overflow-hidden bg-mist" aria-hidden>
-            <div
-              className="h-full bg-pine transition-all"
-              style={{ width: `${allGiven ? 100 : Math.min(100, Math.round((given / due) * 100))}%` }}
-            />
+          <div className="bar" aria-hidden>
+            {share > 0 ? (
+              <span className="bar-fill transition-[width] duration-300" style={{ width: `${Math.max(share * 100, 1.5)}%` }} />
+            ) : null}
           </div>
-          <p className="mt-2 text-base font-medium text-ink nums" aria-live="polite">
+          <p className="mt-2 text-label font-semibold text-ink nums" aria-live="polite">
             {closed
               ? fmt(w.give.of, {
                   given: formatMoney(closed.given, closed.currency, intl),
                   due: formatMoney(closed.due, closed.currency, intl),
                 })
               : fmt(w.give.of, { given: money(given), due: money(due) })}{" "}
-            ·{" "}
-            {allGiven ? w.give.allGiven : fmt(w.give.left, { amount: money(left) })}
+            · {allGiven ? w.give.allGiven : fmt(w.give.left, { amount: money(left) })}
           </p>
         </div>
 
-        {!allGiven && overdue !== null && overdue > 0 ? (
-          <p className="border-s-4 border-brass bg-brass/5 px-4 py-3 text-base text-ink">
-            {fmt(w.give.overdue, { days: daysText(overdue, intl) })}
-          </p>
+        {my.payments.length ? (
+          <ul className="divide-y divide-mist border-y border-mist">
+            {[...my.payments].reverse().map((p) => (
+              <li key={p.id} className="flex min-h-[56px] items-center gap-3 py-1.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-base text-ink">{p.to || shortDay(p.day)}</span>
+                  {p.to ? <span className="block text-sm text-sage">{shortDay(p.day)}</span> : null}
+                </span>
+                <Money amount={p.amount} currency={currency} locale={intl} className="shrink-0 font-serif text-lg font-medium text-ink" />
+                <button
+                  type="button"
+                  className="-me-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-sage hover:bg-paper hover:text-ink print:hidden"
+                  aria-label={fmt(w.give.remove, { amount: money(p.amount), date: shortDay(p.day) })}
+                  onClick={() => keep(dropPayment(now, draft, p.id, today))}
+                >
+                  <IconClose className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
         ) : null}
 
-        {allGiven ? null : (
+        {!allGiven && overdue !== null && overdue > 0 ? (
+          <p className="border-s-2 border-brass ps-4 text-base text-ink">{fmt(w.give.overdue, { days: daysText(overdue, intl) })}</p>
+        ) : null}
+
+        {allGiven ? (
           <>
-            {/* Given already: one tap. Given some: the form for how much. */}
-            <div className="grid gap-2 sm:grid-cols-2 print:hidden">
-              <button type="button" className="btn-primary min-h-[52px] gap-2 px-4 text-base nums" onClick={gaveAll}>
+            {/* A prayer for acceptance, set as a verse; then the year is closed, or what comes next is said. */}
+            <figure className="py-2 text-center">
+              <blockquote lang="ar" dir="rtl" className="quran text-2xl text-pine sm:text-3xl">
+                رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
+              </blockquote>
+              <figcaption className="mt-2 text-sm text-sage">{w.dua}</figcaption>
+            </figure>
+            {next ? <p className="text-base leading-relaxed text-ink">{next}</p> : null}
+            {year.closes !== null ? (
+              <button
+                type="button"
+                className="btn-primary w-full sm:w-auto sm:px-6 print:hidden"
+                onClick={() => keep(closeThisYear(now, draft, today))}
+              >
+                {w.give.close}
+              </button>
+            ) : null}
+            {closed ? (
+              <div className="divide-y divide-mist border-y border-mist print:hidden">
+                {/* What is given now is for the next zakat day. */}
+                <details className="group/early">
+                  <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-pine [&::-webkit-details-marker]:hidden">
+                    {w.give.early}
+                    <IconChevron className="h-5 w-5 shrink-0 transition-transform duration-200 group-open/early:rotate-180" />
+                  </summary>
+                  <div className="space-y-4 pb-4">
+                    {noteForm}
+                    {monthly}
+                  </div>
+                </details>
+                {again ? (
+                  <button type="button" className={LINE + " w-full text-start"} onClick={() => keep(again)}>
+                    {w.give.reopen}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <>
+            {/* Given already: one tap. Given some: the form for how much,
+                which then holds the screen's one main button. */}
+            <div className="flex flex-col gap-2.5 sm:flex-row print:hidden">
+              <button
+                type="button"
+                className={(noting ? "btn-ghost min-h-[52px] text-base md:min-h-[48px]" : "btn-primary") + " gap-2 nums sm:px-6"}
+                onClick={gaveAll}
+              >
                 <IconCheckCircle className="h-5 w-5" />
                 {fmt(given > 0.005 ? w.give.rest : w.give.all, { amount: money(left) })}
               </button>
               <button
                 type="button"
-                className="btn-ghost min-h-[52px] px-4 text-base"
+                className="btn-ghost min-h-[52px] text-base sm:px-6 md:min-h-[48px]"
                 aria-expanded={noting}
                 onClick={() => setNoting((v) => !v)}
               >
@@ -946,34 +1039,44 @@ export default function MyZakatHub({
               </button>
             </div>
             {noting ? noteForm : null}
-            <ul className="print:hidden">
-              <li>
-                <Link href={linkTo("/who-can-receive")} className={QUIET + " gap-2"}>
-                  <IconHeart className="h-5 w-5" />
-                  {w.who} <Arrow />
-                </Link>
-              </li>
-              <li>
-                <Link href="/give" className={QUIET + " gap-1"}>
-                  {w.give.where}
-                  {suffix("/give")} <Arrow />
-                </Link>
-              </li>
-              {neighbours ? (
+
+            {/* Where and to whom, then a share a month: lines set off by hairlines. */}
+            <div className="divide-y divide-mist border-y border-mist print:hidden">
+              <ul className="divide-y divide-mist">
                 <li>
-                  <Link href="/neighbours?zakat=1" className={QUIET + " gap-1"}>
-                    {w.give.neighbours} <Arrow />
+                  <Link href={linkTo("/who-can-receive")} className={LINE}>
+                    <span className="flex items-center gap-3">
+                      <IconHeart className="h-5 w-5 shrink-0" />
+                      {w.who}
+                    </span>
+                    {lineArrow}
                   </Link>
                 </li>
-              ) : null}
-            </ul>
-            {monthly ? (
-              monthly
-            ) : !my.zakatDay ? (
+                <li>
+                  <Link href="/give" className={LINE}>
+                    <span>
+                      {w.give.where}
+                      {suffix("/give")}
+                    </span>
+                    {lineArrow}
+                  </Link>
+                </li>
+                {neighbours ? (
+                  <li>
+                    <Link href="/neighbours?zakat=1" className={LINE}>
+                      <span>{w.give.neighbours}</span>
+                      {lineArrow}
+                    </Link>
+                  </li>
+                ) : null}
+              </ul>
+              {monthly}
+            </div>
+            {!monthly && !my.zakatDay ? (
               <p className="text-sm text-sage">
                 {withLink(
                   w.give.chooseFirst,
-                  <Link href="#zakat-day" className="font-medium text-pine hover:underline">
+                  <Link href="#zakat-day" className="font-semibold text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine">
                     {w.give.chooseLink}
                   </Link>,
                 )}
@@ -981,69 +1084,6 @@ export default function MyZakatHub({
             ) : null}
           </>
         )}
-
-        {my.payments.length ? (
-          <ul className="divide-y divide-mist border-y border-mist">
-            {[...my.payments].reverse().map((p) => (
-              <li key={p.id} className="flex items-center gap-3 py-2">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-ink nums">{money(p.amount)}</span>
-                  <span className="block text-xs text-sage">
-                    {shortDay(p.day)}
-                    {p.to ? ` · ${p.to}` : ""}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className="flex h-10 w-10 items-center justify-center text-xl text-sage hover:text-ink print:hidden"
-                  aria-label={fmt(w.give.remove, { amount: money(p.amount), date: shortDay(p.day) })}
-                  onClick={() => keep(dropPayment(now, draft, p.id, today))}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {allGiven ? (
-          <div className="border-2 border-pine/40 bg-pine/5 p-4 text-center">
-            <p lang="ar" dir="rtl" className="quran text-2xl text-pine">
-              رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ
-            </p>
-            <p className="mt-1 text-sm text-sage">{w.dua}</p>
-            {next ? <p className="mt-3 text-base leading-relaxed text-ink">{next}</p> : null}
-            {year.closes !== null ? (
-              <button
-                type="button"
-                className="btn-primary mt-4 px-5 py-3 text-base print:hidden"
-                onClick={() => keep(closeThisYear(now, draft, today))}
-              >
-                {w.give.close}
-              </button>
-            ) : null}
-            {again ? (
-              <button type="button" className={QUIET + " mt-1 print:hidden"} onClick={() => keep(again)}>
-                {w.give.reopen}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {closed ? (
-          <details className="group/early border-t border-mist pt-1 print:hidden">
-            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-pine [&::-webkit-details-marker]:hidden">
-              {w.give.early}
-              <span className="text-xl text-sage transition group-open/early:rotate-45" aria-hidden>
-                +
-              </span>
-            </summary>
-            <div className="mt-2 space-y-4">
-              {noteForm}
-              {monthly}
-            </div>
-          </details>
-        ) : null}
       </Step>,
     );
   }
@@ -1053,20 +1093,22 @@ export default function MyZakatHub({
     steps.push(
       <Step key="keep" id="keep" n={++n} title={w.keep.title} className="print:hidden">
         <p className="text-base leading-relaxed text-ink">{w.keep.body}</p>
-        <button
-          type="button"
-          className="btn-ghost w-full py-3 text-base"
-          onClick={() => download(`mizan-${isoToday()}.json`, backupFile(readStoredValue, new Date()), "application/json")}
-        >
-          {w.keep.save}
-        </button>
-        <div className="flex flex-wrap gap-x-5">
-          <button type="button" className={QUIET} onClick={() => fileInput.current?.click()}>
-            {w.keep.restore}
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+          <button
+            type="button"
+            className="btn-ghost w-full text-base sm:w-auto sm:px-6"
+            onClick={() => download(`mizan-${isoToday()}.json`, backupFile(readStoredValue, new Date()), "application/json")}
+          >
+            {w.keep.save}
           </button>
-          <button type="button" className={QUIET} onClick={printIt}>
-            {w.keep.print}
-          </button>
+          <div className="flex flex-wrap gap-x-6">
+            <button type="button" className={QUIET} onClick={() => fileInput.current?.click()}>
+              {w.keep.restore}
+            </button>
+            <button type="button" className={QUIET} onClick={printIt}>
+              {w.keep.print}
+            </button>
+          </div>
         </div>
         {restored ? (
           <p className="text-sm font-medium text-pine" role="status">
@@ -1078,7 +1120,10 @@ export default function MyZakatHub({
           <p className="border-t border-mist pt-4 text-sm text-sage">
             {withLink(
               w.keep.everyDevice,
-              <Link href={started ? "/register?from=calculator" : "/register"} className="font-medium text-pine hover:underline">
+              <Link
+                href={started ? "/register?from=calculator" : "/register"}
+                className="font-semibold text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine"
+              >
                 {w.keep.everyDeviceLink}
               </Link>,
             )}
@@ -1089,7 +1134,7 @@ export default function MyZakatHub({
   }
 
   return (
-    <div className="space-y-6">
+    <div>
       {/* Arriving from the old phone's code or picture. */}
       {/* The Menu's "Move to a new phone" lands here: on a phone with nothing
           kept yet, that means bringing it over, so the code form opens. */}
@@ -1097,47 +1142,42 @@ export default function MyZakatHub({
 
       {top}
 
-      <ol className="space-y-4">{steps}</ol>
+      <ol className={"border-b border-mist " + (figures ? "" : top ? "mt-8" : "")}>{steps}</ol>
 
       {/* Someone new here may have it all on another phone already. */}
       {!moving && !keepsAnything ? (
-        <div className="text-base text-sage print:hidden">
-          <p>{w.keep.otherPhone}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className="btn-ghost" onClick={() => setMoving(true)}>
+        <div className="mt-6 print:hidden">
+          <p className="text-base text-ink">{w.keep.otherPhone}</p>
+          <div className="mt-1 flex flex-wrap gap-x-6">
+            <button type="button" className={QUIET} onClick={() => setMoving(true)}>
               {w.keep.bringCode}
             </button>
-            <button type="button" className="btn-ghost" onClick={() => fileInput.current?.click()}>
+            <button type="button" className={QUIET} onClick={() => fileInput.current?.click()}>
               {w.keep.restoreSaved}
             </button>
           </div>
         </div>
       ) : null}
       {restored && !keepsAnything ? (
-        <p className="text-sm font-medium text-danger" role="alert">
+        <p className="mt-3 text-sm font-medium text-danger" role="alert">
           {restored}
         </p>
       ) : null}
 
       {alsoToDo.length ? (
-        <section className="print:hidden" aria-labelledby="todo-title">
-          <h2 id="todo-title" className="font-serif text-2xl text-ink">
+        <section className="mt-10 print:hidden" aria-labelledby="todo-title">
+          <h2 id="todo-title" className="font-serif text-h2 text-ink">
             {w.alsoToDo}
           </h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {alsoToDo.map((t) => (
               <li key={t.key}>
-                <Link
-                  href={linkTo(t.href)}
-                  className="group flex items-center gap-3 border border-mist border-s-4 border-s-brass bg-surface px-4 py-3 transition hover:border-pine"
-                >
-                  <span className="flex-1 text-base font-medium text-ink">
+                <Link href={linkTo(t.href)} className={LINE_INK}>
+                  <span>
                     {t.text}
                     {suffix(t.href)}
                   </span>
-                  <span className="text-pine transition group-hover:translate-x-0.5 rtl:-scale-x-100" aria-hidden>
-                    →
-                  </span>
+                  <span className="text-pine">{lineArrow}</span>
                 </Link>
               </li>
             ))}
@@ -1146,50 +1186,49 @@ export default function MyZakatHub({
       ) : null}
 
       {my.history.length ? (
-        <Card id="record" title={w.record}>
+        <section id="record" className="mt-10 scroll-mt-24" aria-labelledby="record-title">
+          <h2 id="record-title" className="font-serif text-h2 text-ink">
+            {w.record}
+          </h2>
           <ul className="mt-3 divide-y divide-mist border-y border-mist">
             {[...my.history].reverse().map((h) => (
-              <li key={h.hijriYear} className="py-2 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-ink nums">{fmt(w.year, { year: h.hijriYear })}</span>
-                  <span className="text-sage nums">
-                    {fmt(w.recordLine, { given: formatMoney(h.given, h.currency, intl), due: formatMoney(h.due, h.currency, intl) })}
+              <li key={h.hijriYear} className="py-2">
+                <div className="flex min-h-[36px] items-center gap-4">
+                  <span className="shrink-0 text-base font-semibold text-ink nums">{fmt(w.year, { year: h.hijriYear })}</span>
+                  <span className="min-w-0 flex-1 text-end text-sm text-sage nums">
+                    {fmt(w.recordLine, { given: plainMoney(h.given, h.currency, intl), due: plainMoney(h.due, h.currency, intl) })}
                   </span>
-                  {recordLeft(h) > 0 ? <span className="w-5" /> : <IconCheckCircle className="h-5 w-5 text-pine" />}
+                  {recordLeft(h) > 0 ? <span className="w-5 shrink-0" /> : <IconCheckCircle className="h-5 w-5 shrink-0 text-pine" />}
                 </div>
                 {/* A year that passed with some of it not given: still owed. */}
                 {recordLeft(h) > 0 ? (
                   <button type="button" className={QUIET + " nums print:hidden"} onClick={() => save(settleYear(my, h.hijriYear))}>
-                    {fmt(w.give.rest, { amount: formatMoney(recordLeft(h), h.currency, intl) })}
+                    {fmt(w.give.rest, { amount: plainMoney(recordLeft(h), h.currency, intl) })}
                   </button>
                 ) : null}
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       ) : null}
 
-      <section aria-labelledby="also-title">
-        <h2 id="also-title" className="font-serif text-2xl text-ink">
+      <section className="mt-10" aria-labelledby="also-title">
+        <h2 id="also-title" className="font-serif text-h2 text-ink">
           {w.everythingElse}
         </h2>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-3 divide-y divide-mist border-y border-mist">
           {also.map(({ key, Icon, title, status, href }) => (
             <li key={key}>
-              <Link href={linkTo(href)} className="card group flex h-full items-center gap-3 px-4 py-3 transition hover:border-pine">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
-                  <Icon className="h-5 w-5" />
-                </span>
+              <Link href={linkTo(href)} className="group flex min-h-[64px] items-center gap-4 py-3">
+                <Icon className="h-6 w-6 shrink-0 text-sage" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-medium text-ink">
+                  <span className="block text-base font-semibold leading-snug text-ink">
                     {title}
                     {suffix(href)}
                   </span>
                   <span className="block text-sm text-sage nums">{status}</span>
                 </span>
-                <span className="text-pine transition group-hover:translate-x-0.5 rtl:-scale-x-100" aria-hidden>
-                  →
-                </span>
+                <span className="text-pine">{lineArrow}</span>
               </Link>
             </li>
           ))}
@@ -1198,7 +1237,7 @@ export default function MyZakatHub({
 
       {/* Once there is a day to come back for, keep the way back one tap away. */}
       {my.zakatDay ? (
-        <InstallHint pitch={w.install.pitch} words={w.install} locale={locale} />
+        <InstallHint pitch={w.install.pitch} words={w.install} locale={locale} className="mt-10 rounded-card bg-surface" />
       ) : null}
 
       {/* The one way in for a copy, whether or not anything is kept yet. */}

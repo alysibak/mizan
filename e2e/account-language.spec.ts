@@ -89,37 +89,46 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   await expect(page.locator(".in-english")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
-  // What I own is in Urdu too: a bank balance added, named by its kind, and
-  // taken out again after a question in Urdu.
+  // What I own is in Urdu too: a bank balance added on the guide's tiles,
+  // shown in the register by its kind and when it was entered, opened on its
+  // own page, and taken out again after a question in Urdu.
   await page.getByRole("link", { name: ur.nav.assets }).first().click();
   await page.waitForURL(/\/assets/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.assets.title);
-  await expect(page.getByText(ur.assets.empty)).toBeVisible();
+  // In the page itself: Home's heading said the same words, and the route
+  // announcer may still be saying them.
+  await expect(page.getByRole("main").getByText(ur.home.nothingYet)).toBeVisible();
+  await page.getByRole("link", { name: ur.home.addOwn }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.assets.whatIsIt);
   // The tiles are the guide's, in the guide's words.
   await page.getByRole("button", { name: urPages.calc.fields.bank.label }).click();
   await page.fill("#asset-new-label", "میری بچت");
   await page.fill("#asset-new-amount", "5000");
-  // (The debts form below has its own "add" button, the same word in Urdu.)
-  const addForm = page.locator("form", { has: page.locator("#asset-new-label") });
-  await addForm.getByRole("button", { name: ur.assets.addIt }).click();
-  const row = page.getByRole("button", { name: /میری بچت/ });
-  await expect(row).toContainText(ur.assets.categories.bank);
-  await expect(row).toContainText(ur.assets.edit);
-  await expect(page.getByText(lineOf(ur.assets.totals))).toBeVisible();
+  await page.getByRole("button", { name: ur.assets.addIt }).click();
+  await expect(page.getByRole("status").filter({ hasText: fmt(ur.assets.done.added, { label: "میری بچت" }) })).toBeAttached();
+  const row = page.getByRole("link", { name: /میری بچت/ });
+  await expect(page.getByRole("heading", { name: ur.home.own.cash })).toBeVisible();
+  const today = new Intl.RelativeTimeFormat("ur-PK-u-nu-latn", { numeric: "auto" }).format(0, "day");
+  await expect(row).toContainText(fmt(ur.assets.updated, { when: today }));
+  await expect(page.getByText(ur.home.balance.counts)).toBeVisible();
+  await expect(page.locator(".in-english")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await row.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("میری بچت");
   let asked = "";
   page.once("dialog", (dialog) => {
     asked = dialog.message();
     void dialog.accept();
   });
   await page.getByRole("button", { name: fmt(ur.assets.remove, { label: "میری بچت" }) }).click();
-  await expect(page.getByText(ur.assets.empty)).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: ur.assets.done.removed })).toBeAttached();
+  await expect(page.getByText(ur.home.nothingYet)).toBeVisible();
   expect(asked).toBe(fmt(ur.assets.removeAsset, { label: "میری بچت" }));
 
   // Bringing in a spreadsheet is in Urdu too, its problems told line by line;
   // the rows themselves stay left to right.
-  await page.locator("summary", { hasText: ur.importSheet.title }).click();
+  await page.getByRole("link", { name: ur.importSheet.title }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.importSheet.title);
   const sheet = page.getByRole("textbox", { name: ur.importSheet.pasteLabel });
   await expect(sheet).toHaveAttribute("dir", "ltr");
   await sheet.fill("میری بچت,5000\nسونا,بہت");
@@ -133,16 +142,17 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   // How the zakat is worked out, in Urdu: with nothing added, the first step.
   await page.goto("/zakat");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.zakat.title);
-  await expect(page.getByRole("link", { name: ur.zakat.emptyButton })).toHaveAttribute("href", "/assets");
+  await expect(page.getByRole("link", { name: ur.zakat.emptyButton })).toHaveAttribute("href", "/assets/new");
   await expect(page.locator('a[href="/settings#how-counted"]')).toHaveText(ur.nav.settings);
   await expect(page.locator(".in-english")).toHaveCount(0);
 
-  // This year's zakat, in Urdu: the figures, the zakat day, the madhhabs'
+  // This year, in Urdu: nothing due yet, the zakat day, the madhhabs'
   // difference on dropping below the minimum, and a copy of the year kept
   // under a name in Urdu, opened, and deleted after a question in Urdu.
   await page.goto("/year");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.year.title);
-  await expect(page.getByRole("heading", { name: ur.year.figures })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(ur.home.hero.thisYear);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(ur.home.hero.nothingDue);
+  await expect(page.getByRole("heading", { name: ur.home.dayTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: ur.year.changeIt, exact: true })).toHaveAttribute("href", "/settings#zakat-day");
   await page.getByRole("button", { name: ur.year.restart.question }).click();
   await expect(page.getByText(ur.year.restart.body)).toBeVisible();
@@ -168,28 +178,37 @@ test("an account opened from an Urdu page is in Urdu, and Settings changes it ev
   expect(asked).toBe(ur.copy.deleteConfirm);
   await expect(page.getByRole("heading", { name: ur.year.kept })).toHaveCount(0);
 
-  // What you gave, in Urdu: a gift noted for one of the eight groups, shown
-  // in the list in Urdu, and taken out again after a question in Urdu.
+  // Give, in Urdu: a gift noted for one of the eight groups on its own page,
+  // shown in the list in Urdu, and taken out again on its own page after a
+  // question in Urdu.
   await page.getByRole("link", { name: ur.nav.give }).first().click();
   await page.waitForURL(/\/giving/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.give.title);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(ur.give.toGive);
+  await expect(page.getByRole("heading", { level: 2, name: ur.give.title })).toBeVisible();
   await expect(page.getByText(ur.give.empty)).toBeVisible();
+  await page.getByRole("link", { name: ur.home.hero.note }).click();
+  await page.waitForURL(/\/giving\/new$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ur.home.hero.note);
   await untilInteractive(page, "#amount");
   await page.fill("#amount", "250");
   await page.getByText(ur.give.more).click();
   await page.fill("#recipient", "محلے کی مسجد");
   await page.selectOption("#asnaf", "miskin");
   await page.getByRole("button", { name: ur.give.save }).click();
-  const gift = page.getByRole("listitem").filter({ hasText: "محلے کی مسجد" });
+  await page.waitForURL(/\/giving\?done=noted/);
+  await expect(page.getByRole("status").filter({ hasText: lineOf(ur.give.done.noted) })).toBeAttached();
+  const gift = page.getByRole("link", { name: /محلے کی مسجد/ });
   await expect(gift).toContainText(ur.give.groups.miskin);
-  await expect(gift).toContainText(ur.give.types.zakat);
   await expect(page.locator(".in-english")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
+  await gift.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("محلے کی مسجد");
   page.once("dialog", (dialog) => {
     asked = dialog.message();
     void dialog.accept();
   });
-  await gift.getByRole("button", { name: lineOf(ur.give.removeLabel) }).click();
+  await page.getByRole("button", { name: ur.give.remove }).click();
+  await page.waitForURL(/\/giving\?done=removed/);
   await expect(page.getByText(ur.give.empty)).toBeVisible();
   expect(asked).toMatch(lineOf(ur.give.removeConfirm));
 
@@ -316,12 +335,12 @@ test("the statement, closing the year and sign-in settings read in Arabic, right
   await expect(page.getByRole("link", { name: ar.home.more.debts })).toHaveAttribute("href", "/ar/debts");
 
   // Something owned, so the statement has a line to show.
-  await page.goto("/assets");
+  await page.goto("/assets/new");
   await page.getByRole("button", { name: ar.assets.categories.bank }).click();
   await page.fill("#asset-new-label", "حسابي في البنك");
   await page.fill("#asset-new-amount", "50000");
-  await page.locator("form", { has: page.locator("#asset-new-label") }).getByRole("button", { name: ar.assets.addIt }).click();
-  await expect(page.getByRole("button", { name: /حسابي في البنك/ })).toBeVisible();
+  await page.getByRole("button", { name: ar.assets.addIt }).click();
+  await expect(page.getByRole("link", { name: /حسابي في البنك/ })).toBeVisible();
 
   // The statement: every heading in Arabic, right to left, figures in its rows.
   await page.goto("/statement");

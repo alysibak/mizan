@@ -8,7 +8,11 @@ export interface TroubleWords {
   offlineBody: string;
   again: string;
   home: string;
-  calculator: string;
+  /** For someone signed in, in place of the home page. */
+  account: string;
+  guide: string;
+  who: string;
+  ask: string;
 }
 
 /**
@@ -25,5 +29,8 @@ export const TROUBLE_EN: TroubleWords = {
   offlineBody: "This page needs the internet. Nothing you saved is lost, and pages you opened before may still open.",
   again: "Try again",
   home: "Home page",
-  calculator: "Zakat calculator",
+  account: "My account",
+  guide: "Find out if I have to pay",
+  who: "Can I give zakat to…?",
+  ask: "Ask a question",
 };

@@ -106,7 +106,7 @@ const id: Messages = {
     start: {
       button: "Mulai: hitung zakat saya",
       time: "Sekitar 3 menit. Satu pertanyaan setiap kali.",
-      promises: ["Gratis", "Tanpa daftar", "Tersimpan di ponsel Anda"],
+      privacy: "Gratis, tanpa daftar. Yang Anda ketik tetap di ponsel Anda.",
       other: "Pertanyaan lain",
     },
     back: {
@@ -117,6 +117,7 @@ const id: Messages = {
       saved: "Angka Anda tersimpan.",
       day: "Hari zakat Anda: {day}. Berikutnya: {date}.",
       fresh: "Bukan Anda? Mulai dari awal",
+      given: "Sudah diberikan {amount}",
       clearMine:
         "Hapus “Zakat Saya” juga? Hari zakat, yang sudah diberikan, tahun-tahun lalu, dan utang akan hilang dari ponsel ini untuk selamanya.",
     },
@@ -339,6 +340,9 @@ const id: Messages = {
     netWealth: "Harta bersih wajib zakat",
     nisabSilver: "Nisab (perak)",
     nisabGold: "Nisab (emas)",
+    balanceAbove: "Di atas nisab",
+    balanceBelow: "Di bawah nisab: belum wajib zakat",
+    rateOf: "{rate} dari {net}",
     weightPriceMissing:
       "Ada harta yang dimasukkan menurut berat, tetapi harga per gramnya belum diisi.",
     hawlNote:
@@ -655,11 +659,8 @@ const id: Messages = {
     eyebrow: "Di ponsel Anda",
     title: "Pasang Mizan di ponsel Anda",
     lede: "Lalu Mizan terbuka dengan satu sentuhan, seperti aplikasi, tahun depan dan setiap tahun.",
-    benefits: [
-      "Gratis",
-      "Tanpa toko aplikasi",
-      "Bisa tanpa internet",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "Gratis, tanpa toko aplikasi, dan bisa dipakai tanpa internet.",
     installButton: "Pasang Mizan di ponsel saya",
     installHint: "Ponsel Anda akan bertanya sekali. Ketuk “Instal”.",
     installed: "Mizan sudah ada di ponsel Anda. Buka dari layar utama kapan saja.",

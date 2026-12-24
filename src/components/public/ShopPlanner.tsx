@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import {
+  IconArrow,
   IconBalance,
-  IconBank,
   IconBox,
   IconCar,
   IconCash,
+  IconClose,
   IconFridge,
   IconOwed,
-  IconReceipt,
   IconShelf,
   IconShop,
+  IconTick,
 } from "@/components/icons";
+import { BigFigure } from "@/components/home/Money";
+import NisabLine from "@/components/public/NisabLine";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { useMetalPrices } from "@/components/public/useMetalPrices";
-import { BalanceScale } from "@/components/public/BalanceScale";
 import { useMyDraft } from "@/components/public/useMyDraft";
-import { MoneyInput } from "@/components/ZakatCalculator";
+import { Choice, MoneyInput } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { inCurrency, type CalcLine } from "@/lib/calculator";
@@ -30,6 +32,10 @@ export type ShopWords = Messages["shopPage"]["planner"] & {
   calcFields: Record<string, string>;
   /** "Money in {currency}". */
   inCurrency: string;
+  /** The calculator's balance line: "Above the nisab", "Nisab (silver)", "Nisab (gold)". */
+  above: string;
+  nisabSilver: string;
+  nisabGold: string;
   /** Said when money in another currency has no rate. */
   rateMissing: string;
 };
@@ -51,34 +57,17 @@ const NOT_COUNTED: { key: Item; Icon: typeof IconBox }[] = [
 /** The shop's figures are the visitor's own figures: the same ones the calculator keeps. */
 type ShopField = keyof ShopWords["fields"];
 
-const FIELDS: { key: ShopField; Icon: typeof IconBox; minus?: boolean }[] = [
-  { key: "business", Icon: IconBox },
-  { key: "cash", Icon: IconCash },
-  { key: "bank", Icon: IconBank },
-  { key: "receivables", Icon: IconOwed },
-  { key: "debts", Icon: IconReceipt, minus: true },
-];
+const FIELDS: ShopField[] = ["business", "cash", "bank", "receivables", "debts"];
 
-function Tile({ label, Icon, counted }: { label: string; Icon: typeof IconBox; counted: boolean }) {
+/**
+ * One thing in the shop, as a line of a list: its pictogram and its name,
+ * to read, not to tap. What is not counted is set a step quieter.
+ */
+function Thing({ label, Icon, counted }: { label: string; Icon: typeof IconBox; counted: boolean }) {
   return (
-    <li className="flex flex-col items-center gap-1.5 text-center">
-      <span
-        className={
-          "relative flex h-14 w-14 items-center justify-center rounded-full border " +
-          (counted ? "border-pine/40 bg-pine/5 text-pine" : "border-mist bg-paper text-sage")
-        }
-      >
-        <Icon className="h-7 w-7" />
-        <span
-          className={
-            "absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-surface " +
-            (counted ? "bg-pine" : "bg-danger")
-          }
-        >
-          {counted ? "✓" : "✕"}
-        </span>
-      </span>
-      <span className="text-xs leading-snug text-ink">{label}</span>
+    <li className={"flex items-start gap-3.5 text-base leading-snug " + (counted ? "text-ink" : "text-sage")}>
+      <Icon className="mt-px h-6 w-6 shrink-0 text-sage" />
+      <span>{label}</span>
     </li>
   );
 }
@@ -111,35 +100,53 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
       : fmt(w.grams, { grams });
   };
   const [dueBefore, dueAfter = ""] = w.due.split("{amount}");
+  // "Your zakat:" names the figure set large under it, so it is shown
+  // without its colon; screen readers hear the whole sentence.
+  const dueLabel = dueBefore.replace(/\s*:\s*$/, "");
   const { result, needsPrices } = outcome;
   const nisab = result.nisab;
   const value = (key: ShopField) => (key === "debts" ? draft.debts : (draft.amounts[key] ?? ""));
   const set = (key: ShopField, v: string) =>
     update(key === "debts" ? { debts: v } : { amounts: { ...draft.amounts, [key]: v } });
   // Other things already entered elsewhere (gold, shares, money abroad…), counted in the same answer.
-  const others = outcome.lines.filter((l) => !FIELDS.some((f) => f.key === l.key));
+  const others = outcome.lines.filter((l) => !(FIELDS as string[]).includes(l.key));
 
   return (
     <div className="space-y-6">
-      <section className="card p-5 sm:p-6" aria-labelledby="shop-what">
-        <h2 id="shop-what" className="font-serif text-2xl text-ink">
+      {/* What counts and what does not: two short lists to read at a glance,
+          like the home page's "Before you start", not tiles to tap. */}
+      <section aria-labelledby="shop-what">
+        <h2 id="shop-what" className="font-serif text-h2 text-ink">
           {w.whatTitle}
         </h2>
-        <p className="mt-1 text-sm text-sage">{w.whatBody}</p>
-        <ul className="mt-5 grid grid-cols-3 gap-3" aria-label={w.counted}>
-          {COUNTED.map(({ key, Icon }) => (
-            <Tile key={key} label={w.items[key]} Icon={Icon} counted />
-          ))}
-        </ul>
-        <ul className="mt-5 grid grid-cols-3 gap-3 border-t border-mist pt-5 sm:grid-cols-5" aria-label={w.notCounted}>
-          {NOT_COUNTED.map(({ key, Icon }) => (
-            <Tile key={key} label={w.items[key]} Icon={Icon} counted={false} />
-          ))}
-        </ul>
+        <div className="mt-4 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          <div>
+            <h3 id="shop-counted" className="flex items-center gap-2 text-label font-semibold text-gain">
+              <IconTick className="h-5 w-5 shrink-0" />
+              {w.counted}
+            </h3>
+            <ul className="mt-3.5 space-y-3.5" aria-labelledby="shop-counted">
+              {COUNTED.map(({ key, Icon }) => (
+                <Thing key={key} label={w.items[key]} Icon={Icon} counted />
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 id="shop-not-counted" className="flex items-center gap-2 text-label font-semibold text-sage">
+              <IconClose className="h-5 w-5 shrink-0" />
+              {w.notCounted}
+            </h3>
+            <ul className="mt-3.5 space-y-3.5" aria-labelledby="shop-not-counted">
+              {NOT_COUNTED.map(({ key, Icon }) => (
+                <Thing key={key} label={w.items[key]} Icon={Icon} counted={false} />
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
-      <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="shop-figures">
-        <h2 id="shop-figures" className="font-serif text-2xl text-ink">
+      <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="shop-figures">
+        <h2 id="shop-figures" className="font-serif text-h2 text-ink">
           {w.figuresTitle}
         </h2>
         <div className="sm:max-w-xs">
@@ -153,43 +160,30 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
             locale={locale}
           />
         </div>
-        <div className="space-y-4">
-          {FIELDS.map(({ key, Icon, minus }) => (
-            <div key={key} className="flex items-start gap-3">
-              <span
-                className={
-                  "mt-6 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border " +
-                  (minus ? "border-danger/40 text-danger" : "border-pine/30 bg-pine/5 text-pine")
-                }
-                aria-hidden
-              >
-                <Icon className="h-5 w-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <MoneyInput
-                  id={`shop-${key}`}
-                  label={w.fields[key].label}
-                  currency={currency}
-                  value={value(key)}
-                  onChange={(v) => set(key, v)}
-                  intl={intl}
-                  decimal={draft.decimal}
-                />
-                {w.fields[key].hint ? (
-                  <p className="mt-1 text-xs leading-relaxed text-sage">{w.fields[key].hint}</p>
-                ) : null}
-              </div>
+        <div className="space-y-5">
+          {FIELDS.map((key) => (
+            <div key={key}>
+              <MoneyInput
+                id={`shop-${key}`}
+                label={w.fields[key].label}
+                currency={currency}
+                value={value(key)}
+                onChange={(v) => set(key, v)}
+                intl={intl}
+                decimal={draft.decimal}
+              />
+              {w.fields[key].hint ? <p className="mt-1.5 text-sm leading-relaxed text-sage">{w.fields[key].hint}</p> : null}
             </div>
           ))}
         </div>
         {others.length || ratesMissing ? (
-          <div className="border-s-2 border-brass ps-3 text-sm">
-            <p className="font-medium text-ink">{w.others}</p>
-            <ul className="mt-1 space-y-0.5 text-sage">
+          <div className="border-s-2 border-brass ps-4">
+            <p className="text-base font-semibold text-ink">{w.others}</p>
+            <ul className="mt-1.5 space-y-1 text-base text-sage">
               {others.map((l, i) => (
                 <li key={`${l.account ?? l.key}-${i}`} className="flex justify-between gap-3">
                   <span>{lineLabel(l)}</span>
-                  <span className="nums">{money(l.amount * l.zakatablePortion)}</span>
+                  <span className="nums text-ink">{money(l.amount * l.zakatablePortion)}</span>
                 </li>
               ))}
               {ratesMissing ? (
@@ -200,75 +194,65 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
             </ul>
             <Link
               href={localePath(locale, "/calculator")}
-              className="mt-1 inline-block font-medium text-pine hover:underline"
+              className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
             >
               {w.change}
             </Link>
           </div>
         ) : null}
         <fieldset>
-          <legend className="label mb-1.5">{w.nisab}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <legend className="label mb-2">{w.nisab}</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {(["silver", "gold"] as const).map((s) => (
-              <label
+              <Choice
                 key={s}
-                className={
-                  "flex cursor-pointer gap-3 border px-3 py-2.5 transition " +
-                  (draft.standard === s ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
-                }
-              >
-                <input
-                  type="radio"
-                  name="shop-nisab"
-                  checked={draft.standard === s}
-                  onChange={() => update({ standard: s })}
-                  className="mt-1 accent-[rgb(var(--c-pine))]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">
-                    {fmt(s === "silver" ? w.silver : w.gold, { weight: weight(s) })}
-                  </span>
-                  <span className="block text-xs text-sage nums">
-                    {prices.gold !== null
-                      ? money(prices.nisab[s])
-                      : prices.failed
-                        ? w.priceFailed
-                        : w.priceLoading}
-                  </span>
-                </span>
-              </label>
+                name="shop-nisab"
+                checked={draft.standard === s}
+                onChange={() => update({ standard: s })}
+                title={fmt(s === "silver" ? w.silver : w.gold, { weight: weight(s) })}
+                detail={prices.gold !== null ? money(prices.nisab[s]) : prices.failed ? w.priceFailed : w.priceLoading}
+              />
             ))}
           </div>
         </fieldset>
       </section>
 
       {started && !needsPrices ? (
-        <section className="card p-5 sm:p-6" aria-labelledby="shop-result" aria-live="polite">
-          <BalanceScale
+        // The answer as the calculator gives it: the zakat in gold on the
+        // night panel, then what counts against the nisab.
+        <section aria-labelledby="shop-result" aria-live="polite">
+          <div className="hero pb-5 md:pb-6">
+            <h2 id="shop-result" aria-label={result.isDue ? fmt(w.due, { amount: money(result.zakatDue) }) : undefined}>
+              {result.isDue ? (
+                <>
+                  <span className="block text-label font-semibold text-nightSage">{dueLabel}</span>
+                  <span className="mt-2 block text-gold">
+                    <BigFigure amount={result.zakatDue} currency={currency} locale={intl} />
+                  </span>
+                  {dueAfter.trim() ? <span className="mt-2 block text-base text-nightSage">{dueAfter}</span> : null}
+                </>
+              ) : (
+                <span className="block font-serif text-display-sm font-medium leading-tight text-nightInk">{w.none}</span>
+              )}
+            </h2>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-nightSage">{result.isDue ? w.dueBody : w.noneBody}</p>
+          </div>
+          <NisabLine
             net={result.netZakatable}
             nisab={nisab}
-            money={money}
-            labels={{ you: w.you, nisab: w.nisab }}
+            currency={currency}
+            intl={intl}
+            labels={{ above: w.above, below: w.none, counts: w.you, nisab: draft.standard === "gold" ? w.nisabGold : w.nisabSilver }}
+            verdict={result.isDue}
+            className="mt-6"
           />
-          <h2 id="shop-result" className="mt-4 text-center font-serif text-3xl text-ink">
-            {result.isDue ? (
-              <>
-                {dueBefore}
-                <span className="text-pine nums">{money(result.zakatDue)}</span>
-                {dueAfter}
-              </>
-            ) : (
-              w.none
-            )}
-          </h2>
-          <p className="mt-2 text-center text-sm text-sage">
-            {result.isDue ? w.dueBody : w.noneBody}
-          </p>
-          <p className="mt-4 text-center">
-            <Link href={localePath(locale, "/my")} className="font-medium text-pine hover:underline">
-              {w.saved} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-            </Link>
-          </p>
+          <Link
+            href={localePath(locale, "/my")}
+            className="group mt-5 flex min-h-[56px] items-center justify-between gap-4 border-y border-mist py-3 text-base font-semibold text-pine"
+          >
+            {w.saved}
+            <IconArrow className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+          </Link>
         </section>
       ) : null}
     </div>

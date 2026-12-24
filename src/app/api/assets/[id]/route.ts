@@ -30,10 +30,11 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const prices = await getUserSettings(user.id);
   const merged = { ...existing, ...parsed.data };
 
-  // The where clause scopes the update to rows this user owns.
+  // The where clause scopes the update to rows this user owns. Every edit,
+  // even one that keeps the same figure, says the figure was checked today.
   const [row] = await db
     .update(assets)
-    .set({ ...parsed.data, ...normalizeAsset(merged, prices, prices.currency) })
+    .set({ ...parsed.data, ...normalizeAsset(merged, prices, prices.currency), updatedAt: new Date().toISOString() })
     .where(and(eq(assets.id, id), eq(assets.userId, user.id)))
     .returning();
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });

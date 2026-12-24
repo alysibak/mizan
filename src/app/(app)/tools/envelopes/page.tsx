@@ -2,6 +2,11 @@ import { pageUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { toCents } from "@/lib/money";
 import EnvelopeTool from "@/components/EnvelopeTool";
+import { accountTitle } from "@/i18n/app/page-title";
+
+export async function generateMetadata() {
+  return accountTitle((t) => t.closeYear.steps.envelopes);
+}
 
 export default async function EnvelopesPage() {
   const user = await pageUser();

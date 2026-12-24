@@ -52,11 +52,13 @@ export async function GET() {
       foreignCurrency: a.foreignCurrency,
       foreignAmount: a.foreignAmount,
       fxRate: a.fxRate,
+      updatedAt: a.updatedAt,
     })),
     liabilities: liabilityRows.map((l) => ({
       label: l.label,
       amount: l.amount,
       deductible: l.deductible,
+      updatedAt: l.updatedAt,
     })),
     giving: givingRows.map((g) => ({
       amount: g.amount,

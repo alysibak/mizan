@@ -6,6 +6,7 @@ import { ramadanStatus } from "@/lib/hijri";
 import { hawlCalendar } from "@/lib/ics";
 import { track } from "@/lib/analytics";
 import ReminderButton from "@/components/ReminderButton";
+import { IconMoon } from "@/components/icons";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 
@@ -106,51 +107,55 @@ export default function RamadanCountdown({
     </ReminderButton>
   );
 
+  const line = status.eidDay
+    ? m.eid
+    : status.inRamadan
+      ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
+      : fmt(m.before, { year: status.hijriYear, date: date(status.start), when });
+  const link = "inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-1 underline-offset-[0.25em] hover:text-ink";
+
+  // A quiet line with a crescent, not a box: when Ramadan comes, and one thing to do about it.
   if (compact) {
     return (
-      <div className={"flex flex-wrap items-center gap-x-4 gap-y-2 border border-brass/50 bg-paper/80 px-4 py-3 " + className}>
-        <p className="min-w-[13rem] flex-1 text-base text-ink">
-          {status.eidDay
-            ? m.eid
-            : status.inRamadan
-              ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
-              : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}
-        </p>
-        {status.inRamadan || status.eidDay ? (
-          <Link href={localePath(locale, "/zakat-al-fitr")} className="btn-ghost">
-            {m.fitrLink}
-          </Link>
-        ) : status.daysUntil > 7 ? (
-          remind("btn-ghost")
-        ) : null}
+      <div className={"flex items-start gap-3.5 " + className}>
+        <IconMoon className="mt-0.5 h-6 w-6 shrink-0 text-sage" />
+        <div className="min-w-0">
+          <p className="text-base leading-snug text-ink">{line}</p>
+          {status.inRamadan || status.eidDay ? (
+            <Link href={localePath(locale, "/zakat-al-fitr")} className={link}>
+              {m.fitrLink}
+            </Link>
+          ) : status.daysUntil > 7 ? (
+            remind(link)
+          ) : null}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={"border border-brass/50 bg-paper/80 px-4 py-3 text-sm " + className}>
-      <p className="text-ink">
-        {hijri ? `${fmt(m.today, { date: hijri })} ` : null}
-        {status.eidDay
-          ? m.eid
-          : status.inRamadan
-            ? fmt(m.during, { day: status.day ?? 1, date: date(status.eid) })
-            : fmt(m.before, { year: status.hijriYear, date: date(status.start), when })}
-      </p>
-      {status.eidDay ? null : <p className="mt-1 text-sage">{status.inRamadan ? m.duringHint : m.hint}</p>}
-      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-        {status.inRamadan || status.eidDay ? (
-          <Link href={localePath(locale, "/zakat-al-fitr")} className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
-            {m.fitrLink}
-          </Link>
-        ) : status.daysUntil > 7 ? (
-          remind("inline-flex min-h-[44px] items-center font-medium text-pine underline-offset-2 hover:underline")
-        ) : null}
-        {planLink ? (
-          <Link href={localePath(locale, "/ramadan")} className="inline-flex min-h-[44px] items-center font-medium text-pine hover:underline">
-            {m.plan}
-          </Link>
-        ) : null}
+    <div className={"flex items-start gap-3.5 border-y border-mist py-4 " + className}>
+      <IconMoon className="mt-0.5 h-6 w-6 shrink-0 text-sage" />
+      <div className="min-w-0 text-sm">
+        <p className="text-base leading-snug text-ink">
+          {hijri ? `${fmt(m.today, { date: hijri })} ` : null}
+          {line}
+        </p>
+        {status.eidDay ? null : <p className="mt-1 text-sage">{status.inRamadan ? m.duringHint : m.hint}</p>}
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          {status.inRamadan || status.eidDay ? (
+            <Link href={localePath(locale, "/zakat-al-fitr")} className={link}>
+              {m.fitrLink}
+            </Link>
+          ) : status.daysUntil > 7 ? (
+            remind(link)
+          ) : null}
+          {planLink ? (
+            <Link href={localePath(locale, "/ramadan")} className={link}>
+              {m.plan}
+            </Link>
+          ) : null}
+        </div>
       </div>
     </div>
   );

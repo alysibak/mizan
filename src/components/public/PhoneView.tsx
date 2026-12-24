@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { renderSVG } from "uqr";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { IconTick } from "@/components/icons";
 import PhoneGuides from "@/components/public/PhoneGuides";
 import PhoneInstall from "@/components/public/PhoneInstall";
 import { HomeScreenPicture } from "@/components/public/PhonePictures";
@@ -47,27 +46,17 @@ export default function PhoneView({ locale }: { locale: Locale }) {
   }).replace("<svg", '<svg aria-hidden="true" focusable="false"');
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-porcelain bg-pine-wash">
-      <div className="pointer-events-none absolute inset-0 bg-grain opacity-80" aria-hidden />
+    <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader locale={locale} />
-      {/* Wide enough for four phones side by side; the words keep to a narrower column. */}
-      <main className="relative z-10 mx-auto max-w-5xl px-5 pb-20 pt-8 md:px-10">
+      {/* As wide as the top bar, so the page lines up under the name; the words keep to a narrower column. */}
+      <main className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-8 md:px-10">
         <header className="flex max-w-2xl items-end gap-8">
           <div className="min-w-0 flex-1">
             <p className="eyebrow">{m.eyebrow}</p>
-            <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
-            <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {m.benefits.map((b) => (
-                <li
-                  key={b}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-pine/25 bg-pine/5 px-3 py-1.5 text-sm font-medium text-pine"
-                >
-                  <IconTick />
-                  {b}
-                </li>
-              ))}
-            </ul>
+            <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
+            <p className="mt-3 text-lg leading-relaxed text-sage">
+              {m.lede} {m.benefitsLine}
+            </p>
           </div>
           <HomeScreenPicture className="hidden w-32 shrink-0 sm:block" />
         </header>

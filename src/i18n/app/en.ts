@@ -115,6 +115,12 @@ const app = {
     couldNotSignOut: "Could not sign out",
   },
 
+  /** Page names for the browser tab and for screen readers, where no other words already name the page. */
+  titles: {
+    add: "Add to what I own",
+    year: "Your zakat year",
+  },
+
   demo: {
     exploring: "You are exploring the demo.",
     lookAround: "Look around freely; changes are not saved.",
@@ -152,7 +158,7 @@ const app = {
     googleTaken: "This email is joined to a different Google account. Sign in with your email and password.",
     googleBusy: "Too many tries. Wait a few minutes, then try again.",
     google: "Continue with Google",
-    orEmail: "or with your email",
+    orEmail: "Or with your email",
   },
 
   register: {
@@ -229,9 +235,7 @@ const app = {
   begin: {
     metaTitle: "Set up your account",
     title: "{name}, let’s set up your account",
-    later: "You can change it later.",
-    steps: ["Your zakat day", "What you have"],
-    stepsLabel: "Steps",
+    stepOf: "Step {n} of {total}",
     amountsIn: "Amounts in {currency}",
     currencyLabel: "The money you count in",
     gettingPrices: "Getting today’s gold and silver prices…",
@@ -243,7 +247,8 @@ const app = {
     fromMy: "From My zakat: your zakat day, {date}.",
     mostPeople: "Most people use 1 Ramadan.",
     dayStarted: "The day it started",
-    dueAround: "Zakat is due a year later, around {date}.",
+    nextDay: "Your next zakat day: about {date}.",
+    dayCame: "Your zakat day has come: it was about {date}.",
     setLater: "I’ll set the day later",
     haveTitle: "What do you have?",
     fromCalculator: "From your calculator",
@@ -392,32 +397,21 @@ const app = {
   /** Home: the account's first page. */
   home: {
     checklist: {
-      zakatDay: "Set your zakat day",
-      addOwn: "Add what you own",
       pricesAgain: "Check gold and silver prices again",
       pricesToday: "Check today’s gold and silver prices",
       codeOrEmail: "Confirm your email, or save a code in case you forget your password",
       code: "Save a code in case you forget your password",
     },
-    belowTitle: "No zakat to pay right now.",
-    belowBody: "What counts for zakat, {net}, is below the minimum (nisab) of {nisab}.",
-    aboutTitle: "Your zakat would be about {amount}.",
-    dueOn: "Due on your zakat day, {date}.",
     dueAfterYear: "Due one lunar year after you first had the minimum (nisab). Set that day, and Mizan will tell you when.",
-    givenSoFar: "You have given {amount} so far.",
     nothingYet: "Nothing added yet",
-    giveNow: "Zakat to give now: {amount}",
     allGiven: "You have given all of this year’s zakat.",
-    yourZakat: "Your zakat",
     addIntro: "Add your savings, cash and gold, and Mizan works out your zakat.",
     addOwn: "Add what I own",
     setDay: "Set my zakat day",
-    dayHasCome: "Your zakat day has come, and you have more than the minimum (nisab).",
     closeIntro: "Close the year: Mizan keeps a copy and starts counting the next one.",
     desk: "Mosque desk: {name}",
     deskWhat: "Needs, payments to confirm, and reports",
     dayTitle: "Your zakat day",
-    seeYear: "See this year",
     setIt: "Set it",
     hasCome: "It has come",
     daysLeft: { one: "{count} day left", other: "{count} days left" } as Plural,
@@ -438,6 +432,43 @@ const app = {
       fasts: "Fasts I missed",
       ask: "Ask a question",
       debts: "Money lent and borrowed",
+    },
+    /** The night panel at the top of Home: this year's zakat, what is given, and the year. */
+    hero: {
+      thisYear: "Zakat this year",
+      soFar: "Zakat this year, so far",
+      estimate: "Zakat this year, an estimate",
+      nothingDue: "Nothing due",
+      given: "Given {amount}",
+      noneGiven: "Nothing given yet",
+      toGive: "{amount} to give",
+      note: "Note a gift",
+      today: "Your zakat day is today",
+      ago: { one: "Your zakat day was {count} day ago", other: "Your zakat day was {count} days ago" } as Plural,
+      noDay: "Your zakat day is not set yet.",
+    },
+    /** What counts against the minimum, under the night panel. */
+    balance: {
+      above: "Above the nisab",
+      below: "Below the nisab: no zakat due yet",
+      counts: "What counts",
+      /** {standard} is the word for silver or gold, under scale. */
+      nisab: "Nisab ({standard})",
+    },
+    /** What you own, summed by kind. */
+    own: {
+      title: "What you own",
+      cash: "Cash and bank",
+      metals: "Gold and silver",
+      investments: "Shares and funds",
+      owed: "Owed to you",
+      business: "Business",
+      other: "Something else",
+      debts: "Debts",
+      of: "of {amount}",
+      update: "Update your figures",
+      /** Under What you own when no figure has been entered or confirmed for three months; {ago} is "4 months ago". */
+      stale: "You last updated your figures {ago}.",
     },
   },
 
@@ -492,13 +523,8 @@ const app = {
 
   /** The balance: what counts against the minimum. */
   scale: {
-    counts: "What counts",
-    /** {standard} is the word for silver or gold below. */
-    minimum: "Minimum (nisab, {standard})",
     silver: "silver",
     gold: "gold",
-    above: "Above the minimum: zakat is due on your zakat day.",
-    below: "Below the minimum: no zakat is due.",
   },
 
   estimate: {
@@ -535,28 +561,47 @@ const app = {
   /** What I own: holdings and debts. */
   assets: {
     title: "What you own",
-    intro: "Savings, cash, gold, and the debts you owe, as they are today.",
-    addedSoFar: "Added so far",
-    /** {counts} is the part that counts, shown in a darker colour. */
-    totals: "{total} in all · {counts} counts for zakat",
-    empty: "Nothing added yet. Add your savings, cash or gold below.",
-    edit: "Edit",
     remove: "Remove “{label}”",
     removeAsset: "Remove “{label}” from what you own?",
     removeDebt: "Remove “{label}” debt?",
     couldNotRemove: "Could not remove “{label}”",
     notCounted: "not counted",
-    onlyCounted: "only {percent} is counted",
     reminderOn: "reminder {date}",
     counted: "{amount} counted",
+    /** When the figure was last typed or confirmed. {when} is "3 days ago", "yesterday", "today"… in the account's language. */
+    updated: "Updated {when}",
+    /** Under a group of debts when only some are taken off. */
+    takenOffAmount: "{amount} taken off",
+    /** The line under the tiles of "What is it?" for adding a debt. */
+    debtTile: "A debt you owe",
+    /** One quiet line at the top of What I own after a change. */
+    done: {
+      added: "Added “{label}”",
+      saved: "Saved",
+      removed: "Removed",
+      updated: { one: "{count} figure up to date", other: "{count} figures up to date" } as Plural,
+      /** Under "4 figures up to date": a total before and now, "$28,300 → $29,500". The arrow points the way the language reads. */
+      change: "{from} → {to}",
+    },
+    /** Update your figures: one line of What I own a screen. */
+    update: {
+      /** {n} is this line's place in the list, {total} how many there are. */
+      of: "{n} of {total}",
+      finish: "Finish",
+      before: "Last time",
+      today: "Amount today ({currency})",
+      gramsToday: "Weight today, in grams",
+      same: "Same as before",
+      skip: "Skip",
+      everything: "Change its name or other details",
+      invalid: "Enter an amount of zero or more.",
+    },
     weight: {
       gold: "{grams} g × {purity}% gold",
       silver: "{grams} g × {purity}% silver",
     },
     forgive: "Someone cannot pay you back? {link}, and it stops counting for zakat.",
     forgiveLink: "Forgive the debt",
-    addTitle: "Add something you own",
-    debtsTitle: "Debts you owe",
     debtsIntro: "Bills and payments due soon are taken off what counts.",
     longLoan: "A long loan, like a mortgage?",
     longLoanBody: "Scholars differ on long loans. Many take off only this month’s payment. Untick “{takeOff}” for the rest if that is what you follow.",
@@ -720,8 +765,6 @@ const app = {
 
   /** This year's zakat: the year's figures, the zakat day, and closing the year. */
   year: {
-    title: "This year’s zakat",
-    intro: "How much, what you have given, and when it is due.",
     /** Under the title, for the madhhab chosen in Settings. */
     countedWay: {
       hanafi: "Counted the Hanafi way.",
@@ -729,30 +772,15 @@ const app = {
       shafii: "Counted the Shafi'i way.",
       hanbali: "Counted the Hanbali way.",
     },
-    newYear: "A new year",
     newYearStarts: "Your next zakat year starts {date}.",
     /** {kept} is the name of the list of years kept (kept, below). */
     newYearKept: "Last year’s copy is kept below, under “{kept}”. Open it to print it.",
     allGiven: "All given",
-    dayHasCome: "Your zakat day has come",
-    reminderHasCome: "A reminder date on something you own has come",
-    /** Under the amount still to give, by how the year is counted. */
-    stillAfter: {
-      hawl: "Still to give, after the zakat you noted this zakat year.",
-      gregorian: "Still to give, after the zakat you noted this calendar year.",
-    },
-    figures: "This year’s figures",
     nisabBy: {
       gold: "The minimum (nisab, by gold)",
       silver: "The minimum (nisab, by silver)",
     },
-    /** {rate} is the rate, such as 2.5%. */
-    zakatDue: "Zakat due ({rate})",
-    zakatSoFar: "Zakat, so far ({rate})",
-    none: "None",
-    givenSoFar: "Given so far",
     stillToGive: "Still to give",
-    notGivenYet: "Not given yet",
     /** Which zakat you noted counts toward this year. label is shown beside what you gave. */
     window: {
       label: {
@@ -778,7 +806,8 @@ const app = {
     closeBody: "Once you have given your zakat, close the year: Mizan keeps a copy of this year’s figures and starts counting the next. You can add a note to read next year. {link}",
     stepByStep: "Do it step by step",
     kept: "Years you kept",
-    open: "Open",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "Kept {date}",
     /** The name a kept copy gets, unless it is changed. */
     copyName: {
       hawl: "Zakat year from {date}",
@@ -790,8 +819,6 @@ const app = {
       close: "Close the year",
       print: "Print",
     },
-    openLastCopy: "Open the last copy",
-    closeFirst: "Close the year first",
     keepCopy: "Keep a copy of this year",
     closeHelp: "Keeps a copy of this year’s figures and starts counting the next year from {date}.",
     keepHelp: "Saves today’s figures, with a note to yourself for next year if you like.",
@@ -864,22 +891,25 @@ const app = {
   },
 
   give: {
-    /** What you gave: this year's zakat, everything noted, and the form to note more. */
+    /** Give: what is left of this year's zakat, then every gift noted, under this heading. */
     title: "What you gave",
-    /** The line under the title: what this year's zakat given comes to, then what is left. */
-    given: "{amount} given",
-    left: "{amount} still to give",
-    /** Everything else given, all years, joined into one line: Also: a · b · c. */
-    allYears: "{amount} zakat in all years",
-    interestTotal: "{amount} interest given away (not zakat)",
-    fitrTotal: "{amount} Zakat al-Fitr",
-    also: "Also: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "To give this year",
+    toGiveSoFar: "To give this year, so far",
+    toGiveEstimate: "To give this year, an estimate",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Given {given} of {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "In all years",
+    /** At the end of a gift’s own page. */
+    remove: "Remove this gift",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} noted", saved: "Saved", removed: "Removed" },
     download: "Download this list",
     workOutFitr: "Work out Zakat al-Fitr",
     covered: "That covers all of this year’s zakat. May Allah accept it from you.",
     /** {amount} is shown darker. */
     stillLeft: "{amount} of this year’s zakat is still to give.",
-    noteTitle: "Note what you gave",
     amount: "Amount ({currency})",
     what: "What it was",
     options: {
@@ -913,7 +943,6 @@ const app = {
       ibn_sabil: "Stranded travellers (ibn al-sabil)",
     },
     save: "Save it",
-    history: "History",
     empty: "Nothing noted yet. What you note shows here, newest first.",
     /** Each kind of gift, in the list. */
     types: {
@@ -923,7 +952,6 @@ const app = {
       fitr: "Zakat al-Fitr",
     },
     removeConfirm: "Remove this gift ({amount})?",
-    removeLabel: "Remove {type} of {amount} on {date}",
     couldNotSave: "Could not record this gift",
     couldNotRemove: "Could not remove this gift",
   },
@@ -951,7 +979,7 @@ const app = {
     zakatYear: "Zakat year",
     /** {start} and {end} are Islamic dates. */
     hawl: "{start} → {end}",
-    hawlCome: "the zakat day has come",
+    hawlCome: "The zakat day has come",
     daysLeft: { one: "{count} day left", other: "{count} days left" } as Plural,
     notSet: "Not set",
     counts: "What counts for zakat",
@@ -1161,7 +1189,6 @@ const app = {
     name: "Name",
     kind: "Kind",
     amount: "Amount",
-    counted: "Counted",
     /** {label} is the row's name. */
     kindFor: "Kind for {label}",
     /** What could not be read, line by line. {line} is the line's number. */

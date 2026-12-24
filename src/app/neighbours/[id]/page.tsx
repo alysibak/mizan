@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ShareButton from "@/components/public/ShareButton";
+import BackLink from "@/components/BackLink";
 import { ExampleBanner, NeedBar, NeedIcon, ZakatBadge, progressWords, stateWords } from "@/components/neighbours/NeedBits";
 import PledgeBox from "@/components/neighbours/PledgeBox";
 import ReportNeed from "@/components/neighbours/ReportNeed";
@@ -41,84 +42,100 @@ export default async function NeedPage({ params }: Props) {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-2xl space-y-6 px-5 pb-16 pt-6 md:px-10">
-        {mode === "demo" ? <ExampleBanner /> : null}
-        <Link href="/neighbours" className="inline-flex min-h-[44px] items-center text-base text-pine hover:underline">
-          ← All needs
-        </Link>
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-4 md:px-10 md:pt-8">
+        <div className="max-w-2xl">
+          <BackLink href="/neighbours">All needs</BackLink>
+          {mode === "demo" ? (
+            <div className="mt-4">
+              <ExampleBanner />
+            </div>
+          ) : null}
 
-        <header className="flex items-start gap-4">
-          <NeedIcon kind={need.kind} size="lg" />
-          <div>
-            <p className="text-sm text-sage">{kindLabel(need.kind)}</p>
-            <h1 className="font-serif text-3xl leading-tight text-ink">{need.title}</h1>
-            <p className="mt-2 text-base text-sage">
+          <header className="mt-6">
+            <p className="flex items-center gap-2.5 text-label font-semibold text-sage">
+              <NeedIcon kind={need.kind} />
+              {kindLabel(need.kind)}
+            </p>
+            <h1 className="mt-3 font-serif text-h1 text-ink sm:text-h1-lg">{need.title}</h1>
+            <p className="mt-3 text-base text-sage">
               Checked in person by{" "}
-              <Link href={`/neighbours/at/${partner.slug}`} className="text-pine underline underline-offset-2">
+              <Link
+                href={`/neighbours/at/${partner.slug}`}
+                className="font-semibold text-pine underline decoration-pine/40 underline-offset-[0.2em] hover:decoration-pine"
+              >
                 {partner.name}
               </Link>
               , {partner.city}
             </p>
+          </header>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ZakatBadge zakat={need.zakat} />
+            <ReadAloud
+              text={[
+                need.title,
+                `Checked in person by ${partner.name}, ${partner.city}.`,
+                need.zakat ? "Zakat can go here." : "Charity only, not zakat.",
+                need.story,
+                progressWords(progress, need.amount, partner.currency),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              lang="en"
+              listen={messagesFor("en").common.listen}
+              stop={messagesFor("en").common.stopListening}
+            />
           </div>
-        </header>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <ZakatBadge zakat={need.zakat} />
-          <ReadAloud
-            text={[
-              need.title,
-              `Checked in person by ${partner.name}, ${partner.city}.`,
-              need.zakat ? "Zakat can go here." : "Charity only, not zakat.",
-              need.story,
-              progressWords(progress, need.amount, partner.currency),
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            lang="en"
-            listen={messagesFor("en").common.listen}
-            stop={messagesFor("en").common.stopListening}
-          />
-        </div>
+          {need.story ? <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-ink">{need.story}</p> : null}
 
-        {need.story ? <p className="whitespace-pre-line text-lg leading-relaxed text-ink">{need.story}</p> : null}
+          {/* How far it has got: what arrived leads, in the figures' face. */}
+          <section aria-label="How far it has got" className="mt-8 border-t border-mist pt-6">
+            <p className="text-base text-sage nums">
+              <span className="font-serif text-[2rem] font-medium leading-none text-ink">{money(progress.received)}</span>{" "}
+              of {money(need.amount)} has arrived
+            </p>
+            <div className="mt-4">
+              <NeedBar progress={progress} label={progressWords(progress, need.amount, partner.currency)} />
+            </div>
+            {progress.pledged > 0 || words ? (
+              <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-sage nums">
+                {progress.pledged > 0 ? <span>{money(progress.pledged)} more promised</span> : null}
+                {words ? <span>{words}</span> : null}
+              </p>
+            ) : null}
+            {need.thanks && state === "met" ? (
+              <blockquote className="mt-6 border-s-2 border-brass ps-4 text-base leading-relaxed text-ink">
+                {need.thanks}
+                <footer className="mt-1 text-sm text-sage">{partner.name}</footer>
+              </blockquote>
+            ) : null}
+          </section>
 
-        <section aria-label="How far it has got" className="space-y-2">
-          <NeedBar progress={progress} label={progressWords(progress, need.amount, partner.currency)} />
-          <p className="text-base text-ink nums">
-            <strong className="font-semibold">{money(progress.received)}</strong> of {money(need.amount)} has arrived
-            {progress.pledged > 0 ? <span className="text-sage"> · {money(progress.pledged)} more promised</span> : null}
-          </p>
-          {words ? <p className="text-base text-sage">{words}</p> : null}
-          {need.thanks && state === "met" ? (
-            <blockquote className="border-s-4 border-brass bg-brass/5 px-4 py-3 text-base text-ink">
-              {need.thanks}
-              <footer className="mt-1 text-sm text-sage">{partner.name}</footer>
-            </blockquote>
+          {state === "open" ? (
+            <div className="mt-10">
+              <PledgeBox
+                needId={need.id}
+                title={need.title}
+                partner={partner.name}
+                currency={partner.currency}
+                room={progress.room}
+                zakat={need.zakat}
+                easy={messagesFor("en").common.easy}
+              />
+            </div>
           ) : null}
-        </section>
 
-        {state === "open" ? (
-          <PledgeBox
-            needId={need.id}
-            title={need.title}
-            partner={partner.name}
-            currency={partner.currency}
-            room={progress.room}
-            zakat={need.zakat}
-            easy={messagesFor("en").common.easy}
-          />
-        ) : null}
-
-        <div className="border-t border-mist pt-4">
-          <ShareButton
-            label="Share this need"
-            text={`${need.title}. Checked by ${partner.name}.`}
-            path={`/neighbours/${need.id}`}
-            labels={messagesFor("en").common.share}
-          />
+          <div className="mt-10 space-y-2 border-t border-mist pt-4">
+            <ShareButton
+              label="Share this need"
+              text={`${need.title}. Checked by ${partner.name}.`}
+              path={`/neighbours/${need.id}`}
+              labels={messagesFor("en").common.share}
+            />
+            <ReportNeed needId={need.id} />
+          </div>
         </div>
-
-        <ReportNeed needId={need.id} />
       </main>
       <SiteFooter />
     </div>

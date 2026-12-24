@@ -4,22 +4,17 @@ import { useMemo, useState } from "react";
 import NumberBox from "@/components/NumberBox";
 import { CATEGORY_LIST, type CategoryMeta } from "@/lib/categories";
 import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
-import {
-  KARAT_PURITY,
-  isWeighable,
-  metalFor,
-  pricePerGram,
-  valueByWeight,
-  type Metal,
-} from "@/lib/metals";
-import { formatMoney, toCents } from "@/lib/money";
+import { KARAT_PURITY, isWeighable, metalFor, pricePerGram, valueByWeight, type Metal } from "@/lib/metals";
+import { toCents } from "@/lib/money";
 import { inAccountLanguage, sendJson } from "@/lib/client-fetch";
 import type { Asset } from "@/db/schema";
-import { fmt, localePath } from "@/i18n/config";
+import { fmt } from "@/i18n/config";
 import { categoryWords } from "@/i18n/app/formats";
 import { useAppText } from "@/components/AppText";
-import { HaveElsewhere, HaveTiles } from "@/components/HaveTiles";
-import { haveKind, isGuideAlso, kindForCategory, type HaveKind, type HaveText } from "@/lib/have-kinds";
+import AmountField from "@/components/AmountField";
+import BottomBar from "@/components/BottomBar";
+import { haveKind, type HaveKind } from "@/lib/have-kinds";
+import { plainMoney } from "@/components/plain-money";
 
 /** The groups of the full list, in order; their names are in the account's language. */
 const GROUPS: CategoryMeta["group"][] = ["liquid", "metals", "investments", "business", "other"];
@@ -29,52 +24,73 @@ const STERLING = "Sterling (925)";
 
 export type AssetPrices = { goldPricePerGram: number; silverPricePerGram: number };
 
+/** A choice that opens more fields under it: a box to tick, and what it asks, set in from the edge. */
+function Option({
+  checked,
+  onChange,
+  label,
+  children,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-base text-ink">
+        <input type="checkbox" className="h-5 w-5 shrink-0 accent-pine" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        {label}
+      </label>
+      {checked ? <div className="mb-2 ms-2.5 mt-2 space-y-4 border-s-2 border-mist ps-5">{children}</div> : null}
+    </div>
+  );
+}
+
 /**
- * One form for adding and editing a holding, so both follow the same rules:
- * the zakatable portion resets to the category default when the category
- * changes, and metals can be entered by weight to follow the price in settings.
+ * One form for adding and changing a holding, so both follow the same rules:
+ * the part that counts resets to the kind's own when the kind changes, and
+ * metals can be entered by weight to follow the price in Settings. Adding,
+ * the kind was chosen on the tiles a step before; changing, it is a list.
  */
 export default function AssetForm({
   asset,
+  kind,
   currency,
   madhhab,
   prices,
   initialCategory,
   initialLabel,
-  have,
   onSaved,
-  onCancel,
 }: {
-  /** The holding being edited; omit to add a new one. */
+  /** The holding being changed; omit to add a new one. */
   asset?: Asset;
+  /** Adding: the tile chosen. "Something else" asks which kind in a list. */
+  kind?: HaveKind;
   currency: string;
   madhhab: Madhhab;
   prices: AssetPrices;
   initialCategory?: string;
   initialLabel?: string;
-  /**
-   * "What do you have?" in the guide's words, for adding: the same tiles as
-   * the guide and setup. Editing changes the kind in the full list instead.
-   */
-  have?: HaveText;
-  onSaved: () => void;
-  onCancel?: () => void;
+  onSaved: (row: Asset) => void;
 }) {
-  const { intl, t, locale } = useAppText();
-  const money = (amount: number) => formatMoney(amount, currency, intl);
+  const { intl, t } = useAppText();
+  const a = t.assets;
+  const money = (amount: number) => plainMoney(amount, currency, intl);
   const editing = Boolean(asset);
   const idPrefix = asset ? `asset-${asset.id}` : "asset-new";
+  const offered = kind ? (haveKind(kind).categories as readonly string[]) : [];
   const startCategory =
     asset?.category ??
-    CATEGORY_LIST.find((c) => c.key === initialCategory)?.key ??
+    (initialCategory && CATEGORY_LIST.some((c) => c.key === initialCategory) ? initialCategory : undefined) ??
+    offered[0] ??
     CATEGORY_LIST[0].key;
+  // Changing, or "Something else": the kind is chosen from a list, the
+  // whole one when changing, the rarer kinds the tile names when adding.
+  const listKinds = editing || kind === "more" || !kind;
+  const choices = editing || !kind ? CATEGORY_LIST : CATEGORY_LIST.filter((c) => offered.includes(c.key));
 
   const [category, setCategory] = useState<string>(startCategory);
-  // The tile it is under. "Something else" opens the full list; a kind the
-  // account keeps no line for (crops, family…) points to its own page.
-  const [kind, setKind] = useState<HaveKind>(() => kindForCategory(startCategory));
-  const allKinds = kind === "more";
-  const holdable = haveKind(kind).categories.length > 0;
   const [label, setLabel] = useState(asset?.label ?? initialLabel ?? "");
   const [amount, setAmount] = useState(asset ? String(asset.amount) : "");
   const [portion, setPortion] = useState(
@@ -85,92 +101,54 @@ export default function AssetForm({
   const [byWeight, setByWeight] = useState(Boolean(asset?.grams));
   const [inForeign, setInForeign] = useState(Boolean(asset?.foreignCurrency));
   const [foreignCurrency, setForeignCurrency] = useState(asset?.foreignCurrency ?? "USD");
-  const [foreignAmount, setForeignAmount] = useState(
-    asset?.foreignAmount != null ? String(asset.foreignAmount) : "",
-  );
+  const [foreignAmount, setForeignAmount] = useState(asset?.foreignAmount != null ? String(asset.foreignAmount) : "");
   const [fxRate, setFxRate] = useState(asset?.fxRate != null ? String(asset.fxRate) : "");
   const [rateHint, setRateHint] = useState<string | null>(null);
   const [grams, setGrams] = useState(asset?.grams ? String(asset.grams) : "");
   const [purity, setPurity] = useState(String(asset?.purity ?? 1));
-  const [metal, setMetal] = useState<Metal>(
-    asset?.metal === "silver" ? "silver" : "gold",
-  );
+  const [metal, setMetal] = useState<Metal>(asset?.metal === "silver" ? "silver" : "gold");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const meta = useMemo(() => categoryForMadhhab(category, madhhab), [category, madhhab]);
+  const words = categoryWords(t, category, madhhab);
   const weighable = isWeighable(category);
   const weighed = weighable && byWeight;
   const foreign = !weighed && inForeign;
-  const foreignValue = foreign
-    ? toCents((parseFloat(foreignAmount) || 0) * (parseFloat(fxRate) || 0))
-    : 0;
+  const foreignValue = foreign ? toCents((parseFloat(foreignAmount) || 0) * (parseFloat(fxRate) || 0)) : 0;
+  const activeMetal = metalFor(category, metal);
+  const perGram = activeMetal ? pricePerGram(activeMetal, prices) : 0;
+  const weightValue = weighed ? valueByWeight(parseFloat(grams), parseFloat(purity), perGram) : 0;
 
   async function suggestRate() {
     setRateHint(null);
-    const res = await fetch(
-      `/api/fx?from=${encodeURIComponent(foreignCurrency)}&to=${encodeURIComponent(currency)}`,
-    ).catch(() => null);
+    const res = await fetch(`/api/fx?from=${encodeURIComponent(foreignCurrency)}&to=${encodeURIComponent(currency)}`).catch(() => null);
     const data = (await res?.json().catch(() => ({}))) ?? {};
     if (!res?.ok) {
-      setRateHint(data.error ? inAccountLanguage(data.error) : t.assets.rateByHand);
+      setRateHint(data.error ? inAccountLanguage(data.error) : a.rateByHand);
       return;
     }
     setFxRate(String(data.rate));
-    setRateHint(
-      fmt(t.assets.rateFrom, {
-        source: `${data.source ?? t.assets.freeSource}${data.asOf ? `, ${data.asOf}` : ""}`,
-      }),
-    );
+    setRateHint(fmt(a.rateFrom, { source: `${data.source ?? a.freeSource}${data.asOf ? `, ${data.asOf}` : ""}` }));
   }
-  const activeMetal = metalFor(category, metal);
-  const perGram = activeMetal ? pricePerGram(activeMetal, prices) : 0;
-  const weightValue = weighed
-    ? valueByWeight(parseFloat(grams), parseFloat(purity), perGram)
-    : 0;
 
   function pickCategory(next: string) {
     setCategory(next);
-    // A new category brings its own default portion; keeping the old one is
-    // how cash ended up counted at 25% or long-term stocks at 100%.
+    // A new kind brings its own part that counts; keeping the old one is
+    // how cash ended up counted at 25% or long-term shares at 100%.
     setPortion(String(categoryForMadhhab(next, madhhab).defaultZakatablePortion));
     if (!isWeighable(next)) setByWeight(false);
-  }
-
-  /** A tile: its usual category, or the rarer kinds' first under "Something else". */
-  function pickKind(next: HaveKind) {
-    setKind(next);
-    const { categories } = haveKind(next);
-    if (next === "more" && categories.some((c) => c === category)) return;
-    if (categories.length) pickCategory(categories[0]);
-  }
-
-  function reset() {
-    pickCategory(CATEGORY_LIST[0].key);
-    setKind(kindForCategory(CATEGORY_LIST[0].key));
-    setLabel("");
-    setAmount("");
-    setHawlStartDate("");
-    setNote("");
-    setByWeight(false);
-    setGrams("");
-    setPurity("1");
-    setMetal("gold");
-    setInForeign(false);
-    setForeignAmount("");
-    setFxRate("");
-    setRateHint(null);
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     if (foreign && !(parseFloat(fxRate) > 0)) {
-      setError(fmt(t.assets.rateNeeded, { currency, foreign: foreignCurrency }));
+      setError(fmt(a.rateNeeded, { currency, foreign: foreignCurrency }));
       return;
     }
     if (weighed && !(weightValue > 0)) {
-      setError(perGram > 0 ? t.assets.weightNeeded : t.assets.priceNeeded[activeMetal ?? "gold"]);
+      setError(perGram > 0 ? a.weightNeeded : a.priceNeeded[activeMetal ?? "gold"]);
       return;
     }
     setBusy(true);
@@ -178,7 +156,7 @@ export default function AssetForm({
       category,
       label,
       amount: weighed ? weightValue : foreign ? foreignValue : amount,
-      // Fixed-portion categories always count in full.
+      // Kinds with a fixed part always count in full.
       zakatablePortion: meta.portionEditable ? portion : meta.defaultZakatablePortion,
       hawlStartDate: hawlStartDate || null,
       note: note || null,
@@ -190,296 +168,238 @@ export default function AssetForm({
       fxRate: foreign ? fxRate : null,
     };
     const res = asset
-      ? await sendJson(`/api/assets/${asset.id}`, "PATCH", body, t.assets.couldNotSaveThis)
-      : await sendJson("/api/assets", "POST", body, t.assets.couldNotAddThis);
-    setBusy(false);
+      ? await sendJson<Asset>(`/api/assets/${asset.id}`, "PATCH", body, a.couldNotSaveThis)
+      : await sendJson<Asset>("/api/assets", "POST", body, a.couldNotAddThis);
     if (!res.ok) {
+      setBusy(false);
       setError(res.error);
       return;
     }
-    if (!editing) reset();
-    onSaved();
+    // Busy until the page it goes back to has opened.
+    onSaved(res.data);
   }
 
+  // Adding "something else", the kind comes first; changing a holding, its
+  // name and figure do, and the kind (rarely changed) follows them.
+  const kindList = (
+    <div>
+      <label className="label mb-1.5" htmlFor={`${idPrefix}-category`}>
+        {a.whatKind}
+      </label>
+      <select id={`${idPrefix}-category`} className="field" value={category} onChange={(e) => pickCategory(e.target.value)}>
+        {GROUPS.map((g) => (
+          <optgroup key={g} label={a.groups[g]}>
+            {choices.filter((c) => c.group === g).map((c) => (
+              <option key={c.key} value={c.key}>
+                {categoryWords(t, c.key).label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+  );
+
   return (
-    <form onSubmit={submit} className="space-y-4">
-      {editing || !have ? null : (
-        <fieldset>
-          <legend className="label mb-2">{t.assets.whatIsIt}</legend>
-          {/* The guide's tiles, in its order, as setup shows them too. */}
-          <HaveTiles names={have.names} isOn={(k) => k === kind} onPick={pickKind} />
-        </fieldset>
-      )}
-      {!editing && have && isGuideAlso(kind) && haveKind(kind).href ? (
-        <HaveElsewhere kind={kind} line={have.pages[kind]} href={localePath(locale, haveKind(kind).href!)} />
-      ) : null}
-      {editing || holdable ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className={editing || allKinds ? "" : "hidden"}>
-              <label className="label mb-1.5" htmlFor={`${idPrefix}-category`}>
-                {t.assets.whatKind}
-              </label>
-              <select
-                id={`${idPrefix}-category`}
-                className="field"
-                value={category}
-                onChange={(e) => pickCategory(e.target.value)}
-              >
-                {GROUPS.map((g) => (
-                  <optgroup key={g} label={t.assets.groups[g]}>
-                    {CATEGORY_LIST.filter((c) => c.group === g).map((c) => (
-                      <option key={c.key} value={c.key}>
-                        {categoryWords(t, c.key).label}
+    <form onSubmit={submit} className="max-w-xl">
+      {/* How this kind counts, before anything is typed. */}
+      <p className="text-base text-sage">{words.note}</p>
+
+      <div className="mt-6 space-y-5">
+        {listKinds && !editing ? kindList : null}
+
+        <div>
+          <label className="label mb-1.5" htmlFor={`${idPrefix}-label`}>
+            {a.nameIt}
+          </label>
+          <input
+            id={`${idPrefix}-label`}
+            className="field"
+            dir="auto"
+            placeholder={a.namePlaceholder}
+            value={label}
+            maxLength={120}
+            onChange={(e) => setLabel(e.target.value)}
+            required
+          />
+        </div>
+
+        {!weighed && !foreign ? (
+          <AmountField id={`${idPrefix}-amount`} label={fmt(a.amountIn, { currency })} value={amount} onChange={setAmount} />
+        ) : null}
+
+        {editing ? kindList : null}
+
+        {meta.portionEditable ? (
+          <div>
+            <label className="label mb-1.5" htmlFor={`${idPrefix}-portion`}>
+              {a.portion}
+            </label>
+            <NumberBox id={`${idPrefix}-portion`} className="sm:max-w-[12rem]" value={portion} onChange={setPortion} required />
+            {category === "receivables" || category === "business_inventory" ? (
+              <p className="mt-1.5 text-sm text-sage">{category === "receivables" ? a.receivablesHint : a.businessHint}</p>
+            ) : null}
+          </div>
+        ) : category === "business_inventory" ? (
+          <p className="text-sm text-sage">{a.businessHint}</p>
+        ) : null}
+
+        <div className="space-y-1 border-t border-mist pt-3">
+          {weighable ? (
+            <Option checked={byWeight} onChange={setByWeight} label={a.byWeight[activeMetal ?? "gold"]}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label mb-1.5" htmlFor={`${idPrefix}-grams`}>
+                    {a.grams}
+                  </label>
+                  <NumberBox id={`${idPrefix}-grams`} value={grams} onChange={setGrams} required />
+                </div>
+                <div>
+                  <label className="label mb-1.5" htmlFor={`${idPrefix}-purity`}>
+                    {a.purity}
+                  </label>
+                  <NumberBox
+                    id={`${idPrefix}-purity`}
+                    list={`${idPrefix}-karats`}
+                    value={purity}
+                    onChange={setPurity}
+                    required
+                  />
+                  <datalist id={`${idPrefix}-karats`}>
+                    {KARAT_PURITY.map((k) => (
+                      <option key={k.label} value={k.purity}>
+                        {k.label === STERLING ? a.sterling : k.label}
                       </option>
                     ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label mb-1.5" htmlFor={`${idPrefix}-label`}>
-                {t.assets.nameIt}
-              </label>
-              <input
-                id={`${idPrefix}-label`}
-                className="field"
-                dir="auto"
-                placeholder={t.assets.namePlaceholder}
-                value={label}
-                maxLength={120}
-                onChange={(e) => setLabel(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          {weighable && (
-            <div className="border border-dashed border-mist px-4 py-3">
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-pine"
-                  checked={byWeight}
-                  onChange={(e) => setByWeight(e.target.checked)}
-                />
-                {t.assets.byWeight[activeMetal ?? "gold"]}
-              </label>
-              {byWeight && (
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="label mb-1" htmlFor={`${idPrefix}-grams`}>
-                      {t.assets.grams}
-                    </label>
-                    <NumberBox id={`${idPrefix}-grams`} value={grams} onChange={setGrams} required />
-                  </div>
-                  <div>
-                    <label className="label mb-1" htmlFor={`${idPrefix}-purity`}>
-                      {t.assets.purity}
-                    </label>
-                    <NumberBox
-                      id={`${idPrefix}-purity`}
-                      list={`${idPrefix}-karats`}
-                      value={purity}
-                      onChange={setPurity}
-                      required
-                    />
-                    <datalist id={`${idPrefix}-karats`}>
-                      {KARAT_PURITY.map((k) => (
-                        <option key={k.label} value={k.purity}>
-                          {k.label === STERLING ? t.assets.sterling : k.label}
-                        </option>
-                      ))}
-                    </datalist>
-                  </div>
-                  {category === "jewellery" ? (
-                    <div>
-                      <label className="label mb-1" htmlFor={`${idPrefix}-metal`}>
-                        {t.assets.metal}
-                      </label>
-                      <select
-                        id={`${idPrefix}-metal`}
-                        className="field"
-                        value={metal}
-                        onChange={(e) => setMetal(e.target.value === "silver" ? "silver" : "gold")}
-                      >
-                        <option value="gold">{t.assets.metals.gold}</option>
-                        <option value="silver">{t.assets.metals.silver}</option>
-                      </select>
-                    </div>
-                  ) : null}
-                  <p className="text-xs text-sage sm:col-span-3">
-                    {perGram > 0
-                      ? fmt(t.assets.perGram, { price: money(perGram), value: money(weightValue) })
-                      : t.assets.setPriceFirst[activeMetal ?? "gold"]}
-                  </p>
+                  </datalist>
                 </div>
-              )}
-            </div>
-          )}
-
-          {!weighed && (
-            <div className="border border-dashed border-mist px-4 py-3">
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-pine"
-                  checked={inForeign}
-                  onChange={(e) => setInForeign(e.target.checked)}
-                />
-                {t.assets.foreign}
-              </label>
-              {inForeign && (
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="label mb-1" htmlFor={`${idPrefix}-fcur`}>
-                      {t.assets.currency}
-                    </label>
-                    <input
-                      id={`${idPrefix}-fcur`}
-                      className="field uppercase"
-                      maxLength={3}
-                      autoCapitalize="characters"
-                      autoComplete="off"
-                      value={foreignCurrency}
-                      onChange={(e) => setForeignCurrency(e.target.value.toUpperCase())}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="label mb-1" htmlFor={`${idPrefix}-famount`}>
-                      {fmt(t.assets.amountIn, { currency: foreignCurrency || "…" })}
-                    </label>
-                    <NumberBox
-                      id={`${idPrefix}-famount`}
-                      value={foreignAmount}
-                      onChange={setForeignAmount}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="label mb-1" htmlFor={`${idPrefix}-rate`}>
-                      <span dir="ltr">
-                        1 {foreignCurrency || "…"} = ? {currency}
-                      </span>
-                    </label>
-                    <NumberBox id={`${idPrefix}-rate`} value={fxRate} onChange={setFxRate} required />
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
-                    <button
-                      type="button"
-                      className="btn-ghost"
-                      onClick={() => void suggestRate()}
-                      disabled={foreignCurrency.length !== 3}
-                    >
-                      {t.assets.lookUpRate}
-                    </button>
-                    <p className="text-xs text-sage">
-                      {foreignValue > 0
-                        ? `${fmt(t.assets.countsAs, { amount: money(foreignValue) })} `
-                        : ""}
-                      {rateHint ?? t.assets.rateHint}
-                    </p>
-                  </div>
+              </div>
+              {category === "jewellery" ? (
+                <div className="sm:max-w-[16rem]">
+                  <label className="label mb-1.5" htmlFor={`${idPrefix}-metal`}>
+                    {a.metal}
+                  </label>
+                  <select
+                    id={`${idPrefix}-metal`}
+                    className="field"
+                    value={metal}
+                    onChange={(e) => setMetal(e.target.value === "silver" ? "silver" : "gold")}
+                  >
+                    <option value="gold">{a.metals.gold}</option>
+                    <option value="silver">{a.metals.silver}</option>
+                  </select>
                 </div>
-              )}
-            </div>
-          )}
+              ) : null}
+              <p className="text-sm text-sage nums">
+                {perGram > 0
+                  ? fmt(a.perGram, { price: money(perGram), value: money(weightValue) })
+                  : a.setPriceFirst[activeMetal ?? "gold"]}
+              </p>
+            </Option>
+          ) : null}
 
-          {(category === "receivables" || category === "business_inventory") && (
-            <p className="text-xs text-sage">
-              {category === "receivables" ? t.assets.receivablesHint : t.assets.businessHint}
-            </p>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {!weighed && !foreign && (
-              <div>
-                <label id={`${idPrefix}-amount-label`} className="label mb-1.5" htmlFor={`${idPrefix}-amount`}>
-                  {fmt(t.assets.amountIn, { currency })}
-                </label>
-                <NumberBox
-                  id={`${idPrefix}-amount`}
-                  speak
-                  placeholder="0"
-                  value={amount}
-                  onChange={setAmount}
-                  required
-                />
+          {!weighed ? (
+            <Option checked={inForeign} onChange={setInForeign} label={a.foreign}>
+              <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+                <div>
+                  <label className="label mb-1.5" htmlFor={`${idPrefix}-fcur`}>
+                    {a.currency}
+                  </label>
+                  <input
+                    id={`${idPrefix}-fcur`}
+                    className="field uppercase"
+                    maxLength={3}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    value={foreignCurrency}
+                    onChange={(e) => setForeignCurrency(e.target.value.toUpperCase())}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label mb-1.5" htmlFor={`${idPrefix}-famount`}>
+                    {fmt(a.amountIn, { currency: foreignCurrency || "…" })}
+                  </label>
+                  <NumberBox id={`${idPrefix}-famount`} value={foreignAmount} onChange={setForeignAmount} required />
+                </div>
               </div>
-            )}
-            {meta.portionEditable && (
               <div>
-                <label className="label mb-1.5" htmlFor={`${idPrefix}-portion`}>
-                  {t.assets.portion}
+                <label className="label mb-1.5" htmlFor={`${idPrefix}-rate`}>
+                  <span dir="ltr">
+                    1 {foreignCurrency || "…"} = ? {currency}
+                  </span>
                 </label>
-                <NumberBox id={`${idPrefix}-portion`} value={portion} onChange={setPortion} required />
-              </div>
-            )}
-          </div>
-
-          <details open={Boolean(asset?.hawlStartDate || asset?.note) || undefined}>
-            <summary className="cursor-pointer text-sm text-pine hover:underline">
-              {t.assets.noteOrDate}
-            </summary>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="label mb-1.5" htmlFor={`${idPrefix}-hawl`}>
-                  {t.assets.reminderDate}
-                </label>
-                <input
-                  id={`${idPrefix}-hawl`}
-                  type="date"
-                  className="field"
-                  value={hawlStartDate}
-                  onChange={(e) => setHawlStartDate(e.target.value)}
-                />
-                <p className="mt-1 text-xs text-sage">
-                  {t.assets.reminderHelp}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <NumberBox id={`${idPrefix}-rate`} className="max-w-[12rem]" value={fxRate} onChange={setFxRate} required />
+                  <button
+                    type="button"
+                    className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine hover:text-ink disabled:opacity-50"
+                    onClick={() => void suggestRate()}
+                    disabled={foreignCurrency.length !== 3}
+                  >
+                    {a.lookUpRate}
+                  </button>
+                </div>
+                <p className="mt-1.5 text-sm text-sage">
+                  {foreignValue > 0 ? `${fmt(a.countsAs, { amount: money(foreignValue) })} ` : ""}
+                  {rateHint ?? a.rateHint}
                 </p>
               </div>
+            </Option>
+          ) : null}
+
+          <details open={Boolean(asset?.hawlStartDate || asset?.note) || undefined} className="group">
+            <summary className="flex list-none items-center justify-between gap-4 text-base text-pine hover:text-ink [&::-webkit-details-marker]:hidden">
+              {a.noteOrDate}
+              <span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <div className="mb-2 ms-2.5 mt-2 space-y-4 border-s-2 border-mist ps-5">
               <div>
                 <label className="label mb-1.5" htmlFor={`${idPrefix}-note`}>
-                  {t.assets.note}
+                  {a.note}
                 </label>
                 <input
                   id={`${idPrefix}-note`}
                   className="field"
                   dir="auto"
-                  placeholder={t.assets.notePlaceholder}
+                  placeholder={a.notePlaceholder}
                   value={note}
                   maxLength={400}
                   onChange={(e) => setNote(e.target.value)}
                 />
               </div>
+              <div>
+                <label className="label mb-1.5" htmlFor={`${idPrefix}-hawl`}>
+                  {a.reminderDate}
+                </label>
+                <input
+                  id={`${idPrefix}-hawl`}
+                  type="date"
+                  className="field sm:max-w-[16rem]"
+                  value={hawlStartDate}
+                  onChange={(e) => setHawlStartDate(e.target.value)}
+                  aria-describedby={`${idPrefix}-hawl-help`}
+                />
+                <p id={`${idPrefix}-hawl-help`} className="mt-1.5 text-sm text-sage">
+                  {a.reminderHelp}
+                </p>
+              </div>
             </div>
           </details>
+        </div>
 
-          <p className="rounded-card bg-porcelain px-3 py-2 text-xs leading-relaxed text-sage">
-            {categoryWords(t, category, madhhab).note}
+        {error ? (
+          <p className="text-base text-danger" role="alert">
+            {error}
           </p>
-
-          {error && (
-            <p className="text-sm text-danger" role="alert">
-              {error}
-            </p>
-          )}
-
-        </>
-      ) : null}
-
-      <div className="flex flex-wrap gap-2">
-        {editing || holdable ? (
-          <button type="submit" disabled={busy} className="btn-primary">
-            {busy ? t.common.saving : editing ? t.common.save : t.assets.addIt}
-          </button>
         ) : null}
-        {onCancel && (
-          <button type="button" className="btn-ghost" onClick={onCancel} disabled={busy}>
-            {t.common.cancel}
-          </button>
-        )}
       </div>
+
+      <BottomBar>
+        <button type="submit" disabled={busy} className="btn-primary w-full md:w-auto">
+          {busy ? t.common.saving : editing ? t.common.save : a.addIt}
+        </button>
+      </BottomBar>
     </form>
   );
 }

@@ -24,6 +24,9 @@ export default function NumberBox({
   placeholder,
   required,
   list,
+  name,
+  autoFocus,
+  describedBy,
 }: {
   /** With `speak`, the label needs the id `${id}-label`. */
   id: string;
@@ -36,6 +39,10 @@ export default function NumberBox({
   required?: boolean;
   /** The id of a datalist with figures to pick from. */
   list?: string;
+  name?: string;
+  autoFocus?: boolean;
+  /** The id of what explains the box. */
+  describedBy?: string;
 }) {
   const { intl } = useAppText();
   // The browser's own mark is not known to the server, which draws the box first.
@@ -54,9 +61,11 @@ export default function NumberBox({
 
   const voice = useSpokenAmount(mark, take);
   const listens = speak && voice.supported;
+  const described = [describedBy, listens && voice.message ? `${id}-heard` : null].filter(Boolean).join(" ");
   const box = (
     <input
       id={id}
+      name={name}
       type="text"
       inputMode="decimal"
       autoComplete="off"
@@ -65,7 +74,8 @@ export default function NumberBox({
       list={list}
       value={shown}
       onChange={(e) => take(e.target.value)}
-      aria-describedby={listens && voice.message ? `${id}-heard` : undefined}
+      aria-describedby={described || undefined}
+      autoFocus={autoFocus}
       required={required}
     />
   );

@@ -9,8 +9,12 @@ import ConfirmFirst from "../ConfirmFirst";
 import { neighboursMode } from "@/lib/neighbours-store";
 import AdminPartners from "@/components/neighbours/AdminPartners";
 import AdminTabs from "../AdminTabs";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+// The admin pages are in English only, as their words are.
+export const metadata: Metadata = { title: "Mosques on Neighbours" };
 
 /** The operator's list of Neighbours partners: add one, pause one, see how busy each is. */
 export default async function AdminPartnersPage() {
@@ -29,7 +33,7 @@ export default async function AdminPartnersPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-3xl text-ink">Mosques on Neighbours</h1>
+        <h1 className="nums font-serif text-h1 text-ink md:text-h1-lg">Mosques on Neighbours</h1>
         <AdminTabs current="/admin/partners" />
         <p className="max-w-xl text-base text-sage">
           {mode === "off"

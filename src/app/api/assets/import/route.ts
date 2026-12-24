@@ -21,6 +21,7 @@ export async function POST(request: Request) {
   if (full) return full;
 
   const prices = await getUserSettings(user.id);
+  const updatedAt = new Date().toISOString();
   const inserted = await db
     .insert(assets)
     .values(
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
         userId: user.id,
         ...row,
         ...normalizeAsset(row, prices, prices.currency),
+        updatedAt,
       })),
     )
     .returning({ id: assets.id });

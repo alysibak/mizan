@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { IconChild, IconUsers } from "@/components/icons";
+import { IconChild, IconClose, IconUsers } from "@/components/icons";
+import { Money } from "@/components/home/Money";
+import NisabLine from "@/components/public/NisabLine";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
-import { BalanceScale } from "@/components/public/BalanceScale";
-import { MoneyInput, purityOptionsFor } from "@/components/ZakatCalculator";
+import { Choice, MoneyInput, purityOptionsFor } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { keptMark, parseAmount, readerMark, withDecimalMark, type DecimalMark } from "@/lib/calculator";
@@ -21,6 +22,8 @@ import { TOLA_NISAB_TOLAS, gramsText, nisabGrams, usesTolaNisab } from "@/lib/ni
 export type FamilyWords = Messages["familyPage"]["planner"] & {
   /** "{k}k ({fineness})". */
   karatOption: string;
+  /** The balance line's "Above the nisab", from the calculator. */
+  above: string;
 };
 
 const MAX_PEOPLE = 12;
@@ -93,7 +96,7 @@ function parseFamily(raw: string | null): Family {
 
 /**
  * Zakat for a household, one person at a time: each person's cash, gold, and
- * debts against the nisab on their own, with a scale each, and a warning
+ * debts against the nisab on their own, with a balance line each, and a warning
  * when adding everyone together would give the wrong answer. Kept in this
  * browser only.
  */
@@ -190,25 +193,23 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
 
   return (
     <div className="space-y-6">
-      <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="family-prices">
+      <section className="card p-5 sm:p-6" aria-labelledby="family-prices">
         <h2 id="family-prices" className="sr-only">
           {w.pricesTitle}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
           <CurrencySelect value={currency} onChange={setCurrency} label={w.currency} locale={locale} />
           <fieldset>
             <legend className="label mb-1.5">{w.weighIn}</legend>
-            <div className="flex gap-2">
+            <div className="segmented">
               {(["g", "tola"] as const).map((u) => (
                 <button
                   key={u}
                   type="button"
                   aria-pressed={unit === u}
                   onClick={() => save({ ...family, unit: u })}
-                  className={
-                    "min-h-[44px] flex-1 border px-3 text-sm transition " +
-                    (unit === u ? "border-pine bg-pine/5 font-medium text-pine" : "border-mist text-ink hover:border-sage")
-                  }
+                  className="segment"
                 >
                   {u === "g" ? w.grams : w.tola}
                 </button>
@@ -217,39 +218,27 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
           </fieldset>
         </div>
         <fieldset>
-          <legend className="label mb-1.5">{w.nisab}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <legend className="label mb-2">{w.nisab}</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {(["silver", "gold"] as const).map((s) => (
-              <label
+              <Choice
                 key={s}
-                className={
-                  "flex cursor-pointer gap-3 border px-3 py-2.5 transition " +
-                  (family.standard === s ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
+                name="family-nisab"
+                checked={family.standard === s}
+                onChange={() => save({ ...family, standard: s })}
+                title={fmt(s === "silver" ? w.silver : w.gold, { weight: weight(s) })}
+                detail={
+                  (known ? money(prices.nisab[s]) : prices.failed ? w.priceFailed : w.priceLoading) +
+                  (s === "silver" ? ` · ${w.cautious}` : "")
                 }
-              >
-                <input
-                  type="radio"
-                  name="family-nisab"
-                  checked={family.standard === s}
-                  onChange={() => save({ ...family, standard: s })}
-                  className="mt-1 accent-[rgb(var(--c-pine))]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">
-                    {fmt(s === "silver" ? w.silver : w.gold, { weight: weight(s) })}
-                  </span>
-                  <span className="block text-xs text-sage nums">
-                    {known ? money(prices.nisab[s]) : prices.failed ? w.priceFailed : w.priceLoading}
-                    {s === "silver" ? ` · ${w.cautious}` : ""}
-                  </span>
-                </span>
-              </label>
+              />
             ))}
           </div>
         </fieldset>
+        </div>
       </section>
 
-      <p className="text-sm leading-relaxed text-sage">{w.intro}</p>
+      <p className="text-base leading-relaxed text-sage">{w.intro}</p>
 
       <ul className="grid gap-4 sm:grid-cols-2">
         {family.members.map((m, i) => {
@@ -257,13 +246,11 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
           const child = RELATIONS.find((x) => x.key === m.who)?.child;
           const Icon = child ? IconChild : IconUsers;
           return (
-            <li key={m.id} className="card flex flex-col gap-3 p-4" aria-label={nameOf(m)}>
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine" aria-hidden>
-                  <Icon className="h-5 w-5" />
-                </span>
+            <li key={m.id} className="card flex flex-col gap-4 p-5" aria-label={nameOf(m)}>
+              <div className="flex items-start gap-3">
+                <Icon className="mt-1 h-7 w-7 shrink-0 text-sage" />
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={`${m.id}-name`} className="block text-xs text-sage">
+                  <label htmlFor={`${m.id}-name`} className="block text-sm text-sage">
                     {w.relations[m.who]}
                   </label>
                   <input
@@ -271,7 +258,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
                     type="text"
                     autoComplete="off"
                     placeholder={m.who === "me" ? w.yourName : w.name}
-                    className="w-full border-0 border-b border-mist bg-transparent px-0 py-0.5 text-base font-medium text-ink focus:border-pine focus:outline-none focus:ring-0"
+                    className="min-h-[40px] w-full border-0 border-b border-mist bg-transparent px-0 py-1 font-serif text-xl text-ink placeholder:text-sage/70 focus:border-pine focus:outline-none focus:ring-0"
                     value={m.name}
                     onChange={(e) => change(m.id, { name: e.target.value.slice(0, 40) })}
                   />
@@ -279,24 +266,27 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
                 {family.members.length > 1 ? (
                   <button
                     type="button"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center text-xl text-sage hover:text-ink"
+                    className="-me-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-sage transition-colors hover:text-ink"
                     onClick={() => remove(m.id)}
                     aria-label={fmt(w.remove, { name: nameOf(m) })}
                   >
-                    ×
+                    <IconClose className="h-5 w-5" />
                   </button>
                 ) : null}
               </div>
               {m.who === "me" && fromMine ? (
-                <div className="border-s-2 border-pine/50 ps-3 text-sm">
-                  <p className="font-medium text-ink">{w.fromMine}</p>
-                  <p className="mt-0.5 text-sage nums">
+                <div className="border-s-2 border-brass ps-3 text-base">
+                  <p className="font-semibold text-ink">{w.fromMine}</p>
+                  <p className="mt-0.5 text-sm text-sage nums">
                     {fmt(w.allYouOwn, { amount: money(mine.outcome.result.grossZakatable) })}
                     {mine.outcome.result.deductibleLiabilities > 0
                       ? fmt(w.lessDebts, { amount: money(mine.outcome.result.netZakatable) })
                       : ""}
                   </p>
-                  <Link href={localePath(locale, "/calculator")} className="mt-1 inline-block font-medium text-pine hover:underline">
+                  <Link
+                    href={localePath(locale, "/calculator")}
+                    className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
+                  >
                     {w.change}
                   </Link>
                 </div>
@@ -311,7 +301,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
                 intl={intl}
                 decimal={mark}
               />
-              <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">
                 <div>
                   <label className="label mb-1.5" htmlFor={`${m.id}-gold`}>
                     {unit === "g" ? w.goldGrams : w.goldTola}
@@ -333,7 +323,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
                   </label>
                   <select
                     id={`${m.id}-purity`}
-                    className="field px-2 text-sm"
+                    className="field px-3"
                     value={m.purity}
                     onChange={(e) => change(m.id, { purity: e.target.value })}
                   >
@@ -357,23 +347,24 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
               </>
               )}
               {known && r.owns > 0 ? (
-                <div className="mt-auto flex items-center gap-3 border-t border-mist pt-3" aria-live="polite">
-                  <div className="w-28 shrink-0">
-                    <BalanceScale net={r.net} nisab={nisab} money={money} labels={{ you: w.has, nisab: w.nisab }} bare />
-                  </div>
-                  <p className="text-sm">
-                    {r.due ? (
-                      <>
-                        <span className="block font-serif text-xl text-pine nums">{money(r.zakat)}</span>
-                        <span className="text-sage">{isYou(m) ? w.youOwe : sentence(w.theyOwe, { name: say(m) })}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="block font-medium text-ink">{w.under}</span>
-                        <span className="text-sage">{isYou(m) ? w.nothingYou : w.nothingThem}</span>
-                      </>
-                    )}
-                  </p>
+                // What this person has against the nisab, as the answer draws
+                // it, then what they owe: their figure, and whose money it is.
+                <div className="border-t border-mist pt-4" aria-live="polite">
+                  <NisabLine
+                    net={r.net}
+                    nisab={nisab}
+                    currency={currency}
+                    intl={intl}
+                    labels={{ above: w.above, below: w.under, counts: w.has, nisab: w.nisab }}
+                  />
+                  {r.due ? (
+                    <p className="mt-4">
+                      <Money amount={r.zakat} currency={currency} locale={intl} className="block font-serif text-[2rem] font-medium leading-none text-ink" />
+                      <span className="mt-1.5 block text-sm text-sage">{isYou(m) ? w.youOwe : sentence(w.theyOwe, { name: say(m) })}</span>
+                    </p>
+                  ) : (
+                    <p className="mt-3 text-sm text-sage">{isYou(m) ? w.nothingYou : w.nothingThem}</p>
+                  )}
                 </div>
               ) : null}
             </li>
@@ -389,10 +380,10 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
               <button
                 key={r.key}
                 type="button"
-                className="flex min-h-[44px] items-center gap-2 border border-mist px-3 text-sm text-ink transition hover:border-pine"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-mist bg-surface px-3.5 text-label font-medium text-ink transition-colors hover:border-pine"
                 onClick={() => add(r.key)}
               >
-                <span aria-hidden className="text-pine">
+                <span aria-hidden className="text-lg leading-none text-pine">
                   +
                 </span>
                 {w.relations[r.key]}
@@ -403,40 +394,41 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
       ) : null}
 
       {known && result.pooled > 0 ? (
-        <section className="card space-y-3 p-5 sm:p-6" aria-labelledby="family-total" aria-live="polite">
-          <h2 id="family-total" className="font-serif text-2xl text-ink">
+        <section className="border-t-2 border-ink pt-5" aria-labelledby="family-total" aria-live="polite">
+          <h2 id="family-total" className="font-serif text-h2 text-ink">
             {result.total > 0 ? (
               <>
                 {givesBefore}
-                <span className="text-pine nums">{money(result.total)}</span>
+                <span className="nums">{money(result.total)}</span>
                 {givesAfter}
               </>
             ) : (
               w.noOne
             )}
           </h2>
-          {owing.length ? (
-            <ul className="space-y-1 text-sm">
+          {/* Who gives what, when it is more than one person: for one, the heading says it. */}
+          {owing.length > 1 ? (
+            <ul className="mt-3 divide-y divide-mist border-y border-mist">
               {owing.map((m) => {
                 const i = family.members.indexOf(m);
                 return (
-                  <li key={m.id} className="flex justify-between gap-3 border-b border-mist py-1.5">
-                    <span className="text-ink">{upperFirst(say(m))}</span>
-                    <span className="font-medium text-pine nums">{money(result.people[i].zakat)}</span>
+                  <li key={m.id} className="flex min-h-[52px] items-center justify-between gap-3 py-2.5">
+                    <span className="text-base text-ink">{upperFirst(say(m))}</span>
+                    <Money amount={result.people[i].zakat} currency={currency} locale={intl} className="font-serif text-xl text-ink" />
                   </li>
                 );
               })}
             </ul>
           ) : null}
           {result.poolingMisleads ? (
-            <p className="border-s-2 border-brass ps-3 text-sm leading-relaxed text-ink">
+            <p className="mt-4 border-s-2 border-brass ps-4 text-base leading-relaxed text-ink">
               {pooledBefore}
               <span className="nums">{money(result.pooled)}</span>
               {pooledAfter}
             </p>
           ) : null}
-          <p className="text-xs leading-relaxed text-sage">{w.eachPays}</p>
-          {hasChild ? <p className="text-xs leading-relaxed text-sage">{w.child}</p> : null}
+          <p className="mt-4 text-sm leading-relaxed text-sage">{w.eachPays}</p>
+          {hasChild ? <p className="mt-2 text-sm leading-relaxed text-sage">{w.child}</p> : null}
         </section>
       ) : null}
     </div>

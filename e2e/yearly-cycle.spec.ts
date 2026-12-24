@@ -55,18 +55,24 @@ test("a full zakat year on a phone", async ({ page }) => {
     const cta = page.locator("a", { hasText: /I gave .*zakat/ }).first();
     await expect(cta).toContainText("308.64");
     await cta.click();
-    await page.waitForURL("**/giving?**");
+    // Home's link asks Give for the amount; noting it has its own page.
+    await page.waitForURL(/\/giving\/new\?/);
     await expect(page.locator("#amount")).toHaveValue("308.64");
+    await expect(page.getByRole("radio", { name: "Zakat (the yearly 2.5%)" })).toBeChecked();
     await expect(page.locator("#date")).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-    expect(await page.$eval("form", (f) => (f as HTMLFormElement).checkValidity())).toBe(true);
+    expect(await page.locator("main form").evaluate((f) => (f as HTMLFormElement).checkValidity())).toBe(true);
     await page.click("button:has-text('Save it')");
-    await expect(page.getByText("That covers all of this year’s zakat")).toBeVisible();
+    await page.waitForURL(/\/giving\?done=noted/);
+    await expect(page.getByRole("status").filter({ hasText: "That covers all of this year’s zakat" })).toBeAttached();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("All given");
+    await expect(page.getByRole("link", { name: "Close this year" })).toBeVisible();
     await page.goto("/dashboard");
     await expect(page.getByText("You have given all of this year’s zakat.")).toBeVisible();
   });
 
   await test.step("metal by weight follows the gold price", async () => {
     await page.goto("/assets");
+    await page.getByRole("link", { name: "Add", exact: true }).click();
     // The guide's tile, as What I own shows it too; it is added as gold coins and bars.
     await page.getByRole("button", { name: "Gold you keep as savings", exact: true }).click();
     await page.fill("#asset-new-label", "Bangles");
@@ -74,7 +80,8 @@ test("a full zakat year on a phone", async ({ page }) => {
     await page.fill("#asset-new-grams", "10");
     await page.fill("#asset-new-purity", "0.916");
     await page.click("button:has-text('Add it')");
-    await expect(page.locator("li", { hasText: "Bangles" })).toContainText("1,099.20");
+    await expect(page.getByRole("status").filter({ hasText: "Added “Bangles”" })).toBeAttached();
+    await expect(page.getByRole("link", { name: /^Bangles/ })).toContainText("1,099.20");
     await expectNoHorizontalScroll(page);
 
     await page.goto("/settings#metal-prices");
@@ -82,10 +89,11 @@ test("a full zakat year on a phone", async ({ page }) => {
     await page.click("button:has-text('Save prices')");
     await expect(page.getByText("Saved.")).toBeVisible();
     await page.goto("/assets");
-    await expect(page.locator("li", { hasText: "Bangles" })).toContainText("1,190.80");
+    await expect(page.getByRole("link", { name: /^Bangles/ })).toContainText("1,190.80");
   });
 
   await test.step("a holding in another currency converts at the user's rate", async () => {
+    await page.getByRole("link", { name: "Add", exact: true }).click();
     await page.getByRole("button", { name: "Money in the bank", exact: true }).click();
     await page.fill("#asset-new-label", "US account");
     await page.check("text=Held in another currency");
@@ -93,17 +101,20 @@ test("a full zakat year on a phone", async ({ page }) => {
     await page.fill("#asset-new-famount", "1000");
     await page.fill("#asset-new-rate", "1.3725");
     await page.click("button:has-text('Add it')");
-    const row = page.locator("li", { hasText: "US account" });
+    const row = page.getByRole("link", { name: /^US account/ });
     await expect(row).toContainText("1,372.50");
     await expect(row).toContainText("@ 1.3725");
   });
 
   await test.step("editing a category resets its zakatable portion", async () => {
-    await page.getByRole("button", { name: /^Chequing.*Edit$/ }).click();
-    // The open row's own form, not the add form below it.
-    await page.locator("select[id$='-category']:not([id^='asset-new'])").selectOption("stocks_longterm");
-    await expect(page.locator("input[id$='-portion']:not([id^='asset-new'])")).toHaveValue("0.25");
-    await page.click("button:has-text('Cancel')");
+    // Each line opens on its own page.
+    await page.getByRole("link", { name: /^Chequing/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chequing");
+    await page.locator("select[id$='-category']").selectOption("stocks_longterm");
+    await expect(page.locator("input[id$='-portion']")).toHaveValue("0.25");
+    // Back without saving: nothing changed.
+    await page.getByRole("link", { name: "What you own" }).click();
+    await expect(page.getByRole("link", { name: /^Chequing/ })).toContainText("12,345.67");
   });
 
   await test.step("closing the year keeps a copy and starts the next year at zero", async () => {
@@ -111,9 +122,11 @@ test("a full zakat year on a phone", async ({ page }) => {
     await page.click("button:has-text('Close this year')");
     await page.click("button:has-text('Close the year')");
     await page.waitForURL("**/year?rolled=**");
-    await expect(page.getByText("Your next zakat year starts")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Your next zakat year starts" })).toBeAttached();
 
-    await expect(page.locator(".ledger-row", { hasText: "Given so far" })).toContainText("$0");
+    // The new year starts with nothing given against it.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Zakat this year, so far");
+    await expect(page.getByText("Nothing given yet")).toBeVisible();
 
     // The copy is kept, and the year it closed cannot be closed twice.
     const snapshot = await page.locator('a[href^="/year/snapshots/"]').first().getAttribute("href");
@@ -230,7 +243,8 @@ test("a full zakat year on a phone", async ({ page }) => {
 
   await test.step("Zakat al-Fitr is noted as its own type", async () => {
     await page.goto("/giving?type=fitr&amount=60");
-    await expect(page.locator("#type")).toHaveValue("fitr");
+    await page.waitForURL(/\/giving\/new\?/);
+    await expect(page.getByRole("radio", { name: "Zakat al-Fitr (before Eid)" })).toBeChecked();
     expect(Number(await page.inputValue("#amount"))).toBe(60);
   });
 

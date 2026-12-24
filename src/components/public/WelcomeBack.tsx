@@ -1,10 +1,13 @@
 "use client";
 
-import { useLayoutEffect, type ComponentType } from "react";
+import { useLayoutEffect, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSignedIn } from "@/components/useSignedIn";
+import { BigFigure } from "@/components/home/Money";
+import Stepper from "@/components/public/Stepper";
 import {
+  IconArrow,
   IconBalance,
   IconBank,
   IconCash,
@@ -42,6 +45,8 @@ export interface WelcomeBackLabels {
   none: string;
   /** For an answer that still needs today's prices, or a rate. */
   saved: string;
+  /** "Given {amount}", under the bar, once something is given. */
+  given: string;
   /** "Still to give: {amount}". */
   stillToGive: string;
   allGiven: string;
@@ -77,28 +82,19 @@ const ICON: Record<GuideStep, ComponentType<{ className?: string }>> = {
   result: IconCheckCircle,
 };
 
-/** Large, but never wider than a phone: longer amounts step down a size. */
-function figureSize(text: string): string {
-  if (text.length <= 9) return "text-5xl sm:text-6xl";
-  if (text.length <= 13) return "text-4xl sm:text-5xl";
-  return "text-3xl sm:text-4xl";
-}
-
-function Arrow() {
-  return (
-    <span className="ms-2 inline-block rtl:rotate-180" aria-hidden>
-      →
-    </span>
-  );
-}
+/** The night panel's one action: a light button. */
+const ACTION = "btn-night w-full justify-between sm:w-auto sm:min-w-[16rem]";
+/** A second way on, as a link on the night panel. */
+const LINK =
+  "inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-1 underline-offset-[0.25em] hover:text-nightInk";
 
 /**
  * The home page for someone coming back: their answer, or the question they
- * stopped at, a tap from carrying on, instead of the door for someone new.
- * Someone signed in is greeted too, with their account one tap away. The
- * figures come from this browser. The root layout guesses before the first
- * paint whether to show this or the Start button (the "returning" class);
- * this settles it once what is kept has been read.
+ * stopped at, a tap from carrying on, on the night panel Home uses, instead
+ * of the door for someone new. Someone signed in is greeted too, with their
+ * account one tap away. The figures come from this browser. The root layout
+ * guesses before the first paint whether to show this or the Start button
+ * (the "returning" class); this settles it once what is kept has been read.
  */
 export default function WelcomeBack({ locale, labels }: { locale: Locale; labels: WelcomeBackLabels }) {
   const hydrated = useHydrated();
@@ -121,15 +117,15 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   }, [hydrated, returning]);
 
   const title = (
-    <h2 id="welcome-back" className="font-serif text-2xl leading-snug text-ink sm:text-3xl">
+    <h2 id="welcome-back" className="font-serif text-h2 text-nightInk">
       {labels.welcome}
     </h2>
   );
 
-  // Before the page has loaded: the card's place, held so nothing jumps.
+  // Before the page has loaded: the panel's place, held so nothing jumps.
   if (!hydrated) {
     return (
-      <section className="card min-h-[16rem] p-5 sm:p-6" aria-labelledby="welcome-back">
+      <section className="hero min-h-[17rem] pb-6 md:pb-7" aria-labelledby="welcome-back">
         {title}
       </section>
     );
@@ -164,28 +160,6 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
     }
     router.push(`${guidePath}?start`);
   }
-  const fresh = (
-    <p className="mt-4 border-t border-mist pt-2">
-      <button
-        type="button"
-        onClick={startAgain}
-        className="inline-flex min-h-[44px] items-center text-sm text-sage underline underline-offset-4 hover:text-ink"
-      >
-        {labels.fresh}
-      </button>
-    </p>
-  );
-  const primary = "btn-primary mt-5 flex w-full items-center justify-center px-6 py-4 text-lg sm:w-auto sm:inline-flex";
-  const secondary = "inline-flex min-h-[44px] items-center text-base font-medium text-pine underline underline-offset-4";
-  // Signed in: the account, a tap away beside what this phone holds.
-  const account = signedIn ? (
-    <p className="mt-3">
-      <Link href="/dashboard" className="btn-ghost flex w-full items-center justify-center px-6 py-3 text-base sm:w-auto sm:inline-flex">
-        {labels.account}
-        <Arrow />
-      </Link>
-    </p>
-  ) : null;
 
   // Their zakat day, as chosen on the answer or in My zakat.
   const my = parseMy(myRaw);
@@ -208,22 +182,48 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
     dayLine = hijri ? fmt(labels.day, { day: hijri, date }) : null;
   }
 
+  // Signed in: the account, a tap away beside what this phone holds.
+  const account = signedIn ? (
+    <Link href="/dashboard" className={LINK}>
+      {labels.account}
+    </Link>
+  ) : null;
+
+  /** The panel, with the zakat day at its foot and "Not you?" under it. */
+  const panel = (body: ReactNode, fresh: boolean) => (
+    <section aria-labelledby="welcome-back">
+      <div className="hero pb-5 md:pb-6">
+        {title}
+        {body}
+        {dayLine ? <p className="mt-5 border-t border-white/15 pt-4 text-sm text-nightSage">{dayLine}</p> : null}
+      </div>
+      {fresh ? (
+        <button
+          type="button"
+          onClick={startAgain}
+          className="mt-2 inline-flex min-h-[44px] items-center text-sm text-sage underline decoration-1 underline-offset-4 hover:text-ink"
+        >
+          {labels.fresh}
+        </button>
+      ) : null}
+    </section>
+  );
+
   // Signed in, nothing on this phone: the account is home.
   if (!onPhone) {
-    return (
-      <section className="card border-2 border-pine/50 p-5 sm:p-6" aria-labelledby="welcome-back">
-        {title}
-        <Link href="/dashboard" className={primary}>
+    return panel(
+      <>
+        <Link href="/dashboard" className={ACTION + " mt-5"}>
           {labels.account}
-          <Arrow />
+          <IconArrow className="h-5 w-5 shrink-0" />
         </Link>
-        <p className="mt-2">
-          <Link href={`${guidePath}?start`} className={secondary}>
+        <p className="mt-1">
+          <Link href={`${guidePath}?start`} className={LINK}>
             {labels.start}
           </Link>
         </p>
-        {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
-      </section>
+      </>,
+      false,
     );
   }
 
@@ -231,97 +231,97 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
   if (stoppedPartWay(guide)) {
     const Icon = ICON[guide.at];
     const question = labels.questions[guide.at];
-    const share = Math.max(0.08, Math.min(1, guide.n / Math.max(1, guide.total)));
-    return (
-      <section className="card border-2 border-pine/50 p-5 sm:p-6" aria-labelledby="welcome-back">
-        {title}
-        <p className="mt-2 text-base text-sage nums">{fmt(labels.stopped, { n: guide.n, total: guide.total })}</p>
-        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-mist" aria-hidden>
-          <div className="h-full bg-pine" style={{ width: `${Math.round(share * 100)}%` }} />
-        </div>
+    return panel(
+      <>
+        <p className="mt-3 text-label font-semibold text-nightSage nums">
+          {fmt(labels.stopped, { n: guide.n, total: guide.total })}
+        </p>
+        <Stepper n={guide.n} total={guide.total} tone="night" className="mt-2.5" />
         {question ? (
-          <p className="mt-4 flex items-center gap-3 text-lg font-medium leading-snug text-ink">
-            <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-              aria-hidden
-            >
-              <Icon className="h-6 w-6" />
-            </span>
+          <p className="mt-5 flex items-start gap-3 text-lg font-semibold leading-snug text-nightInk">
+            <Icon className="mt-0.5 h-6 w-6 shrink-0 text-gold" />
             {question}
           </p>
         ) : null}
-        <Link href={guidePath} className={primary}>
+        <Link href={guidePath} className={ACTION + " mt-5"}>
           {labels.carryOn}
-          <Arrow />
+          <IconArrow className="h-5 w-5 shrink-0" />
         </Link>
-        {hasFigures ? (
-          <p className="mt-2">
-            <a href={`${guidePath}?answer`} className={secondary}>
+        <p className="mt-1 flex flex-wrap gap-x-6">
+          {hasFigures ? (
+            <a href={`${guidePath}?answer`} className={LINK}>
               {labels.see}
             </a>
-          </p>
-        ) : null}
-        {account}
-        {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
-        {fresh}
-      </section>
+          ) : null}
+          {account}
+        </p>
+      </>,
+      true,
     );
   }
 
-  // Their answer, as they left it.
-  let figure: { label: string; amount: string | null; status: string | null } = {
-    label: labels.saved,
-    amount: null,
-    status: null,
-  };
+  // Their answer, as they left it: the zakat in gold, and what is given of it.
+  let figure: ReactNode = <p className="mt-3 font-serif text-display-sm leading-tight text-nightInk">{labels.saved}</p>;
+  let giving: ReactNode = null;
   if (draft && hasFigures) {
     const { result, needsPrices, needsRates } = computeDraft(draft);
     const money = (n: number) => formatMoney(n, draft.currency, intl);
     const { year } = yearNow(my, draft, result.zakatDue, new Date());
-    if (needsPrices || needsRates) figure = { label: labels.saved, amount: null, status: null };
-    else if (year.due > 0) {
+    if (!needsPrices && !needsRates && year.due > 0) {
       const left = year.due - year.given;
-      figure = {
-        label: labels.yours,
-        amount: money(year.due),
-        // Figures changed since the year was closed: neither can be said of them.
-        status: year.changed
-          ? null
-          : left > 0.005
-            ? fmt(labels.stillToGive, { amount: money(left) })
-            : labels.allGiven,
-      };
-    } else figure = { label: labels.none, amount: null, status: null };
+      const share = Math.min(1, year.given / year.due);
+      figure = (
+        <>
+          <p className="mt-3 text-label font-semibold text-nightSage">{labels.yours}</p>
+          <p className="mt-2 text-gold">
+            <BigFigure amount={year.due} currency={draft.currency} locale={intl} />
+          </p>
+        </>
+      );
+      // What is left is said once: by the figure itself until something is
+      // given. Figures changed since the year was closed: neither can be said of them.
+      if (year.given > 0.005 && !year.changed) {
+        giving = (
+          <div className="mt-4">
+            <div className="bar" aria-hidden>
+              <span className="bar-fill" style={{ width: `${Math.max(share * 100, 1.5)}%` }} />
+            </div>
+            {left > 0.005 ? (
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-label nums">
+                <p className="text-nightSage">{fmt(labels.given, { amount: money(year.given) })}</p>
+                <p className="font-semibold text-nightInk">{fmt(labels.stillToGive, { amount: money(left) })}</p>
+              </div>
+            ) : (
+              <p className="mt-2 flex items-start gap-2 text-label font-semibold text-nightInk">
+                <IconCheckCircle className="mt-px h-5 w-5 shrink-0 text-gold" />
+                {labels.allGiven}
+              </p>
+            )}
+          </div>
+        );
+      }
+    } else if (!needsPrices && !needsRates) {
+      figure = <p className="mt-3 font-serif text-display-sm leading-tight text-nightInk">{labels.none}</p>;
+    }
   }
 
-  return (
-    <section className="card border-2 border-pine/50 p-5 sm:p-6" aria-labelledby="welcome-back">
-      {title}
-      {figure.amount ? (
-        <>
-          <p className="mt-3 text-base font-medium text-sage">{figure.label}</p>
-          <p className={"mt-1 font-serif leading-none tracking-tight text-pine nums " + figureSize(figure.amount)}>
-            {figure.amount}
-          </p>
-          {figure.status ? <p className="mt-2 text-base text-ink nums">{figure.status}</p> : null}
-        </>
-      ) : (
-        <p className="mt-3 font-serif text-2xl text-pine">{figure.label}</p>
-      )}
+  return panel(
+    <>
+      {figure}
+      {giving}
       {/* Whole-page links: the guide reads "?answer" or "?change" as it
           opens, which an in-app move would show it too late. */}
-      <a href={`${guidePath}?answer`} className={primary}>
+      <a href={`${guidePath}?answer`} className={ACTION + " mt-6"}>
         {labels.see}
-        <Arrow />
+        <IconArrow className="h-5 w-5 shrink-0" />
       </a>
-      <p className="mt-2">
-        <a href={`${guidePath}?change`} className={secondary}>
+      <p className="mt-1 flex flex-wrap gap-x-6">
+        <a href={`${guidePath}?change`} className={LINK}>
           {labels.change}
         </a>
+        {account}
       </p>
-      {account}
-      {dayLine ? <p className="mt-3 text-sm text-sage">{dayLine}</p> : null}
-      {fresh}
-    </section>
+    </>,
+    true,
   );
 }

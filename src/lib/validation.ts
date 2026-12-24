@@ -75,7 +75,7 @@ const optionalText = (max: number) =>
 
 // Unlike the day/text helpers, an omitted timestamp stays undefined so a
 // partial settings save does not clear it.
-const optionalTimestamp = z
+export const optionalTimestamp = z
   .union([z.iso.datetime({ offset: true }), z.literal("")])
   .nullish()
   .transform((v) => (v === "" ? null : v));
@@ -225,6 +225,9 @@ export const givingSchema = z.object({
   note: optionalText(400),
   date: isoDaySchema,
 });
+
+/** Changing a gift sends all of it, its kind too: a kind left out is refused, not taken as sadaqah. */
+export const givingChangeSchema = givingSchema.extend({ type: z.enum(GIVING_TYPES) });
 
 /** Today's metal prices, saved in one tap from the balance page. */
 export const metalPricesSchema = z.object({

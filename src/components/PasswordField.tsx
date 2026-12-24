@@ -23,7 +23,7 @@ export default function PasswordField({
         aria-label={shown ? t.password.hideLabel : t.password.showLabel}
         aria-controls={props.id}
         onClick={() => setShown((s) => !s)}
-        className="absolute inset-y-0 end-0 flex min-w-[4.5rem] items-center justify-center px-3 text-sm font-medium text-pine underline-offset-2 hover:underline"
+        className="absolute inset-y-0 end-0 flex min-w-[4.5rem] items-center justify-center rounded-e-control px-3 text-label font-semibold text-pine hover:text-ink"
       >
         {shown ? t.password.hide : t.password.show}
       </button>

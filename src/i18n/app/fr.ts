@@ -100,6 +100,11 @@ const app: AppMessages = {
     couldNotSignOut: "Impossible de se déconnecter",
   },
 
+  titles: {
+    add: "Ajouter à mes biens",
+    year: "Votre année de zakat",
+  },
+
   demo: {
     exploring: "Vous explorez la démo.",
     lookAround: "Faites le tour librement ; rien n’est enregistré.",
@@ -138,7 +143,7 @@ const app: AppMessages = {
       "Cet e-mail est lié à un autre compte Google. Connectez-vous avec votre e-mail et votre mot de passe.",
     googleBusy: "Trop de tentatives. Attendez quelques minutes, puis réessayez.",
     google: "Continuer avec Google",
-    orEmail: "ou avec votre e-mail",
+    orEmail: "Ou avec votre e-mail",
   },
 
   register: {
@@ -214,9 +219,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "Préparez votre compte",
     title: "{name}, préparons votre compte",
-    later: "Vous pourrez le changer plus tard.",
-    steps: ["Votre jour de zakat", "Ce que vous avez"],
-    stepsLabel: "Étapes",
+    stepOf: "Étape {n} sur {total}",
     amountsIn: "Montants en {currency}",
     currencyLabel: "La devise dans laquelle vous comptez",
     gettingPrices: "Récupération des prix de l’or et de l’argent du jour…",
@@ -229,7 +232,8 @@ const app: AppMessages = {
     fromMy: "D’après Ma zakat : votre jour de zakat, le {date}.",
     mostPeople: "La plupart des gens retiennent le 1er Ramadan.",
     dayStarted: "Le jour où elle a commencé",
-    dueAround: "La zakat est due un an plus tard, vers le {date}.",
+    nextDay: "Votre prochain jour de zakat : vers le {date}.",
+    dayCame: "Votre jour de zakat est arrivé : c’était vers le {date}.",
     setLater: "Fixer le jour plus tard",
     haveTitle: "Que possédez-vous ?",
     fromCalculator: "Depuis votre calculateur",
@@ -371,32 +375,21 @@ const app: AppMessages = {
 
   home: {
     checklist: {
-      zakatDay: "Choisissez votre jour de zakat",
-      addOwn: "Ajoutez ce que vous possédez",
       pricesAgain: "Vérifiez de nouveau le prix de l’or et de l’argent",
       pricesToday: "Vérifiez le prix de l’or et de l’argent aujourd’hui",
       codeOrEmail: "Confirmez votre e-mail, ou gardez un code au cas où vous oublieriez votre mot de passe",
       code: "Gardez un code au cas où vous oublieriez votre mot de passe",
     },
-    belowTitle: "Pas de zakat à payer pour l’instant.",
-    belowBody: "Ce qui compte pour la zakat, {net}, est sous le minimum (nisab) de {nisab}.",
-    aboutTitle: "Votre zakat serait d’environ {amount}.",
-    dueOn: "Due à votre jour de zakat, le {date}.",
     dueAfterYear: "Due une année lunaire après le jour où vous avez atteint le minimum (nisab). Indiquez ce jour, et Mizan vous dira quand.",
-    givenSoFar: "Vous avez déjà donné {amount}.",
     nothingYet: "Rien d’ajouté pour l’instant",
-    giveNow: "Zakat à donner maintenant : {amount}",
     allGiven: "Vous avez donné toute la zakat de cette année.",
-    yourZakat: "Votre zakat",
     addIntro: "Ajoutez votre épargne, votre argent liquide et votre or, et Mizan calcule votre zakat.",
     addOwn: "Ajouter ce que je possède",
     setDay: "Choisir mon jour de zakat",
-    dayHasCome: "Votre jour de zakat est arrivé, et vous avez plus que le minimum (nisab).",
     closeIntro: "Clôturez l’année : Mizan en garde une copie et commence à compter la suivante.",
     desk: "Bureau de la mosquée : {name}",
     deskWhat: "Besoins, paiements à confirmer et signalements",
     dayTitle: "Votre jour de zakat",
-    seeYear: "Voir cette année",
     setIt: "Le choisir",
     hasCome: "Il est arrivé",
     daysLeft: { one: "{count} jour restant", other: "{count} jours restants" },
@@ -416,6 +409,38 @@ const app: AppMessages = {
       fasts: "Mes jeûnes manqués",
       ask: "Poser une question",
       debts: "Argent prêté et emprunté",
+    },
+    hero: {
+      thisYear: "Zakat de cette année",
+      soFar: "Zakat de cette année, pour l’instant",
+      estimate: "Zakat de cette année, estimation",
+      nothingDue: "Rien à donner",
+      given: "Donné : {amount}",
+      noneGiven: "Rien donné pour l’instant",
+      toGive: "{amount} à donner",
+      note: "Noter un don",
+      today: "C’est aujourd’hui votre jour de zakat",
+      ago: { one: "Votre jour de zakat était il y a {count} jour", other: "Votre jour de zakat était il y a {count} jours" },
+      noDay: "Votre jour de zakat n’est pas encore choisi.",
+    },
+    balance: {
+      above: "Au-dessus du nisab",
+      below: "Sous le nisab : pas encore de zakat à donner",
+      counts: "Ce qui compte",
+      nisab: "Nisab ({standard})",
+    },
+    own: {
+      title: "Ce que vous possédez",
+      cash: "Espèces et banque",
+      metals: "Or et argent",
+      investments: "Actions et fonds",
+      owed: "Ce qu’on vous doit",
+      business: "Commerce",
+      other: "Autre chose",
+      debts: "Vos dettes",
+      of: "sur {amount}",
+      update: "Mettre à jour vos chiffres",
+      stale: "Vous avez mis à jour vos chiffres pour la dernière fois {ago}.",
     },
   },
 
@@ -467,12 +492,8 @@ const app: AppMessages = {
   },
 
   scale: {
-    counts: "Ce qui compte",
-    minimum: "Minimum (nisab, {standard})",
     silver: "argent",
     gold: "or",
-    above: "Au-dessus du minimum : la zakat est due à votre jour de zakat.",
-    below: "Sous le minimum : aucune zakat n’est due.",
   },
 
   estimate: {
@@ -506,27 +527,40 @@ const app: AppMessages = {
 
   assets: {
     title: "Vos biens",
-    intro: "Épargne, argent liquide, or, et vos dettes, tels qu’ils sont aujourd’hui.",
-    addedSoFar: "Déjà ajouté",
-    totals: "{total} en tout · {counts} compte pour la zakat",
-    empty: "Rien d’ajouté pour l’instant. Ajoutez votre épargne, votre argent liquide ou votre or ci-dessous.",
-    edit: "Modifier",
     remove: "Retirer « {label} »",
     removeAsset: "Retirer « {label} » de ce que vous possédez ?",
     removeDebt: "Retirer la dette « {label} » ?",
     couldNotRemove: "Impossible de retirer « {label} »",
     notCounted: "non compté",
-    onlyCounted: "seulement {percent} compté",
     reminderOn: "rappel le {date}",
     counted: "{amount} compté",
+    updated: "Mis à jour {when}",
+    takenOffAmount: "Retiré : {amount}",
+    debtTile: "Une dette à payer",
+    done: {
+      added: "« {label} » ajouté",
+      saved: "Enregistré",
+      removed: "Retiré",
+      updated: { one: "{count} chiffre à jour", other: "{count} chiffres à jour" },
+      change: "{from} → {to}",
+    },
+    update: {
+      of: "{n} sur {total}",
+      finish: "Terminer",
+      before: "La dernière fois",
+      today: "Montant aujourd’hui ({currency})",
+      gramsToday: "Poids aujourd’hui, en grammes",
+      same: "Comme avant",
+      skip: "Passer",
+      everything: "Changer son nom ou d’autres détails",
+      invalid: "Saisissez un montant de zéro ou plus.",
+    },
     weight: {
       gold: "{grams} g × {purity} % or",
       silver: "{grams} g × {purity} % argent",
     },
     forgive: "Quelqu’un ne peut pas vous rembourser ? {link}, et elle ne compte plus pour la zakat.",
     forgiveLink: "Annulez la dette",
-    addTitle: "Ajouter un bien",
-    debtsTitle: "Vos dettes",
     debtsIntro: "Les factures et échéances à payer bientôt sont retirées de ce qui compte.",
     longLoan: "Un long emprunt, comme un prêt immobilier ?",
     longLoanBody: "Les savants divergent sur les longs emprunts. Beaucoup ne retirent que l’échéance de ce mois. Décochez « {takeOff} » pour le reste si c’est ce que vous suivez.",
@@ -679,35 +713,20 @@ const app: AppMessages = {
   },
 
   year: {
-    title: "La zakat de cette année",
-    intro: "Combien, ce que vous avez donné, et quand elle est due.",
     countedWay: {
       hanafi: "Calculée selon l’école hanafite.",
       maliki: "Calculée selon l’école malikite.",
       shafii: "Calculée selon l’école chafiite.",
       hanbali: "Calculée selon l’école hanbalite.",
     },
-    newYear: "Une nouvelle année",
     newYearStarts: "Votre prochaine année de zakat commence le {date}.",
     newYearKept: "La copie de l’an dernier est gardée plus bas, sous « {kept} ». Ouvrez-la pour l’imprimer.",
     allGiven: "Tout est donné",
-    dayHasCome: "Votre jour de zakat est arrivé",
-    reminderHasCome: "Une date de rappel sur l’un de vos biens est arrivée",
-    stillAfter: {
-      hawl: "Reste à donner, après la zakat notée pour cette année de zakat.",
-      gregorian: "Reste à donner, après la zakat notée pour cette année civile.",
-    },
-    figures: "Les chiffres de cette année",
     nisabBy: {
       gold: "Le minimum (nisab, selon l’or)",
       silver: "Le minimum (nisab, selon l’argent)",
     },
-    zakatDue: "Zakat due ({rate})",
-    zakatSoFar: "Zakat, pour l’instant ({rate})",
-    none: "Aucune",
-    givenSoFar: "Donné jusqu’ici",
     stillToGive: "Reste à donner",
-    notGivenYet: "Pas encore donné",
     window: {
       label: {
         hawl: "Cette année de zakat",
@@ -728,7 +747,8 @@ const app: AppMessages = {
     closeBody: "Une fois votre zakat donnée, clôturez l’année : Mizan garde une copie des chiffres de cette année et commence à compter la suivante. Vous pouvez ajouter une note à relire l’an prochain. {link}",
     stepByStep: "Le faire pas à pas",
     kept: "Les années gardées",
-    open: "Ouvrir",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "Gardée le {date}",
     copyName: {
       hawl: "Année de zakat depuis le {date}",
       gregorian: "Zakat {year}",
@@ -738,8 +758,6 @@ const app: AppMessages = {
       close: "Clôturer l’année",
       print: "Imprimer",
     },
-    openLastCopy: "Ouvrir la dernière copie",
-    closeFirst: "Clôturez d’abord l’année",
     keepCopy: "Garder une copie de cette année",
     closeHelp: "Garde une copie des chiffres de cette année et commence à compter l’année suivante à partir du {date}.",
     keepHelp: "Garde les chiffres d’aujourd’hui, avec une note pour vous-même l’an prochain si vous le souhaitez.",
@@ -807,17 +825,22 @@ const app: AppMessages = {
 
   give: {
     title: "Ce que vous avez donné",
-    given: "{amount} donnés",
-    left: "{amount} encore à donner",
-    allYears: "{amount} de zakat sur toutes les années",
-    interestTotal: "{amount} d’intérêts donnés (pas de la zakat)",
-    fitrTotal: "{amount} de Zakat al-Fitr",
-    also: "Aussi : {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Reste à donner cette année",
+    toGiveSoFar: "Reste à donner cette année, pour l’instant",
+    toGiveEstimate: "Reste à donner cette année, estimation",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Donné : {given} sur {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Sur toutes les années",
+    /** At the end of a gift’s own page. */
+    remove: "Retirer ce don",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "Don de {amount} noté", saved: "Enregistré", removed: "Retiré" },
     download: "Télécharger cette liste",
     workOutFitr: "Calculer la Zakat al-Fitr",
     covered: "Cela couvre toute la zakat de cette année. Qu’Allah l’accepte de vous.",
     stillLeft: "Il reste {amount} de la zakat de cette année à donner.",
-    noteTitle: "Noter ce que vous avez donné",
     amount: "Montant ({currency})",
     what: "De quoi il s’agit",
     options: {
@@ -848,7 +871,6 @@ const app: AppMessages = {
       ibn_sabil: "Le voyageur en difficulté (ibn al-sabil)",
     },
     save: "Enregistrer",
-    history: "Historique",
     empty: "Rien de noté pour l’instant. Ce que vous notez s’affiche ici, le plus récent d’abord.",
     types: {
       zakat: "Zakat",
@@ -857,7 +879,6 @@ const app: AppMessages = {
       fitr: "Zakat al-Fitr",
     },
     removeConfirm: "Retirer ce don ({amount}) ?",
-    removeLabel: "Retirer {type} de {amount} du {date}",
     couldNotSave: "Impossible de noter ce don",
     couldNotRemove: "Impossible de retirer ce don",
   },
@@ -883,7 +904,7 @@ const app: AppMessages = {
     prices: "Or / argent (par gramme)",
     zakatYear: "Année de zakat",
     hawl: "{start} → {end}",
-    hawlCome: "le jour de zakat est arrivé",
+    hawlCome: "Le jour de zakat est arrivé",
     daysLeft: {
       one: "{count} jour restant",
       other: "{count} jours restants",
@@ -1114,7 +1135,6 @@ const app: AppMessages = {
     name: "Nom",
     kind: "Type",
     amount: "Montant",
-    counted: "Compté",
     kindFor: "Type pour {label}",
     problems: {
       nothing: "Il n’y a rien à ajouter.",

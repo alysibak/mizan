@@ -38,8 +38,8 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
   const [before, after = ""] = (given ? w.done : w.remind).split("{link}");
 
   return (
-    <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="interest-title">
-      <h2 id="interest-title" className="font-serif text-2xl text-ink">
+    <section className="card space-y-5 p-5 sm:p-7" aria-labelledby="interest-title">
+      <h2 id="interest-title" className="font-serif text-h2 text-ink">
         {w.title}
       </h2>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -63,63 +63,49 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
           decimal={mark}
         />
       </div>
-      <p className="text-xs text-sage">{w.statement}</p>
+      <p className="text-sm text-sage">{w.statement}</p>
 
       {paid > 0 ? (
-        <div className="space-y-4 border-t border-mist pt-4" aria-live="polite">
+        <div className="space-y-5 border-t border-mist pt-5" aria-live="polite">
           {total > 0 ? (
+            // The account as one line: what is yours in pine, the interest in red.
             <div>
-              <div className="flex h-8 overflow-hidden border border-mist" aria-hidden>
+              <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
                 <div className="h-full bg-pine" style={{ width: `${(1 - share) * 100}%` }} />
-                <div
-                  className="h-full bg-danger/80"
-                  style={{ width: `${Math.max(share * 100, 2)}%` }}
-                />
+                <div className="h-full bg-danger" style={{ width: `${Math.max(share * 100, 2)}%` }} />
               </div>
-              <div className="mt-2 flex justify-between gap-3 text-sm">
+              <div className="mt-2.5 flex justify-between gap-3">
                 <span>
-                  <span className="block text-sage">{w.yours}</span>
-                  <span className="font-medium text-pine nums">{money(yours)}</span>
+                  <span className="block text-sm text-sage">{w.yours}</span>
+                  <span className="font-serif text-xl text-ink nums">{money(yours)}</span>
                 </span>
                 <span className="text-end">
-                  <span className="block text-sage">{w.interest}</span>
-                  <span className="font-medium text-danger nums">{money(paid)}</span>
+                  <span className="block text-sm text-sage">{w.interest}</span>
+                  <span className="font-serif text-xl text-danger nums">{money(paid)}</span>
                 </span>
               </div>
             </div>
           ) : null}
-          <ol className="space-y-3">
-            <li className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-danger/90 text-sm font-medium text-surface" aria-hidden>
-                1
-              </span>
-              <p className="text-base text-ink">
-                <Bold text={fmt(w.giveAway, { amount: money(paid) })} className="font-medium nums" />
-              </p>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine text-sm font-medium text-surface" aria-hidden>
-                2
-              </span>
-              <p className="text-base text-ink">
-                <Bold text={w.notZakat} className="font-medium" />
-              </p>
-            </li>
-            {total > 0 ? (
-              <li className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine text-sm font-medium text-surface" aria-hidden>
-                  3
+          <ol className="divide-y divide-mist border-y border-mist">
+            {[
+              fmt(w.giveAway, { amount: money(paid) }),
+              w.notZakat,
+              ...(total > 0 ? [fmt(w.count, { yours: money(yours), total: money(total) })] : []),
+            ].map((text, i) => (
+              <li key={i} className="flex gap-4 py-3.5">
+                <span className="w-4 shrink-0 font-serif text-xl leading-snug text-brassDeep nums" aria-hidden>
+                  {i + 1}
                 </span>
                 <p className="text-base text-ink">
-                  <Bold text={fmt(w.count, { yours: money(yours), total: money(total) })} className="font-medium nums" />
+                  <Bold text={text} className="font-semibold nums" />
                 </p>
               </li>
-            ) : null}
+            ))}
           </ol>
           <label
             className={
-              "flex min-h-[52px] cursor-pointer items-center gap-3 border-2 px-3 py-2 transition " +
-              (given ? "border-pine bg-pine/5" : "border-mist hover:border-sage")
+              "flex min-h-[56px] cursor-pointer items-center gap-3 rounded-tile border px-4 py-3 transition-colors " +
+              (given ? "border-pine bg-pine/[0.06] shadow-[inset_0_0_0_1px_rgb(var(--c-pine))]" : "border-mist bg-surface hover:border-edge")
             }
           >
             <input
@@ -132,7 +118,7 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
           </label>
           <p className="text-sm text-sage">
             {before}
-            <Link href={localePath(locale, "/my")} className="font-medium text-pine hover:underline">
+            <Link href={localePath(locale, "/my")} className="font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine">
               {w.my}
             </Link>
             {after}

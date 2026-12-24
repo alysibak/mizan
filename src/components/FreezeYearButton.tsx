@@ -69,12 +69,12 @@ export default function FreezeYearButton({
       <div>
         <button
           type="button"
-          className={emphasize ? "btn-primary" : "btn-ghost"}
+          className={(emphasize ? "btn-primary" : "btn-ghost") + " w-full sm:w-auto"}
           onClick={() => setOpen(true)}
         >
           {nextStart ? t.cycle.close : y.keepCopy}
         </button>
-        <p className="mt-2 text-xs text-sage">
+        <p className="mt-2 max-w-prose text-sm text-sage">
           {nextStart ? fmt(y.closeHelp, { date: readableDay(nextStart, dates) }) : y.keepHelp}
         </p>
       </div>
@@ -82,16 +82,20 @@ export default function FreezeYearButton({
   }
 
   return (
-    <form onSubmit={freeze} className="space-y-3 border border-pine/30 bg-pine/5 p-4">
-      <p className="font-serif text-lg text-ink">{y.nameCopy}</p>
-      <input
-        className="field"
-        dir="auto"
-        value={label}
-        onChange={(e) => setLabel(e.target.value)}
-        maxLength={80}
-        aria-label={y.nameCopy}
-      />
+    <form onSubmit={freeze} className="max-w-xl space-y-5">
+      <div>
+        <label className="label mb-1.5" htmlFor="copy-name">
+          {y.nameCopy}
+        </label>
+        <input
+          id="copy-name"
+          className="field"
+          dir="auto"
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          maxLength={80}
+        />
+      </div>
       <div>
         <label className="label mb-1.5" htmlFor="letter">
           {y.noteLabel}
@@ -105,22 +109,20 @@ export default function FreezeYearButton({
           onChange={(e) => setLetter(e.target.value)}
           placeholder={y.notePlaceholder}
         />
-        <p className="mt-1 text-xs text-sage">
-          {y.noteHelp}
-        </p>
+        <p className="mt-1.5 text-sm text-sage">{y.noteHelp}</p>
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-primary" disabled={busy}>
+      {nextStart ? <p className="max-w-prose text-sm text-sage">{fmt(y.closeHelp, { date: readableDay(nextStart, dates) })}</p> : null}
+      {error ? (
+        <p className="text-base text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy}>
           {busy ? t.common.saving : nextStart ? y.closeButton : y.keepTheCopy}
         </button>
         {!emphasize && (
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => setOpen(false)}
-            disabled={busy}
-          >
+          <button type="button" className="btn-ghost w-full sm:w-auto" onClick={() => setOpen(false)} disabled={busy}>
             {t.common.cancel}
           </button>
         )}

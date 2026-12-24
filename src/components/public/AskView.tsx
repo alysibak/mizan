@@ -143,7 +143,9 @@ export default function AskView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-6 md:px-10">
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+        {/* One column at the start of the header's frame. */}
+        <div className="max-w-3xl">
         <header className="max-w-2xl">
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow">{m.eyebrow}</p>
@@ -154,7 +156,7 @@ export default function AskView({ locale }: { locale: Locale }) {
               stop={all.common.stopListening}
             />
           </div>
-          <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl">{m.title}</h1>
+          <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-sage">{m.lede}</p>
         </header>
         <div className="mt-8">
@@ -168,6 +170,7 @@ export default function AskView({ locale }: { locale: Locale }) {
             evidenceSuffix={all.common.inEnglish}
           />
         </div>
+      </div>
       </main>
       <SiteFooter locale={locale} path={PATH} />
     </div>

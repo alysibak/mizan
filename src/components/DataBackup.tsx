@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { sendJson } from "@/lib/client-fetch";
 import { plural, useAppText } from "@/components/AppText";
 import { fmt } from "@/i18n/config";
+import DoneNote from "@/components/DoneNote";
 
 type RestoreCounts = {
   assets: number;
@@ -61,14 +62,14 @@ export default function DataBackup() {
   }
 
   return (
-    <section className="card p-5">
-      <h2 className="font-serif text-lg text-ink">{b.title}</h2>
-      <p className="mt-1 text-sm text-sage">{b.body}</p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a href="/api/export" className="btn-primary" download>
+    <section className="space-y-3 border-t border-mist pt-6">
+      <h2 className="text-base font-semibold text-ink">{b.title}</h2>
+      <p className="text-base text-sage">{b.body}</p>
+      <div className="flex flex-wrap gap-3">
+        <a href="/api/export" className="btn-ghost" download>
           {b.download}
         </a>
-        <label className="btn-ghost cursor-pointer">
+        <label className="btn-ghost cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pine">
           {b.restore}
           <input
             type="file"
@@ -83,9 +84,9 @@ export default function DataBackup() {
           />
         </label>
       </div>
-      {message && <p className="mt-3 text-sm text-gain">{message}</p>}
+      {message && <DoneNote>{message}</DoneNote>}
       {error && (
-        <p className="mt-3 text-sm text-danger" role="alert">
+        <p className="text-base text-danger" role="alert">
           {error}
         </p>
       )}

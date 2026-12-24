@@ -115,7 +115,8 @@ export default function FromThisPhone({
 
   const { ledger, payments } = phone;
   const sameCurrency = phone.currency === null || phone.currency === currency;
-  const money = (n: number) => formatMoney(n, phone.currency ?? currency, intl);
+  // In the phone's currency, written as the account's own sums are.
+  const money = (n: number) => formatMoney(n, phone.currency ?? currency, intl, { home: currency });
   const rows = [
     ...(ledger?.assets ?? []).map((a, i) => ({ key: `a${i}`, label: a.label, amount: a.amount * a.zakatablePortion, kind: "asset" as const })),
     ...(ledger?.liabilities ?? []).map((d, i) => ({ key: `d${i}`, label: d.label, amount: -d.amount, kind: "debt" as const })),
@@ -252,7 +253,7 @@ export default function FromThisPhone({
       {/* On Home the one big button is the way on; the rest stays small. */}
       {home ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-6">
-          <Link href="/assets" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
+          <Link href="/assets/new" className="inline-flex min-h-[44px] items-center text-sm text-pine hover:underline">
             {f.addInstead}
           </Link>
           <button

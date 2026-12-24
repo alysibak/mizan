@@ -1,31 +1,63 @@
-import { Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Markazi_Text, Noto_Naskh_Arabic, Noto_Sans_Bengali, Tiro_Bangla } from "next/font/google";
 import HtmlLang from "@/components/HtmlLang";
 import RememberLanguage from "@/components/RememberLanguage";
 import { VoiceLanguage } from "@/components/SpeakAmount";
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
+import { gulzar } from "@/fonts/gulzar";
 
-// Arabic and Urdu need a face with Arabic script; Latin text and digits fall
-// back to the site's own faces.
+// Each script's own faces, loaded only by the pages written in it and never
+// preloaded: the browser fetches a face when the page's words need it. Latin
+// letters and figures stay in the site's Latin faces (globals.css puts them
+// first), so a figure is tabular in every language.
+
+// Arabic: Markazi Text for headings, IBM Plex Sans Arabic for text and controls.
+const markazi = Markazi_Text({
+  subsets: ["arabic"],
+  variable: "--font-markazi",
+  display: "swap",
+  preload: false,
+});
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "600"],
+  variable: "--font-plex-arabic",
+  display: "swap",
+  preload: false,
+});
+
+// Urdu is read in Nastaliq in Pakistan and India; Naskh looks foreign to many
+// readers there. Gulzar sets tighter than other Nastaliq faces, so lines need
+// less room. It is served from this site, sized to stand level with Latin
+// type (see fonts/gulzar).
+
+// A verse of the Quran keeps Naskh, which carries its marks (see .quran).
 const naskh = Noto_Naskh_Arabic({
   subsets: ["arabic"],
   variable: "--font-naskh",
   display: "swap",
+  preload: false,
 });
 
-// Urdu is read in Nastaliq in Pakistan and India; Naskh looks foreign to many
-// readers there. Only Urdu pages load it.
-const nastaliq = Noto_Nastaliq_Urdu({
-  subsets: ["arabic"],
-  variable: "--font-nastaliq",
+// Bengali: Tiro Bangla for headings, Noto Sans Bengali for text.
+const tiroBangla = Tiro_Bangla({
+  subsets: ["bengali"],
+  weight: "400",
+  variable: "--font-tiro-bangla",
+  display: "swap",
+  preload: false,
+});
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  variable: "--font-noto-bengali",
   display: "swap",
   preload: false,
 });
 
 function scriptClass(locale: Locale): string | undefined {
-  if (locale === "ur") return `${naskh.variable} ${nastaliq.variable} script-arabic script-urdu`;
-  if (LOCALE_INFO[locale].dir === "rtl") return `${naskh.variable} script-arabic`;
-  if (locale === "bn") return "script-bengali";
+  if (locale === "ur") return `${gulzar.variable} ${naskh.variable} script-arabic script-urdu`;
+  if (LOCALE_INFO[locale].dir === "rtl") return `${markazi.variable} ${plexArabic.variable} ${naskh.variable} script-arabic`;
+  if (locale === "bn") return `${tiroBangla.variable} ${notoBengali.variable} script-bengali`;
   return undefined;
 }
 

@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/session";
 import { appMessagesFor } from "@/i18n/app";
 import LanguageFrame from "@/components/LanguageFrame";
 import { AppText } from "@/components/AppText";
-import { AccountTop } from "@/components/AccountLanguage";
+import { AccountFrame } from "@/components/AccountLanguage";
 import ConfirmEmailButton from "./ConfirmEmailButton";
 
 type Props = { searchParams: Promise<{ token?: string }> };
@@ -41,22 +41,19 @@ export default async function ConfirmEmailPage({ searchParams }: Props) {
   return (
     <LanguageFrame locale={locale}>
       <AppText locale={locale} t={t}>
-        <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-10">
-          <AccountTop />
-          <h1 className="font-serif text-3xl text-ink">{t.confirmEmail.title}</h1>
+        <AccountFrame>
+          <h1 className="font-serif text-h1 text-ink md:text-h1-lg">{t.confirmEmail.title}</h1>
           {live ? (
             <ConfirmEmailButton token={token} signedIn={signedIn} />
           ) : (
             <>
               <p className="mt-2 text-base text-sage">{t.confirmEmail.expired}</p>
-              <p className="mt-6">
-                <Link href="/settings#account" className="btn-primary">
-                  {t.confirmEmail.toSettings}
-                </Link>
-              </p>
+              <Link href="/settings#account" className="btn-primary mt-8 w-full">
+                {t.confirmEmail.toSettings}
+              </Link>
             </>
           )}
-        </main>
+        </AccountFrame>
       </AppText>
     </LanguageFrame>
   );

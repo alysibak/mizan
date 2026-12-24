@@ -20,6 +20,7 @@ import {
 test("confirm an address, get a hawl reminder once, and reset a password by link", async ({
   page,
   request,
+  baseURL,
 }) => {
   const email = uniqueEmail("mail");
   // A lunar year is about 354 days, so this hawl ends in about four days.
@@ -30,7 +31,7 @@ test("confirm an address, get a hawl reminder once, and reset a password by link
     await page.getByRole("button", { name: "Send a confirmation link" }).click();
     await expect(page.getByText("Sent. Open the link")).toBeVisible();
     const link = linkInEmail(email, "Confirm your email for Mizan")!;
-    expect(link).toContain("http://localhost:3210/confirm-email?token=");
+    expect(link).toContain(`${baseURL}/confirm-email?token=`);
     // A mail scanner opens every link it is sent: that uses nothing up.
     expect((await request.get(link)).ok()).toBe(true);
     // A link sent before the page existed opens the page, still unused.
@@ -60,7 +61,7 @@ test("confirm an address, get a hawl reminder once, and reset a password by link
     const reminders = () =>
       emailsTo(email).filter((m) => /^Your zakat year closes (in \d days|tomorrow)$/.test(m.subject));
     expect(reminders()).toHaveLength(1);
-    expect(reminders()[0].text).toContain("http://localhost:3210/year");
+    expect(reminders()[0].text).toContain(`${baseURL}/year`);
     expect(reminders()[0].text).not.toMatch(/20,?000/);
 
     await request.get("/api/cron/reminders", auth);
@@ -77,7 +78,7 @@ test("confirm an address, get a hawl reminder once, and reset a password by link
     // The email is sent just after the response.
     await expect.poll(() => linkInEmail(email, "Reset your Mizan password")).toBeTruthy();
     const link = linkInEmail(email, "Reset your Mizan password")!;
-    expect(link).toContain("http://localhost:3210/reset?token=");
+    expect(link).toContain(`${baseURL}/reset?token=`);
 
     await page.goto(link);
     await page.fill("#newPassword", "a-brand-new-password");
@@ -209,6 +210,7 @@ test("reset requests look the same for unknown and unconfirmed addresses", async
 test("a confirmation link opened on another phone, signed out: one tap confirms, in that phone's language", async ({
   page,
   browser,
+  baseURL,
 }) => {
   const email = uniqueEmail("elsewhere");
   await registerAndSetUp(page, { email, hawlStart: daysAgo(30), amount: "100" });
@@ -219,7 +221,7 @@ test("a confirmation link opened on another phone, signed out: one tap confirms,
 
   // The phone the email is read on has never signed in, and reads Mizan in Urdu.
   const phone = await browser.newContext();
-  await phone.addCookies([{ name: "mizan-lang", value: "ur", url: "http://localhost:3210" }]);
+  await phone.addCookies([{ name: "mizan-lang", value: "ur", url: baseURL }]);
   const other = await phone.newPage();
   await other.goto(link);
   const t = urApp.confirmEmail;

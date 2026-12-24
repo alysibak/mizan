@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import AnswerList, { type AnswerItem } from "@/components/public/AnswerList";
+import { IconChevron } from "@/components/icons";
 import type { ShareLabels } from "@/components/public/ShareButton";
 import { searchEntries } from "@/lib/search";
 import type { Messages } from "@/i18n/messages/en";
@@ -82,7 +83,7 @@ export default function AskSearch({
       </div>
 
       <section aria-labelledby="ask-results">
-        <h2 id="ask-results" className="font-serif text-2xl text-ink">
+        <h2 id="ask-results" className="font-serif text-h2 text-ink">
           {searching ? m.resultsTitle : m.allTitle}
         </h2>
         <div className="mt-4">
@@ -95,20 +96,19 @@ export default function AskSearch({
               </p>
             )
           ) : (
-            <ul className="space-y-2">
+            // A contents list: each topic in Newsreader with how many answers
+            // it holds, opening onto those answers. Its own group name keeps
+            // the answers' chevrons turning on their own.
+            <ul className="border-t border-mist">
               {groups.map((g) => (
-                <li key={g.key}>
-                  <details className="group border border-mist bg-surface">
-                    <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                      <span className="text-lg font-medium text-ink">{g.title}</span>
-                      <span className="flex items-center gap-3 text-sm text-sage">
-                        <span className="nums">{g.items.length}</span>
-                        <span className="text-xl transition group-open:rotate-45" aria-hidden>
-                          +
-                        </span>
-                      </span>
+                <li key={g.key} className="border-b border-mist">
+                  <details className="group/topic">
+                    <summary className="flex min-h-[60px] cursor-pointer list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 flex-1 font-serif text-xl leading-snug text-ink">{g.title}</span>
+                      <span className="text-sm text-sage nums">{g.items.length}</span>
+                      <IconChevron className="h-5 w-5 shrink-0 text-sage transition-transform duration-200 group-open/topic:rotate-180" />
                     </summary>
-                    <div className="px-4">{list(g.items)}</div>
+                    <div className="pb-6">{list(g.items)}</div>
                   </details>
                 </li>
               ))}

@@ -16,7 +16,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
   if (Object.keys(parsed.data).length === 0) return errorJson("Nothing to update", 400);
   const [row] = await db
     .update(liabilities)
-    .set(parsed.data)
+    .set({ ...parsed.data, updatedAt: new Date().toISOString() })
     .where(and(eq(liabilities.id, id), eq(liabilities.userId, user.id)))
     .returning();
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });

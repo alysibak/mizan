@@ -30,19 +30,19 @@ function PictureSteps({
   className?: string;
 }) {
   return (
-    <ol className={"mt-6 flex-wrap justify-center gap-x-4 gap-y-8 " + className}>
+    <ol className={"mt-6 flex-wrap gap-x-4 gap-y-8 " + className}>
       {texts.map((text, i) => (
-        <li key={i} className="flex w-[calc(50%-0.5rem)] max-w-[13rem] flex-col items-center text-center sm:w-48">
-          <span
-            aria-hidden
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pine font-serif text-3xl font-semibold text-porcelain nums"
-          >
-            {i + 1}
-          </span>
-          <div className="mt-3 w-full">
+        <li key={i} className="flex w-[calc(50%-0.5rem)] max-w-[13rem] flex-col sm:w-48">
+          <div className="w-full">
             <StepPicture browser={browser} step={i} {...pictures} />
           </div>
-          <p className="mt-3 text-base leading-snug text-ink">{text}</p>
+          {/* The step's number in Newsreader, as every numbered step is, then what to do. */}
+          <p className="mt-3 flex gap-2.5 text-base leading-snug text-ink">
+            <span aria-hidden className="font-serif text-2xl leading-none text-brassDeep nums">
+              {i + 1}
+            </span>
+            <span className="pt-0.5">{text}</span>
+          </p>
         </li>
       ))}
     </ol>
@@ -52,16 +52,13 @@ function PictureSteps({
 /** Numbered steps in words alone, for the browsers without pictures. */
 function TextSteps({ texts }: { texts: string[] }) {
   return (
-    <ol className="mt-6 space-y-3">
+    <ol className="mt-6 divide-y divide-mist border-y border-mist">
       {texts.map((text, i) => (
-        <li key={i} className="card flex items-start gap-4 p-4 sm:p-5">
-          <span
-            aria-hidden
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine font-serif text-xl font-semibold text-porcelain nums"
-          >
+        <li key={i} className="flex items-start gap-4 py-4">
+          <span aria-hidden className="w-5 shrink-0 font-serif text-2xl leading-none text-brassDeep nums">
             {i + 1}
           </span>
-          <p className="pt-1.5 text-lg leading-snug text-ink">{text}</p>
+          <p className="text-lg leading-snug text-ink">{text}</p>
         </li>
       ))}
     </ol>
@@ -88,7 +85,7 @@ export default function PhoneGuides({ m, locale }: { m: Messages["phone"]; local
           aria-labelledby={`guide-${guide}`}
           className={"mt-10 hidden scroll-mt-24 " + SHOWN[guide]}
         >
-          <h2 id={`guide-${guide}`} className="text-2xl font-bold text-pine sm:text-3xl">
+          <h2 id={`guide-${guide}`} className="font-serif text-h2 text-ink sm:text-display-sm">
             {m.browsers[guide]}
           </h2>
           {guide === "safari" ? (
@@ -116,7 +113,7 @@ export default function PhoneGuides({ m, locale }: { m: Messages["phone"]; local
           {guide === "computer" ? (
             <p className={note}>{m.computerNote}</p>
           ) : (
-            <div className="mt-8 flex items-center gap-4 border border-pine/30 bg-pine/5 p-4">
+            <div className="mt-8 flex items-center gap-4 border-t border-mist pt-5">
               <HomeScreenPicture
                 kind={guide === "safari" || guide === "ios-chrome" ? "iphone" : "android"}
                 className="w-14 shrink-0"

@@ -52,14 +52,14 @@ export default function SadaqahView({ locale }: { locale: Locale }) {
           <span className="block text-sm text-sage">{m.letGo.ref}</span>
         </p>
         <div>
-          <h2 className="font-serif text-2xl text-ink">{m.allTitle}</h2>
-          <p className="mt-1 text-sm text-sage">{m.allLede}</p>
+          <h2 className="font-serif text-h2 text-ink">{m.allTitle}</h2>
+          <p className="mt-1 text-base text-sage">{m.allLede}</p>
           <div className="mt-3">
             {/* The key to the gradings is in English; until there are gradings, a line says so. */}
             {locale === "en" || graded ? (
               <EvidenceKey suffix={all.common.inEnglish} />
             ) : (
-              <p className="text-xs leading-relaxed text-sage">{m.sourcesNote}</p>
+              <p className="text-sm leading-relaxed text-sage">{m.sourcesNote}</p>
             )}
           </div>
           <div className="mt-4">

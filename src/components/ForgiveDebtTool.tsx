@@ -3,13 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatMoney, toCents } from "@/lib/money";
+import { toCents } from "@/lib/money";
+import { plainMoney } from "@/components/plain-money";
 import { inAccountLanguage, sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
-import NumberBox from "@/components/NumberBox";
+import AmountField from "@/components/AmountField";
 import { fmt } from "@/i18n/config";
+import { IconTick } from "@/components/icons";
 
 type Receivable = { id: string; label: string; amount: number };
+
+/**
+ * A line and its sum as the plain words of an <option>, which cannot hold
+ * <bdi>: the name isolated, so a Latin name keeps its brackets in place
+ * right to left, and the sum's currency kept whole ("CA$ 1,500", not "$CA").
+ */
+function optionText(label: string, amount: number, currency: string, locale: string): string {
+  return `\u2068${label}\u2069 (${plainMoney(amount, currency, locale)})`;
+}
 
 /**
  * Forgiving a debt someone owed you: it comes off what you are owed, so it is
@@ -63,43 +74,42 @@ export default function ForgiveDebtTool({
   const header = (
     <header>
       <p className="eyebrow">{k.eyebrow}</p>
-      <h1 className="mt-1 font-serif text-3xl text-ink">{k.title}</h1>
-      <p className="mt-2 max-w-xl text-sm text-sage">{k.intro}</p>
+      <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{k.title}</h1>
+      <p className="mt-3 max-w-prose text-base text-sage">{k.intro}</p>
     </header>
   );
 
   if (done) {
     return (
-      <div className="space-y-8">
+      <div className="max-w-2xl">
         {header}
-        <section className="border border-pine/40 bg-pine/5 px-5 py-6" role="status">
-          <p className="font-serif text-xl text-ink">{k.done}</p>
-          <p className="mt-2 text-sm text-sage">{k.accept}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="btn-primary">
-              {k.seeZakat}
-            </Link>
-          </div>
-        </section>
+        <div className="mt-8 border-t border-mist pt-6" role="status">
+          <p className="flex items-start gap-2 font-serif text-h2 text-ink">
+            <IconTick className="mt-[0.3em] h-6 w-6 shrink-0 text-gain" />
+            <span className="min-w-0">{k.done}</span>
+          </p>
+          <p className="mt-2 text-base text-sage">{k.accept}</p>
+          <Link href="/dashboard" className="btn-primary mt-6 w-full px-6 sm:w-auto">
+            {k.seeZakat}
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (!receivables.length) {
     return (
-      <div className="space-y-8">
+      <div className="max-w-2xl">
         {header}
-        <p className="card max-w-lg p-5 text-sm text-sage">
-          {k.nothing}
-        </p>
+        <p className="mt-8 max-w-prose border-t border-mist pt-6 text-base text-ink">{k.nothing}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="max-w-2xl">
       {header}
-      <form onSubmit={onSubmit} className="card max-w-lg space-y-4 p-5">
+      <form onSubmit={onSubmit} className="mt-8 space-y-5 sm:max-w-md">
         <div>
           <label className="label mb-1.5" htmlFor="asset">
             {k.who}
@@ -115,23 +125,19 @@ export default function ForgiveDebtTool({
           >
             {receivables.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.label} ({formatMoney(r.amount, currency, intl)})
+                {optionText(r.label, r.amount, currency, intl)}
               </option>
             ))}
           </select>
         </div>
-        <div>
-          <label className="label mb-1.5" htmlFor="amount">
-            {fmt(k.howMuch, { currency })}
-          </label>
-          <NumberBox id="amount" value={amount} onChange={setTyped} required />
-        </div>
+        {/* No more than is owed: checked when it is sent. */}
+        <AmountField id="amount" label={fmt(k.howMuch, { currency })} value={amount} onChange={setTyped} />
         {error && (
-          <p className="text-sm text-danger" role="alert">
+          <p className="text-base text-danger" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" className="btn-primary" disabled={busy}>
+        <button type="submit" className="btn-primary w-full px-6 sm:w-auto" disabled={busy}>
           {busy ? t.common.saving : k.button}
         </button>
       </form>

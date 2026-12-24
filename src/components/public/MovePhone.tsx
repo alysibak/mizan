@@ -11,6 +11,14 @@ import { MOVE_MINUTES, codeFromHash, codeInLink, makeCode, moveKeys, readCode, s
 
 type MoveWords = MyWords["move"];
 
+/** The code as it is shown and typed: the text face, large, with figures that line up. */
+const CODE = "text-[1.75rem] font-semibold leading-tight text-ink tabular-nums";
+/** The field the code is typed into: capitals as it is typed, as the code is shown. */
+const CODE_FIELD = "field text-lg font-semibold uppercase tabular-nums placeholder:normal-case placeholder:font-normal";
+/** A quiet action beside a step's one button: words, underlined, as My zakat writes them. */
+const QUIET =
+  "inline-flex min-h-[44px] items-center text-start text-label font-semibold text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.25em] hover:decoration-pine";
+
 /** Whether this phone keeps anything a copy would replace. */
 function keepsAnything(): boolean {
   return BACKUP_KEYS.some((k) => readStoredValue(k) !== null);
@@ -106,42 +114,47 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
   }
 
   return (
-    <section id="move" className="mt-5 scroll-mt-24 border-t border-mist pt-4" aria-labelledby="move-title">
-      <h3 id="move-title" className="font-serif text-xl text-ink">
-        {w.title}
-      </h3>
-      <p className="mt-1 text-base text-sage">{w.body}</p>
+    <section id="move" className="scroll-mt-24 space-y-4 border-t border-mist pt-6" aria-labelledby="move-title">
+      <div>
+        <h3 id="move-title" className="font-serif text-xl text-ink">
+          {w.title}
+        </h3>
+        <p className="mt-1 text-base text-sage">{w.body}</p>
+      </div>
 
+      {/* The old phone: the picture to scan, and beside it the code to type,
+          on the page, not in a box of their own. */}
       {sent ? (
-        <div className="mt-3 border-2 border-pine/40 bg-pine/5 p-4" role="status">
-          <p className="text-sm text-sage">{w.scan}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6" role="status">
+          <div className="shrink-0">
+            <p className="text-label text-sage">{w.scan}</p>
             <div
-              className="h-36 w-36 shrink-0 bg-surface [&>svg]:h-full [&>svg]:w-full"
+              className="mt-2 h-36 w-36 rounded-[6px] border border-mist bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
               role="img"
               aria-label={fmt(w.picture, { link: sent.link })}
               dangerouslySetInnerHTML={{ __html: sent.qr }}
             />
-            <div>
-              <p className="text-sm text-sage">{w.orType}</p>
-              <p className="mt-1 font-mono text-3xl tracking-wider text-pine" dir="ltr">
-                {showCode(sent.code)}
-              </p>
-              <p className="mt-1 text-xs text-sage">{fmt(w.once, { minutes: MOVE_MINUTES })}</p>
-            </div>
+          </div>
+          <div className="min-w-0">
+            <p className="text-label text-sage">{w.orType}</p>
+            <p className={"mt-1 " + CODE} dir="ltr" data-code>
+              {showCode(sent.code)}
+            </p>
+            <p className="mt-1 text-sm text-sage">{fmt(w.once, { minutes: MOVE_MINUTES })}</p>
           </div>
         </div>
       ) : null}
 
+      {/* The new phone: the code typed in. */}
       {typing ? (
-        <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={receive}>
-          <div className="min-w-0 flex-1">
+        <form className="flex flex-wrap items-end gap-3" onSubmit={receive}>
+          <div className="min-w-[12rem] flex-1">
             <label className="label mb-1.5" htmlFor="move-code">
               {w.codeLabel}
             </label>
             <input
               id="move-code"
-              className="field font-mono text-lg uppercase tracking-wider"
+              className={CODE_FIELD}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -152,26 +165,27 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
               dir="ltr"
             />
           </div>
-          <button type="submit" className="btn-primary min-h-[48px] px-5 text-base" disabled={busy}>
+          <button type="submit" className="btn-primary px-6" disabled={busy}>
             {busy ? w.bringing : w.bring}
           </button>
         </form>
       ) : null}
 
       {status ? (
-        <p className={"mt-3 text-sm font-medium " + (status.ok ? "text-pine" : "text-danger")} role={status.ok ? "status" : "alert"}>
+        <p className={"text-base font-medium " + (status.ok ? "text-pine" : "text-danger")} role={status.ok ? "status" : "alert"}>
           {status.message}
         </p>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={() => void send()} disabled={busy}>
+      {/* One button for the phone being left; the new phone's way in sits quietly beside it. */}
+      <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <button type="button" className="btn-ghost w-full text-base sm:w-auto sm:px-6" onClick={() => void send()} disabled={busy}>
           {sent ? w.newCode : w.move}
         </button>
         {typing ? null : (
           <button
             type="button"
-            className="btn-ghost px-5 py-3 text-base"
+            className={QUIET}
             onClick={() => {
               setTyping(true);
               setStatus(null);
@@ -221,7 +235,7 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
 
   if (raw === null) {
     return status?.ok ? (
-      <p className="border-2 border-pine/40 bg-pine/5 p-4 text-base font-medium text-pine" role="status">
+      <p className="mb-8 border-s-2 border-pine py-1 ps-4 text-base font-semibold text-pine" role="status">
         {status.message}
       </p>
     ) : null;
@@ -249,8 +263,10 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
   }
 
   return (
-    <section className="border-2 border-pine/50 bg-pine/5 p-5" aria-labelledby="move-link-title">
-      <h2 id="move-link-title" className="font-serif text-2xl text-ink">
+    // Arriving with a code: the one thing to do on this screen, set off by
+    // the brass rule the site uses for a note, not boxed.
+    <section className="mb-10 border-s-2 border-brass ps-5" aria-labelledby="move-link-title">
+      <h2 id="move-link-title" className="font-serif text-h2 text-ink">
         {w.fromOld}
       </h2>
       {fromLink ? (
@@ -258,16 +274,16 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
           <p className="mt-2 text-base text-sage">
             {withCode(
               w.fromLink,
-              <span className="font-mono text-ink" dir="ltr">
+              <span className="font-semibold text-ink tabular-nums" dir="ltr">
                 {showCode(fromLink)}
               </span>,
             )}
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className="btn-primary px-5 py-3 text-base" onClick={() => void bring()} disabled={busy}>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <button type="button" className="btn-primary px-6" onClick={() => void bring()} disabled={busy}>
               {busy ? w.bringing : w.bring}
             </button>
-            <button type="button" className="btn-ghost px-5 py-3 text-base" onClick={leave} disabled={busy}>
+            <button type="button" className={QUIET} onClick={leave} disabled={busy}>
               {w.notNow}
             </button>
           </div>
@@ -275,14 +291,14 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
       ) : (
         <form className="mt-2" onSubmit={bring}>
           <p className="text-base text-sage">{w.howTo}</p>
-          <div className="mt-3 flex flex-wrap items-end gap-3">
-            <div className="min-w-0 flex-1">
+          <div className="mt-4 flex flex-wrap items-end gap-3">
+            <div className="min-w-[12rem] flex-1">
               <label className="label mb-1.5" htmlFor="move-link-code">
                 {w.codeLabel}
               </label>
               <input
                 id="move-link-code"
-                className="field font-mono text-lg uppercase tracking-wider"
+                className={CODE_FIELD}
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
@@ -293,17 +309,17 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
                 dir="ltr"
               />
             </div>
-            <button type="submit" className="btn-primary min-h-[48px] px-5 text-base" disabled={busy}>
+            <button type="submit" className="btn-primary px-6" disabled={busy}>
               {busy ? w.bringing : w.bring}
             </button>
-            <button type="button" className="btn-ghost min-h-[48px] px-4 text-base" onClick={leave} disabled={busy}>
-              {w.notNow}
-            </button>
           </div>
+          <button type="button" className={QUIET + " mt-2"} onClick={leave} disabled={busy}>
+            {w.notNow}
+          </button>
         </form>
       )}
       {status && !status.ok ? (
-        <p className="mt-3 text-sm font-medium text-danger" role="alert">
+        <p className="mt-3 text-base font-medium text-danger" role="alert">
           {status.message}
         </p>
       ) : null}

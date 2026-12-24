@@ -2,6 +2,7 @@
 
 import { setStoredValue, useStoredValue } from "@/lib/client-store";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
+import { BigFigure } from "@/components/home/Money";
 import { Choice, GivenTracker, MoneyInput } from "@/components/ZakatCalculator";
 import { decimalMarkFor, readerMark, withDecimalMark } from "@/lib/calculator";
 import {
@@ -73,8 +74,9 @@ export default function MissedTally({
   }
 
   return (
-    <section className="card space-y-6 p-5 sm:p-6" aria-labelledby="tally">
-      <h2 id="tally" className="font-serif text-2xl text-ink">
+    <div className="space-y-6">
+    <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="tally">
+      <h2 id="tally" className="font-serif text-h2 text-ink">
         {m.tallyTitle}
       </h2>
       <div className="sm:max-w-xs">
@@ -96,12 +98,12 @@ export default function MissedTally({
           value={years}
           onChange={(e) => update({ years: e.target.value })}
         />
-        <p className="mt-1.5 text-xs leading-relaxed text-sage">{m.yearsHint}</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-sage">{m.yearsHint}</p>
       </div>
 
       {different ? (
         <div className="space-y-3">
-          <p className="text-xs leading-relaxed text-sage">{m.eachHint}</p>
+          <p className="text-sm leading-relaxed text-sage">{m.eachHint}</p>
           {countOk ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {amounts.map((_, i) => (
@@ -127,7 +129,11 @@ export default function MissedTally({
               ))}
             </ul>
           ) : null}
-          <button type="button" className="text-sm font-medium text-pine hover:underline" onClick={() => update({ different: false })}>
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
+            onClick={() => update({ different: false })}
+          >
             {m.sameButton}
           </button>
         </div>
@@ -144,8 +150,12 @@ export default function MissedTally({
               onChange={(v) => update({ same: v })}
             />
           </div>
-          <p className="text-xs leading-relaxed text-sage">{m.sameHint}</p>
-          <button type="button" className="inline-flex min-h-[44px] items-center text-sm font-medium text-pine hover:underline" onClick={showDifferent}>
+          <p className="text-sm leading-relaxed text-sage">{m.sameHint}</p>
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] items-center text-label font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
+            onClick={showDifferent}
+          >
             {m.differentButton}
           </button>
         </div>
@@ -153,7 +163,7 @@ export default function MissedTally({
 
       <fieldset>
         <legend className="label mb-2">{m.planLabel}</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2.5 sm:grid-cols-3">
           {PLAN_MONTHS.map((n) => (
             <Choice
               key={n}
@@ -166,23 +176,26 @@ export default function MissedTally({
         </div>
       </fieldset>
 
-      <div
-        aria-live="polite"
-        className={"border px-4 py-4 " + (result.valid ? "border-pine/30 bg-pine/5" : "border-mist")}
-      >
+    </section>
+
+      {/* What is owed, as every answer is given: in gold on the night panel,
+          then the plan to pay it. Until there is a sum, what is missing for it. */}
+      <div aria-live="polite">
         {result.valid ? (
-          <>
-            <p className="eyebrow text-pine">{m.total}</p>
-            <p className="mt-1 font-serif text-3xl text-pine nums">{money(result.total)}</p>
-            <p className="mt-1 text-sm text-sage">{m.line}</p>
+          <div className="hero pb-5 md:pb-6">
+            <p className="text-label font-semibold text-nightSage">{m.total}</p>
+            <span className="mt-2 block text-gold">
+              <BigFigure amount={result.total} currency={currency} locale={intl} />
+            </span>
+            <p className="mt-3 text-base text-nightSage">{m.line}</p>
             {months > 1 ? (
-              <p className="mt-3 text-base font-medium text-ink nums">
+              <p className="mt-4 border-t border-mist pt-4 text-lg font-semibold text-nightInk nums">
                 {fmt(m.perMonth, { amount: money(result.perMonth), months: monthsText(months, intl) })}
               </p>
             ) : null}
-          </>
+          </div>
         ) : (
-          <p className="text-sm text-sage">{countOk ? m.needAmount : fmt(m.needYears, { max: MAX_MISSED_YEARS })}</p>
+          <p className="text-base text-sage">{countOk ? m.needAmount : fmt(m.needYears, { max: MAX_MISSED_YEARS })}</p>
         )}
       </div>
 
@@ -203,7 +216,7 @@ export default function MissedTally({
       {years || same || given ? (
         <button
           type="button"
-          className="text-sm text-sage underline-offset-2 hover:text-ink hover:underline"
+          className="inline-flex min-h-[44px] items-center text-label font-medium text-sage underline decoration-sage/40 underline-offset-4 hover:text-ink"
           onClick={() => {
             if (window.confirm(calc.clearConfirm)) setStoredValue(KEY, null);
           }}
@@ -211,6 +224,6 @@ export default function MissedTally({
           {calc.clear}
         </button>
       ) : null}
-    </section>
+    </div>
   );
 }

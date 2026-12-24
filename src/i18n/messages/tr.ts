@@ -106,7 +106,7 @@ const tr: Messages = {
     start: {
       button: "Başla: zekâtımı hesapla",
       time: "Yaklaşık 3 dakika. Her seferinde tek soru.",
-      promises: ["Ücretsiz", "Üyelik yok", "Telefonunuzda kalır"],
+      privacy: "Ücretsiz, üyelik yok. Yazdıklarınız telefonunuzda kalır.",
       other: "Diğer sorular",
     },
     back: {
@@ -117,6 +117,7 @@ const tr: Messages = {
       saved: "Rakamlarınız kayıtlı.",
       day: "Zekât gününüz: {day}. Bir sonraki: {date}.",
       fresh: "Siz değil misiniz? Baştan başlayın",
+      given: "{amount} verildi",
       clearMine:
         "“Zekâtım” da silinsin mi? Zekât günü, verilenler, geçmiş yıllar ve borçlar bu telefondan kalıcı olarak silinir.",
     },
@@ -338,6 +339,9 @@ const tr: Messages = {
     netWealth: "Zekâta tabi net servet",
     nisabSilver: "Nisap (gümüş)",
     nisabGold: "Nisap (altın)",
+    balanceAbove: "Nisabın üzerinde",
+    balanceBelow: "Nisabın altında: henüz verilecek zekât yok",
+    rateOf: "{net} tutarının {rate} kadarı",
     weightPriceMissing: "Bir varlık gramla girilmiş ama gram fiyatı eksik.",
     hawlNote:
       "Zekât, tam bir kameri yıl (havl) boyunca nisap seviyesinde veya üzerinde kalan servete düşer. Bu bir tahmindir, fetva değildir.",
@@ -656,11 +660,8 @@ const tr: Messages = {
     eyebrow: "Telefonunuzda",
     title: "Mizan’ı telefonunuza ekleyin",
     lede: "Böylece bir uygulama gibi tek dokunuşla açılır; gelecek yıl da, her yıl da.",
-    benefits: [
-      "Ücretsiz",
-      "Uygulama mağazası gerekmez",
-      "İnternetsiz de çalışır",
-    ],
+    /** Free, no app store, works offline: one plain sentence, never a row of perks. */
+    benefitsLine: "Ücretsizdir, uygulama mağazası gerekmez ve internetsiz de çalışır.",
     installButton: "Mizan’ı telefonuma ekle",
     installHint: "Telefonunuz bir kez soracak. “Yükle”ye dokunun.",
     installed: "Mizan telefonunuzda. İstediğiniz zaman ana ekrandan açın.",

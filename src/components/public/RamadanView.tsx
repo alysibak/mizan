@@ -4,7 +4,7 @@ import RamadanCountdown from "@/components/public/RamadanCountdown";
 import TenNightsPlanner from "@/components/public/TenNightsPlanner";
 import EvidenceFor from "@/components/public/Evidence";
 import ToolPage, { LinkedText, toolMetadata, type ToolPageCopy } from "@/components/public/ToolPage";
-import { IconBowl, IconCoins, IconYear } from "@/components/icons";
+import { IconArrow, IconBowl, IconCoins, IconYear } from "@/components/icons";
 import { localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
 
@@ -29,11 +29,8 @@ function ramadanCopy(locale: Locale): ToolPageCopy {
       { heading: m.fitr.title, body: <LinkedText text={m.fitr.body} href={to("/zakat-al-fitr")} label={m.fitr.link} /> },
       { heading: m.planOnly.title, body: <p>{m.planOnly.body}</p> },
     ],
-    next: [
-      { href: to("/guide"), label: m.steps.zakat, icon: "guide" },
-      { href: to("/zakat-al-fitr"), label: m.steps.fitr, icon: "fitr" },
-      { href: to("/fasts"), label: m.fasts, icon: "fasts" },
-    ],
+    // Zakat and Zakat al-Fitr are already the page's own numbered steps.
+    next: [{ href: to("/fasts"), label: m.fasts, icon: "fasts" }],
     faq: m.faq,
   };
 }
@@ -59,23 +56,17 @@ export default function RamadanView({ locale }: { locale: Locale }) {
     <ToolPage copy={ramadanCopy(locale)} locale={locale}>
       <div className="space-y-8">
         <RamadanCountdown m={all.ramadan} reminders={all.common.reminders} locale={locale} planLink={false} />
-        <ol className="grid gap-3 sm:grid-cols-3">
+        {/* The three in the order they come, as lines: numbered, named, and an arrow. */}
+        <ol className="divide-y divide-mist border-y border-mist">
           {steps.map(({ href, label, Icon }, i) => (
             <li key={href}>
-              <Link
-                href={href}
-                className="card flex min-h-[72px] items-center gap-3 px-4 py-3 transition hover:border-pine"
-              >
-                <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pine/30 bg-pine/5 text-pine"
-                  aria-hidden
-                >
-                  <Icon className="h-6 w-6" />
+              <Link href={href} className="group flex min-h-[64px] items-center gap-4 py-3">
+                <span className="w-4 shrink-0 font-serif text-xl leading-none text-brassDeep nums" aria-hidden>
+                  {i + 1}
                 </span>
-                <span>
-                  <span className="block text-xs text-sage nums">{i + 1}</span>
-                  <span className="block text-sm font-medium text-ink">{label}</span>
-                </span>
+                <Icon className="h-6 w-6 shrink-0 text-sage" />
+                <span className="flex-1 text-base font-semibold text-ink">{label}</span>
+                <IconArrow className="h-5 w-5 shrink-0 text-pine transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
               </Link>
             </li>
           ))}

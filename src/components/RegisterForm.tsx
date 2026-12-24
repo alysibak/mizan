@@ -7,6 +7,7 @@ import { sendJson } from "@/lib/client-fetch";
 import { countStep, track } from "@/lib/analytics";
 import PasswordField from "@/components/PasswordField";
 import { useAppText, withParts } from "@/components/AppText";
+import { QUIET_LINK } from "@/components/quiet-link";
 
 /**
  * `afterGoogle`: the form sits under "Continue with Google", folded, so the
@@ -46,7 +47,7 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
 
   return (
     <>
-      <form onSubmit={onSubmit} className={(afterGoogle ? "mt-4 " : "mt-8 ") + "space-y-4"}>
+      <form onSubmit={onSubmit} className={(afterGoogle ? "mt-4 " : "mt-8 ") + "space-y-5"}>
         <div>
           <label className="label mb-1.5" htmlFor="name">
             {t.register.name}
@@ -88,27 +89,27 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
             maxLength={72}
             className="field"
           />
-          <p className="mt-1.5 text-xs text-sage">{t.register.atLeast}</p>
+          <p className="mt-1.5 text-sm text-sage">{t.register.atLeast}</p>
         </div>
 
         {error && (
-          <p className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+          <p className="text-base text-danger" role="alert">
             {error}
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+        <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? t.register.making : t.register.make}
         </button>
-        <p className="text-xs leading-relaxed text-sage">
+        <p className="text-sm leading-relaxed text-sage">
           {withParts(t.register.agree, {
             terms: (
-              <Link href="/terms" className="text-pine underline-offset-2 hover:underline">
+              <Link href="/terms" className={TEXT_LINK}>
                 {t.register.terms}
               </Link>
             ),
             privacy: (
-              <Link href="/privacy" className="text-pine underline-offset-2 hover:underline">
+              <Link href="/privacy" className={TEXT_LINK}>
                 {t.register.privacyPolicy}
               </Link>
             ),
@@ -117,9 +118,9 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
       </form>
 
       {afterGoogle ? null : (
-        <p className="mt-6 text-sm text-sage">
+        <p className="mt-8 text-base text-sage">
           {t.register.already}{" "}
-          <Link href="/login" className="text-pine underline-offset-2 hover:underline">
+          <Link href="/login" className={QUIET_LINK}>
             {t.register.signIn}
           </Link>
         </p>
@@ -127,3 +128,6 @@ export default function RegisterForm({ afterGoogle = false }: { afterGoogle?: bo
     </>
   );
 }
+
+/** A link inside a sentence: underlined, in the sentence's own size. */
+const TEXT_LINK = "text-pine underline decoration-pine/40 decoration-1 underline-offset-[0.2em] hover:decoration-pine";

@@ -30,22 +30,31 @@ export default async function SetupLayout({
   return (
     <LanguageFrame locale={locale}>
       <AppText locale={locale} t={appMessagesFor(locale)}>
-        <main className="mx-auto flex min-h-[100dvh] max-w-lg flex-col px-6 py-8">
+        {/* Like the guide: one screen tall at least, so each question's
+            button sits at the foot of a phone's screen, under the thumb. */}
+        <div className="flex min-h-[100dvh] flex-col bg-porcelain">
           <TimezoneSync saved={settings.timezone} />
-          <div className="flex items-center justify-between gap-4">
-            <Link href={localePath(locale, "/")} className="inline-flex min-h-[44px] items-center font-serif text-2xl text-ink">
-              Mizan
-            </Link>
-            <div className="flex items-center gap-4">
-              <LanguagePicker save />
-              <SignOutButton
-                className="inline-flex min-h-[44px] items-center text-sm text-sage hover:text-ink"
-                icon={false}
-              />
+          <header className="border-b border-mist pt-[env(safe-area-inset-top)]">
+            <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 px-5 py-1 md:px-10">
+              <Link
+                href={localePath(locale, "/")}
+                className="inline-flex min-h-[44px] items-center font-serif text-[1.375rem] text-ink"
+              >
+                Mizan
+              </Link>
+              <div className="-me-1 flex items-center gap-x-5">
+                <LanguagePicker save />
+                <SignOutButton
+                  className="inline-flex min-h-[44px] items-center text-sm font-semibold text-sage hover:text-ink"
+                  icon={false}
+                />
+              </div>
             </div>
-          </div>
-          <div className="mt-10 flex-1">{children}</div>
-        </main>
+          </header>
+          <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pt-5 md:px-10 md:pb-12 md:pt-8">
+            {children}
+          </main>
+        </div>
       </AppText>
     </LanguageFrame>
   );

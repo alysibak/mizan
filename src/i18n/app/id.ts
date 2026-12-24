@@ -98,6 +98,11 @@ const app: AppMessages = {
     couldNotSignOut: "Tidak dapat keluar",
   },
 
+  titles: {
+    add: "Tambah ke harta saya",
+    year: "Tahun zakat Anda",
+  },
+
   demo: {
     exploring: "Anda sedang menjelajahi demo.",
     lookAround: "Silakan lihat-lihat; perubahan tidak disimpan.",
@@ -134,7 +139,7 @@ const app: AppMessages = {
     googleTaken: "Email ini terhubung ke akun Google lain. Masuk dengan email dan kata sandi Anda.",
     googleBusy: "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
     google: "Lanjutkan dengan Google",
-    orEmail: "atau dengan email Anda",
+    orEmail: "Atau dengan email Anda",
   },
 
   register: {
@@ -210,9 +215,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "Siapkan akun Anda",
     title: "{name}, mari siapkan akun Anda",
-    later: "Anda bisa mengubahnya nanti.",
-    steps: ["Hari zakat Anda", "Apa yang Anda miliki"],
-    stepsLabel: "Langkah",
+    stepOf: "Langkah {n} dari {total}",
     amountsIn: "Jumlah dalam {currency}",
     currencyLabel: "Mata uang yang Anda pakai",
     gettingPrices: "Mengambil harga emas dan perak hari ini…",
@@ -224,7 +227,8 @@ const app: AppMessages = {
     fromMy: "Dari Zakat saya: hari zakat Anda, {date}.",
     mostPeople: "Kebanyakan orang memakai 1 Ramadan.",
     dayStarted: "Hari dimulainya",
-    dueAround: "Zakat jatuh tempo setahun kemudian, sekitar {date}.",
+    nextDay: "Hari zakat Anda berikutnya: sekitar {date}.",
+    dayCame: "Hari zakat Anda sudah tiba: sekitar {date}.",
     setLater: "Atur harinya nanti",
     haveTitle: "Apa yang Anda miliki?",
     fromCalculator: "Dari kalkulator Anda",
@@ -366,32 +370,21 @@ const app: AppMessages = {
 
   home: {
     checklist: {
-      zakatDay: "Tetapkan hari zakat Anda",
-      addOwn: "Tambahkan harta Anda",
       pricesAgain: "Periksa lagi harga emas dan perak",
       pricesToday: "Periksa harga emas dan perak hari ini",
       codeOrEmail: "Konfirmasi email Anda, atau simpan kode untuk berjaga-jaga jika lupa kata sandi",
       code: "Simpan kode untuk berjaga-jaga jika lupa kata sandi",
     },
-    belowTitle: "Saat ini tidak ada zakat yang harus dibayar.",
-    belowBody: "Yang dihitung untuk zakat, {net}, di bawah batas minimum (nisab) sebesar {nisab}.",
-    aboutTitle: "Zakat Anda sekitar {amount}.",
-    dueOn: "Jatuh tempo pada hari zakat Anda, {date}.",
     dueAfterYear: "Jatuh tempo satu tahun hijriah setelah Anda pertama kali memiliki batas minimum (nisab). Tetapkan hari itu, dan Mizan akan memberi tahu kapan.",
-    givenSoFar: "Anda sudah memberikan {amount} sejauh ini.",
     nothingYet: "Belum ada yang ditambahkan",
-    giveNow: "Zakat yang perlu dibayar sekarang: {amount}",
     allGiven: "Anda sudah membayar seluruh zakat tahun ini.",
-    yourZakat: "Zakat Anda",
     addIntro: "Tambahkan tabungan, uang tunai, dan emas Anda, lalu Mizan menghitung zakat Anda.",
     addOwn: "Tambahkan harta saya",
     setDay: "Tetapkan hari zakat saya",
-    dayHasCome: "Hari zakat Anda sudah tiba, dan harta Anda melebihi batas minimum (nisab).",
     closeIntro: "Tutup tahun ini: Mizan menyimpan salinannya dan mulai menghitung tahun berikutnya.",
     desk: "Meja masjid: {name}",
     deskWhat: "Kebutuhan, pembayaran untuk dikonfirmasi, dan laporan",
     dayTitle: "Hari zakat Anda",
-    seeYear: "Lihat tahun ini",
     setIt: "Tetapkan",
     hasCome: "Sudah tiba",
     daysLeft: { one: "{count} hari lagi", other: "{count} hari lagi" },
@@ -411,6 +404,38 @@ const app: AppMessages = {
       fasts: "Puasa yang saya tinggalkan",
       ask: "Ajukan pertanyaan",
       debts: "Uang dipinjamkan dan dipinjam",
+    },
+    hero: {
+      thisYear: "Zakat tahun ini",
+      soFar: "Zakat tahun ini, sejauh ini",
+      estimate: "Zakat tahun ini, perkiraan",
+      nothingDue: "Tidak ada yang wajib",
+      given: "Sudah diberikan {amount}",
+      noneGiven: "Belum ada yang diberikan",
+      toGive: "{amount} lagi",
+      note: "Catat pemberian",
+      today: "Hari ini hari zakat Anda",
+      ago: { one: "Hari zakat Anda {count} hari yang lalu", other: "Hari zakat Anda {count} hari yang lalu" },
+      noDay: "Hari zakat Anda belum ditetapkan.",
+    },
+    balance: {
+      above: "Di atas nisab",
+      below: "Di bawah nisab: belum wajib zakat",
+      counts: "Yang dihitung",
+      nisab: "Nisab ({standard})",
+    },
+    own: {
+      title: "Harta Anda",
+      cash: "Tunai dan bank",
+      metals: "Emas dan perak",
+      investments: "Saham dan reksa dana",
+      owed: "Piutang Anda",
+      business: "Usaha",
+      other: "Lainnya",
+      debts: "Utang",
+      of: "dari {amount}",
+      update: "Perbarui angka Anda",
+      stale: "Terakhir kali Anda memperbarui angka Anda {ago}.",
     },
   },
 
@@ -462,12 +487,8 @@ const app: AppMessages = {
   },
 
   scale: {
-    counts: "Yang dihitung",
-    minimum: "Batas minimum (nisab, {standard})",
     silver: "perak",
     gold: "emas",
-    above: "Di atas batas minimum: zakat wajib pada hari zakat Anda.",
-    below: "Di bawah batas minimum: tidak ada zakat yang wajib.",
   },
 
   estimate: {
@@ -501,27 +522,40 @@ const app: AppMessages = {
 
   assets: {
     title: "Harta Anda",
-    intro: "Tabungan, uang tunai, emas, dan utang Anda, sebagaimana hari ini.",
-    addedSoFar: "Sudah ditambahkan",
-    totals: "Total {total} · {counts} dihitung untuk zakat",
-    empty: "Belum ada yang ditambahkan. Tambahkan tabungan, uang tunai, atau emas Anda di bawah.",
-    edit: "Ubah",
     remove: "Hapus “{label}”",
     removeAsset: "Hapus “{label}” dari harta Anda?",
     removeDebt: "Hapus utang “{label}”?",
     couldNotRemove: "Tidak dapat menghapus “{label}”",
     notCounted: "tidak dihitung",
-    onlyCounted: "hanya {percent} yang dihitung",
     reminderOn: "pengingat {date}",
     counted: "{amount} dihitung",
+    updated: "Diperbarui {when}",
+    takenOffAmount: "{amount} dikurangkan",
+    debtTile: "Utang yang Anda tanggung",
+    done: {
+      added: "“{label}” ditambahkan",
+      saved: "Tersimpan",
+      removed: "Dihapus",
+      updated: { one: "{count} angka diperbarui", other: "{count} angka diperbarui" },
+      change: "{from} → {to}",
+    },
+    update: {
+      of: "{n} dari {total}",
+      finish: "Selesai",
+      before: "Terakhir kali",
+      today: "Jumlah hari ini ({currency})",
+      gramsToday: "Berat hari ini, dalam gram",
+      same: "Sama seperti sebelumnya",
+      skip: "Lewati",
+      everything: "Ubah nama atau detail lainnya",
+      invalid: "Masukkan jumlah nol atau lebih.",
+    },
     weight: {
       gold: "{grams} g × {purity}% emas",
       silver: "{grams} g × {purity}% perak",
     },
     forgive: "Ada yang tidak mampu membayar Anda? {link}, dan piutang itu tidak lagi dihitung untuk zakat.",
     forgiveLink: "Bebaskan utangnya",
-    addTitle: "Tambahkan harta Anda",
-    debtsTitle: "Utang Anda",
     debtsIntro: "Tagihan dan cicilan yang segera jatuh tempo dikurangkan dari yang dihitung.",
     longLoan: "Pinjaman panjang, seperti KPR?",
     longLoanBody: "Ulama berbeda pendapat tentang pinjaman panjang. Banyak yang hanya mengurangkan cicilan bulan ini. Hapus centang “{takeOff}” untuk sisanya jika itu yang Anda ikuti.",
@@ -674,35 +708,20 @@ const app: AppMessages = {
   },
 
   year: {
-    title: "Zakat tahun ini",
-    intro: "Berapa besarnya, berapa yang sudah Anda bayarkan, dan kapan jatuh temponya.",
     countedWay: {
       hanafi: "Dihitung menurut mazhab Hanafi.",
       maliki: "Dihitung menurut mazhab Maliki.",
       shafii: "Dihitung menurut mazhab Syafi'i.",
       hanbali: "Dihitung menurut mazhab Hanbali.",
     },
-    newYear: "Tahun baru",
     newYearStarts: "Tahun zakat Anda berikutnya dimulai {date}.",
     newYearKept: "Salinan tahun lalu disimpan di bawah, pada “{kept}”. Buka untuk mencetaknya.",
     allGiven: "Sudah dibayar semua",
-    dayHasCome: "Hari zakat Anda sudah tiba",
-    reminderHasCome: "Tanggal pengingat pada salah satu harta Anda sudah tiba",
-    stillAfter: {
-      hawl: "Yang masih harus dibayar, setelah zakat yang Anda catat pada tahun zakat ini.",
-      gregorian: "Yang masih harus dibayar, setelah zakat yang Anda catat pada tahun kalender ini.",
-    },
-    figures: "Angka tahun ini",
     nisabBy: {
       gold: "Batas minimum (nisab, menurut emas)",
       silver: "Batas minimum (nisab, menurut perak)",
     },
-    zakatDue: "Zakat wajib ({rate})",
-    zakatSoFar: "Zakat, sejauh ini ({rate})",
-    none: "Tidak ada",
-    givenSoFar: "Sudah dibayar",
     stillToGive: "Masih harus dibayar",
-    notGivenYet: "Belum dibayar",
     window: {
       label: {
         hawl: "Tahun zakat ini",
@@ -723,7 +742,8 @@ const app: AppMessages = {
     closeBody: "Setelah membayar zakat, tutup tahun ini: Mizan menyimpan salinan angka tahun ini dan mulai menghitung tahun berikutnya. Anda bisa menambahkan catatan untuk dibaca tahun depan. {link}",
     stepByStep: "Lakukan langkah demi langkah",
     kept: "Tahun yang Anda simpan",
-    open: "Buka",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "Disimpan {date}",
     copyName: {
       hawl: "Tahun zakat sejak {date}",
       gregorian: "Zakat {year}",
@@ -733,8 +753,6 @@ const app: AppMessages = {
       close: "Tutup tahun",
       print: "Cetak",
     },
-    openLastCopy: "Buka salinan terakhir",
-    closeFirst: "Tutup tahun ini dulu",
     keepCopy: "Simpan salinan tahun ini",
     closeHelp: "Menyimpan salinan angka tahun ini dan mulai menghitung tahun berikutnya dari {date}.",
     keepHelp: "Menyimpan angka hari ini, dengan catatan untuk diri sendiri tahun depan jika Anda mau.",
@@ -802,17 +820,22 @@ const app: AppMessages = {
 
   give: {
     title: "Yang sudah Anda berikan",
-    given: "{amount} sudah dibayar",
-    left: "{amount} masih harus dibayar",
-    allYears: "{amount} zakat dari semua tahun",
-    interestTotal: "{amount} bunga yang dilepaskan (bukan zakat)",
-    fitrTotal: "{amount} zakat fitrah",
-    also: "Juga: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Sisa zakat tahun ini",
+    toGiveSoFar: "Sisa zakat tahun ini, sejauh ini",
+    toGiveEstimate: "Sisa zakat tahun ini, perkiraan",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "Sudah diberikan {given} dari {due}",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Dari semua tahun",
+    /** At the end of a gift’s own page. */
+    remove: "Hapus catatan ini",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} dicatat", saved: "Tersimpan", removed: "Dihapus" },
     download: "Unduh daftar ini",
     workOutFitr: "Hitung zakat fitrah",
     covered: "Dengan ini seluruh zakat tahun ini sudah dibayar. Semoga Allah menerimanya dari Anda.",
     stillLeft: "{amount} dari zakat tahun ini masih harus dibayar.",
-    noteTitle: "Catat yang Anda berikan",
     amount: "Jumlah ({currency})",
     what: "Jenisnya",
     options: {
@@ -843,7 +866,6 @@ const app: AppMessages = {
       ibn_sabil: "Ibnu sabil (musafir yang kehabisan bekal)",
     },
     save: "Simpan",
-    history: "Riwayat",
     empty: "Belum ada yang dicatat. Yang Anda catat muncul di sini, yang terbaru di atas.",
     types: {
       zakat: "Zakat",
@@ -852,7 +874,6 @@ const app: AppMessages = {
       fitr: "Zakat fitrah",
     },
     removeConfirm: "Hapus catatan ini ({amount})?",
-    removeLabel: "Hapus {type} sebesar {amount} pada {date}",
     couldNotSave: "Tidak dapat mencatat pemberian ini",
     couldNotRemove: "Tidak dapat menghapus catatan ini",
   },
@@ -878,7 +899,7 @@ const app: AppMessages = {
     prices: "Emas / perak (per gram)",
     zakatYear: "Tahun zakat",
     hawl: "{start} → {end}",
-    hawlCome: "hari zakat sudah tiba",
+    hawlCome: "Hari zakat sudah tiba",
     daysLeft: {
       one: "{count} hari lagi",
       other: "{count} hari lagi",
@@ -1109,7 +1130,6 @@ const app: AppMessages = {
     name: "Nama",
     kind: "Jenis",
     amount: "Jumlah",
-    counted: "Dihitung",
     kindFor: "Jenis untuk {label}",
     problems: {
       nothing: "Tidak ada yang bisa ditambahkan.",

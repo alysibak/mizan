@@ -1,5 +1,7 @@
-// Small, dependency-free stroke icons. They inherit color from the parent via
-// currentColor, so a single text color drives both icon and label.
+// Small, dependency-free monoline pictograms on a 24px grid, every stroke
+// 1.75 wide, never on a circle or a tint. They inherit color from the parent
+// via currentColor, so a single text color drives both icon and label. Dots
+// (eyes, a printer's light) are small filled circles, not strokes.
 import type { ReactNode, SVGProps } from "react";
 
 function Glyph({ children, ...props }: SVGProps<SVGSVGElement> & { children: ReactNode }) {
@@ -8,7 +10,7 @@ function Glyph({ children, ...props }: SVGProps<SVGSVGElement> & { children: Rea
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.6}
+      strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -476,7 +478,8 @@ export const IconSmile = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
     <circle cx="12" cy="12" r="9" />
     <path d="M8 14c1 1.5 2.4 2.3 4 2.3s3-.8 4-2.3" />
-    <path d="M9 9.5h.01M15 9.5h.01" strokeWidth={2.4} />
+    <circle cx="9" cy="9.5" r="1.15" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="9.5" r="1.15" fill="currentColor" stroke="none" />
   </Glyph>
 );
 
@@ -598,7 +601,6 @@ export const IconMenu = ({ className = "h-6 w-6" }: P) => (
 export const IconMoon = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
     <path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5Z" />
-    <path d="M18 6.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5.5-1.2Z" />
   </Glyph>
 );
 
@@ -614,7 +616,8 @@ export const IconPuzzled = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
     <circle cx="12" cy="12" r="9" />
     <path d="M8.5 16c1-.8 2.2-1.2 3.5-1.2s2.5.4 3.5 1.2" />
-    <path d="M9 9.5h.01M15 9.5h.01" strokeWidth={2.4} />
+    <circle cx="9" cy="9.5" r="1.15" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="9.5" r="1.15" fill="currentColor" stroke="none" />
   </Glyph>
 );
 
@@ -624,7 +627,7 @@ export const IconPrinter = ({ className = "h-6 w-6" }: P) => (
     <path d="M7 9V3.5h10V9" />
     <rect x="3.5" y="9" width="17" height="8" rx="1.5" />
     <path d="M7 14h10v6.5H7z" />
-    <path d="M17 11.5h.01" strokeWidth={2.4} />
+    <circle cx="17" cy="11.5" r="1.05" fill="currentColor" stroke="none" />
   </Glyph>
 );
 
@@ -665,7 +668,7 @@ export const IconAddPhone = ({ className = "h-6 w-6" }: P) => (
 /** A plain tick, for a short list of what is true. */
 export const IconTick = ({ className = "h-4 w-4" }: P) => (
   <Glyph className={className}>
-    <path d="m5 12.5 4.5 4.5L19 7.5" strokeWidth={2.2} />
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Glyph>
 );
 
@@ -686,7 +689,8 @@ export const IconPlay = ({ className = "h-6 w-6" }: P) => (
 
 export const IconPause = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
-    <path d="M8.5 5.5v13M15.5 5.5v13" strokeWidth={2.6} />
+    <rect x="7" y="5.5" width="3" height="13" rx="1" fill="currentColor" stroke="none" />
+    <rect x="14" y="5.5" width="3" height="13" rx="1" fill="currentColor" stroke="none" />
   </Glyph>
 );
 
@@ -694,5 +698,19 @@ export const IconReplay = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
     <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
     <path d="M4.5 4v4.5H9" />
+  </Glyph>
+);
+
+/** A cross, to close a sheet, a dialog or the guide. */
+export const IconClose = ({ className = "h-6 w-6" }: P) => (
+  <Glyph className={className}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Glyph>
+);
+
+/** A small chevron for a fold that opens downward; it turns when open. */
+export const IconChevron = ({ className = "h-4 w-4" }: P) => (
+  <Glyph className={className}>
+    <path d="m6 9.5 6 6 6-6" />
   </Glyph>
 );

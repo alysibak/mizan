@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BigFigure } from "@/components/home/Money";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { readerMark } from "@/lib/calculator";
@@ -35,7 +36,7 @@ export default function FitrCalc({
 
   return (
     <div className="space-y-6">
-      <section className="card space-y-5 p-5 sm:p-6">
+      <section className="card space-y-5 p-5 sm:p-7">
         <div className="sm:max-w-xs">
           <CurrencySelect
             value={currency}
@@ -60,7 +61,7 @@ export default function FitrCalc({
               value={people}
               onChange={(e) => setPeople(e.target.value)}
             />
-            <p className="mt-1.5 text-xs text-sage">{m.peopleHint}</p>
+            <p className="mt-1.5 text-sm text-sage">{m.peopleHint}</p>
           </div>
           <div>
             <MoneyInput
@@ -72,39 +73,39 @@ export default function FitrCalc({
               intl={intl}
               decimal={fitr.decimal ?? "."}
             />
-            <p className="mt-1.5 text-xs leading-relaxed text-sage">{m.perPersonHint}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-sage">{m.perPersonHint}</p>
           </div>
         </div>
-
-        <div
-          aria-live="polite"
-          className={"border px-4 py-4 " + (result.valid ? "border-pine/30 bg-pine/5" : "border-mist")}
-        >
-          {result.valid ? (
-            <>
-              <p className="eyebrow text-pine">{m.total}</p>
-              <p className="mt-1 font-serif text-3xl text-pine nums">{money(result.total)}</p>
-              <p className="mt-1 text-sm text-sage nums">
-                {fmt(m.line, { people: count, amount: money(amount) })}
-              </p>
-            </>
-          ) : (
-            <p className="text-sm text-sage">
-              {countOk ? m.needAmount : fmt(m.needPeople, { max: MAX_FITR_PEOPLE })}
-            </p>
-          )}
-        </div>
-
-        {result.valid ? (
-          <p className="text-sm leading-relaxed text-sage">
-            <Link href="/register" className="font-medium text-pine hover:underline">
-              {m.ledgerLink}
-            </Link>{" "}
-            {m.ledgerRest}
-          </p>
-        ) : null}
       </section>
-      <p className="text-xs leading-relaxed text-sage">{m.schools}</p>
+
+      {/* The sum, as every answer is given: in gold on the night panel. Until
+          there is one, what is missing for it. */}
+      <div aria-live="polite">
+        {result.valid ? (
+          <div className="hero pb-5 md:pb-6">
+            <p className="text-label font-semibold text-nightSage">{m.total}</p>
+            <span className="mt-2 block text-gold">
+              <BigFigure amount={result.total} currency={currency} locale={intl} />
+            </span>
+            <p className="mt-3 text-base text-nightSage nums">{fmt(m.line, { people: count, amount: money(amount) })}</p>
+          </div>
+        ) : (
+          <p className="text-base text-sage">{countOk ? m.needAmount : fmt(m.needPeople, { max: MAX_FITR_PEOPLE })}</p>
+        )}
+      </div>
+
+      {result.valid ? (
+        <p className="text-base leading-relaxed text-sage">
+          <Link
+            href="/register"
+            className="font-semibold text-pine underline decoration-pine/40 underline-offset-4 hover:decoration-pine"
+          >
+            {m.ledgerLink}
+          </Link>{" "}
+          {m.ledgerRest}
+        </p>
+      ) : null}
+      <p className="text-sm leading-relaxed text-sage">{m.schools}</p>
     </div>
   );
 }

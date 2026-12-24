@@ -20,6 +20,9 @@ export const users = sqliteTable("users", {
   passwordHash: text("password_hash").notNull(),
   // The Google account's stable id ("sub"), once signed in with Google.
   googleSub: text("google_sub").unique(),
+  // When it was linked to that Google account. Empty on an account linked
+  // before links were dated that had a password: see linkedAccountStep.
+  googleLinkedAt: text("google_linked_at"),
   name: text("name").notNull(),
   // Updated on every successful login (and set at registration).
   lastLoginAt: text("last_login_at"),
@@ -151,6 +154,11 @@ export const assets = sqliteTable(
     foreignAmount: real("foreign_amount"),
     fxRate: real("fx_rate"),
     createdAt: now(),
+    // When the person last entered or confirmed this figure: set when it is
+    // added and on every edit, including "Same as before" when updating.
+    // Prices moving a weighed holding's value do not change it. Empty for
+    // holdings from before it was kept.
+    updatedAt: text("updated_at"),
   },
   (t) => [index("assets_user_idx").on(t.userId)],
 );
@@ -168,6 +176,8 @@ export const liabilities = sqliteTable(
     // commonly deductible; the treatment of long-term debt varies by scholar.
     deductible: integer("deductible", { mode: "boolean" }).notNull().default(true),
     createdAt: now(),
+    // As for assets: when the person last entered or confirmed the amount.
+    updatedAt: text("updated_at"),
   },
   (t) => [index("liabilities_user_idx").on(t.userId)],
 );

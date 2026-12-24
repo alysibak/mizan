@@ -11,6 +11,7 @@ import {
   exchangeCode,
   existingAccountStep,
   googleConfig,
+  linkedAccountStep,
   readIdToken,
   type GoogleIdentity,
   type GoogleStart,
@@ -47,20 +48,23 @@ interface Found {
 }
 
 /**
- * Google has just confirmed an address the account never confirmed, so the
- * account is this person's (see existingAccountStep). Whoever made it loses
- * every way back in: the password, the recovery code, every session, any
- * emailed link or half-finished sign-in, and the calendar link. Only if the
- * account is still as it was read: if the address was confirmed or two-step
- * sign-in turned on meanwhile, nothing changes and this sign-in fails, so the
- * next try takes the right step.
+ * Google has just confirmed an address the account never confirmed, or did so
+ * before links were dated, so the account is this person's (see
+ * existingAccountStep and linkedAccountStep). Whoever made it loses every way
+ * back in: the password, the recovery code, every session, any emailed link or
+ * half-finished sign-in, and the calendar link. Only if the account is still as
+ * it was read: if the address was confirmed or two-step sign-in turned on
+ * meanwhile, nothing changes and this sign-in fails, so the next try takes the
+ * right step.
  */
 async function claim(account: User, sub: string): Promise<User> {
+  const now = new Date().toISOString();
   const [claimed] = await db
     .update(users)
     .set({
       googleSub: sub,
-      emailVerifiedAt: new Date().toISOString(),
+      googleLinkedAt: now,
+      emailVerifiedAt: now,
       passwordHash: "",
       recoveryCodeHash: null,
       totpPendingSecret: null,
@@ -71,8 +75,9 @@ async function claim(account: User, sub: string): Promise<User> {
     .where(
       and(
         eq(users.id, account.id),
-        isNull(users.googleSub),
-        isNull(users.emailVerifiedAt),
+        account.googleSub
+          ? and(eq(users.googleSub, account.googleSub), isNull(users.googleLinkedAt))
+          : and(isNull(users.googleSub), isNull(users.emailVerifiedAt)),
         isNull(users.totpSecret),
       ),
     )
@@ -87,14 +92,19 @@ async function claim(account: User, sub: string): Promise<User> {
 }
 
 /**
- * The account for this Google sign-in: the one already linked to it; else the
- * one with the same email, as existingAccountStep decides; else a new one with
- * no password. "taken" when the email belongs to an account linked to a
- * different Google account, or to the demo.
+ * The account for this Google sign-in: the one already linked to it, as
+ * linkedAccountStep decides; else the one with the same email, as
+ * existingAccountStep decides; else a new one with no password. "taken" when
+ * the email belongs to an account linked to a different Google account, or to
+ * the demo.
  */
 async function accountFor(who: GoogleIdentity): Promise<Found | "taken"> {
   const [linked] = await db.select().from(users).where(eq(users.googleSub, who.sub)).limit(1);
-  if (linked) return { user: linked, isNew: false };
+  if (linked) {
+    return linkedAccountStep(linked) === "claim"
+      ? { user: await claim(linked, who.sub), isNew: false, claimed: true }
+      : { user: linked, isNew: false };
+  }
 
   const [byEmail] = await db.select().from(users).where(eq(users.email, who.email)).limit(1);
   if (byEmail) {
@@ -104,9 +114,11 @@ async function accountFor(who: GoogleIdentity): Promise<Found | "taken"> {
       case "code":
         // Nothing changes: the code from the authenticator app decides.
         return { user: byEmail, isNew: false };
-      case "link":
-        await db.update(users).set({ googleSub: who.sub }).where(eq(users.id, byEmail.id));
-        return { user: { ...byEmail, googleSub: who.sub }, isNew: false };
+      case "link": {
+        const link = { googleSub: who.sub, googleLinkedAt: new Date().toISOString() };
+        await db.update(users).set(link).where(eq(users.id, byEmail.id));
+        return { user: { ...byEmail, ...link }, isNew: false };
+      }
       case "claim":
         return { user: await claim(byEmail, who.sub), isNew: false, claimed: true };
     }
@@ -123,6 +135,7 @@ async function accountFor(who: GoogleIdentity): Promise<Found | "taken"> {
       name: who.name,
       passwordHash: "",
       googleSub: who.sub,
+      googleLinkedAt: now,
       emailVerifiedAt: now,
       lastLoginAt: now,
     }),

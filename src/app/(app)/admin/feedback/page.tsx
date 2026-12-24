@@ -9,6 +9,7 @@ import ConfirmFirst from "../ConfirmFirst";
 import { JOURNEY_LABELS, JOURNEY_STEPS, countDay } from "@/lib/feedback";
 import { LOCALE_INFO, type Locale } from "@/i18n/config";
 import AdminTabs from "../AdminTabs";
+import type { Metadata } from "next";
 
 const PLACES: Record<string, string> = { guide: "Guide answer", account: "Account Home", neighbours: "After a promise" };
 const PROBLEM_LABELS: Record<string, string> = {
@@ -46,6 +47,9 @@ async function journeySince(days: number) {
   return JOURNEY_STEPS.map((step) => ({ step, n: by.get(step) ?? 0 }));
 }
 
+// The admin pages are in English only, as their words are.
+export const metadata: Metadata = { title: "What people said" };
+
 /**
  * For testing with real people: how far they got, and what they said when
  * asked "Was this easy?". Nothing here is tied to anyone.
@@ -82,13 +86,13 @@ export default async function AdminFeedbackPage({
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-3xl text-ink">What people said</h1>
+        <h1 className="nums font-serif text-h1 text-ink md:text-h1-lg">What people said</h1>
         <AdminTabs current="/admin/feedback" />
       </header>
 
       <section aria-labelledby="journey" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="journey" className="font-serif text-xl text-ink">
+          <h2 id="journey" className="nums font-serif text-xl text-ink">
             How far people got
           </h2>
           <p className="text-sm text-sage">
@@ -128,7 +132,7 @@ export default async function AdminFeedbackPage({
       </section>
 
       <section aria-labelledby="problems" className="space-y-3">
-        <h2 id="problems" className="font-serif text-xl text-ink">
+        <h2 id="problems" className="nums font-serif text-xl text-ink">
           Problems reported{openProblems ? ` (${openProblems} open)` : ""}
         </h2>
         {openProblems > SHOWN ? (
@@ -154,12 +158,12 @@ export default async function AdminFeedbackPage({
               <ProblemDone id={p.id} done={p.status === "done"} />
             </li>
           ))}
-          {problems.length === 0 ? <li className="py-6 text-center text-sage">Nothing reported.</li> : null}
+          {problems.length === 0 ? <li className="py-6 text-sage">Nothing reported.</li> : null}
         </ul>
       </section>
 
       <section aria-labelledby="easy" className="space-y-3">
-        <h2 id="easy" className="font-serif text-xl text-ink">
+        <h2 id="easy" className="nums font-serif text-xl text-ink">
           Was it easy?
         </h2>
         <p className="text-base text-ink">
@@ -182,7 +186,7 @@ export default async function AdminFeedbackPage({
                 </p> : null}
             </li>
           ))}
-          {notes.length === 0 ? <li className="py-6 text-center text-sage">Nothing yet.</li> : null}
+          {notes.length === 0 ? <li className="py-6 text-sage">Nothing yet.</li> : null}
         </ul>
       </section>
     </div>

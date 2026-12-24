@@ -98,6 +98,11 @@ const app: AppMessages = {
     couldNotSignOut: "Çıkış yapılamadı",
   },
 
+  titles: {
+    add: "Varlıklarıma ekle",
+    year: "Zekât yılınız",
+  },
+
   demo: {
     exploring: "Demoyu inceliyorsunuz.",
     lookAround: "Rahatça göz atın; değişiklikler kaydedilmez.",
@@ -134,7 +139,7 @@ const app: AppMessages = {
     googleTaken: "Bu e-posta başka bir Google hesabına bağlı. E-postanız ve şifrenizle giriş yapın.",
     googleBusy: "Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
     google: "Google ile devam et",
-    orEmail: "ya da e-postanızla",
+    orEmail: "Ya da e-postanızla",
   },
 
   register: {
@@ -210,9 +215,7 @@ const app: AppMessages = {
   begin: {
     metaTitle: "Hesabınızı hazırlayın",
     title: "{name}, hesabınızı hazırlayalım",
-    later: "Sonra değiştirebilirsiniz.",
-    steps: ["Zekât gününüz", "Neyiniz var"],
-    stepsLabel: "Adımlar",
+    stepOf: "Adım {n} / {total}",
     amountsIn: "Tutarlar {currency} cinsinden",
     currencyLabel: "Hesap yaptığınız para birimi",
     gettingPrices: "Bugünkü altın ve gümüş fiyatları alınıyor…",
@@ -224,7 +227,8 @@ const app: AppMessages = {
     fromMy: "Zekâtım’dan: zekât gününüz, {date}.",
     mostPeople: "Çoğu kişi 1 Ramazan’ı esas alır.",
     dayStarted: "Başladığı gün",
-    dueAround: "Zekâtın vakti bir yıl sonra, {date} civarında gelir.",
+    nextDay: "Bir sonraki zekât gününüz: yaklaşık {date}.",
+    dayCame: "Zekât gününüz geldi: yaklaşık {date} idi.",
     setLater: "Günü sonra belirleyeceğim",
     haveTitle: "Neyiniz var?",
     fromCalculator: "Hesaplayıcınızdan",
@@ -366,32 +370,21 @@ const app: AppMessages = {
 
   home: {
     checklist: {
-      zakatDay: "Zekât gününüzü belirleyin",
-      addOwn: "Varlıklarınızı ekleyin",
       pricesAgain: "Altın ve gümüş fiyatlarını yeniden kontrol edin",
       pricesToday: "Bugünkü altın ve gümüş fiyatlarını kontrol edin",
       codeOrEmail: "E-postanızı onaylayın ya da şifrenizi unutursanız diye bir kod saklayın",
       code: "Şifrenizi unutursanız diye bir kod saklayın",
     },
-    belowTitle: "Şu an ödenecek zekât yok.",
-    belowBody: "Zekâta dahil olan {net}, {nisab} tutarındaki asgari sınırın (nisabın) altında.",
-    aboutTitle: "Zekâtınız yaklaşık {amount} olur.",
-    dueOn: "Zekât gününüzde, {date} tarihinde verilir.",
     dueAfterYear: "Asgari sınıra (nisaba) ilk ulaştığınız günden bir kamerî yıl sonra verilir. O günü belirleyin, Mizan size ne zaman olduğunu söylesin.",
-    givenSoFar: "Şimdiye kadar {amount} verdiniz.",
     nothingYet: "Henüz bir şey eklenmedi",
-    giveNow: "Şimdi verilecek zekât: {amount}",
     allGiven: "Bu yılın zekâtının tamamını verdiniz.",
-    yourZakat: "Zekâtınız",
     addIntro: "Birikimlerinizi, nakdinizi ve altınınızı ekleyin, Mizan zekâtınızı hesaplasın.",
     addOwn: "Varlıklarımı ekle",
     setDay: "Zekât günümü belirle",
-    dayHasCome: "Zekât gününüz geldi ve varlığınız asgari sınırın (nisabın) üzerinde.",
     closeIntro: "Yılı kapatın: Mizan bir kopyasını saklar ve sonraki yılı saymaya başlar.",
     desk: "Cami masası: {name}",
     deskWhat: "İhtiyaçlar, onay bekleyen ödemeler ve bildirimler",
     dayTitle: "Zekât gününüz",
-    seeYear: "Bu yılı gör",
     setIt: "Belirle",
     hasCome: "Geldi",
     daysLeft: { one: "{count} gün kaldı", other: "{count} gün kaldı" },
@@ -411,6 +404,38 @@ const app: AppMessages = {
       fasts: "Tutamadığım oruçlar",
       ask: "Bir soru sorun",
       debts: "Verilen ve alınan borçlar",
+    },
+    hero: {
+      thisYear: "Bu yılın zekâtı",
+      soFar: "Bu yılın zekâtı, şimdilik",
+      estimate: "Bu yılın zekâtı, tahmini",
+      nothingDue: "Verilecek zekât yok",
+      given: "Verilen {amount}",
+      noneGiven: "Henüz bir şey verilmedi",
+      toGive: "{amount} kaldı",
+      note: "Bir bağışı kaydet",
+      today: "Zekât gününüz bugün",
+      ago: { one: "Zekât gününüz {count} gün önceydi", other: "Zekât gününüz {count} gün önceydi" },
+      noDay: "Zekât gününüz henüz belirlenmedi.",
+    },
+    balance: {
+      above: "Nisabın üzerinde",
+      below: "Nisabın altında: henüz verilecek zekât yok",
+      counts: "Hesaba katılan",
+      nisab: "Nisap ({standard})",
+    },
+    own: {
+      title: "Varlıklarınız",
+      cash: "Nakit ve banka",
+      metals: "Altın ve gümüş",
+      investments: "Hisseler ve fonlar",
+      owed: "Size olan borçlar",
+      business: "Ticaret",
+      other: "Başka bir şey",
+      debts: "Borçlarınız",
+      of: "{amount} içinden",
+      update: "Rakamlarınızı güncelleyin",
+      stale: "Rakamlarınızı en son {ago} güncellediniz.",
     },
   },
 
@@ -462,12 +487,8 @@ const app: AppMessages = {
   },
 
   scale: {
-    counts: "Hesaba katılan",
-    minimum: "Asgari sınır (nisap, {standard})",
     silver: "gümüş",
     gold: "altın",
-    above: "Asgari sınırın üzerinde: zekât, zekât gününüzde verilir.",
-    below: "Asgari sınırın altında: zekât gerekmez.",
   },
 
   estimate: {
@@ -501,27 +522,40 @@ const app: AppMessages = {
 
   assets: {
     title: "Varlıklarınız",
-    intro: "Birikimleriniz, nakdiniz, altınınız ve borçlarınız, bugün oldukları gibi.",
-    addedSoFar: "Şimdiye kadar eklenenler",
-    totals: "Toplam {total} · {counts} zekâta dahil",
-    empty: "Henüz bir şey eklenmedi. Birikiminizi, nakdinizi ya da altınınızı aşağıdan ekleyin.",
-    edit: "Düzenle",
     remove: "“{label}” kaydını sil",
     removeAsset: "“{label}” varlıklarınızdan silinsin mi?",
     removeDebt: "“{label}” borcu silinsin mi?",
     couldNotRemove: "“{label}” silinemedi",
     notCounted: "dahil değil",
-    onlyCounted: "yalnızca {percent} dahil",
     reminderOn: "hatırlatma {date}",
     counted: "{amount} dahil",
+    updated: "{when} güncellendi",
+    takenOffAmount: "{amount} düşüldü",
+    debtTile: "Bir borcunuz",
+    done: {
+      added: "“{label}” eklendi",
+      saved: "Kaydedildi",
+      removed: "Silindi",
+      updated: { one: "{count} rakam güncellendi", other: "{count} rakam güncellendi" },
+      change: "{from} → {to}",
+    },
+    update: {
+      of: "{n} / {total}",
+      finish: "Bitir",
+      before: "Geçen sefer",
+      today: "Bugünkü tutar ({currency})",
+      gramsToday: "Bugünkü ağırlık, gram olarak",
+      same: "Öncekiyle aynı",
+      skip: "Atla",
+      everything: "Adını veya diğer bilgilerini değiştirin",
+      invalid: "Sıfır veya daha büyük bir tutar girin.",
+    },
     weight: {
       gold: "{grams} g × %{purity} altın",
       silver: "{grams} g × %{purity} gümüş",
     },
     forgive: "Biri size borcunu ödeyemiyor mu? {link}; artık zekâta dahil olmaz.",
     forgiveLink: "Borcu bağışlayın",
-    addTitle: "Sahip olduğunuz bir şeyi ekleyin",
-    debtsTitle: "Borçlarınız",
     debtsIntro: "Yakında ödenecek faturalar ve taksitler, hesaba katılandan düşülür.",
     longLoan: "Konut kredisi gibi uzun bir borç mu?",
     longLoanBody: "Âlimler uzun borçlar konusunda farklı görüşlere sahiptir. Pek çoğu yalnızca bu ayın taksitini düşer. Bu görüşü izliyorsanız geri kalanı için “{takeOff}” işaretini kaldırın.",
@@ -674,35 +708,20 @@ const app: AppMessages = {
   },
 
   year: {
-    title: "Bu yılın zekâtı",
-    intro: "Ne kadar, ne kadarını verdiniz ve ne zaman gerekiyor.",
     countedWay: {
       hanafi: "Hanefi mezhebine göre hesaplanır.",
       maliki: "Mâlikî mezhebine göre hesaplanır.",
       shafii: "Şâfiî mezhebine göre hesaplanır.",
       hanbali: "Hanbelî mezhebine göre hesaplanır.",
     },
-    newYear: "Yeni bir yıl",
     newYearStarts: "Bir sonraki zekât yılınız {date} tarihinde başlıyor.",
     newYearKept: "Geçen yılın kopyası aşağıda, “{kept}” altında saklanıyor. Yazdırmak için açın.",
     allGiven: "Hepsi verildi",
-    dayHasCome: "Zekât gününüz geldi",
-    reminderHasCome: "Bir varlığınıza koyduğunuz hatırlatma tarihi geldi",
-    stillAfter: {
-      hawl: "Bu zekât yılında kaydettiğiniz zekâttan sonra, henüz verilecek olan.",
-      gregorian: "Bu takvim yılında kaydettiğiniz zekâttan sonra, henüz verilecek olan.",
-    },
-    figures: "Bu yılın rakamları",
     nisabBy: {
       gold: "Asgari sınır (nisab, altına göre)",
       silver: "Asgari sınır (nisab, gümüşe göre)",
     },
-    zakatDue: "Gereken zekât ({rate})",
-    zakatSoFar: "Şimdilik zekât ({rate})",
-    none: "Yok",
-    givenSoFar: "Şimdiye kadar verilen",
     stillToGive: "Henüz verilecek",
-    notGivenYet: "Henüz verilmedi",
     window: {
       label: {
         hawl: "Bu zekât yılı",
@@ -723,7 +742,8 @@ const app: AppMessages = {
     closeBody: "Zekâtınızı verdikten sonra yılı kapatın: Mizan bu yılın rakamlarının bir kopyasını saklar ve sonraki yılı saymaya başlar. Gelecek yıl okumak için bir not da ekleyebilirsiniz. {link}",
     stepByStep: "Adım adım yapın",
     kept: "Sakladığınız yıllar",
-    open: "Aç",
+    /** Under a kept year's name: the day it was kept. */
+    keptOn: "{date} tarihinde saklandı",
     copyName: {
       hawl: "{date} tarihinden itibaren zekât yılı",
       gregorian: "Zekât {year}",
@@ -733,8 +753,6 @@ const app: AppMessages = {
       close: "Yılı kapat",
       print: "Yazdır",
     },
-    openLastCopy: "Son kopyayı aç",
-    closeFirst: "Önce yılı kapatın",
     keepCopy: "Bu yılın bir kopyasını sakla",
     closeHelp: "Bu yılın rakamlarının bir kopyasını saklar ve sonraki yılı {date} tarihinden itibaren saymaya başlar.",
     keepHelp: "Bugünün rakamlarını, isterseniz gelecek yıl için kendinize bir notla birlikte saklar.",
@@ -802,17 +820,22 @@ const app: AppMessages = {
 
   give: {
     title: "Verdikleriniz",
-    given: "{amount} verildi",
-    left: "{amount} daha verilecek",
-    allYears: "tüm yıllarda {amount} zekât",
-    interestTotal: "elden çıkarılan {amount} faiz (zekât değil)",
-    fitrTotal: "{amount} fitre",
-    also: "Ayrıca: {list}.",
+    /** The top of the page: what is left of this year’s zakat, as a figure, by where the year stands. */
+    toGive: "Bu yıl kalan zekât",
+    toGiveSoFar: "Bu yıl kalan zekât, şimdilik",
+    toGiveEstimate: "Bu yıl kalan zekât, tahmini",
+    /** Under the bar: {given} and {due} are amounts, shown in the figures’ type. */
+    givenOf: "{due} içinden {given} verildi",
+    /** Under the list: what was given of each kind, every year together. */
+    totals: "Tüm yıllarda",
+    /** At the end of a gift’s own page. */
+    remove: "Bu kaydı sil",
+    /** One line at the top once something is done; {amount} is the gift. */
+    done: { noted: "{amount} kaydedildi", saved: "Kaydedildi", removed: "Silindi" },
     download: "Bu listeyi indir",
     workOutFitr: "Fitreyi hesapla",
     covered: "Böylece bu yılın zekâtının tamamı verildi. Allah kabul etsin.",
     stillLeft: "Bu yılın zekâtından {amount} daha verilecek.",
-    noteTitle: "Verdiğinizi kaydedin",
     amount: "Tutar ({currency})",
     what: "Ne olduğu",
     options: {
@@ -843,7 +866,6 @@ const app: AppMessages = {
       ibn_sabil: "Yolda kalmışlar (ibnü’s-sebîl)",
     },
     save: "Kaydet",
-    history: "Geçmiş",
     empty: "Henüz bir şey kaydedilmedi. Kaydettikleriniz burada görünür, en yenisi önce.",
     types: {
       zakat: "Zekât",
@@ -852,7 +874,6 @@ const app: AppMessages = {
       fitr: "Fitre",
     },
     removeConfirm: "Bu kayıt ({amount}) silinsin mi?",
-    removeLabel: "{date} tarihli {amount} {type} kaydını sil",
     couldNotSave: "Bu kayıt eklenemedi",
     couldNotRemove: "Bu kayıt silinemedi",
   },
@@ -878,7 +899,7 @@ const app: AppMessages = {
     prices: "Altın / gümüş (gram başına)",
     zakatYear: "Zekât yılı",
     hawl: "{start} → {end}",
-    hawlCome: "zekât günü geldi",
+    hawlCome: "Zekât günü geldi",
     daysLeft: {
       one: "{count} gün kaldı",
       other: "{count} gün kaldı",
@@ -1109,7 +1130,6 @@ const app: AppMessages = {
     name: "Ad",
     kind: "Tür",
     amount: "Tutar",
-    counted: "Sayılan",
     kindFor: "{label} için tür",
     problems: {
       nothing: "Eklenecek bir şey yok.",
