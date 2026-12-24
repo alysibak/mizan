@@ -9,7 +9,8 @@ import { LIMITS, overLimit, tooManyRequests } from "@/lib/rate-limit";
 /**
  * Leave a sealed copy for a new phone. No account: the copy is sealed in the
  * browser with a key the server never sees, kept under a hash of the code,
- * and gone after half an hour or once collected.
+ * and gone once collected. After half an hour it can no longer be, and the
+ * next copy left, or the daily job, clears it away.
  */
 export async function POST(request: Request) {
   if (await overLimit(request, LIMITS.moveSend)) return tooManyRequests(LIMITS.moveSend);

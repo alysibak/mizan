@@ -52,8 +52,8 @@ export default function PrivacyPage() {
           The <Link href="/calculator" className="text-pine hover:underline">zakat calculator</Link>{" "}
           works in your browser. What you type is kept in your browser’s own
           storage so a refresh does not lose it, and is never sent to Mizan’s
-          servers. To suggest today’s metal prices, your browser sends only the
-          currency you picked.
+          servers. To suggest today’s metal prices and exchange rates, your
+          browser sends only the currencies you picked.
         </p>
       </LegalSection>
 
@@ -74,8 +74,8 @@ export default function PrivacyPage() {
             frozen year snapshots, and letters to your future self.
           </li>
           <li>
-            Your time zone, so dates match your calendar, and when you last
-            signed in.
+            Your time zone, so dates match your calendar, the language you read
+            in, and when you last signed in.
           </li>
           <li>
             A hash of your recovery code and of your calendar-feed link, if you
@@ -93,9 +93,10 @@ export default function PrivacyPage() {
             </li>
           ) : null}
           <li>
-            To slow down password guessing, a count of recent sign-in attempts
-            per network address. The address is stored only as a one-way hash
-            and the count is discarded within a day.
+            To slow down password guessing, a count of wrong passwords for your
+            account, and one of recent sign-in attempts per network address. The
+            address is stored only as a one-way hash and its count is discarded
+            within a day.
           </li>
         </ul>
         <p>
@@ -112,15 +113,23 @@ export default function PrivacyPage() {
           in, a second cookie,{" "}
           <code className="font-mono text-xs">mizan_signed_in</code>, holds only
           the value 1, so the public pages can offer a link to your ledger
-          instead of “Sign in”. There are no advertising or tracking cookies.
+          instead of “Sign in”. A third,{" "}
+          <code className="font-mono text-xs">mizan-lang</code>, remembers for a
+          year which language you last read Mizan in. If you sign in with
+          Google, one more,{" "}
+          <code className="font-mono text-xs">mizan_google</code>, checks that
+          Google’s answer is to you, and is gone within ten minutes. There are no
+          advertising or tracking cookies.
         </p>
         <p>
           Your browser’s local storage keeps what you work out without an
           account on your device only: the calculator draft; My zakat (your
           zakat day, the payments you note, and past years); the missed-years
           tally; your family, farm, bank-interest and Zakat al-Fitr figures;
-          the days you ticked a good deed; which phone reminders you turned
-          on; the language, currency, and text size you picked; which setup step you reached; and notices you
+          missed fasts; money lent and borrowed, with any names you write;
+          promises to give; the days you ticked a good deed; which phone
+          reminders you turned on; the language, currency, and text size you
+          picked; where you are in the guide or in setting up; and notices you
           dismissed. The browser also keeps copies of the public pages you
           have opened (the beginner’s pages, the calculator, My zakat, nisab
           today and the other tools), so they open without a signal; pages
@@ -134,11 +143,11 @@ export default function PrivacyPage() {
           Only if you choose “Move to a new phone”: your browser seals a copy
           of what it keeps with a key made from the code it shows you, and
           sends Mizan only that sealed copy. Mizan cannot open it. The code
-          itself never leaves your phone; the server receives a one-way hash
-          of it, used only to find the copy. The copy is deleted as soon as
-          your new phone collects it, or after 30 minutes, whichever comes
-          first. Attempts are limited per network address, stored as a
-          one-way hash.
+          itself is never sent to Mizan, only a one-way hash of it, used to
+          find the copy. The code works once, for 30 minutes. The copy is
+          deleted as soon as your new phone collects it; one that is never
+          collected is deleted within a day. Attempts are limited per network
+          address, stored as a one-way hash.
         </p>
       </LegalSection>
 

@@ -76,8 +76,12 @@ declare global {
   }
 }
 
-/** Send one event, queueing it until the script has loaded. */
-export function send(event: string, options?: { u?: string; props?: Record<string, string> }) {
+/**
+ * Send one event, queueing it until the script has loaded. It always names
+ * the page itself: left to the script, that is the whole address, with
+ * whatever stands after "?" (a question typed on Ask) or "#".
+ */
+export function send(event: string, options?: { props?: Record<string, string> }) {
   if (typeof window === "undefined" || !analyticsConfig()) return;
   window.plausible ??= Object.assign(
     (...args: unknown[]) => {
@@ -85,7 +89,7 @@ export function send(event: string, options?: { u?: string; props?: Record<strin
     },
     { q: [] as unknown[] },
   ) as Plausible;
-  window.plausible(event, options);
+  window.plausible(event, { ...options, u: `${window.location.origin}${window.location.pathname}` });
 }
 
 /** Count a conversion such as "Signup". A no-op when analytics is off. */

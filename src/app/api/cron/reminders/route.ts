@@ -11,6 +11,7 @@ import { addDays, isIsoDay, isoDay } from "@/lib/dates";
 import { isDemoUser } from "@/lib/demo";
 import { userToday } from "@/lib/today";
 import { sendDeskDigests, tidyNeighbours } from "@/lib/neighbours-store";
+import { dropExpired } from "@/lib/tidy";
 
 export const dynamic = "force-dynamic";
 // A large user base takes a while to go through.
@@ -27,7 +28,8 @@ const SEND_BATCH = 10;
  */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response("Not found", { status: 404 });
-  // Neighbours keeps little, and only for as long as it is needed.
+  // What was only ever kept for a while goes, whether or not email is on.
+  await dropExpired();
   await tidyNeighbours();
   if (!emailEnabled()) return NextResponse.json({ checked: 0, sent: 0, email: "off" });
 

@@ -1,14 +1,16 @@
 import "server-only";
-import { createHash } from "crypto";
-import { lt, sql } from "drizzle-orm";
+import { createHmac, randomBytes } from "crypto";
+import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { authAttempts } from "@/db/schema";
+import { dropExpired } from "@/lib/tidy";
 
 export interface LimitRule {
   /** Separate counters per action, e.g. "register". */
   scope: string;
   /** Requests allowed per window. */
   limit: number;
+  /** At most LONGEST_WINDOW_SECONDS (see tidy.ts), after which counters are dropped. */
   windowSeconds: number;
 }
 
@@ -54,12 +56,21 @@ export function clientIp(request: Request): string {
 }
 
 /**
+ * There are few enough network addresses that all of them can be tried
+ * against a plain hash in seconds, so theirs is keyed with something the
+ * database does not hold: the token that opens a remote database, or, for one
+ * kept in a file, which a single server uses, a key made as that server starts.
+ */
+const IP_KEY =
+  process.env.DATABASE_AUTH_TOKEN?.trim() || process.env.TURSO_AUTH_TOKEN?.trim() || randomBytes(32).toString("hex");
+
+/**
  * Count one attempt for this IP and report whether it is over the limit.
  * Fixed windows in the database: no shared cache to run, works on
- * serverless. IPs are stored only as salted hashes.
+ * serverless. IPs are stored only as keyed hashes.
  */
 export async function overLimit(request: Request, rule: LimitRule): Promise<boolean> {
-  const ipHash = createHash("sha256")
+  const ipHash = createHmac("sha256", IP_KEY)
     .update(`mizan-rate:${clientIp(request)}`)
     .digest("hex")
     .slice(0, 32);
@@ -80,11 +91,7 @@ export async function overLimit(request: Request, rule: LimitRule): Promise<bool
     })
     .returning({ count: authAttempts.count });
 
-  // Old counters are useless; drop them now and then so the table stays tiny.
-  if (Math.random() < 0.05) {
-    const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
-    await db.delete(authAttempts).where(lt(authAttempts.windowStart, dayAgo));
-  }
+  if (Math.random() < 0.05) await dropExpired(now);
 
   return (row?.count ?? 0) > rule.limit;
 }

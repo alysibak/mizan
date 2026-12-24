@@ -218,7 +218,7 @@ export const authAttempts = sqliteTable("auth_attempts", {
 /**
  * A phone's kept figures on their way to a new phone: sealed in the browser
  * with a key made from a short code the server never sees, found by a hash of
- * that code, read once, and gone after half an hour.
+ * that code, and read once, within half an hour (see lib/tidy.ts for the rest).
  */
 export const phoneMoves = sqliteTable(
   "phone_moves",

@@ -17,7 +17,7 @@ export default function Analytics() {
 
   useEffect(() => {
     if (!config || !pathname || !isPublicPath(pathname)) return;
-    send("pageview", { u: `${window.location.origin}${pathname}` });
+    send("pageview");
   }, [pathname]);
 
   if (!config) return null;
