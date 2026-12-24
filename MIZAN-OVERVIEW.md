@@ -247,7 +247,7 @@ Primary nav: Home · What I own · Zakat · Give. In the account's language.
 
 | Page | What it does |
 |---|---|
-| **Home** (`/dashboard`) | Whether zakat is owed, about how much, and when; the scale; notices |
+| **Home** (`/dashboard`) | Whether zakat is owed, about how much, and when; what counts beside the nisab; notices |
 | **What I own** (`/assets`) | CRUD assets + debts; metals by weight; other currencies; CSV import |
 | **Zakat** (`/year`) | This year's hawl, the steps that close it, the years kept and how they compare; `/zakat` shows the full working |
 | **Give** (`/giving`) | Zakat, Zakat al-Fitr, interest given away; asnaf; CSV |
@@ -256,9 +256,9 @@ Primary nav: Home · What I own · Zakat · Give. In the account's language.
 | **Settings** | Language, currency, nisab, metals freshness, hawl, school, reminders, security, backup |
 | **Begin** | Post-register: zakat day, then the first holding |
 
-### Signature UI: the Scale
+### Signature UI: over or under the nisab
 
-`Scale.tsx` renders a balance beam that tilts based on the ratio of your net zakatable wealth to nisab — the visual metaphor for the whole app.
+`BalanceLine.tsx` on Home, and `NisabLine.tsx` on the public pages, draw what counts as a bar with a mark where the nisab is, amber while it is below — the balance the app is named for, on one line.
 
 Closing the year: `CycleActions` + `CloseYearPath` — **anything forgotten → give → close the year** (which keeps a copy and starts the next).
 

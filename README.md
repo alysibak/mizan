@@ -84,7 +84,7 @@ work.
   silver sets the minimum and the gold-or-silver choice waits, folded, in
   the answer. Each question is a screen of its own: its picture, large, the
   question, and one big box. The answer is a screen of its own too: the
-  scale tips, the zakat appears in large type, then three things to do,
+  zakat in large type, what counts beside the nisab, then three things to do,
   numbered: give it (who can receive it, and what has been given so far),
   remember next year (today or 1 Ramadan as the zakat day, the same day My
   zakat keeps, and a calendar reminder), and keep it on this phone. How it
@@ -193,18 +193,14 @@ work.
   (`src/lib/spoken-amount.ts`). What was heard is shown under the box, with the
   amount in words, so a mishearing shows. Mizan receives no sound or words.
 - **Watch it once.** "Watch how it works" on the home page plays the guide by
-  itself in thirty seconds: the tiles tapped, the amounts typed, the answer
-  on the balance, with one line under each part in the page's language (read
+  itself in thirty seconds: the tiles tapped, the amounts typed, then the
+  answer, with one line under each part in the page's language (read
   aloud with the sound on). It can be paused and watched again. With less
   motion asked for, the four parts are still pictures instead.
-- **Pictures before words.** The beginner's page shows zakat as one coin in
-  forty (200,000 ÷ 40 = 5,000), what counts and what does not as picture
-  tiles with a tick or a cross, and the Islamic year as a ring of twelve
-  moons. The walk-through's answer is drawn as bars (what you have, debts,
-  what is left) against a dashed nisab line, with the zakat as one coin. The
-  eight groups of 9:60 are picture cards, and every answer on "Do I pay
-  zakat on…?", "Can I give zakat to…?", and the search has its own picture.
-  The drawings are numbers and icons, so they read the same in every
+- **Pictures before words.** What someone has is asked with a picture for
+  each kind, the eight groups of 9:60 are picture cards, and every answer on
+  "Do I pay zakat on…?", "Can I give zakat to…?", and the search has its own
+  picture. The drawings are numbers and icons, so they read the same in every
   language; each carries its meaning in words for screen readers.
 - **Evidence behind every answer** (`src/content/evidence.ts`). Each answer
   on "Do I pay zakat on…?" and "Can I give zakat to…?" folds out its proofs,
@@ -214,11 +210,12 @@ work.
   differ, each view is listed with who holds it and its own evidence. Hadith
   are cited by collection and narrator, not number. In English for now; it
   wants review by a qualified scholar before it is relied on.
-- **The balance scale.** Mizan means balance, so every answer is drawn as
-  one: what you own in one pan, the nisab in the other. The scale tips (and,
-  where motion is welcome, swings) toward whichever is heavier, so "over or
-  under" is visible before any number is read. It sits on the home page, at
-  the top of the walk-through's answer, and in the calculator's result.
+- **Over or under, at a glance.** Mizan means balance, so every answer sets
+  what counts beside the nisab: a bar, with a mark on it where the nisab is.
+  Below the nisab the words and the bar turn amber, so "over or under" is
+  visible before any number is read. The walk-through's answer, the
+  calculator's result, My zakat, the shop and family pages and the account's
+  home all draw it the same way.
 - **Gold by picture.** Someone who has never weighed their jewellery taps
   "I don't know the weight" and adds the pieces they own (rings, earrings,
   nose pin, chain, bracelet, bangle, necklace, coin), each drawn and given a
@@ -251,7 +248,7 @@ work.
 - **Family zakat** (`/family`): zakat is owed by each person on
   what is theirs, so a card for each (me, wife or husband, sons, daughters,
   parents) with cash, gold by weight and karat, and debts, each with its own
-  small scale and answer. When adding everyone together would wrongly make
+  line against the nisab and answer. When adding everyone together would wrongly make
   zakat due, the page says so and names who is under the nisab alone. The
   views on children's wealth and paying for someone else are spelled out.
   Kept in the browser only.
@@ -259,7 +256,7 @@ work.
   pictures of what counts (goods for sale, the till, money customers owe)
   and what does not (the shop, shelves, fridges, scales, the van). Then the
   figures, with personal savings added because the nisab is the owner's,
-  suppliers taken off, and the answer on a balance scale.
+  suppliers taken off, and the answer against the nisab.
 - **My zakat** (`/my`): one person's zakat year in one place,
   fed by every page and kept on the phone, laid out as the guide's answer
   is: this year's zakat in large type, then three numbered steps (Give it,
@@ -688,11 +685,13 @@ src/
     (app)/             balance, ledger, year, give, statement, tools, settings
     api/               JSON routes; account routes are scoped to the
                        signed-in user, move/ and metals/ need no account
-  components/          app components; public/ holds the public pages' parts
-drizzle/               SQL migrations (0000…0018)
+  components/          app components; home/, own/, give/ and year/ hold the
+                       parts of the account's main pages, public/ those of
+                       the public ones
+drizzle/               SQL migrations (0000…0020)
 e2e/                   Playwright: yearly cycle, public pages, languages,
-                       tools, navigation, My zakat, email, two-step sign-in,
-                       accessibility
+                       tools, navigation, My zakat, What I own, giving,
+                       amounts, email, two-step sign-in, accessibility
 ```
 
 ## Configuration
@@ -794,7 +793,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 754 unit tests
+npm run lint && npm run typecheck && npm test   # 780 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 

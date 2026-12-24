@@ -6,14 +6,13 @@
  * assets, icons, the static /offline page, and the home page and public
  * beginner pages (the same for everyone, in each language) once someone has
  * opened them, so they still open with a weak or no signal, as does the
- * home-screen app. A signed-in visitor's home page is a redirect to their
- * ledger, and redirects are never kept. Any other navigation that fails
- * offline shows /offline, at the address that was asked for: the page reads
- * its language from there, and "Try again" goes back to it.
+ * home-screen app. Any other navigation that fails offline shows /offline,
+ * at the address that was asked for: the page reads its language from there,
+ * and "Try again" goes back to it.
  *
  * A phone fetches /offline again only when this file has changed. Change it
  * with that page (TroublePage and its words), the date here at least:
- * offline page of 2026-12-23.
+ * offline page of 2026-12-24.
  */
 const VERSION = "mizan-v1";
 const STATIC_CACHE = `${VERSION}-static`;

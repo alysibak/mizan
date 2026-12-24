@@ -66,12 +66,14 @@ export default function PrivacyPage() {
           </li>
           <li>
             If you sign in with Google: Google’s id for your Google account, so
-            it can sign you in again. Mizan asks Google only for your name and
-            email, never your contacts, files or anything else.
+            it can sign you in again, and when it was linked. Mizan asks Google
+            only for your name and email, never your contacts, files or anything
+            else.
           </li>
           <li>
-            What you enter: holdings, debts, giving records, settings, notes,
-            frozen year snapshots, and letters to your future self.
+            What you enter: holdings and debts, and when you last entered or
+            confirmed each figure; giving records, settings, notes, frozen year
+            snapshots, and letters to your future self.
           </li>
           <li>
             Your time zone, so dates match your calendar, the language you read
@@ -114,10 +116,10 @@ export default function PrivacyPage() {
           <code className="font-mono text-[0.9em] text-ink">mizan_signed_in</code>, holds only
           the value 1, so the public pages can offer a link to your ledger
           instead of “Sign in”. A third,{" "}
-          <code className="font-mono text-xs">mizan-lang</code>, remembers for a
+          <code className="font-mono text-[0.9em] text-ink">mizan-lang</code>, remembers for a
           year which language you last read Mizan in. If you sign in with
           Google, one more,{" "}
-          <code className="font-mono text-xs">mizan_google</code>, checks that
+          <code className="font-mono text-[0.9em] text-ink">mizan_google</code>, checks that
           Google’s answer is to you, and is gone within ten minutes. There are no
           advertising or tracking cookies.
         </p>

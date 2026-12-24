@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 754 unit tests
+npm run lint && npm run typecheck && npm test   # 780 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -160,8 +160,8 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   from the calculator or My zakat, it shows them with one button to add them
   (`FromThisPhone` with `place="home"`); otherwise it shows "Add what I own".
   The old-prices notice, the price item in the getting-started list and the
-  scale wait until something is added, since there is nothing to weigh before
-  then. Once something is added, the notice has a plain title and one big
+  line against the nisab wait until something is added, since there is nothing
+  to count before then. Once something is added, the notice has a plain title and one big
   "Use today’s prices" button. `agePrices` in `e2e/helpers.ts` backdates an
   account's saved prices in the test database, because the test server's
   clock cannot be moved.
@@ -183,9 +183,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   another box after it moves to that box first). "I don’t have this" sits
   beside "I’m not sure", empties the box and moves on. On the money
   questions, what to count is folded under "What to count". The answer is
-  the scale, one line and two big buttons ("Who can receive zakat?" and
-  "Remind me next year"); the sums, the nisab choice and giving in parts are
-  folded under it. At setup, figures already on the phone come in with one
+  the zakat, what counts beside the nisab (`NisabLine`), and three numbered
+  steps; the sums, the nisab choice and giving in parts are folded under
+  them. At setup, figures already on the phone come in with one
   button, and adding something else is a smaller link. Home asks for one
   thing at a time: the welcome waits while this phone's figures are offered,
   and the getting-started list comes before the other tools. The Menu starts
