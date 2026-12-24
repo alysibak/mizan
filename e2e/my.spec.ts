@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import {
   PASSWORD,
   agePrices,
@@ -471,6 +471,10 @@ test("once there is a zakat day, My zakat offers a place on the home screen", as
 });
 
 test("everything moves to a new phone with a code, once, without an account", async ({ page, browser }) => {
+  // Everything either phone sends, to see that the code is never in it.
+  const sent: string[] = [];
+  const watch = (p: Page) => p.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+  watch(page);
   await page.goto("/shop");
   await page.locator("#tool-currency").selectOption("USD");
   await page.locator("#shop-business").fill("20000");
@@ -488,18 +492,24 @@ test("everything moves to a new phone with a code, once, without an account", as
   await expect(shown).toContainText("Works once");
   const code = (await shown.locator(".font-mono").innerText()).trim();
   expect(code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
-  await expect(shown.getByRole("img", { name: /A picture to scan/ })).toBeVisible();
+  const picture = shown.getByRole("img", { name: /A picture to scan/ });
+  await expect(picture).toBeVisible();
+  const link = /https?:\/\/\S+/.exec((await picture.getAttribute("aria-label"))!)![0];
+  expect(link).toContain(code.replace("-", ""));
 
   // The new phone, scanning the picture: one tap brings it all.
   const fresh = await browser.newContext();
   const other = await fresh.newPage();
-  await other.goto(new URL(`/my?move=${code.replace("-", "")}`, page.url()).toString());
+  watch(other);
+  await other.goto(link);
   const arrive = other.getByRole("region", { name: "From your old phone" });
   await arrive.getByRole("button", { name: "Bring it here" }).click();
   await expect(other.getByText("Brought over. Everything from your old phone is here.")).toBeVisible();
   await expect(other.getByRole("region", { name: "Your zakat day" })).toContainText("1 Ramadan");
   await expect(other.getByRole("region", { name: "Give it", exact: true })).toContainText("Masjid al-Noor");
-  expect(new URL(other.url()).search).toBe("");
+  expect(new URL(other.url()).hash).toBe("");
+  expect(sent.some((s) => s.includes("/api/move/claim"))).toBe(true);
+  expect(sent.filter((s) => s.includes(code) || s.includes(code.replace("-", "")))).toEqual([]);
   await fresh.close();
 
   // A third phone typing the same code: it has been used.

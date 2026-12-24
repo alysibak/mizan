@@ -1,5 +1,19 @@
-import { describe, expect, it } from "vitest";
-import { CODE_LENGTH, isMoveId, isSealed, makeCode, moveId, readCode, seal, showCode, unseal } from "./move";
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  CODE_LENGTH,
+  STRETCH_ROUNDS,
+  codeFromHash,
+  codeInLink,
+  isMoveId,
+  isSealed,
+  makeCode,
+  moveKeys,
+  readCode,
+  seal,
+  showCode,
+  unseal,
+  type MoveKeys,
+} from "./move";
 
 describe("move codes", () => {
   it("are eight symbols a person can read out without mixing them up", () => {
@@ -17,29 +31,52 @@ describe("move codes", () => {
     expect(readCode("K7P4-QX0M")).toBeNull();
     expect(readCode("K7P4-QX2")).toBeNull();
   });
+
+  it("stand in the part of an address that a browser never sends", () => {
+    const link = new URL(`/ur/my${codeInLink("K7P4QX2M")}`, "https://mizan.example");
+    expect(link.pathname + link.search).toBe("/ur/my");
+    expect(codeFromHash(link.hash)).toBe("K7P4QX2M");
+    // The Menu's own link to this part of the page, and any other, is no code.
+    expect(codeFromHash("#move")).toBeNull();
+    expect(codeFromHash("#given")).toBeNull();
+    expect(codeFromHash("")).toBeNull();
+  });
 });
 
 describe("sealing", () => {
-  it("opens only with the same code, and the server sees neither code nor figures", async () => {
-    const code = "K7P4QX2M";
-    const sealed = await seal(code, '{"mizan":1,"data":{"mizan-my-v1":"{}"}}');
-    expect(isSealed(sealed)).toBe(true);
-    expect(sealed).not.toContain("mizan-my-v1");
-    expect(await unseal(code, sealed)).toBe('{"mizan":1,"data":{"mizan-my-v1":"{}"}}');
-    expect(await unseal("K7P4QX2N", sealed)).toBeNull();
-    expect(await unseal(code, "v1.nonsense.here")).toBeNull();
+  const code = "K7P4QX2M";
+  let mine: MoveKeys;
+  let other: MoveKeys;
+  // Slow on purpose, so made once each.
+  beforeAll(async () => {
+    [mine, other] = await Promise.all([moveKeys(code), moveKeys("K7P4QX2N")]);
   });
 
-  it("files the copy under a hash of the code, not the code", async () => {
-    const id = await moveId("K7P4QX2M");
-    expect(isMoveId(id)).toBe(true);
-    expect(id).not.toContain("K7P4QX2M");
-    expect(await moveId("K7P4QX2M")).toBe(id);
-    expect(await moveId("K7P4QX2N")).not.toBe(id);
+  it("opens only with the same code, and the server sees neither code nor figures", async () => {
+    const sealed = await seal(mine.key, '{"mizan":1,"data":{"mizan-my-v1":"{}"}}');
+    expect(isSealed(sealed)).toBe(true);
+    expect(sealed).not.toContain("mizan-my-v1");
+    const again = await moveKeys(code); // as the new phone makes them
+    expect(await unseal(again.key, sealed)).toBe('{"mizan":1,"data":{"mizan-my-v1":"{}"}}');
+    expect(await unseal(other.key, sealed)).toBeNull();
+    expect(await unseal(mine.key, "v1.nonsense.here")).toBeNull();
+  });
+
+  it("files the copy under a hash of the code, the same on both phones", async () => {
+    expect(isMoveId(mine.id)).toBe(true);
+    expect((await moveKeys(code)).id).toBe(mine.id);
+    expect(other.id).not.toBe(mine.id);
+  });
+
+  it("makes trying every code too slow to be worth it", async () => {
+    // What the copy is filed under used to be this one hash, tried for every code in about a minute.
+    const quick = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`mizan-move-id:${code}`));
+    expect(mine.id).not.toBe(Buffer.from(quick).toString("hex"));
+    expect(STRETCH_ROUNDS).toBeGreaterThanOrEqual(600_000);
   });
 
   it("handles a large copy", async () => {
     const big = "x".repeat(200_000);
-    expect(await unseal("ABCDEFGH", await seal("ABCDEFGH", big))).toBe(big);
+    expect(await unseal(mine.key, await seal(mine.key, big))).toBe(big);
   });
 });

@@ -3,13 +3,13 @@
  * seals everything Mizan keeps with a key made from it, and leaves the sealed
  * copy with the server under a hash of the code. The new phone types the code
  * (or scans it), fetches the copy once, and opens it. The server never sees
- * the code or the figures.
+ * the code or the figures, and cannot work them out: see `moveKeys`.
  */
 
 /** No 0/O or 1/I, so a code read aloud or copied by hand comes out right. */
 const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const CODE_LENGTH = 8;
-/** How long a sealed copy waits for the new phone. */
+/** How long a sealed copy can be collected by the new phone. */
 export const MOVE_MINUTES = 30;
 /** The most a sealed copy may weigh, in characters. */
 export const MAX_SEALED = 600_000;
@@ -30,10 +30,41 @@ export function showCode(code: string): string {
   return `${code.slice(0, 4)}-${code.slice(4)}`;
 }
 
+/** Where the code stands in the address the picture opens: "/my#move=K7P4QX2M". */
+const LINK = "#move=";
+
+/**
+ * What to add to My zakat's address so that it opens with the code filled in.
+ * It goes after "#", the one part of an address a browser keeps to itself:
+ * after "?" the code would reach the server, and its logs, while the sealed
+ * copy is still there.
+ */
+export function codeInLink(code: string): string {
+  return `${LINK}${code}`;
+}
+
+/** What an address's "#…" part gives as the code, to be read with `readCode`; null when it is no such address. */
+export function codeFromHash(hash: string): string | null {
+  return hash.startsWith(LINK) ? hash.slice(LINK.length) : null;
+}
+
+/**
+ * How many times over the code is hashed before anything is made from it. A
+ * code is short enough to read out, so whoever holds a sealed copy could try
+ * every code there is, in about a minute on one graphics card if each took a
+ * single hash. This makes it a second or less on a phone, once, and years for
+ * all of them.
+ */
+export const STRETCH_ROUNDS = 600_000;
+
 const encoder = new TextEncoder();
 
 async function hash(text: string): Promise<Uint8Array<ArrayBuffer>> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
+}
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -47,32 +78,47 @@ function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
 
-/** Where the sealed copy is kept: a hash of the code, so the code itself never leaves the phone. */
-export async function moveId(code: string): Promise<string> {
-  return Array.from(await hash(`mizan-move-id:${code}`), (b) => b.toString(16).padStart(2, "0")).join("");
+/** What both phones make from the code alone. Only the id is ever sent. */
+export interface MoveKeys {
+  /** Where the sealed copy is kept. */
+  id: string;
+  /** What seals and opens it. */
+  key: CryptoKey;
 }
 
-async function keyFor(code: string): Promise<CryptoKey> {
-  return crypto.subtle.importKey("raw", await hash(`mizan-move-key:${code}`), "AES-GCM", false, ["encrypt", "decrypt"]);
+export async function moveKeys(code: string): Promise<MoveKeys> {
+  const typed = await crypto.subtle.importKey("raw", encoder.encode(code), "PBKDF2", false, ["deriveBits"]);
+  const stretched = toHex(
+    new Uint8Array(
+      await crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: encoder.encode("mizan-move"), iterations: STRETCH_ROUNDS },
+        typed,
+        256,
+      ),
+    ),
+  );
+  return {
+    id: toHex(await hash(`mizan-move-id:${stretched}`)),
+    key: await crypto.subtle.importKey("raw", await hash(`mizan-move-key:${stretched}`), "AES-GCM", false, [
+      "encrypt",
+      "decrypt",
+    ]),
+  };
 }
 
-/** The text sealed with the code, as "v1.<iv>.<ciphertext>". */
-export async function seal(code: string, plain: string): Promise<string> {
+/** The text sealed, as "v1.<iv>.<ciphertext>". */
+export async function seal(key: CryptoKey, plain: string): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyFor(code), encoder.encode(plain));
+  const body = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode(plain));
   return `v1.${toBase64(iv)}.${toBase64(new Uint8Array(body))}`;
 }
 
-/** The text back, or null if the code is wrong or the copy was changed. */
-export async function unseal(code: string, sealed: string): Promise<string | null> {
+/** The text back, or null if the key is another code's or the copy was changed. */
+export async function unseal(key: CryptoKey, sealed: string): Promise<string | null> {
   const [v, iv, body] = sealed.split(".");
   if (v !== "v1" || !iv || !body) return null;
   try {
-    const plain = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: fromBase64(iv) },
-      await keyFor(code),
-      fromBase64(body),
-    );
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv) }, key, fromBase64(body));
     return new TextDecoder().decode(plain);
   } catch {
     return null;

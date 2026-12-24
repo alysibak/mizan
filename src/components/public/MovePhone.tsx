@@ -7,7 +7,7 @@ import { fmt, localePath, type Locale } from "@/i18n/config";
 import type { MyWords } from "@/components/public/my-words";
 import { readStoredValue, setStoredValue } from "@/lib/client-store";
 import { BACKUP_KEYS, backupFile, readBackup } from "@/lib/my-zakat";
-import { MOVE_MINUTES, makeCode, moveId, readCode, seal, showCode, unseal } from "@/lib/move";
+import { MOVE_MINUTES, codeFromHash, codeInLink, makeCode, moveKeys, readCode, seal, showCode, unseal } from "@/lib/move";
 
 type MoveWords = MyWords["move"];
 
@@ -32,9 +32,10 @@ export async function bringFromOldPhone(code: string, w: MoveWords): Promise<{ o
 }
 
 async function collect(code: string, w: MoveWords): Promise<{ ok: boolean; message: string }> {
-  const res = await sendJson<{ sealed: string }>("/api/move/claim", "POST", { id: await moveId(code) }, w.errors[OFFLINE]);
+  const { id, key } = await moveKeys(code);
+  const res = await sendJson<{ sealed: string }>("/api/move/claim", "POST", { id }, w.errors[OFFLINE]);
   if (!res.ok) return { ok: false, message: res.error };
-  const opened = await unseal(code, res.data.sealed);
+  const opened = await unseal(key, res.data.sealed);
   const data = opened ? readBackup(opened) : null;
   if (!data) return { ok: false, message: w.cannotOpen };
   for (const [key, value] of Object.entries(data)) setStoredValue(key, value);
@@ -65,8 +66,9 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
     const code = makeCode();
     let res: Awaited<ReturnType<typeof sendJson>>;
     try {
-      const sealed = await seal(code, backupFile(readStoredValue, new Date()));
-      res = await sendJson("/api/move", "POST", { id: await moveId(code), sealed }, w.couldNotMake);
+      const { id, key } = await moveKeys(code);
+      const sealed = await seal(key, backupFile(readStoredValue, new Date()));
+      res = await sendJson("/api/move", "POST", { id, sealed }, w.couldNotMake);
     } catch {
       res = { ok: false, error: w.noSeal, status: 0 };
     }
@@ -76,7 +78,7 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
       return;
     }
     // The new phone opens My zakat in the language it was sent from.
-    const link = `${window.location.origin}${localePath(locale, "/my")}?move=${code}`;
+    const link = `${window.location.origin}${localePath(locale, "/my")}${codeInLink(code)}`;
     const qr = renderSVG(link, { border: 1, ecc: "M", blackColor: "#14302a", whiteColor: "#ffffff" }).replace(
       "<svg",
       '<svg aria-hidden="true" focusable="false"',
@@ -183,8 +185,6 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
   );
 }
 
-const noSubscribe = () => () => {};
-
 /** A sentence with the code set into it where "{code}" stands. */
 function withCode(template: string, code: React.ReactNode): React.ReactNode {
   const [before, after = ""] = template.split("{code}");
@@ -197,25 +197,29 @@ function withCode(template: string, code: React.ReactNode): React.ReactNode {
   );
 }
 
-/** The code in "?move=…", "" for a bare "?move", or null when there is none. */
-function linkCode(): string | null {
-  const v = new URLSearchParams(window.location.search).get("move");
-  return v === null ? null : v;
+/** The picture may be scanned with My zakat already open here: only the "#…" part changes then. */
+function onHashChange(changed: () => void): () => void {
+  window.addEventListener("hashchange", changed);
+  return () => window.removeEventListener("hashchange", changed);
 }
 
 /**
- * Arriving from the old phone's picture (/my?move=CODE): one tap brings
- * everything over. A bare /my?move, or `asked`, asks for the code instead.
+ * Arriving from the old phone's picture (/my#move=CODE): one tap brings
+ * everything over. `asked` asks for the code instead.
  */
 export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w: MoveWords; locale: Locale }) {
-  // The page's own "bring it over" button asks for the form without a link.
-  const raw = useSyncExternalStore(noSubscribe, linkCode, () => null) ?? (asked ? "" : null);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [closed, setClosed] = useState(false);
+  const link = useSyncExternalStore(onHashChange, () => codeFromHash(window.location.hash), () => null);
+  // The page's own "bring it over" button asks for the form without a link.
+  const raw = link ?? (asked && !closed ? "" : null);
 
-  if (raw === null || closed) {
+  // What was said about one code is not about the next one scanned.
+  useEffect(() => onHashChange(() => setStatus(null)), []);
+
+  if (raw === null) {
     return status?.ok ? (
       <p className="border-2 border-pine/40 bg-pine/5 p-4 text-base font-medium text-pine" role="status">
         {status.message}
