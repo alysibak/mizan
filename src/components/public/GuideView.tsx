@@ -39,11 +39,12 @@ export default function GuideView({ locale }: { locale: Locale }) {
     // the foot of the screen, under the thumb.
     <div className="flex min-h-[100dvh] flex-col bg-porcelain">
       <header className="sticky top-0 z-20 border-b border-mist bg-porcelain pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-gutter py-1 md:px-10">
+        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-3 px-gutter py-1 md:px-10">
           <Link href={home} className="inline-flex min-h-[44px] items-center font-serif text-[1.375rem] text-ink">
             Mizan
           </Link>
-          <div className="-me-2.5 flex items-center gap-0.5 text-sm">
+          {/* Pulled into the margin so the cross lines up with the page's edge, but never past the screen's. */}
+          <div className="-me-[min(0.625rem,4vw)] ms-auto flex items-center gap-0.5 text-sm">
             {/* Larger text and the language stay at hand; nothing else does. */}
             <TextSizeToggle label={all.common.largerText} />
             <LanguageMenu locale={locale} label={all.common.language} />

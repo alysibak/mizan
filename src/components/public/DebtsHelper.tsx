@@ -95,7 +95,7 @@ export default function DebtsHelper({
         <h2 id="debts-add" className="sr-only">
           {w.add}
         </h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="fit-grid gap-y-3 [--fit-gap:0.75rem] sm:[--fit-cols:2]">
           <BigChoice
             on={adding === "lent"}
             label={w.owesMe}

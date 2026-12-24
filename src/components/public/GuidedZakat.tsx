@@ -625,7 +625,7 @@ function Guide({
         <>
           <p className="mt-3 border-s-2 border-brass/60 ps-4 text-sm text-ink">{m.have.yours}</p>
           {/* The one list of kinds, as setup and What I own show it too. */}
-          <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <ul className="fit-grid mt-6 gap-y-2.5 [--fit-gap:0.625rem]">
             {HAVE_KINDS.map(({ value, Icon }) => {
               const pick = value;
               return isGuideAlso(pick) ? (
