@@ -68,3 +68,16 @@ export function staleDays(
   const days = daysSinceAnyUpdate(stamps, timeZone, now);
   return days !== null && days >= STALE_AFTER_DAYS ? days : null;
 }
+
+/**
+ * Whether every figure was entered or confirmed today, in the person's own
+ * time zone: then there is nothing yet to bring up to date. A figure from
+ * before dates were kept is not from today; with no figures at all, false.
+ */
+export function allUpdatedToday(
+  stamps: readonly (string | null | undefined)[],
+  timeZone: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  return stamps.length > 0 && stamps.every((stamp) => daysSince(stamp, timeZone, now) === 0);
+}

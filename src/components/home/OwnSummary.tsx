@@ -25,12 +25,14 @@ function names(labels: string[]) {
  * end (and the whole, when only part of it counts), and debts taken off. What
  * counts in all is the balance line's, just above. Each line opens What I own.
  * When no figure has been touched for months, it says when they were last
- * updated, and the update becomes the thing to do.
+ * updated, and the update becomes the thing to do. When every figure is from
+ * today, there is nothing to update, and it does not ask.
  */
 export default function OwnSummary({
   lines,
   liabilities,
   staleDays = null,
+  update = true,
   currency,
   t,
   intl,
@@ -39,6 +41,8 @@ export default function OwnSummary({
   liabilities: Pick<Liability, "label" | "amount" | "deductible">[];
   /** Days since any figure was entered or confirmed, when that is long enough to say so. */
   staleDays?: number | null;
+  /** Offer Update your figures: not when every figure was entered or confirmed today. */
+  update?: boolean;
   currency: string;
   t: AppMessages;
   intl: string;
@@ -103,13 +107,15 @@ export default function OwnSummary({
         </p>
       ) : null}
       {/* Straight into the update, one figure at a time: the thing to do once the figures are old. */}
-      <Link
-        href="/assets/update"
-        className={(staleDays !== null ? "btn-primary mt-3" : "btn-ghost mt-4") + " w-full sm:w-auto"}
-        aria-describedby={staleDays !== null ? "own-stale" : undefined}
-      >
-        {o.update}
-      </Link>
+      {update ? (
+        <Link
+          href="/assets/update"
+          className={(staleDays !== null ? "btn-primary mt-3" : "btn-ghost mt-4") + " w-full sm:w-auto"}
+          aria-describedby={staleDays !== null ? "own-stale" : undefined}
+        >
+          {o.update}
+        </Link>
+      ) : null}
     </section>
   );
 }

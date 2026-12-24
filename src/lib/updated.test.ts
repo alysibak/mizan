@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STALE_AFTER_DAYS, agoWords, daysSince, daysSinceAnyUpdate, staleDays } from "./updated";
+import { STALE_AFTER_DAYS, agoWords, allUpdatedToday, daysSince, daysSinceAnyUpdate, staleDays } from "./updated";
 
 describe("daysSince", () => {
   const now = new Date("2026-12-22T15:00:00Z");
@@ -72,5 +72,21 @@ describe("staleDays", () => {
     expect(staleDays(["2026-09-24T10:00:00.000Z"], "UTC", now)).toBeNull();
     expect(staleDays(["2026-09-23T10:00:00.000Z", "2026-12-01T10:00:00.000Z"], "UTC", now)).toBeNull();
     expect(staleDays([null], "UTC", now)).toBeNull();
+  });
+});
+
+describe("allUpdatedToday", () => {
+  const now = new Date("2026-12-22T15:00:00Z");
+
+  it("is true only when every figure was entered or confirmed today, in the person's own time zone", () => {
+    expect(allUpdatedToday(["2026-12-22T08:00:00.000Z", "2026-12-22 14:00:00"], "UTC", now)).toBe(true);
+    expect(allUpdatedToday(["2026-12-22T08:00:00.000Z", "2026-12-21T23:00:00.000Z"], "UTC", now)).toBe(false);
+    // 11 pm on the 21st in Toronto is already the 22nd in UTC, and still yesterday there.
+    expect(allUpdatedToday(["2026-12-22T04:00:00.000Z"], "America/Toronto", now)).toBe(false);
+  });
+
+  it("is false for a figure from before dates were kept, and when there are no figures", () => {
+    expect(allUpdatedToday(["2026-12-22T08:00:00.000Z", null], "UTC", now)).toBe(false);
+    expect(allUpdatedToday([], "UTC", now)).toBe(false);
   });
 });
