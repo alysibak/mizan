@@ -1,6 +1,6 @@
 # Is Mizan ready?
 
-Status on 7 December 2026. Update it as each item changes.
+Status on 24 December 2026. Update it as each item changes.
 
 Mizan is ready when all five of these hold. Until then, any launch is a quiet
 one to a few mosques, for feedback.
@@ -11,7 +11,7 @@ one to a few mosques, for feedback.
 | 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** Script ready: `docs/USABILITY-TESTS.md`. |
 | 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Nearly.** One "What do you have?" and one zakat day since 21 December; My zakat is still long. See "Flow" below. |
 | 4 | **Trusted.** A scholar's name on the method (`REVIEWED_BY`), and native speakers have checked each language that is promoted. | **Not started.** |
-| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (440 unit, 197 end-to-end, including every page in all eight languages and the whole Ramadan season). Real-phone errors are not tracked yet. |
+| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (754 unit, 308 end-to-end, including every page in all eight languages and the whole Ramadan season). A page that breaks on a phone reports itself to `/admin/feedback`; a quiet week has not been watched for yet. |
 
 ## What has been checked
 
@@ -63,6 +63,12 @@ to it, in all eight languages.
 - Money kept in another currency, counted like cash.
 - Listed on /method/changes as Method 1.1. Anyone can report a mistake from
   /method and is credited if a scholar confirms it.
+
+## Changed on 24 December (awaiting a scholar's review)
+
+- A new account counts its year on the Umm al-Qura calendar, as My zakat and
+  every other page do; it used the tabular one, so the same day had two names.
+  Listed on /method/changes as Method 1.1.1.
 
 ## Reaching people
 

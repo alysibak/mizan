@@ -151,8 +151,8 @@ work.
 - **A home-screen app in your language.** Added to the home screen from an
   Urdu page, Mizan opens in Urdu (and so on for every language), with
   long-press shortcuts in that language: find out if I have to pay, ask a
-  question, Zakat al-Fitr (and My zakat in English). It opens on the home page; signed in, the
-  header there offers "My account".
+  question, Zakat al-Fitr and My zakat. It opens on the home page; signed in,
+  the header there offers "My account".
 - **Amounts in words.** Under every money box, a large amount is also
   written the way people say it: "25 lakh" or "1.2 crore" for rupees and
   taka, "2.5 million" elsewhere, and in each language's own words (لاکھ,
@@ -224,17 +224,17 @@ work.
   nose pin, chain, bracelet, bangle, necklace, coin), each drawn and given a
   typical weight. Mizan adds them up, in grams or tola, says plainly that it
   is a rough guess, and suggests a jeweller for the real figure.
-- **Where to give** (`/give`, English): who first, drawn as a ladder from
+- **Where to give** (`/give`): who first, drawn as a ladder from
   relatives in need to where need is greater; six questions to ask a
   charity, ticked off one by one; and why to give quietly and soon, each
-  with its evidence. The English walk-through and calculator link to it
-  once zakat is due.
-- **Bank interest** (`/interest`, English): "my bank paid me interest,
+  with its evidence. The walk-through and the calculator link to it once
+  zakat is due. This and the tools below are in every language.
+- **Bank interest** (`/interest`): "my bank paid me interest,
   what now?" The amount is drawn apart from your own money, with three
   steps: give it away hoping for no reward, it is not zakat, and count the
   account without it. How to stop it coming, interest you pay, and the
   views on past interest are covered, with the evidence.
-- **Sadaqah without money** (`/sadaqah`, English): for people who think
+- **Sadaqah without money** (`/sadaqah`): for people who think
   charity is only for the rich. Eighteen kinds of sadaqah the Quran and
   hadith name (a smile, a kind word, moving harm off the road, water,
   planting, spending on your family, giving a debtor more time), each a
@@ -243,24 +243,24 @@ work.
   WhatsApp share. Nothing is counted or kept: sadaqah is given and let go,
   under the hadith "Do not count what you give, lest Allah count what He
   gives you" (Bukhari and Muslim, from Asma').
-- **Zakat quiz** (`/quiz`, English): ten picture questions, one at a time
+- **Zakat quiz** (`/quiz`): ten picture questions, one at a time
   ("Do I pay zakat on… the home you live in?", "Can I give zakat to… my
   brother or sister?"). Tap Yes or No and see at once whether it was right
   and why, then a score with links to the answers missed. The questions
   and answers are the ones on the two answer pages, so they never drift.
-- **Family zakat** (`/family`, English): zakat is owed by each person on
+- **Family zakat** (`/family`): zakat is owed by each person on
   what is theirs, so a card for each (me, wife or husband, sons, daughters,
   parents) with cash, gold by weight and karat, and debts, each with its own
   small scale and answer. When adding everyone together would wrongly make
   zakat due, the page says so and names who is under the nisab alone. The
   views on children's wealth and paying for someone else are spelled out.
   Kept in the browser only.
-- **Shop zakat** (`/shop`, English): for shopkeepers, starting with
+- **Shop zakat** (`/shop`): for shopkeepers, starting with
   pictures of what counts (goods for sale, the till, money customers owe)
   and what does not (the shop, shelves, fridges, scales, the van). Then the
   figures, with personal savings added because the nisab is the owner's,
   suppliers taken off, and the answer on a balance scale.
-- **My zakat** (`/my`, English): one person's zakat year in one place,
+- **My zakat** (`/my`): one person's zakat year in one place,
   fed by every page and kept on the phone, laid out as the guide's answer
   is: this year's zakat in large type, then three numbered steps (Give it,
   Your zakat day, Keep it safe), each ticked once done. "I gave all" notes
@@ -318,7 +318,7 @@ work.
   calendar feed gets "Add to Google Calendar" on a computer, and on Android
   a line on adding it from a computer, the only place Google subscribes by
   link.
-- **Fasts I missed** (`/fasts`, English): tap why the fasts were missed
+- **Fasts I missed** (`/fasts`): tap why the fasts were missed
   (illness or travel, a period or childbirth, pregnancy or breastfeeding,
   too old or ill to ever fast, broken on purpose, a broken oath) and see
   what follows, with the evidence and where scholars differ. Count the days
@@ -328,12 +328,15 @@ work.
   what is left and puts it on the to-do list, first when Ramadan is near.
 - **Move to a new phone, without an account.** My zakat (or the Menu) makes
   an eight-character code and a picture to scan. The browser seals every
-  `mizan-*` key with AES-GCM under a key derived from the code, and sends
-  only the sealed copy, filed under a hash of the code (`/api/move`). The
-  new phone scans the picture (`/my?move=CODE`) or types the code, collects
+  `mizan-*` key with AES-GCM under a key derived from the code (PBKDF2, so
+  that trying every code would take years), and sends only the sealed copy,
+  filed under a hash of the code (`/api/move`). The new phone scans the
+  picture (`/my#move=CODE`: a browser never sends what follows the `#`, so
+  the code stays out of the server's logs) or types the code, collects
   the copy once (`/api/move/claim`, a POST so no preview can use it up), and
-  opens it locally. Copies are deleted when collected or after 30 minutes;
-  both ends are rate limited per hashed network address.
+  opens it locally. A copy is deleted when collected; after 30 minutes it no
+  longer can be, and the daily run clears it. Both ends are rate limited per
+  hashed network address.
   Opening an account brings it along: the hawl starts on the last zakat
   day, and each noted payment becomes a zakat record in the ledger. Signed
   in, My zakat sends the visitor to their ledger instead of starting again.
@@ -392,9 +395,10 @@ work.
     2026". The home page asks "How much zakat do I owe?" and carries the
     number typed there into the guide, which no longer asks for the
     currency. Settings folds into parts that each save on their own.
-  - The English "Ask a question" search finds the English-only pages too
-    ("goats", "interest", "my shop", "my wife's gold").
-- **Crops and animals** (`/farm`, English): zakat for farmers. The harvest
+  - "Ask a question" finds the tools' answers too, in every language
+    ("goats", "interest", "shop"); the English search has a few more
+    ("my wife's gold").
+- **Crops and animals** (`/farm`): zakat for farmers. The harvest
   by weight (kg or maund) and how the land was watered gives a tenth, half
   a tenth, or three quarters of a tenth, drawn as ten sacks with the share
   filled in, against a nisab of about 653 kg. Sheep and goats, cows and
@@ -403,7 +407,7 @@ work.
   themselves, each with its age. Animals fed or kept for work, and the
   Hanafi and Maliki views, are spelled out; the evidence for both folds out
   below.
-- **Ramadan giving** (`/ramadan`, English): the three things in the order
+- **Ramadan giving** (`/ramadan`): the three things in the order
   they come (zakat, the last ten nights, Zakat al-Fitr), with a planner that
   spreads a sum over the last ten nights, twice as much on the odd ones if
   wished, and a calendar file with a reminder each evening. During Ramadan it
@@ -452,8 +456,10 @@ work.
   pages have share buttons (the phone's share sheet, or WhatsApp and copy
   link). Shared text never includes anything a visitor typed.
 - **Guides** (`/guides`). Zakat on gold and silver, savings, shares and funds,
-  cryptocurrency, pensions, and property: what counts, how to value it, and
-  where the schools differ, each ending in the calculator.
+  cryptocurrency, pensions, and property; and for one's own situation: mahr
+  and wedding gold, a first zakat as a new Muslim, an income that goes up and
+  down, students, and family abroad. What counts, how to value it, and where
+  the schools differ, each ending in the calculator.
 - **Read-only demo** (optional). One click on the sign-in page opens a sample
   ledger nobody can change.
 
@@ -500,8 +506,8 @@ work.
   everything in it.
 - **Email, if the server sends it** (optional, off by default). Confirm your
   address, reset a forgotten password by link, and opt in to a reminder a week
-  before your hawl day and on the day. Emails carry a date and a link, never
-  amounts.
+  before your hawl day and on the day, each in the account's language. Emails
+  carry a date and a link, never amounts.
 - **On your phone.** An installable web app with dark mode and an offline
   notice. The main pages are audited against WCAG 2.1 AA in light and dark on
   every change.
@@ -660,6 +666,7 @@ src/
                        row limits, capped body reads
     auth.ts · session.ts · rate-limit.ts · validation.ts · site.ts
     totp.ts            authenticator codes (RFC 6238, pure)
+    tidy.ts            clears what is past its time, in the daily run
     email.ts · email-content.ts · one-time-tokens.ts · ics.ts
     site-directory.ts  the Menu: every page, grouped by what a visitor wants
   app/
@@ -717,7 +724,7 @@ list, `.env.example` and `docker-compose.yml`, and one marked so in the
 | `EMAIL_FROM` | Sender for optional email, e.g. `Mizan <hello@mizan.example>`. Email is on only when this, `APP_URL`, and a sender below are set. |
 | `RESEND_API_KEY` | Sends through [Resend](https://resend.com)'s HTTP API. |
 | `EMAIL_OUTBOX_FILE` | Development: append each message to this file as JSON instead of sending it. |
-| `CRON_SECRET` | Protects the daily reminder run, `GET /api/cron/reminders`. Vercel Cron sends it (see `vercel.json`); elsewhere, call it once a day with `Authorization: Bearer <secret>`. |
+| `CRON_SECRET` | Protects the daily run, `GET /api/cron/reminders`, which sends the email reminders and, with or without email, clears what the privacy page says is gone within a day (phone copies never collected, counts of attempts per network). Vercel Cron sends it (see `vercel.json`); elsewhere, call it once a day with `Authorization: Bearer <secret>`. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Turn on reminders that pop up on a phone: a week before Ramadan and on the zakat day, in the phone's language. Make a pair with `node scripts/vapid-keys.cjs`. Off unless both are set; without them, every "Remind me" button gives a calendar file as before. No account is needed: a phone's push address, language, time zone and Hijri day are kept, never a name or an amount. |
 | `VAPID_SUBJECT` | Who push services can contact about these messages, a `mailto:` or `https:` address (default: the site). |
 | `PUSH_OUTBOX_FILE` | Development: append each phone reminder to this file as JSON instead of sending it. |
@@ -785,7 +792,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 662 unit tests
+npm run lint && npm run typecheck && npm test   # 754 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 
@@ -801,10 +808,10 @@ timing.
 End-to-end tests run the production build on a phone and a desktop: a full
 zakat year, the calculator carried into a new account, the read-only demo,
 legal and search files, Arabic right to left with Arabic-Indic input, every
-language and hreflang, the nisab pages into the calculator, the four free
-tools and guides, email confirmation, reminders and reset links (through a file outbox),
-two-step sign-in end to end, and an axe audit of 38 pages against WCAG 2.1 AA
-in light and dark.
+language and hreflang, the nisab pages into the calculator, amounts typed the
+way each language writes them, the free tools and guides, email confirmation,
+reminders and reset links (through a file outbox), two-step sign-in end to
+end, and an axe audit of 70 pages against WCAG 2.1 AA in light and dark.
 
 ### Mizan Neighbours
 

@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 662 unit tests
+npm run lint && npm run typecheck && npm test   # 754 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -313,16 +313,15 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   two-step sign-in (to 0012), then phone moves, Google sign-in, tester
   feedback, Neighbours, phone reminders (0017) and the account's language
   (0018).
-- Seven languages on the public pages (`src/i18n`): the message files are
+- Eight languages on the public pages (`src/i18n`): the message files are
   typed against English, and a unit test checks placeholders and gaps. Pages
   under `[locale]` and `nisab/[currency]` use `dynamicParams = false`;
   `instrumentation.ts` filters the spurious log line Next writes for each 404
   there.
-- `/nisab` and `/nisab/{code}` (59 currencies × 7 languages, ISR hourly).
-- Public tools: `/inheritance`, `/zakat-al-fitr`, `/halal-stocks`, `/qurbani`.
-  The tool components take an optional `currency`; without it they show a
-  currency picker and a sign-up nudge (visitor mode).
-- Six guides at `/guides/[slug]` (`src/content/guides.tsx`), English only.
+- `/nisab` and `/nisab/{code}` (59 currencies × 8 languages, ISR hourly).
+- The inheritance, halal stock and qurbani tools are gone, to keep Mizan about
+  zakat; `next.config.ts` sends their old addresses to the nearest page.
+- Eleven guides at `/guides/[slug]` (`src/content/guides.tsx`), English only.
   Their claims about the calculator (25% default for long-term shares and
   pensions, the jewellery choice, debts due now) must stay true if those
   change.
@@ -331,7 +330,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   confirmation link opens `/confirm-email`, whose button confirms (a POST to
   `api/auth/verify-email`): mail scanners open every link, and confirming on
   opening would confirm an address for whoever asked for the link, which
-  Google sign-in trusts. Links sent before this land on the same page.
+  Google sign-in trusts. Links sent before this land on the same page. The
+  words are in `src/i18n/emails.ts`, in every language, put together by
+  `src/lib/email-content.ts`: an email is in the account's language, and the
+  page its link opens is too, on a phone that has not read Mizan before
+  (`linkLocale`). The mosque desk's emails are in English, as the desk is.
 - Two-step sign-in (`src/lib/totp.ts`, `api/auth/login/two-factor`,
   `api/account/two-factor`).
 - Reminders that pop up on a phone (Web Push, no library:
@@ -384,10 +387,11 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   Home, What I own, how the zakat is worked out (`/zakat`), this year's
   zakat and the years kept (`/year`, `/year/snapshots/…`), what was given
   (`/giving`, with the eight groups in `t.give.groups`) and Settings
-  (`t.settings`) are translated; Settings' sign-in and security panel and
-  What I own's spreadsheet import are still English. The nisab weight is
-  written by `nisabWeight` (grams, or tola and grams), and the madhhab
-  names' English must match `MADHHAB_LABELS`, which a test checks. Sentences with a link inside use `withParts`; which zakat counts
+  (`t.settings`), its sign-in and security panel (`t.security`), What I own's
+  spreadsheet import (`t.importSheet`) and the emails are translated. The
+  nisab weight is written by `nisabWeight` (grams, or tola and grams), and the
+  madhhab names' English must match `MADHHAB_LABELS`, which a test checks.
+  Sentences with a link inside use `withParts`; which zakat counts
   toward the year is written by `windowDetail`; a change of amount is
   `formatMoney(…, { signed: true })`, so right to left its plus or minus sits
   where the language puts it. The kinds of holding are
@@ -404,6 +408,15 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
   year has not ended).
 - `npm start` serves the standalone build (`scripts/start.cjs`).
 - Docker image no longer installs OS packages; APP_URL is a build argument.
+- Worth keeping to, since each was once got wrong:
+  - Each account page asks who is signed in itself (`pageUser()`): going from
+    page to page draws only the page, so the layout's check is not run again.
+  - Whatever is kept for a time is cleared by the daily run (`dropExpired` in
+    `src/lib/tidy.ts`), and what is kept, and for how long, is on `/privacy`.
+  - What a new tool keeps in the browser goes in `src/lib/phone-features.ts`:
+    the backup, the move to a new phone and "Not you? Start again" read it.
+  - Pages without an account count in Umm al-Qura (`MY_CALENDAR`), and so does
+    an account opened since 24 December; an older one keeps the calendar it has.
 
 ## Not yet done
 
@@ -445,7 +458,9 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
    statement (`statement`), closing the year (`closeYear`: the forgotten
    things, with fiqh hints, and Quran 2:280 in translation), sign-in and
    security (`security`), the spreadsheet import (`importSheet`) and the
-   zakat day's calendar file and feed (`calendarFile`)), and the number
+   zakat day's calendar file and feed (`calendarFile`)), the emails
+   (`src/i18n/emails.ts`), the pages shown when a page cannot be
+   (`src/i18n/trouble-words.ts`), and the number
    words in
    `src/lib/spoken-amount.ts` (a native speaker saying amounts into a phone
    is the real test).
@@ -483,7 +498,7 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 6. **`<html lang>` on translated pages** is set after hydration; the content
    wrapper carries `lang`/`dir` from the server. A second root layout would
    fix the document element too, but needs Next's `global-not-found`, still
-   experimental in 16.3.
+   experimental in 16.4.
 7. **Contributor agreement.** The code is AGPL-3.0-only (`LICENSE`). The
    owner, as the only copyright holder, can still relicense or sell
    commercial licenses; before accepting outside contributions, add a CLA if

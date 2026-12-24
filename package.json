@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "Islamic wealth, in balance. Zakat calculation, halal asset tracking, and sadaqah giving with no expiring dependencies.",
+  "description": "Islamic wealth, in balance. A free, private zakat calculator and ledger, with no expiring dependencies.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

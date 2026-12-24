@@ -1,6 +1,6 @@
 # Mizan — top to bottom
 
-**Mizan** (الميزان, “the balance”) is a personal Islamic wealth app. It helps you calculate zakat against nisab, track assets and liabilities, log zakat and sadaqah, monitor the lunar holding year (hawl), and screen stocks for Shariah compliance. It is explicitly an **estimation aid**, not scholarly guidance.
+**Mizan** (الميزان, “the balance”) is a free, private zakat calculator and ledger. Without an account it works out what someone owes, in eight languages, and keeps their zakat year on their phone. With one it tracks assets and debts against nisab, logs what was given, and closes each lunar holding year (hawl) with a statement. It is explicitly an **estimation aid**, not scholarly guidance.
 
 ---
 
@@ -14,8 +14,7 @@ Mizan is the spiritual successor to **PocketChange**, an app that died when a pa
 |---|---|
 | Database | SQLite via libSQL — local file or free Turso hosting |
 | Auth | Self-hosted bcrypt + DB-backed sessions |
-| Nisab metal prices | You enter them manually (optional free suggest; freshness tracked) |
-| Stock screening | You enter figures by hand |
+| Nisab metal prices | Suggested by free, keyless sources, or typed by hand; how old they are is tracked |
 
 You can clone it, run `npm install`, and it works. The README’s goal is that it still works in five years.
 
@@ -46,14 +45,16 @@ Browser
   → App Router pages + API routes
   → getCurrentUser() (DB session lookup)
   → SQLite / Turso
-  → Pure lib: zakat, nisab, hijri, screening, giving-window, madhhab
+  → Pure lib: zakat, nisab, hijri, giving-window, madhhab
 ```
+
+That is the account. What a visitor without one types never leaves the browser (`mizan-*` keys in its storage), and is worked out there by the same library.
 
 The app splits cleanly into three layers:
 
 1. **UI** — Server Components + small client components for forms/lists
 2. **API** — REST-style route handlers, all scoped to the logged-in user
-3. **Pure logic** — `src/lib/zakat.ts`, `nisab.ts`, `hijri.ts`, `screening.ts`, `giving-window.ts` — no I/O, fully testable
+3. **Pure logic** — `src/lib/zakat.ts`, `nisab.ts`, `hijri.ts`, `giving-window.ts` — no I/O, fully testable
 
 ---
 
@@ -62,24 +63,29 @@ The app splits cleanly into three layers:
 ```
 src/
   db/
-    schema.ts       users, sessions, settings, assets, liabilities, giving, year_snapshots
+    schema.ts       every table (see 5)
     index.ts        libSQL client (lazy init)
     seed.ts         Demo account
+  i18n/             eight languages: messages/ for the public pages, app/ for the account
+  content/          answers, evidence, guides and good deeds, as data
   lib/
-    zakat.ts · nisab.ts · hijri.ts · screening.ts · madhhab.ts
+    zakat.ts · nisab.ts · hijri.ts · madhhab.ts
+    calculator.ts · my-zakat.ts · zakat-year.ts
+                      the figures and the zakat year a phone keeps
     giving-window.ts  payable/indicative, metal freshness
-    reckoning-path.ts yearly sitting spine
-    categories.ts · asnaf.ts · forgotten.ts · unique-calcs.ts
+    reckoning.ts      one loader for every page of the account
+    categories.ts · asnaf.ts · forgotten.ts
     auth.ts · session.ts · validation.ts · money.ts
   app/
     page.tsx        Landing
-    begin/          Post-register wizard
-    trust/ · method/
+    guide/ · calculator/ · my/ …   the free tools; [locale]/ holds the other seven languages
+    method/ · guides/ · privacy/ · terms/
     (auth)/         Login, register
-    (app)/          Balance, ledger, year, give, statement, tools, settings
+    (setup)/begin/  Post-register wizard
+    (app)/          Home, what I own, zakat, give, statement, tools, settings
     api/            Mutations and reads
-  components/       Scale, CycleActions, CloseYearPath, managers, tools
-  proxy.ts            redirects, cross-site and size limits (Next 16 "proxy")
+  components/       Scale, CycleActions, CloseYearPath, managers; public/ for the free pages
+  proxy.ts          redirects, cross-site and size limits (Next 16 "proxy")
 drizzle/            Versioned SQL migrations
 ```
 
@@ -87,24 +93,26 @@ drizzle/            Versioned SQL migrations
 
 ## 5. Database schema
 
-Seven tables, all tied to a user with cascade deletes:
+The ledger is seven tables, all tied to a user with cascade deletes:
 
 | Table | Purpose |
 |---|---|
 | `users` | Email, bcrypt password hash, name, last login |
 | `sessions` | Stores **SHA-256 hash** of session token (never the raw token) |
-| `settings` | Currency, nisab, calendar, metal prices + `metals_updated_at`, hawl start, madhhab, setup flags |
+| `settings` | Currency, language, nisab, calendar, metal prices + `metals_updated_at`, hawl start, madhhab, setup flags |
 | `assets` | Category, label, amount, zakatable portion, optional reminder hawl, note |
 | `liabilities` | Label, amount, whether deductible |
-| `giving_records` | Zakat / sadaqah / purification, optional asnaf, amount, recipient, date |
+| `giving_records` | Zakat / Zakat al-Fitr / sadaqah / purification, optional asnaf, amount, recipient, date |
 | `year_snapshots` | Frozen reckoning payload + optional letter to next year |
+
+The others are small: one-time tokens for emailed links, rate-limit counters, sealed copies on their way to a new phone, phone reminders, feedback and problem reports, and the partners, needs and pledges of Mizan Neighbours (off by default).
 
 Key design choices in `schema.ts`:
 
-- **Nisab prices are user-entered** — no paid metals API on the critical path
+- **Nisab prices are saved in the ledger** and change only when its owner says so — no paid metals API on the critical path
 - **Ledger hawl start** drives payable status; per-asset dates are reminders only
 - **Partial zakatable portions** support long-term stocks (~25% default estimate) and pensions
-- **One user = one ledger** — “household” in udhiyah copy means family share math, not multi-user
+- **One user = one ledger** — the family page weighs each person's wealth on the phone, not in a shared ledger
 
 Locally the DB defaults to `./mizan.db`. In production it points at Turso via `DATABASE_URL` + `DATABASE_AUTH_TOKEN`.
 
@@ -120,6 +128,7 @@ Locally the DB defaults to `./mizan.db`. In production it points at Turso via `D
 4. Sessions expire after 30 days
 5. With two-step sign-in on, a right password returns a five-minute ticket; the authenticator code exchanges it for a session (`/api/auth/login/two-factor`)
 6. Forgotten password: a one-time recovery code, or (when the server sends email) a 30-minute link to a confirmed address
+7. “Continue with Google”, when the server has a Google client set up
 
 ### Two layers of protection
 
@@ -134,7 +143,7 @@ Locally the DB defaults to `./mizan.db`. In production it points at Turso via `D
 
 Update/delete operations match on **both** record ID and owner ID, so guessing UUIDs cannot access another account’s data.
 
-If a stale cookie exists (session deleted/expired), the app layout redirects to `/api/auth/clear-stale` to wipe it.
+If a stale cookie exists (session deleted/expired), the app layout redirects to `/api/auth/clear-stale` to wipe it, and so does each account page by itself (`pageUser()`): going from page to page does not run the layout again.
 
 ---
 
@@ -160,7 +169,9 @@ Two prophetic standards:
 | Gold | 85g | Higher threshold |
 | Silver | 595g | Lower threshold — many scholars prefer this |
 
-You set gold/silver **price per gram** in settings. Mizan shows both thresholds and lets you pick which one applies.
+In rupees and taka the weights are the ones used there: 7.5 tola of gold (87.48g) and 52.5 tola of silver (612.36g).
+
+The **price per gram** is today's, or typed by hand. Mizan shows both thresholds and lets you pick which one applies.
 
 ### Rates
 
@@ -188,11 +199,12 @@ Solar: 16,000 × 2.5768% = $412.28
 
 ## 8. Asset categories
 
-`categories.ts` defines 11 asset types with default zakatable portions and explanatory notes:
+`categories.ts` defines 12 asset types with default zakatable portions and explanatory notes:
 
 | Category | Default portion | Notes |
 |---|---|---|
 | Cash, bank, gold, silver, crypto, trading stocks, inventory | 100% | Fully zakatable |
+| Jewellery you wear | 0%, or 100% for the Hanafi school | Editable — the schools differ |
 | Long-term stocks | 25% | Editable — reflects zakatable underlying assets |
 | Receivables | 100% | Editable if recovery is doubtful |
 | Pension | 25% | Editable — depends on access/structure |
@@ -206,7 +218,7 @@ The UI surfaces the reasoning so users can adjust to the guidance they follow.
 
 `hijri.ts` tracks the lunar year requirement: wealth must stay at or above nisab for one full Hijri year before zakat falls due.
 
-- Uses a **tabular Islamic calendar** (arithmetic, not moon-sighting)
+- Uses **Umm al-Qura**, as every page without an account does, or the **tabular Islamic calendar** (arithmetic), chosen in Settings; neither is moon-sighting
 - Converts Gregorian ↔ Hijri via Julian Day Numbers
 - `hawlDueDate()` = same Hijri date one year later
 - Dashboard shows a progress bar, days remaining, and due date
@@ -215,82 +227,62 @@ Accurate enough for “days until due”; for the exact payment day, the app not
 
 ---
 
-## 10. Shariah stock screening
-
-`screening.ts` implements an **AAOIFI-style** two-gate check:
-
-**Gate 1 — Business activity**  
-Fails if any of: alcohol, gambling, conventional finance, pork/non-halal food, adult entertainment, tobacco, weapons.
-
-**Gate 2 — Financial ratios**
-
-| Ratio | Threshold |
-|---|---|
-| Interest-bearing debt / denominator | < 30% |
-| Cash + interest securities / denominator | < 30% |
-| Impermissible revenue / total revenue | < 5% |
-
-Denominator is configurable: **market cap** or **total assets** (index providers differ).
-
-Also computes a **purification ratio** — the fraction of dividends/income to give away separately from zakat (impermissible income is not lawful to keep).
-
-All inputs are manual — no paid financial data API.
-
----
-
-## 11. Pages and user flow
+## 10. Pages and user flow
 
 ### Public
 
-- **`/`** — Landing page (static): calculator first, features, free tools, privacy, FAQ
-- **`/calculator`** — No-account zakat calculator with live prices; figures stay in the browser and carry into a new ledger
-- **`/ar`, `/ur`, `/id`, `/ms`, `/tr`, `/fr`** — the landing page, calculator, and nisab pages in six more languages (Arabic and Urdu right to left)
+- **`/`** — Landing page (static): one Start button into the guide, “Watch how it works”, and “Welcome back” for someone who has been here
+- **`/guide`** — zakat one question at a time; **`/calculator`** — all of it on one page. Live prices, no account; the figures stay in the browser and carry into a new ledger
+- **`/my`** — one person's zakat year on the phone: this year's zakat, what was given, the zakat day
+- **`/what-counts`**, **`/who-can-receive`**, **`/ask`**, **`/sources`**, **`/quiz`** — answers, each with its evidence
+- **`/zakat-al-fitr`**, **`/missed-years`**, **`/shop`**, **`/family`**, **`/farm`**, **`/interest`**, **`/give`**, **`/ramadan`**, **`/fasts`**, **`/debts`**, **`/sadaqah`** — free tools; **`/worksheet`**, **`/poster`** and **`/phone`** to print, share and install
 - **`/nisab`**, **`/nisab/{code}`** — today's silver and gold nisab in 59 currencies, hourly
-- **`/inheritance`**, **`/zakat-al-fitr`**, **`/halal-stocks`**, **`/qurbani`** — free tools with explainers
-- **`/method`**, **`/trust`**, **`/privacy`**, **`/terms`**
+- **`/ar`, `/ur`, `/bn`, `/id`, `/ms`, `/tr`, `/fr`** — all of the above in seven more languages (Arabic and Urdu right to left)
+- In English: **`/guides`**, **`/method`**, **`/mosque-kit`**, **`/privacy`**, **`/terms`**
 - **`/login`** (with the optional one-click demo and two-step code), **`/register`**, **`/forgot`**, **`/reset`**
 
 ### Authenticated app (`(app)/` layout)
 
-Primary nav: Balance · Ledger · Year · Give · Tools.
+Primary nav: Home · What I own · Zakat · Give. In the account's language.
 
 | Page | What it does |
 |---|---|
-| **Balance** | Scale, payable/indicative, close-year CTAs, notices |
-| **Ledger** | CRUD assets + liabilities; metals by weight; CSV import |
-| **Year** | Ledger hawl, freeze snapshots, roll hawl, YoY compare |
-| **Give** | Zakat / sadaqah / purification; asnaf; round-up |
+| **Home** (`/dashboard`) | Whether zakat is owed, about how much, and when; the scale; notices |
+| **What I own** (`/assets`) | CRUD assets + debts; metals by weight; other currencies; CSV import |
+| **Zakat** (`/year`) | This year's hawl, the steps that close it, the years kept and how they compare; `/zakat` shows the full working |
+| **Give** (`/giving`) | Zakat, Zakat al-Fitr, interest given away; asnaf; CSV |
 | **Statement** | Printable cycle statement |
-| **Tools** | Reckoning night spine + screening, mirath, udhiyah, etc. |
-| **Zakat** | Full breakdown |
-| **Settings** | Currency, nisab, metals freshness, hawl, school profile |
-| **Begin** | Post-register trust → preferences → prices → hawl → first holding |
-| **Trust / Method** | Honesty map and how numbers are made |
+| **Tools** (`/tools/…`) | The closing steps, what may have been forgotten, giving in parts, forgiving a debt |
+| **Settings** | Language, currency, nisab, metals freshness, hawl, school, reminders, security, backup |
+| **Begin** | Post-register: zakat day, then the first holding |
 
 ### Signature UI: the Scale
 
 `Scale.tsx` renders a balance beam that tilts based on the ratio of your net zakatable wealth to nisab — the visual metaphor for the whole app.
 
-Close path chrome: `CycleActions` + `CloseYearPath` — **pay → freeze → roll hawl → statement**.
+Closing the year: `CycleActions` + `CloseYearPath` — **anything forgotten → give → close the year** (which keeps a copy and starts the next).
 
 ---
 
-## 12. API layer
+## 11. API layer
 
 REST-style routes under `src/app/api/`:
 
 ```
-/api/auth/login, register, logout, recover, demo, clear-stale
-/api/account               DELETE (erase account), password, sessions
+/api/auth/login (and two-factor), register, logout, recover, reset, google, demo, clear-stale
+/api/account               DELETE (erase account), password, sessions, email, two-factor
 /api/assets, /api/assets/[id], /api/assets/import
 /api/liabilities, /api/liabilities/[id]
 /api/giving, /api/giving/[id]
-/api/settings, /api/settings/roll-hawl
+/api/settings, /api/settings/roll-hawl, hawl-restart, metals, language
 /api/snapshots, /api/snapshots/[id]
 /api/export (JSON backup), /api/export/giving (CSV), /api/import (restore)
-/api/metals          → public, cached price suggestion (no user data)
-/api/fx              → exchange-rate suggestion for a foreign holding
-/api/health          → { ok: true } if DB reachable
+/api/calendar/[token]    → private calendar feed: the zakat day, never amounts
+/api/metals, /api/fx     → public, cached prices and exchange rates (no user data)
+/api/move                → a phone's figures, sealed, on their way to a new phone
+/api/push, /api/cron/…   → phone and email reminders
+/api/neighbours/…        → Mizan Neighbours, when it is on
+/api/health              → { ok: true } if DB reachable
 ```
 
 Pages share one loader, `loadReckoning()` in `src/lib/reckoning.ts`, so the
@@ -306,29 +298,30 @@ Every handler follows the same pattern (see `assets/route.ts` and `src/lib/api.t
 
 ---
 
-## 13. Testing
+## 12. Testing
 
 ```bash
-npm test          # Vitest, 390 unit tests
+npm test          # Vitest, the unit tests
 npm run test:e2e  # Playwright on the production build
 ```
 
 Unit tests cover the pure modules in `src/lib/`: the zakat engine, nisab, Hijri
 conversion (a century of round trips), payment windows across a hawl roll, cent
-rounding, mirath (awl, radd, Umariyyatan, Mushtaraka), screening, CSV import,
-metal by weight, the public calculator (including decimal-comma input), price
-feed parsing, input validation, and snapshot payloads.
+rounding, CSV import, metal by weight, the public calculator (including amounts
+typed the way each language writes them), price feed parsing, input validation,
+snapshot payloads, and every language's words against English.
 
 End-to-end tests walk a full zakat year on a phone, carry the calculator into
-a new account, check the read-only demo, legal and search files, and audit 26
-pages against WCAG 2.1 AA in light and dark.
+a new account, visit every public page in every language, check the read-only
+demo, legal and search files, and audit the main pages against WCAG 2.1 AA in
+light and dark.
 
 CI runs lint, typecheck, tests, a fresh migration, a schema-drift check, a
 production build, the end-to-end suite, and a Docker build that must boot.
 
 ---
 
-## 14. Running and deploying
+## 13. Running and deploying
 
 ### Local dev
 
@@ -360,7 +353,7 @@ Fly.io config exists but is **not recommended** — free trial expires and suspe
 
 ---
 
-## 15. Design philosophy (summary)
+## 14. Design philosophy (summary)
 
 | Principle | How Mizan implements it |
 |---|---|
@@ -372,18 +365,17 @@ Fly.io config exists but is **not recommended** — free trial expires and suspe
 
 ---
 
-## 16. What could come next
+## 15. What could come next
 
-Shipped since the early README wishlist: round-up sadaqah, metals suggest, yearly statement, year snapshots, Begin wizard, reckoning night, asnaf, unique tools, installable PWA, metals by weight, Zakat al-Fitr, giving CSV, account controls, recovery codes, foreign-currency holdings (manual FX), hawl restart after a nisab dip, calendar-feed reminders, Umm al-Qura, the public calculator, a read-only demo, and legal and SEO pages.
+Shipped since the early README wishlist: metals suggest, yearly statement, year snapshots, the setup wizard, closing the year step by step, asnaf, installable PWA, metals by weight, Zakat al-Fitr, giving CSV, account controls, recovery codes, foreign-currency holdings (manual FX), hawl restart after a nisab dip, calendar-feed reminders, Umm al-Qura, the public calculator, a read-only demo, and legal and SEO pages.
 
-Since then: seven languages with right-to-left layout on the public pages, live nisab pages per currency, public inheritance / Zakat al-Fitr / halal stocks / qurbani tools, optional email (confirmation, reset links, hawl reminders), and two-step sign-in.
+Since then: eight languages with right-to-left layout, on the public pages and in the account; the guide, My zakat and the other free tools for people without an account; live nisab pages per currency; optional email and phone reminders; Google and two-step sign-in; and Mizan Neighbours (off by default). The inheritance, halal stock and qurbani tools were taken out, to keep Mizan about zakat.
 
 Still worth considering, roughly in order of reach:
 
-- Native-speaker review of the translations; then the tools and the app itself in those languages
+- A scholar's review of the rulings, and native speakers' of the translations (`docs/READINESS.md`)
 - Shared encrypted ledger for 2–3 people (today: one user = one ledger)
 - Mid-hawl nisab breach rules (estimate-labeled)
-- Purification ↔ screening loop stored in DB
 
 Do not build: bank sync, auto-pay rails, fatwa AI, live paid screening APIs.
 
@@ -400,4 +392,4 @@ Do not build: bank sync, auto-pay rails, fatwa AI, live paid screening APIs.
 | **Auth** | `src/lib/auth.ts` + `session.ts` |
 | **Deploy** | `vercel --prod` from the `mizan` folder |
 
-That is Mizan end to end: a self-contained Islamic wealth tracker built to outlast paid API trials, with the fiqh encoded transparently and the hard math isolated in tested pure functions.
+That is Mizan end to end: a self-contained zakat calculator and ledger built to outlast paid API trials, with the fiqh encoded transparently and the hard math isolated in tested pure functions.
