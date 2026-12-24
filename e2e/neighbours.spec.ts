@@ -153,7 +153,8 @@ test("a mosque lists a checked need, a visitor promises and pays, and hears it a
   // The mosque's own page shows what it has passed on.
   await second.goto("/neighbours");
   await second.getByRole("link", { name: /Rent for a family of four/ }).click();
-  await second.getByRole("link", { name: "Masjid Al-Test" }).click();
+  // Its name and nothing more: the card just tapped names the mosque too, and may still be there.
+  await second.getByRole("link", { name: "Masjid Al-Test", exact: true }).click();
   await expect(second.getByText("Our committee meets each family")).toBeVisible();
   await expect(second.getByText("$400").first()).toBeVisible();
   await expect(second.getByText("Of this, $400 was zakat.")).toBeVisible();
