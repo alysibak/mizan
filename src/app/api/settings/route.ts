@@ -6,6 +6,7 @@ import { getUserSettings } from "@/lib/session";
 import { firstIssue, settingsSchema } from "@/lib/validation";
 import { assetRevaluations } from "@/lib/asset-revalue";
 import { errorJson, readJson, signedInUser, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 export async function GET() {
   const { user, response } = await signedInUser();
@@ -70,5 +71,6 @@ export async function PUT(request: Request) {
   }
 
   await db.batch(statements as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
+  await recordFigureDay(user.id);
   return NextResponse.json({ ok: true });
 }

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { sqliteTable, text, real, integer, index, primaryKey } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, real, integer, index, primaryKey, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { randomUUID } from "crypto";
 
 const id = () =>
@@ -216,6 +216,30 @@ export const yearSnapshots = sqliteTable(
     createdAt: now(),
   },
   (t) => [index("year_snapshots_user_idx").on(t.userId)],
+);
+
+/**
+ * What the figures came to, one row a day: the whole, what counted for zakat
+ * and the minimum (nisab) that day, in the account's currency then. Kept
+ * whenever a figure changes, and once on a day What I own is opened, so What
+ * I own can show how the whole moved across the zakat year.
+ */
+export const figureDays = sqliteTable(
+  "figure_days",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The person's own calendar day, YYYY-MM-DD.
+    day: text("day").notNull(),
+    currency: text("currency").notNull(),
+    own: real("own").notNull(),
+    counted: real("counted").notNull(),
+    nisab: real("nisab").notNull(),
+    createdAt: now(),
+  },
+  (t) => [uniqueIndex("figure_days_user_day_idx").on(t.userId, t.day)],
 );
 
 /** Fixed-window counters for per-IP limits on sign-up, sign-in, and recovery. */
@@ -453,3 +477,4 @@ export type Liability = typeof liabilities.$inferSelect;
 export type Settings = typeof settings.$inferSelect;
 export type GivingRecord = typeof givingRecords.$inferSelect;
 export type YearSnapshot = typeof yearSnapshots.$inferSelect;
+export type FigureDay = typeof figureDays.$inferSelect;

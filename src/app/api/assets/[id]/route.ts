@@ -6,6 +6,7 @@ import { getUserSettings } from "@/lib/session";
 import { assetSchema, firstIssue } from "@/lib/validation";
 import { normalizeAsset } from "@/lib/asset-write";
 import { errorJson, readJson, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -38,6 +39,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     .where(and(eq(assets.id, id), eq(assets.userId, user.id)))
     .returning();
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await recordFigureDay(user.id);
   return NextResponse.json(row);
 }
 
@@ -51,5 +53,6 @@ export async function DELETE(_request: Request, { params }: Ctx) {
     .where(and(eq(assets.id, id), eq(assets.userId, user.id)))
     .returning({ id: assets.id });
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await recordFigureDay(user.id);
   return NextResponse.json({ ok: true });
 }

@@ -1,0 +1,84 @@
+import "server-only";
+import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { db } from "@/db";
+import { assets, figureDays, liabilities, type Settings } from "@/db/schema";
+import { getUserSettings } from "./session";
+import { zakatInputFrom } from "./reckoning";
+import { calculateZakat, type ZakatResult } from "./zakat";
+import { sumCents } from "./money";
+import { userTodayIso } from "./today";
+import type { DayTotal } from "./trend";
+
+/** What the figures come to today, as the day's row. */
+export function figureDay(
+  userId: string,
+  settings: Pick<Settings, "currency" | "timezone">,
+  own: number,
+  result: Pick<ZakatResult, "netZakatable" | "nisab">,
+  now: Date = new Date(),
+) {
+  return {
+    userId,
+    day: userTodayIso(settings.timezone, now),
+    currency: settings.currency,
+    own,
+    counted: result.netZakatable,
+    nisab: result.nisab,
+  };
+}
+
+export type FigureDayRow = ReturnType<typeof figureDay>;
+
+/** Keep the row as the day's, in place of any earlier one from that day. Never throws. */
+export async function keepFigureDay(row: FigureDayRow): Promise<void> {
+  try {
+    await db
+      .insert(figureDays)
+      .values(row)
+      .onConflictDoUpdate({
+        target: [figureDays.userId, figureDays.day],
+        set: { currency: row.currency, own: row.own, counted: row.counted, nisab: row.nisab },
+      });
+  } catch (error) {
+    console.error("A day's figures were not kept", error);
+  }
+}
+
+/**
+ * After a figure, a price or the currency changes: what everything comes to
+ * now, kept as today's row. Never stops the change it follows.
+ */
+export async function recordFigureDay(userId: string): Promise<void> {
+  try {
+    const [settings, assetRows, liabilityRows] = await Promise.all([
+      getUserSettings(userId),
+      db.select().from(assets).where(eq(assets.userId, userId)),
+      db.select().from(liabilities).where(eq(liabilities.userId, userId)),
+    ]);
+    const result = calculateZakat(zakatInputFrom(settings, assetRows, liabilityRows));
+    await keepFigureDay(figureDay(userId, settings, sumCents(assetRows.map((r) => r.amount)), result));
+  } catch (error) {
+    console.error("A day's figures were not kept", error);
+  }
+}
+
+/** The days kept from `start` on, and the last one before it, which carries into the first. */
+export async function figureDaysFrom(userId: string, start: string): Promise<DayTotal[]> {
+  const pick = { day: figureDays.day, currency: figureDays.currency, own: figureDays.own };
+  try {
+    const [before, within] = await Promise.all([
+      db
+        .select(pick)
+        .from(figureDays)
+        .where(and(eq(figureDays.userId, userId), lt(figureDays.day, start)))
+        .orderBy(desc(figureDays.day))
+        .limit(1),
+      db.select(pick).from(figureDays).where(and(eq(figureDays.userId, userId), gte(figureDays.day, start))),
+    ]);
+    return [...before, ...within];
+  } catch (error) {
+    // The page shows without its trend rather than not at all.
+    console.error("The kept days could not be read", error);
+    return [];
+  }
+}

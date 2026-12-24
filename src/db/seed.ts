@@ -19,6 +19,7 @@ import {
   liabilities,
   givingRecords,
   yearSnapshots,
+  figureDays,
 } from "./schema";
 
 const DEMO_EMAIL = process.env.DEMO_EMAIL?.trim().toLowerCase() || "demo@mizan.app";
@@ -39,6 +40,7 @@ async function main() {
       db.delete(liabilities).where(eq(liabilities.userId, old.id)),
       db.delete(givingRecords).where(eq(givingRecords.userId, old.id)),
       db.delete(yearSnapshots).where(eq(yearSnapshots.userId, old.id)),
+      db.delete(figureDays).where(eq(figureDays.userId, old.id)),
       db.delete(settings).where(eq(settings.userId, old.id)),
       db.delete(sessions).where(eq(sessions.userId, old.id)),
       db.delete(users).where(eq(users.id, old.id)),
@@ -150,6 +152,30 @@ async function main() {
       date: day(-60),
     },
   ]);
+
+  // What the figures came to across the year, so What I own draws its line:
+  // carried in from before the zakat year, then a raise, a purchase, a bonus
+  // and steady saving, ending on today's whole. What counted moves with it
+  // (the long-term shares, the jewellery and the card come off the same way).
+  const kept: [number, number][] = [
+    [-372, 29840],
+    [-301, 31260],
+    [-247, 30415],
+    [-183, 33180],
+    [-126, 34060],
+    [-58, 35325.5],
+    [-2, 36520.52],
+  ];
+  await db.insert(figureDays).values(
+    kept.map(([offset, own]) => ({
+      userId: user.id,
+      day: day(offset),
+      currency: "CAD",
+      own,
+      counted: Math.round((own - 14200.12) * 100) / 100,
+      nisab: 1100.75,
+    })),
+  );
 
   console.log("Seeded demo account.");
   console.log(`  email:    ${DEMO_EMAIL}`);

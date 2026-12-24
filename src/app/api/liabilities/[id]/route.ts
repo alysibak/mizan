@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { liabilities } from "@/db/schema";
 import { firstIssue, liabilityPatchSchema } from "@/lib/validation";
 import { errorJson, readJson, writableUser } from "@/lib/api";
+import { recordFigureDay } from "@/lib/figure-days";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -20,6 +21,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     .where(and(eq(liabilities.id, id), eq(liabilities.userId, user.id)))
     .returning();
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await recordFigureDay(user.id);
   return NextResponse.json(row);
 }
 
@@ -32,5 +34,6 @@ export async function DELETE(_request: Request, { params }: Ctx) {
     .where(and(eq(liabilities.id, id), eq(liabilities.userId, user.id)))
     .returning({ id: liabilities.id });
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await recordFigureDay(user.id);
   return NextResponse.json({ ok: true });
 }
