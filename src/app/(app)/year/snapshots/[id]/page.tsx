@@ -112,9 +112,7 @@ export default async function SnapshotPage({ params }: Ctx) {
     <div className="document-print md:max-w-3xl">
       {/* On paper the copy carries its own letterhead; on screen the app's header says Mizan. */}
       <header>
-        <p lang="en" className="in-english hidden print:mb-5 print:block">
-          <span className="nums block font-serif text-[1.75rem] font-medium leading-none text-ink">Mizan</span>
-        </p>
+        <p className="nums hidden font-serif text-[1.75rem] font-medium leading-none text-ink print:mb-5 print:block">Mizan</p>
         <p className="eyebrow">{k.eyebrow}</p>
         <h1 className={"mt-1 font-serif text-h1 text-ink md:text-h1-lg " + latinKeepsSize(row.label)} dir="auto">
           {row.label}

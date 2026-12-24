@@ -18,10 +18,13 @@ export default function MobileHeader({ isAdmin = false, menu }: { isAdmin?: bool
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-2 ps-5 pe-3">
         {/* The page says where you are, in its heading and the tabs below.
             Signed in, the logo is the account's home; all of Mizan is in the Menu. */}
-        {/* The name is Latin in every language: marked English, so Arabic's
-            larger display type passes over it (see latin-words). */}
-        <Link href="/dashboard" lang="en" className="in-english inline-flex min-h-[44px] items-center">
-          <span className="nums font-serif text-[1.5rem] font-medium tracking-[-0.01em] text-ink">Mizan</span>
+        {/* The name is Latin in every language, so Arabic's larger display
+            type passes over it (nums; see latin-words). */}
+        <Link
+          href="/dashboard"
+          className="nums inline-flex min-h-[44px] items-center font-serif text-[1.5rem] font-medium tracking-[-0.01em] text-ink"
+        >
+          Mizan
         </Link>
         <div className="ms-auto flex items-center">
           <SiteMenu {...menu} look="quiet" />

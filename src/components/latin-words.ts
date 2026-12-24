@@ -4,8 +4,9 @@
  * size: the scale passes over anything marked `nums`, so a serif line that
  * is always English (the name Mizan, the admin pages' headings) carries it.
  *
- * `.in-english` would also pass, but it sets Latin text type on the element
- * itself, so a serif word takes `nums` and its English wrapper the class.
+ * Not `.in-english`, though the scale passes over it too: that marks a part
+ * of the account not translated yet (the tests count it), and it sets the
+ * element itself in the Latin sans.
  */
 const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
