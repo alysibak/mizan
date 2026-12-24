@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agoWords, daysSince } from "./updated";
+import { STALE_AFTER_DAYS, agoWords, daysSince, daysSinceAnyUpdate } from "./updated";
 
 describe("daysSince", () => {
   const now = new Date("2026-12-22T15:00:00Z");
@@ -43,5 +43,23 @@ describe("agoWords", () => {
     expect(agoWords(3, "fr-FR")).toBe("il y a 3 jours");
     expect(agoWords(3, "ar-u-nu-latn")).toContain("3");
     expect(agoWords(0, "tr-TR")).toBe("bugün");
+  });
+});
+
+describe("daysSinceAnyUpdate", () => {
+  const now = new Date("2026-12-22T15:00:00Z");
+
+  it("goes by the freshest figure: touching one means the person has been looking", () => {
+    expect(daysSinceAnyUpdate(["2026-06-01T10:00:00.000Z", "2026-12-12T10:00:00.000Z", "2026-09-30 08:00:00"], "UTC", now)).toBe(10);
+  });
+
+  it("leaves out figures from before dates were kept, and knows nothing when none has one", () => {
+    expect(daysSinceAnyUpdate([null, "2026-08-01T10:00:00.000Z", undefined], "UTC", now)).toBe(143);
+    expect(daysSinceAnyUpdate([null, undefined], "UTC", now)).toBeNull();
+    expect(daysSinceAnyUpdate([], "UTC", now)).toBeNull();
+  });
+
+  it("calls figures old after about three months", () => {
+    expect(STALE_AFTER_DAYS).toBe(90);
   });
 });

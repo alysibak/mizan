@@ -436,6 +436,7 @@ const app: AppMessages = {
       debts: "Utang",
       of: "dari {amount}",
       update: "Perbarui angka Anda",
+      stale: "Terakhir kali Anda memperbarui angka Anda {ago}.",
     },
   },
 

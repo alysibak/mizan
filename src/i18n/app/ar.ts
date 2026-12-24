@@ -438,6 +438,7 @@ const app: AppMessages = {
       debts: "ديون عليك",
       of: "من {amount}",
       update: "حدّث أرقامك",
+      stale: "آخر مرة حدّثت فيها أرقامك كانت {ago}.",
     },
   },
 

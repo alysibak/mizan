@@ -468,6 +468,8 @@ const app = {
       debts: "Debts",
       of: "of {amount}",
       update: "Update your figures",
+      /** Under What you own when no figure has been entered or confirmed for three months; {ago} is "4 months ago". */
+      stale: "You last updated your figures {ago}.",
     },
   },
 

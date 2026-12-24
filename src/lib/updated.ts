@@ -37,3 +37,24 @@ export function agoWords(days: number, intl: string): string {
   if (days < 365) return rtf.format(-Math.max(1, Math.floor(days / 30.44)), "month");
   return rtf.format(-Math.floor(days / 365), "year");
 }
+
+/** After this many days with no figure entered or confirmed, Home suggests going through them. */
+export const STALE_AFTER_DAYS = 90;
+
+/**
+ * Days since any figure was last entered or confirmed: the freshest of them,
+ * because touching one means the person has been looking. Figures from
+ * before dates were kept are left out; null when none has a date.
+ */
+export function daysSinceAnyUpdate(
+  stamps: readonly (string | null | undefined)[],
+  timeZone: string | null | undefined,
+  now: Date = new Date(),
+): number | null {
+  let freshest: number | null = null;
+  for (const stamp of stamps) {
+    const days = daysSince(stamp, timeZone, now);
+    if (days !== null && (freshest === null || days < freshest)) freshest = days;
+  }
+  return freshest;
+}

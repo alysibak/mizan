@@ -441,6 +441,7 @@ const app: AppMessages = {
       debts: "Vos dettes",
       of: "sur {amount}",
       update: "Mettre à jour vos chiffres",
+      stale: "Vous avez mis à jour vos chiffres pour la dernière fois {ago}.",
     },
   },
 

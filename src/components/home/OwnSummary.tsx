@@ -6,6 +6,8 @@ import type { AppMessages } from "@/i18n/app/en";
 import { withParts } from "@/i18n/app/formats";
 import { IconReceipt } from "@/components/icons";
 import { byKind } from "@/components/own/kinds";
+import { fmt } from "@/i18n/config";
+import { agoWords } from "@/lib/updated";
 import { Money } from "./Money";
 
 /** The names, one after another, each kept whole in its own direction. */
@@ -22,16 +24,21 @@ function names(labels: string[]) {
  * What you own, summed by kind: one line each, what counts for zakat at the
  * end (and the whole, when only part of it counts), and debts taken off. What
  * counts in all is the balance line's, just above. Each line opens What I own.
+ * When no figure has been touched for months, it says when they were last
+ * updated, and the update becomes the thing to do.
  */
 export default function OwnSummary({
   lines,
   liabilities,
+  staleDays = null,
   currency,
   t,
   intl,
 }: {
   lines: AssetLine[];
   liabilities: Pick<Liability, "label" | "amount" | "deductible">[];
+  /** Days since any figure was entered or confirmed, when that is long enough to say so. */
+  staleDays?: number | null;
   currency: string;
   t: AppMessages;
   intl: string;
@@ -90,8 +97,17 @@ export default function OwnSummary({
           ) : null}
         </ul>
       </div>
-      {/* Straight into the update, one figure at a time. */}
-      <Link href="/assets/update" className="btn-ghost mt-4 w-full sm:w-auto">
+      {staleDays !== null ? (
+        <p id="own-stale" className="mt-4 text-base text-ink">
+          {fmt(o.stale, { ago: agoWords(staleDays, intl) })}
+        </p>
+      ) : null}
+      {/* Straight into the update, one figure at a time: the thing to do once the figures are old. */}
+      <Link
+        href="/assets/update"
+        className={(staleDays !== null ? "btn-primary mt-3" : "btn-ghost mt-4") + " w-full sm:w-auto"}
+        aria-describedby={staleDays !== null ? "own-stale" : undefined}
+      >
         {o.update}
       </Link>
     </section>
