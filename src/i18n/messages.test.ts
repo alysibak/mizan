@@ -67,11 +67,9 @@ describe("translations", () => {
     for (const locale of LOCALES) expect(messagesFor(locale).faq).toHaveLength(en.faq.length);
   });
 
-  it("keeps the beginner page and next steps whole in every language", () => {
+  it("keeps the words explained, the next steps and the sources whole in every language", () => {
     for (const locale of LOCALES) {
       const m = messagesFor(locale);
-      expect(m.start.counts, locale).toHaveLength(en.start.counts.length);
-      expect(m.start.notCounts, locale).toHaveLength(en.start.notCounts.length);
       expect(m.start.words, locale).toHaveLength(en.start.words.length);
       expect(m.calc.nextSteps, locale).toHaveLength(en.calc.nextSteps.length);
       expect(m.sources.items, locale).toHaveLength(en.sources.items.length);

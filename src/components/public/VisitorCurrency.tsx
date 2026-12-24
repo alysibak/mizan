@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   readStoredValue,
   setStoredValue,
@@ -84,18 +83,5 @@ export function CurrencySelect({
         <CurrencyOptions value={value} locale={locale} />
       </select>
     </div>
-  );
-}
-
-/** Where a signed-in tool offers "Record on Give", a visitor gets this. */
-export function KeepRecordNudge({ what }: { what: string }) {
-  return (
-    <p className="text-sm leading-relaxed text-sage">
-      <Link href="/register" className="font-medium text-pine hover:underline">
-        Make a free account
-      </Link>{" "}
-      to keep {what} on record beside your zakat, with a statement at the end of
-      the year.
-    </p>
   );
 }

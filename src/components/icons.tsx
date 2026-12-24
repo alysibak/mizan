@@ -112,31 +112,9 @@ export const IconCheckCircle = ({ className = "h-6 w-6" }: P) => (
   </Glyph>
 );
 
-export const IconAssets = ({ className = "h-6 w-6" }: P) => (
-  <Glyph className={className}>
-    <rect x="3" y="6" width="18" height="12" rx="2.5" />
-    <path d="M3 10h18" />
-    <circle cx="16.5" cy="14" r="1.1" />
-  </Glyph>
-);
-
-export const IconZakat = ({ className = "h-6 w-6" }: P) => (
-  <Glyph className={className}>
-    <circle cx="9" cy="10" r="4" />
-    <circle cx="15" cy="15" r="4" />
-  </Glyph>
-);
-
 export const IconGiving = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
     <path d="M12 21C12 21 4 13.7 4 8.8 4 6.1 6.1 4 8.8 4c1.6 0 3 .8 3.9 2 .9-1.2 2.3-2 3.9-2 2.7 0 4.8 2.1 4.8 4.8C20.4 13.7 12 21 12 21z" />
-  </Glyph>
-);
-
-export const IconScreening = ({ className = "h-6 w-6" }: P) => (
-  <Glyph className={className}>
-    <path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z" />
-    <path d="M9 11.8l2 2 4-4" />
   </Glyph>
 );
 
@@ -173,17 +151,6 @@ export const IconStatement = ({ className = "h-6 w-6" }: P) => (
   </Glyph>
 );
 
-export const IconMirath = ({ className = "h-6 w-6" }: P) => (
-  <Glyph className={className}>
-    <circle cx="12" cy="5" r="2" />
-    <path d="M12 7.5v3.5" />
-    <path d="M6 15V11h12v4" />
-    <circle cx="6" cy="18" r="2" />
-    <circle cx="12" cy="18" r="2" />
-    <circle cx="18" cy="18" r="2" />
-  </Glyph>
-);
-
 export const IconQuestion = ({ className = "h-6 w-6" }: P) => (
   <Glyph className={className}>
     <circle cx="12" cy="12" r="9" />
@@ -198,14 +165,6 @@ export const IconYear = ({ className = "h-6 w-6" }: P) => (
     <path d="M4 9.5h16" />
     <path d="M8 3.5v3M16 3.5v3" />
     <path d="M8 13.5h2M12 13.5h2M16 13.5h0.5M8 17h2M12 17h2" />
-  </Glyph>
-);
-
-export const IconTools = ({ className = "h-6 w-6" }: P) => (
-  <Glyph className={className}>
-    <path d="M14.5 4.5l5 5-8.2 8.2a3.2 3.2 0 0 1-4.5-4.5L14.5 4.5z" />
-    <path d="M12.5 6.5l5 5" />
-    <path d="M4 20l3.2-1.1" />
   </Glyph>
 );
 

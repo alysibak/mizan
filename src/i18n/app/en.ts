@@ -15,7 +15,6 @@ const app = {
     back: "Back",
     continue: "Continue",
     change: "Change",
-    close: "Close",
     oneMoment: "One moment…",
     couldNotSave: "Could not save",
     /** Above a part of the account that has not been translated yet. */

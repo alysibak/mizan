@@ -168,14 +168,6 @@ export function duePhase(opts: {
   return hawl.isComplete ? "payable" : "indicative";
 }
 
-export function duePhaseLabel(phase: DuePhase, hasHawlStart = true): string {
-  if (phase === "unverified") return "Check today’s gold and silver prices first";
-  if (phase === "below_nisab") return "Below the minimum (nisab)";
-  if (phase === "payable") return "Due now";
-  if (!hasHawlStart) return "An estimate: set your zakat day to know when it is due";
-  return "An estimate: not due until your zakat day";
-}
-
 /** Seed defaults from schema / DEFAULT_SETTINGS — treat as unverified starter prices. */
 export const DEFAULT_GOLD_PER_GRAM = 90;
 export const DEFAULT_SILVER_PER_GRAM = 1.05;

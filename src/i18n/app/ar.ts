@@ -8,7 +8,6 @@ const app: AppMessages = {
     back: "السابق",
     continue: "تابع",
     change: "تغيير",
-    close: "إغلاق",
     oneMoment: "لحظة…",
     couldNotSave: "تعذّر الحفظ",
     englishOnly: "هذا الجزء بالإنجليزية حاليًا.",

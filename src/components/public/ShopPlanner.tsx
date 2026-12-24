@@ -15,7 +15,7 @@ import {
 } from "@/components/icons";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { useMetalPrices } from "@/components/public/useMetalPrices";
-import { BalanceScale } from "@/components/public/Visuals";
+import { BalanceScale } from "@/components/public/BalanceScale";
 import { useMyDraft } from "@/components/public/useMyDraft";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";

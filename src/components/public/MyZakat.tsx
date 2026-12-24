@@ -10,7 +10,7 @@ import { IconCheckCircle, IconHeart, IconQuestion, IconTick, IconYear } from "@/
 import { PAGE_ICONS } from "@/components/pageIcons";
 import { useVisitorCurrency } from "@/components/public/VisitorCurrency";
 import { useMyDraft } from "@/components/public/useMyDraft";
-import { BalanceScale } from "@/components/public/Visuals";
+import { BalanceScale } from "@/components/public/BalanceScale";
 import { MoneyInput } from "@/components/ZakatCalculator";
 import type { MyWords } from "@/components/public/my-words";
 import { computeDraft, decimalMarkFor, parseAmount, type CalcLine } from "@/lib/calculator";

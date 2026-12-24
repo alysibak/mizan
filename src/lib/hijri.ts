@@ -34,11 +34,6 @@ export function parseHijriCalendar(value: string | null | undefined): HijriCalen
   return value === "umalqura" ? "umalqura" : "tabular";
 }
 
-export const HIJRI_CALENDAR_LABELS: Record<HijriCalendar, string> = {
-  tabular: "Tabular (arithmetic)",
-  umalqura: "Umm al-Qura",
-};
-
 export interface HijriDate {
   year: number;
   month: number; // 1..12

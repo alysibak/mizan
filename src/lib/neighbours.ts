@@ -7,7 +7,7 @@
  * is needed, never who needs it. These are the rules, pure so they are tested;
  * the database and the pages follow them.
  */
-import { CODE_LENGTH, makeCode, readCode, showCode } from "./move";
+import { makeCode, readCode, showCode } from "./move";
 
 export type NeighboursMode = "off" | "demo" | "on";
 
@@ -162,7 +162,6 @@ export function readPledge(body: unknown): { pledge: PledgeInput } | { error: st
 export const pledgeCode = makeCode;
 export const readPledgeCode = readCode;
 export const showPledgeCode = showCode;
-export const PLEDGE_CODE_LENGTH = CODE_LENGTH;
 
 export interface PledgeLike {
   amount: number;

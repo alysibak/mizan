@@ -8,7 +8,6 @@ const app: AppMessages = {
     back: "Kembali",
     continue: "Lanjutkan",
     change: "Ganti",
-    close: "Tutup",
     oneMoment: "Sebentar…",
     couldNotSave: "Tidak dapat menyimpan",
     englishOnly: "Bagian ini masih dalam bahasa Inggris.",

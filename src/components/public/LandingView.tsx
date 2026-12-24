@@ -12,7 +12,7 @@ import ResumeCard from "@/components/public/ResumeCard";
 import StartCard from "@/components/public/StartCard";
 import WatchHow from "@/components/public/WatchHow";
 import WelcomeBack from "@/components/public/WelcomeBack";
-import { BalanceScale } from "@/components/public/Visuals";
+import { BalanceScale } from "@/components/public/BalanceScale";
 import { LOCALE_INFO, fmt, languageAlternates, localePath, type Locale } from "@/i18n/config";
 import { messagesFor } from "@/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/lib/site";

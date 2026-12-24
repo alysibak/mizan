@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { BalanceScale } from "@/components/public/Visuals";
+import { BalanceScale } from "@/components/public/BalanceScale";
 import { useSearchParams } from "next/navigation";
 import {
   CALC_FIELDS,

@@ -8,7 +8,6 @@ const app: AppMessages = {
     back: "Geri",
     continue: "Devam et",
     change: "Değiştir",
-    close: "Kapat",
     oneMoment: "Bir saniye…",
     couldNotSave: "Kaydedilemedi",
     englishOnly: "Bu bölüm şimdilik İngilizce.",

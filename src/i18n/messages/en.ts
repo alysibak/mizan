@@ -8,28 +8,19 @@ const en = {
   common: {
     nav: {
       start: "Start here",
-      calculator: "Calculator",
-      nisab: "Nisab today",
-      method: "Method",
       signIn: "Sign in",
       openLedger: "Make an account",
       yourLedger: "My account",
     },
     footer: {
-      ramadan: "Ramadan giving",
       disclaimer:
         "A personal estimation aid, not a substitute for scholarly guidance. For your situation, consult a qualified person of knowledge.",
       calculator: "Zakat calculator",
       nisab: "Nisab today",
       toolsHeading: "Free tools",
       aboutHeading: "About",
-      inheritance: "Inheritance calculator",
       fitr: "Zakat al-Fitr",
-      stocks: "Halal stock screen",
-      qurbani: "Qurbani shares",
-      guides: "Zakat guides",
       method: "How the numbers are made",
-      trust: "What is verified",
       privacy: "Privacy",
       terms: "Terms",
       independence: "No ads, no data sold",
@@ -115,13 +106,9 @@ const en = {
     metaTitle: "Mizan: free zakat calculator and ledger",
     metaDescription:
       "A free, private zakat calculator and ledger. Weigh your wealth against nisab, track the hawl on the Hijri calendar, record zakat and sadaqah, and close each year with a clear statement.",
-    eyebrow: "الميزان · the balance",
-    newHere: "New to zakat? Start here",
-    newHereHint: "Plain words and three quick questions. No sign-up.",
     chooseTitle: "What would you like to do?",
     choose: {
       start: "Find out if I have to pay",
-      guide: "Work out my zakat, step by step",
       counts: "Check what counts",
       who: "Check who can receive it",
       fitr: "Zakat al-Fitr for my family",
@@ -129,10 +116,7 @@ const en = {
       missed: "Catch up on years I missed",
       ask: "Ask a question",
     },
-    title: "Zakat, worked out with care.",
-    lede: "A free, private zakat calculator and ledger. Weigh what you hold against nisab with live metal prices, keep your hawl on the Hijri calendar, and close each year with a figure you can trust.",
     ctaCalculate: "Calculate your zakat",
-    ctaLedger: "Make a free account",
     /** The home page's heading: the question people arrive with. */
     question: "How much zakat do I owe?",
     start: {
@@ -152,15 +136,8 @@ const en = {
       fresh: "Not you? Start again",
     },
     quick: {
-      label: "Your savings, cash and gold, all together",
-      nisab: "Zakat starts at {nisab}, today’s minimum (nisab).",
-      below: "No zakat to pay: you are below today’s minimum of {nisab}.",
-      due: "Your zakat: about {zakat}",
       dueHint: "2.5% of {amount}, once you have had it for a year.",
-      exact: "Get the exact answer, step by step",
-      currency: "Money",
     },
-    trustLine: "Free · No ads · No bank linking",
     /** "Watch how": the guide playing itself, about thirty seconds, with a caption for each part. */
     watch: {
       open: "Watch how it works",
@@ -188,52 +165,7 @@ const en = {
       debts: "Debts due now",
       caption: "Example figures.",
     },
-    featuresEyebrow: "The whole zakat year",
-    featuresTitle: "More than a one-off sum",
-    featuresLede:
-      "Most calculators forget you the moment you close the tab. Mizan keeps the year: when your hawl began, what you hold, what you have given, and what is still due.",
-    features: [
-      {
-        title: "Live nisab",
-        body: "Today’s gold and silver prices in your currency, with both standards side by side. You choose which applies.",
-      },
-      {
-        title: "Your hawl, on the Hijri calendar",
-        body: "Count the lunar year from the day your wealth crossed nisab, on the tabular or Umm al-Qura calendar, with a reminder in your own calendar app.",
-      },
-      {
-        title: "An account that knows zakat",
-        body: "Cash, gold and silver by weight and karat, shares, crypto, business stock, money owed to you, and holdings in other currencies.",
-      },
-      {
-        title: "What you have given",
-        body: "Zakat, Zakat al-Fitr, and interest given away, with the eight asnaf. See what is paid and what is still owed this cycle.",
-      },
-      {
-        title: "Close the year with care",
-        body: "Freeze the year’s figures, print a statement, start the next hawl, and leave a letter for next year’s self.",
-      },
-      {
-        title: "On your phone",
-        body: "Install it from the browser like an app. Light and dark, readable by everyone, and no app store needed.",
-      },
-    ],
-    honestEyebrow: "Honest about differences",
-    honestTitle: "Your school, your choices",
-    honestBody:
-      "Where scholars differ (the gold or silver nisab, jewellery you wear, long-term shares, pensions, debts), Mizan shows the difference and lets you choose, instead of deciding for you. It is an estimation aid, not a fatwa, and says so.",
-    privateEyebrow: "Private by design",
-    privateTitle: "Your wealth stays yours",
-    privateItems: [
-      "No advertising, no selling data, no bank logins.",
-      "The calculator runs in your browser and saves nothing on a server.",
-      "Passwords are hashed; one cookie keeps you signed in.",
-      "Download everything, or delete your account, whenever you like.",
-    ],
-    privacyLink: "Privacy policy",
     questionsTitle: "Common questions",
-    moreQuestions: "More questions",
-    finalTitle: "Know what you owe before Ramadan ends.",
   },
 
   calculatorPage: {
@@ -541,77 +473,7 @@ const en = {
   },
 
   start: {
-    metaTitle: "Zakat for beginners: do I have to pay, and how much?",
-    metaDescription:
-      "Zakat explained in plain words. Answer three simple questions to see if you have to pay, with today’s nisab in your own currency. Free, private, no sign-up.",
-    eyebrow: "New to zakat? Start here",
-    title: "Zakat, in plain words",
-    lede: "You do not need to know anything to begin. This page explains zakat simply, and three quick questions tell you whether you have to pay.",
-    whatTitle: "What is zakat?",
-    whatBody:
-      "Zakat is a yearly gift from your savings to people in need. It is one of the five pillars of Islam. If your savings stay above a set amount for a whole year, you give a small part of them: 2.5%. It purifies your wealth and helps the poor.",
-    checkTitle: "Do I have to pay zakat?",
-    checkLede: "Answer three questions. Nothing you choose here is saved or sent anywhere.",
-    showIn: "Amounts shown in",
-    q1: "Do you have any savings?",
-    q1Hint: "Count cash at home, money in the bank, and gold or silver you keep.",
-    q2: "Are your savings worth more than {amount}?",
-    q2NoPrice: "Are your savings worth more than the price of 595 grams of silver?",
-    q2Hint:
-      "This amount is called nisab: the price of 595 grams of silver today. Some scholars use gold instead, which is {gold}.",
-    q3: "Have you had at least this much for about a year?",
-    q3Hint:
-      "Zakat is due once your savings have stayed above nisab for one Islamic (lunar) year, about 354 days.",
-    yes: "Yes",
-    no: "No",
-    notSure: "I’m not sure",
-    noTitle: "You do not have to pay zakat now",
-    noBody:
-      "Zakat is only due on savings above nisab. You can still give charity (sadaqah) whenever you like, and it is rewarded. Check again if your savings grow.",
-    notYetTitle: "Not yet",
-    notYetBody:
-      "Zakat becomes due when your savings have stayed above nisab for one Islamic year. Note today’s date and check again in a year. A free account can count the year for you and remind you.",
-    yesTitle: "You probably have to pay zakat",
-    yesBody:
-      "Zakat is 2.5% of your savings: for every 1,000 you have, you give 25. The calculator adds everything up for you in a few minutes.",
-    unsureTitle: "Let’s add it up together",
-    unsureBody:
-      "That is fine. The calculator asks about each kind of saving, one at a time, and tells you whether zakat is due and how much.",
-    ctaCalculate: "Work out my zakat",
     ctaGuide: "Work it out with me, step by step",
-    ctaYear: "Count the year for me",
-    startAgain: "Start again",
-    howMuchTitle: "How much do I give?",
-    howMuchBody:
-      "Zakat is 2.5% of your savings, which is one fortieth. To work it out, divide your savings by 40.",
-    howMuchExample: "Example: savings of 200,000 ÷ 40 = 5,000 zakat.",
-    countsTitle: "What counts",
-    counts: [
-      "Cash at home or in your wallet",
-      "Money in bank accounts",
-      "Gold and silver, including coins and bars",
-      "Shares, funds, and crypto",
-      "Goods your business holds to sell",
-      "Money others owe you that you expect back",
-    ],
-    notCountsTitle: "What does not count",
-    notCounts: [
-      "The home you live in",
-      "Your car, clothes, and furniture",
-      "Things you use every day, like your phone",
-      "Money you need for debts that are due now",
-    ],
-    jewelleryNote: "Jewellery you wear: scholars differ. The calculator lets you choose.",
-    whenTitle: "When do I pay?",
-    whenBody:
-      "Once a year. Many people pick a day, often in Ramadan, and add up their savings on that day every year. Once zakat is due, pay it without delay.",
-    missedTitle: "Missed past years?",
-    missedBody:
-      "If you have never paid, or missed some years, you can still put it right. Past zakat is owed like a debt: add it up and pay it as you are able.",
-    missedLink: "Add up what you missed",
-    whoTitle: "Who do I give it to?",
-    whoBody:
-      "To people in need: the poor, people who cannot meet their needs, people crushed by debt, travellers in difficulty, and the other groups named in the Quran (9:60). Many mosques and trusted charities collect it and pass it on. Zakat is not given to your parents or children, or by a husband to his wife: providing for them is already your duty. Other relatives in need can receive it.",
     wordsTitle: "Words you will see",
     words: [
       {
@@ -638,10 +500,6 @@ const en = {
           "A school of Islamic law, such as Hanafi or Shafi‘i. Where they differ, Mizan lets you choose.",
       },
     ],
-    askTitle: "Still not sure?",
-    askBody:
-      "That is normal. Ask the imam at your local mosque, or someone of knowledge you trust. Mizan helps you add things up; it does not give rulings.",
-    guidesLink: "Read the zakat guides",
   },
 
   guide: {
@@ -730,14 +588,8 @@ const en = {
     },
     steps: {
       currency: {
-        title: "Which money do you use?",
-        body: "Choose your currency. We show amounts in it, and today’s nisab: the least savings on which zakat is due.",
-        nisab: "Nisab today: {silver} on silver, or {gold} on gold.",
-        loading: "Getting today’s gold and silver prices…",
         unavailable:
           "Live prices are unavailable right now. You can carry on; we will ask for today’s prices before the end.",
-        yours:
-          "Count only what is yours. In a family, each person gives zakat on their own wealth: a wife on her own jewellery and savings, for example.",
       },
       cash: {
         title: "How much cash do you have?",
@@ -819,7 +671,6 @@ const en = {
         "One Islamic year has passed since you last worked out your zakat. Check the date with your local moon-sighting.",
       print: "Print or save",
       ledger: "Keep this in a free account",
-      ledgerHint: "It counts your year, records what you give, and reminds you when zakat is due.",
       calculator: "Check it in the full calculator",
       change: "Change my answers",
       who: "Who can receive zakat?",

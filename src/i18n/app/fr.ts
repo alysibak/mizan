@@ -8,7 +8,6 @@ const app: AppMessages = {
     back: "Retour",
     continue: "Continuer",
     change: "Changer",
-    close: "Fermer",
     oneMoment: "Un instant…",
     couldNotSave: "Impossible d’enregistrer",
     englishOnly: "Cette partie est en anglais pour l’instant.",

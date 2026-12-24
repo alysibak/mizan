@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { IconChild, IconUsers } from "@/components/icons";
 import { CurrencySelect, useVisitorCurrency } from "@/components/public/VisitorCurrency";
-import { BalanceScale } from "@/components/public/Visuals";
+import { BalanceScale } from "@/components/public/BalanceScale";
 import { MoneyInput, purityOptionsFor } from "@/components/ZakatCalculator";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";

@@ -8,7 +8,6 @@ const app: AppMessages = {
     back: "پیچھے",
     continue: "جاری رکھیں",
     change: "بدلیں",
-    close: "بند کریں",
     oneMoment: "ایک لمحہ…",
     couldNotSave: "محفوظ نہیں ہو سکا",
     englishOnly: "یہ حصہ فی الحال انگریزی میں ہے۔",
