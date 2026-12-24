@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { DuePhase } from "@/lib/giving-window";
-import { amountParam, formatMoney } from "@/lib/money";
+import { amountParam } from "@/lib/money";
 import { fmt } from "@/i18n/config";
 import type { AppMessages } from "@/i18n/app/en";
 import { withParts } from "@/i18n/app/formats";
 import { BigFigure, Money } from "@/components/home/Money";
 import { IconCheckCircle } from "@/components/icons";
+import { plainMoney } from "@/components/plain-money";
 
 const QUIET = "inline-flex min-h-[44px] items-center text-label font-semibold text-pine hover:text-ink";
 
@@ -60,7 +61,7 @@ export default function YearTop({
   } else if (phase === "payable" && outstanding > 0) {
     action = (
       <Link href={`/giving?type=zakat&amount=${amountParam(outstanding)}`} className="btn-primary w-full sm:w-auto">
-        {fmt(t.cycle.gave, { amount: formatMoney(outstanding, currency, intl) })}
+        {fmt(t.cycle.gave, { amount: plainMoney(outstanding, currency, intl) })}
       </Link>
     );
   } else if (phase === "payable" && givenAll) {

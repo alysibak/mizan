@@ -42,10 +42,11 @@ export default function YearLine({
   return (
     <div>
       <p className="text-label font-semibold text-ink">{lead}</p>
+      {/* Each date keeps whole on a line, and breaks only when wider than the line (large text). */}
       <p className="mt-0.5 text-sm text-sage">
-        <span className="whitespace-nowrap">{formatHijri(hawl.dueDate, calendar, hijriWords(t))}</span>
+        <span className="inline-block">{formatHijri(hawl.dueDate, calendar, hijriWords(t))}</span>
         {"\u00a0· "}
-        <span className="whitespace-nowrap">{weekdayDay(hawl.dueDate, dates)}</span>
+        <span className="inline-block">{weekdayDay(hawl.dueDate, dates)}</span>
       </p>
       <div aria-hidden className="relative mt-4 h-3">
         <span className={"absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full " + (night ? "bg-white/20" : "bg-mist")} />

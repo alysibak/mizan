@@ -508,7 +508,7 @@
   .script-arabic:not(.script-urdu) :is([class*="font-serif"], .landing-title) {
     --display-scale: 1.3;
   }
-  .script-arabic:not(.script-urdu) :is(.nums, .figure, .figure-quiet, .in-english, a[href="/"], a[href="/ar"]) {
+  .script-arabic:not(.script-urdu) :is(.nums, .figure, .figure-quiet, .in-english, .in-english [class*="font-serif"], a[href="/"], a[href="/ar"]) {
     --display-scale: 1;
   }
   /* Urdu is read in Nastaliq: Gulzar for every Urdu word, its glyphs scaled

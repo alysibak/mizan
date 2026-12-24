@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { Asset } from "@/db/schema";
 import type { Madhhab } from "@/lib/madhhab";
 import { metalFor, pricePerGram, valueByWeight } from "@/lib/metals";
-import { formatMoney, toCents } from "@/lib/money";
+import { toCents } from "@/lib/money";
 import { sendJson } from "@/lib/client-fetch";
 import { fmt } from "@/i18n/config";
 import { categoryWords } from "@/i18n/app/formats";
@@ -16,6 +16,7 @@ import type { AssetPrices } from "@/components/AssetForm";
 import { Money } from "@/components/home/Money";
 import { LineIcon } from "./kinds";
 import { foreignNote, updatedNote, weightNote } from "./Register";
+import { plainMoney } from "@/components/plain-money";
 
 export type UpdateItem =
   | ({ type: "asset"; days: number | null } & Pick<
@@ -251,7 +252,7 @@ function Step({
           describedBy="update-name update-before"
         />
         {preview != null ? (
-          <p className="mt-1.5 text-sm text-sage nums">{fmt(a.countsAs, { amount: formatMoney(preview, currency, intl) })}</p>
+          <p className="mt-1.5 text-sm text-sage nums">{fmt(a.countsAs, { amount: plainMoney(preview, currency, intl) })}</p>
         ) : null}
       </div>
 

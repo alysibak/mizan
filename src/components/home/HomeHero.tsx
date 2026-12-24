@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { DuePhase } from "@/lib/giving-window";
 import type { HawlStatus, HijriCalendar } from "@/lib/hijri";
-import { amountParam, formatMoney } from "@/lib/money";
+import { amountParam } from "@/lib/money";
 import { phoneReminder } from "@/lib/phone-reminder";
 import type { Locale } from "@/i18n/config";
 import { fmt } from "@/i18n/config";
@@ -11,6 +11,7 @@ import HawlCalendarLink from "@/components/HawlCalendarLink";
 import { IconCheckCircle } from "@/components/icons";
 import { BigFigure, Money } from "./Money";
 import YearLine from "./YearLine";
+import { plainMoney } from "@/components/plain-money";
 
 /** A light button on the night panel: the panel's one action. */
 const ACTION =
@@ -66,7 +67,7 @@ export default function HomeHero({
   if (phase === "payable" && outstanding > 0) {
     action = (
       <Link href={`/giving?type=zakat&amount=${amountParam(outstanding)}`} className={ACTION}>
-        {fmt(t.cycle.gave, { amount: formatMoney(outstanding, currency, intl) })}
+        {fmt(t.cycle.gave, { amount: plainMoney(outstanding, currency, intl) })}
       </Link>
     );
   } else if (phase === "payable" && givenAll) {

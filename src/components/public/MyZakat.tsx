@@ -48,6 +48,7 @@ import { PHONE_KEYS, phoneDues, phoneLines } from "@/lib/phone-features";
 import ReminderButton from "@/components/ReminderButton";
 import ZakatDayTiles, { type ZakatDayTile } from "@/components/ZakatDayTiles";
 import { LOCALE_INFO, daysText, fmt, isLocalizedPath, localePath, type Locale } from "@/i18n/config";
+import { plainMoney } from "@/components/plain-money";
 
 /** Dates in the page's language. */
 function datesIn(intl: string) {
@@ -1115,7 +1116,7 @@ export default function MyZakatHub({
               <li key={h.hijriYear} className="flex min-h-[52px] items-center gap-4 py-2">
                 <span className="shrink-0 text-base font-semibold text-ink nums">{fmt(w.year, { year: h.hijriYear })}</span>
                 <span className="min-w-0 flex-1 text-end text-sm text-sage nums">
-                  {fmt(w.recordLine, { given: formatMoney(h.given, h.currency, intl), due: formatMoney(h.due, h.currency, intl) })}
+                  {fmt(w.recordLine, { given: plainMoney(h.given, h.currency, intl), due: plainMoney(h.due, h.currency, intl) })}
                 </span>
                 {h.given >= h.due ? <IconCheckCircle className="h-5 w-5 shrink-0 text-pine" /> : <span className="w-5 shrink-0" />}
               </li>

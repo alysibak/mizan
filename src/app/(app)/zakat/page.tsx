@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { accountText } from "@/lib/account-locale";
-import { amountParam, formatMoney, formatPercent, toCents } from "@/lib/money";
+import { amountParam, formatPercent, toCents } from "@/lib/money";
 import type { DuePhase } from "@/lib/giving-window";
 import { fmt, localePath } from "@/i18n/config";
 import type { AppMessages } from "@/i18n/app/en";
@@ -11,6 +11,8 @@ import CycleActions from "@/components/CycleActions";
 import { Money } from "@/components/home/Money";
 import { IconCheckCircle } from "@/components/icons";
 import { accountTitle } from "@/i18n/app/page-title";
+import { plainMoney } from "@/components/plain-money";
+import { TotalLine, TotalSum } from "@/components/RuledLine";
 
 export async function generateMetadata() {
   return accountTitle((t) => t.zakat.title);
@@ -92,7 +94,7 @@ export default async function ZakatPage() {
         phase === "indicative" && hawl ? plural(z.daysAway, hawl.remainingDays, intl) : null,
         // What is left, once part is given; with nothing given it is the sum just above.
         toGive && toCents(outstanding) < toCents(r.zakatDue)
-          ? fmt(z.stillToGive, { amount: formatMoney(outstanding, c, intl) })
+          ? fmt(z.stillToGive, { amount: plainMoney(outstanding, c, intl) })
           : null,
       ].filter((x): x is string => Boolean(x))
     : [];
@@ -136,7 +138,7 @@ export default async function ZakatPage() {
                     line.zakatablePortion < 1
                       ? fmt(z.portionOf, {
                           percent: formatPercent(line.zakatablePortion, 0, intl),
-                          amount: formatMoney(line.amount, c, intl),
+                          amount: plainMoney(line.amount, c, intl),
                         })
                       : null,
                   ]
@@ -178,7 +180,7 @@ export default async function ZakatPage() {
             ) : (
               <p className="border-t border-mist py-3 text-base text-sage">
                 <span className="block text-label font-semibold text-warn">{z.belowTitle}</span>
-                {fmt(z.short[standard], { amount: formatMoney(Math.abs(r.marginToNisab), c, intl) })}
+                {fmt(z.short[standard], { amount: plainMoney(Math.abs(r.marginToNisab), c, intl) })}
               </p>
             )}
 
@@ -192,12 +194,11 @@ export default async function ZakatPage() {
               </p>
             ) : null}
             <dl>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[3px] border-double border-ink pb-1 pt-3">
-                <dt className="text-label font-semibold text-ink">{r.isDue ? (phase === "payable" ? z.due : z.soFar) : z.noneDue}</dt>
-                <dd className="ms-auto whitespace-nowrap">
-                  {money(r.zakatDue, "font-serif text-[2rem] font-medium leading-tight text-ink")}
-                </dd>
-              </div>
+              {/* The total shrinks to its line rather than run off a narrow screen at large text. */}
+              <TotalLine
+                label={r.isDue ? (phase === "payable" ? z.due : z.soFar) : z.noneDue}
+                value={<TotalSum amount={r.zakatDue} currency={c} locale={intl} />}
+              />
             </dl>
           </div>
 

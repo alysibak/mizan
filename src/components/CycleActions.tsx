@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { amountParam, formatMoney } from "@/lib/money";
+import { amountParam } from "@/lib/money";
 import type { DuePhase } from "@/lib/giving-window";
 import { fmt } from "@/i18n/config";
 import { useAppText } from "@/components/AppText";
+import { plainMoney } from "@/components/plain-money";
 
 /**
  * One way to finish a year everywhere: give, close the year, print if wanted.
@@ -57,7 +58,7 @@ export default function CycleActions({
           href={`/giving?type=zakat&amount=${amountParam(outstanding)}`}
           className="btn-primary"
         >
-          {fmt(t.cycle.gave, { amount: formatMoney(outstanding, currency, intl) })}
+          {fmt(t.cycle.gave, { amount: plainMoney(outstanding, currency, intl) })}
         </Link>
       </div>
     );

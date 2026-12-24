@@ -4,7 +4,7 @@ import { neighboursMode } from "@/lib/neighbours-store";
 import { getCurrentUser } from "@/lib/session";
 import { loadReckoning } from "@/lib/reckoning";
 import { dateInWindow } from "@/lib/giving-window";
-import { formatMoney, sumCents } from "@/lib/money";
+import { sumCents } from "@/lib/money";
 import { accountText } from "@/lib/account-locale";
 import { fmt, localePath } from "@/i18n/config";
 import BottomBar from "@/components/BottomBar";
@@ -13,6 +13,7 @@ import { Money } from "@/components/home/Money";
 import GiftList from "@/components/give/GiftList";
 import ToGive from "@/components/give/ToGive";
 import { accountTitle } from "@/i18n/app/page-title";
+import { plainMoney } from "@/components/plain-money";
 
 type Params = { type?: string; amount?: string; asnaf?: string; cleared?: string; done?: string; id?: string };
 
@@ -60,7 +61,7 @@ export default async function GivingPage({ searchParams }: { searchParams: Promi
   const done = covered
     ? g.covered
     : params.done === "noted" && gift
-      ? fmt(g.done.noted, { amount: formatMoney(gift.amount, c, intl) })
+      ? fmt(g.done.noted, { amount: plainMoney(gift.amount, c, intl) })
       : params.done === "saved"
         ? g.done.saved
         : params.done === "removed"
