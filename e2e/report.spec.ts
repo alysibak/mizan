@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { asNewVisitor, asSecondAdmin } from "./helpers";
+import { asNewVisitor, asSecondAdmin, breakPages } from "./helpers";
 
 test("anyone can report a problem from the Menu, in their language, and the admin reads it", async ({ page }) => {
   await asNewVisitor(page);
@@ -23,4 +23,19 @@ test("anyone can report a problem from the Menu, in their language, and the admi
   await expect(item).toContainText("اردو");
   await item.getByRole("button", { name: "Done" }).click();
   await expect(admin.getByRole("listitem").filter({ hasText: "سونے والا قدم" })).toContainText("done");
+});
+
+test("what a person reports stays in sight, however many pages break after it", async ({ page }) => {
+  await asNewVisitor(page);
+  await page.goto("/report?kind=wrong&from=/farm");
+  await page.fill("#problem-note", "The watered crops are counted at the wrong rate");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Thank you. We will look at it.")).toBeVisible();
+  await breakPages(120);
+
+  await asSecondAdmin(page);
+  await page.goto("/admin/feedback");
+  await expect(page.getByRole("heading", { name: /^Problems reported \(1\d\d open\)$/ })).toBeVisible();
+  await expect(page.getByText("The watered crops are counted at the wrong rate")).toBeVisible();
+  await expect(page.getByText(/^The first 100 are shown\./)).toBeVisible();
 });

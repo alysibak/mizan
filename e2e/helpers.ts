@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 import { createClient } from "@libsql/client";
@@ -179,6 +180,22 @@ export async function agePrices(email: string, days: number) {
       sql: "update settings set metals_updated_at = ? where user_id = (select id from users where email = ?)",
       args: [new Date(Date.now() - days * 86_400_000).toISOString(), email.toLowerCase()],
     });
+  } finally {
+    db.close();
+  }
+}
+
+/** As if `n` pages had broken in people's browsers just now, each sending its own report. */
+export async function breakPages(n: number) {
+  const db = createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}` });
+  try {
+    await db.batch(
+      Array.from({ length: n }, (_, i) => ({
+        sql: "insert into problem_reports (id, kind, page, note, locale, created_at) values (?, 'crash', '/', ?, 'en', datetime('now', '+1 minute'))",
+        args: [randomUUID(), `Error number ${i + 1}`],
+      })),
+      "write",
+    );
   } finally {
     db.close();
   }

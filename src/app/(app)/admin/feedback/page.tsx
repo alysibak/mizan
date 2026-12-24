@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { and, count, desc, eq, gte, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, sql, sum } from "drizzle-orm";
 import { db } from "@/db";
 import { feedback, journeyCounts, problemReports } from "@/db/schema";
 import ProblemDone from "@/components/ProblemDone";
@@ -18,6 +18,9 @@ const PROBLEM_LABELS: Record<string, string> = {
   other: "Something else",
   crash: "The page broke (sent by the page itself)",
 };
+
+/** How many of each list are shown. */
+const SHOWN = 100;
 
 function when(iso: string): string {
   // SQLite CURRENT_TIMESTAMP has no zone marker but is UTC.
@@ -58,14 +61,21 @@ export default async function AdminFeedbackPage({
 
   const days = (await searchParams).days === "30" ? 30 : 7;
   const since = stampDaysAgo(days);
-  const [steps, [yes], [no], notes, problems] = await Promise.all([
+  const [steps, [yes], [no], notes, problems, [open]] = await Promise.all([
     journeySince(days),
     db.select({ n: count() }).from(feedback).where(and(eq(feedback.easy, true), gte(feedback.createdAt, since))),
     db.select({ n: count() }).from(feedback).where(and(eq(feedback.easy, false), gte(feedback.createdAt, since))),
-    db.select().from(feedback).orderBy(desc(feedback.createdAt)).limit(100),
-    db.select().from(problemReports).orderBy(desc(problemReports.createdAt)).limit(100),
+    db.select().from(feedback).orderBy(desc(feedback.createdAt)).limit(SHOWN),
+    // Open ones first, and what people wrote before what a broken page sends
+    // by itself: a day of those must not push somebody's report off the list.
+    db
+      .select()
+      .from(problemReports)
+      .orderBy(desc(problemReports.status), sql`${problemReports.kind} = 'crash'`, desc(problemReports.createdAt))
+      .limit(SHOWN),
+    db.select({ n: count() }).from(problemReports).where(eq(problemReports.status, "open")),
   ]);
-  const openProblems = problems.filter((p) => p.status === "open").length;
+  const openProblems = open?.n ?? 0;
   const top = Math.max(1, ...steps.map((s) => s.n));
   const asked = (yes?.n ?? 0) + (no?.n ?? 0);
 
@@ -121,6 +131,9 @@ export default async function AdminFeedbackPage({
         <h2 id="problems" className="font-serif text-xl text-ink">
           Problems reported{openProblems ? ` (${openProblems} open)` : ""}
         </h2>
+        {openProblems > SHOWN ? (
+          <p className="text-sm text-sage">The first {SHOWN} are shown. The rest move up as you finish these.</p>
+        ) : null}
         <ul className="divide-y divide-mist border-y border-mist">
           {problems.map((p) => (
             <li key={p.id} className={"py-3 " + (p.status === "done" ? "opacity-60" : "")}>
