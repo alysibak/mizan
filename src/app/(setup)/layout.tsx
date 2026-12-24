@@ -42,7 +42,8 @@ export default async function SetupLayout({
               >
                 Mizan
               </Link>
-              <div className="-me-1 flex items-center gap-x-5">
+              {/* At large text the language and signing out take a line each, at the end. */}
+              <div className="-me-1 ms-auto flex max-w-full flex-wrap items-center justify-end gap-x-5">
                 <LanguagePicker save />
                 <SignOutButton
                   className="inline-flex min-h-[44px] items-center text-sm font-semibold text-sage hover:text-ink"
