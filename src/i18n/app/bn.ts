@@ -540,6 +540,11 @@ const app: AppMessages = {
       updated: { one: "{count}টি হিসাব হালনাগাদ হয়েছে", other: "{count}টি হিসাব হালনাগাদ হয়েছে" },
       change: "{from} → {to}",
     },
+    trend: {
+      summary: "{from} তারিখে {start}, আজ {now}",
+      changes: "প্রতিটি পরিবর্তন",
+      today: "আজ",
+    },
     update: {
       of: "{total}টির মধ্যে {n}",
       finish: "শেষ করুন",

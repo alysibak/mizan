@@ -17,13 +17,13 @@ describe("formatMoney", () => {
 
   it("writes a change with its plus or minus, as the language places them", () => {
     expect(formatMoney(300, "CAD", "en-CA", { signed: true })).toBe("+$300");
-    expect(formatMoney(-300, "CAD", "en-CA", { signed: true })).toBe("-$300");
+    expect(formatMoney(-300, "CAD", "en-CA", { signed: true })).toBe("\u2212$300");
     expect(formatMoney(0, "CAD", "en-CA", { signed: true })).toBe("$0");
     // Right to left, the plus carries the same marks as the minus, so both
     // sit on the same side of the number.
     const plus = formatMoney(3000, "SAR", "ar-u-nu-latn", { signed: true });
     const minus = formatMoney(-3000, "SAR", "ar-u-nu-latn", { signed: true });
-    expect(plus.replace("+", "-")).toBe(minus);
+    expect(plus.replace("+", "\u2212")).toBe(minus);
     // Urdu keeps the plus with the number, left to right, behind a mark.
     expect(formatMoney(3000, "PKR", "ur-PK-u-nu-latn", { signed: true })).toMatch(/^\u200e\+Rs\s3,000$/);
   });

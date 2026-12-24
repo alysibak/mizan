@@ -540,6 +540,11 @@ const app: AppMessages = {
       updated: { one: "{count} رقم تازہ ہو گئی", other: "{count} رقمیں تازہ ہو گئیں" },
       change: "{from} ← {to}",
     },
+    trend: {
+      summary: "{from} کو {start}، آج {now}",
+      changes: "ہر تبدیلی",
+      today: "آج",
+    },
     update: {
       of: "{total} میں سے {n}",
       finish: "ختم کریں",

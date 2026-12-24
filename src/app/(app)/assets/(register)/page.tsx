@@ -11,6 +11,11 @@ import { calculateZakat } from "@/lib/zakat";
 import { zakatInputFrom } from "@/lib/reckoning";
 import { sumCents } from "@/lib/money";
 import { daysSince } from "@/lib/updated";
+import { hawlStatus, parseHijriCalendar } from "@/lib/hijri";
+import { isoDay } from "@/lib/dates";
+import { userToday, userTodayIso } from "@/lib/today";
+import { trendSteps } from "@/lib/trend";
+import { figureDay, figureDaysFrom, keepFigureDay } from "@/lib/figure-days";
 import { fmt } from "@/i18n/config";
 import { plural, withParts } from "@/i18n/app/formats";
 import FromThisPhone from "@/components/FromThisPhone";
@@ -19,6 +24,7 @@ import DoneLine from "@/components/DoneLine";
 import { BigFigure, Money } from "@/components/home/Money";
 import Register from "@/components/own/Register";
 import UpdateChange from "@/components/own/UpdateChange";
+import OwnTrend from "@/components/own/OwnTrend";
 import { accountTitle } from "@/i18n/app/page-title";
 
 export async function generateMetadata() {
@@ -114,6 +120,25 @@ export default async function AssetsPage({
 
   const total = sumCents(assetRows.map((r) => r.amount));
 
+  // The whole across this zakat year (or calendar year, with no zakat day
+  // set), from the days kept. Today's row is kept here too, so the line ends
+  // on the figure above it and a day that was only looked at still counts.
+  const today = userTodayIso(settings.timezone, now);
+  const from = settings.hawlStartDate
+    ? isoDay(hawlStatus(settings.hawlStartDate, userToday(settings.timezone, now), parseHijriCalendar(settings.hijriCalendar)).startDate)
+    : `${today.slice(0, 4)}-01-01`;
+  const kept = await figureDaysFrom(user.id, from);
+  if (!demo) {
+    const row = figureDay(user.id, settings, total, result, now);
+    const was = kept.find((d) => d.day === row.day);
+    if (!was || was.currency !== row.currency || Math.abs(was.own - row.own) >= 0.005) await keepFigureDay(row);
+  }
+  const steps = trendSteps([...kept.filter((d) => d.day !== today), { day: today, currency: c, own: total }], {
+    start: from,
+    end: today,
+    currency: c,
+  });
+
   return (
     <div>
       {done ? (
@@ -148,6 +173,20 @@ export default async function AssetsPage({
           {add("hidden md:inline-flex")}
         </div>
       </header>
+
+      {steps.length > 1 ? (
+        <div className="mt-10">
+          <OwnTrend
+            steps={steps}
+            from={from}
+            today={today}
+            currency={c}
+            intl={intl}
+            dates={dates}
+            labels={{ ...a.trend, title: t.year.window.label[settings.hawlStartDate ? "hawl" : "gregorian"] }}
+          />
+        </div>
+      ) : null}
 
       {demo ? null : (
         <div className="mt-8 empty:hidden">

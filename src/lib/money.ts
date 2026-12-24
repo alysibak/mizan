@@ -63,7 +63,7 @@ export function formatMoney(
   // rupee none, which printed 419,896.80 as "419,896.8").
   const digits = noCents ? 0 : 2;
   try {
-    return new Intl.NumberFormat(moneyLocale(locale, home ?? currency), {
+    const text = new Intl.NumberFormat(moneyLocale(locale, home ?? currency), {
       style: "currency",
       currency,
       minimumFractionDigits: digits,
@@ -72,6 +72,8 @@ export function formatMoney(
       // right to left "+" and "-" sit on the same side of the number.
       signDisplay: signed ? "exceptZero" : "auto",
     }).format(noCents ? Math.round(value) : value);
+    // A change's minus is a true minus sign, as the figures beside it write theirs.
+    return signed ? text.replace("-", "\u2212") : text;
   } catch {
     const sign = signed && value > 0 ? "+" : "";
     return `${sign}${noCents ? Math.round(value) : value.toFixed(2)} ${currency}`;

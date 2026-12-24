@@ -549,6 +549,11 @@ const app: AppMessages = {
       },
       change: "{from} ← {to}",
     },
+    trend: {
+      summary: "{start} في {from}، و{now} اليوم",
+      changes: "كل تغيير",
+      today: "اليوم",
+    },
     update: {
       of: "{n} من {total}",
       finish: "إنهاء",
