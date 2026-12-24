@@ -19,6 +19,7 @@ import { QUIET_LINK } from "@/components/quiet-link";
 import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
 import type { Metadata } from "next";
 import { accountTitle } from "@/i18n/app/page-title";
+import { latinKeepsSize } from "@/components/latin-words";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -111,9 +112,11 @@ export default async function SnapshotPage({ params }: Ctx) {
     <div className="document-print md:max-w-3xl">
       {/* On paper the copy carries its own letterhead; on screen the app's header says Mizan. */}
       <header>
-        <p className="hidden font-serif text-[1.75rem] font-medium leading-none text-ink print:mb-5 print:block">Mizan</p>
+        <p lang="en" className="in-english hidden print:mb-5 print:block">
+          <span className="nums block font-serif text-[1.75rem] font-medium leading-none text-ink">Mizan</span>
+        </p>
         <p className="eyebrow">{k.eyebrow}</p>
-        <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg" dir="auto">
+        <h1 className={"mt-1 font-serif text-h1 text-ink md:text-h1-lg " + latinKeepsSize(row.label)} dir="auto">
           {row.label}
         </h1>
         <p className="mt-2 text-base text-sage">{fmt(k.keptOn, { date: day(row.takenAt) })}</p>
@@ -131,7 +134,10 @@ export default async function SnapshotPage({ params }: Ctx) {
       {payload.letterToNextYear ? (
         <figure className="mt-8 border-s-2 border-brass ps-4">
           <figcaption className="text-label font-semibold text-sage">{k.yourNote}</figcaption>
-          <blockquote className="mt-2 whitespace-pre-wrap font-serif text-xl leading-relaxed text-ink" dir="auto">
+          <blockquote
+            className={"mt-2 whitespace-pre-wrap font-serif text-xl leading-relaxed text-ink " + latinKeepsSize(payload.letterToNextYear)}
+            dir="auto"
+          >
             {payload.letterToNextYear}
           </blockquote>
         </figure>

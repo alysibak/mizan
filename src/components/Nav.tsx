@@ -53,11 +53,10 @@ export default function Nav({
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-e border-mist bg-paper px-3 pb-5 pt-7 md:flex">
       <div className="mb-8 px-3">
         {/* Signed in, the logo is the account's home; all of Mizan is in the Menu. */}
-        <Link
-          href="/dashboard"
-          className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] font-medium tracking-[-0.01em] text-ink"
-        >
-          Mizan
+        {/* The name is Latin in every language: marked English, so Arabic's
+            larger display type passes over it (see latin-words). */}
+        <Link href="/dashboard" lang="en" className="in-english inline-flex min-h-[44px] items-center">
+          <span className="nums font-serif text-[1.625rem] font-medium tracking-[-0.01em] text-ink">Mizan</span>
         </Link>
         <p className="truncate text-sm text-sage">{name}</p>
       </div>

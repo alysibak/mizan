@@ -76,13 +76,13 @@ export default async function AdminFeedbackPage({
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-h1 text-ink md:text-h1-lg">What people said</h1>
+        <h1 className="nums font-serif text-h1 text-ink md:text-h1-lg">What people said</h1>
         <AdminTabs current="/admin/feedback" />
       </header>
 
       <section aria-labelledby="journey" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="journey" className="font-serif text-xl text-ink">
+          <h2 id="journey" className="nums font-serif text-xl text-ink">
             How far people got
           </h2>
           <p className="text-sm text-sage">
@@ -122,7 +122,7 @@ export default async function AdminFeedbackPage({
       </section>
 
       <section aria-labelledby="problems" className="space-y-3">
-        <h2 id="problems" className="font-serif text-xl text-ink">
+        <h2 id="problems" className="nums font-serif text-xl text-ink">
           Problems reported{openProblems ? ` (${openProblems} open)` : ""}
         </h2>
         <ul className="divide-y divide-mist border-y border-mist">
@@ -150,7 +150,7 @@ export default async function AdminFeedbackPage({
       </section>
 
       <section aria-labelledby="easy" className="space-y-3">
-        <h2 id="easy" className="font-serif text-xl text-ink">
+        <h2 id="easy" className="nums font-serif text-xl text-ink">
           Was it easy?
         </h2>
         <p className="text-base text-ink">

@@ -66,7 +66,7 @@ export default async function AdminUsersPage({
   return (
     <div className="space-y-8">
       <header className="space-y-4">
-        <h1 className="font-serif text-h1 text-ink md:text-h1-lg">Who has entered</h1>
+        <h1 className="nums font-serif text-h1 text-ink md:text-h1-lg">Who has entered</h1>
         <AdminTabs current="/admin/users" />
         <p className="max-w-prose text-base text-sage">
           Accounts that registered on Mizan, with when they signed up and when
