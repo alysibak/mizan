@@ -199,7 +199,7 @@ function Step({
   ].filter(Boolean);
   // How last time's figure was reached, when it was not typed.
   const how =
-    item.type === "asset" ? (kind === "grams" ? weightNote(item, t, intl) : kind === "foreign" ? foreignNote(item, intl) : null) : null;
+    item.type === "asset" ? (kind === "grams" ? weightNote(item, t, intl) : kind === "foreign" ? foreignNote(item, intl, currency) : null) : null;
   const metal = item.type === "asset" ? metalFor(item.category, item.metal) : null;
   const preview =
     typed && item.type === "asset" && kind !== "amount"

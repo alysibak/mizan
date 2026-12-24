@@ -115,7 +115,8 @@ export default function FromThisPhone({
 
   const { ledger, payments } = phone;
   const sameCurrency = phone.currency === null || phone.currency === currency;
-  const money = (n: number) => formatMoney(n, phone.currency ?? currency, intl);
+  // In the phone's currency, written as the account's own sums are.
+  const money = (n: number) => formatMoney(n, phone.currency ?? currency, intl, { home: currency });
   const rows = [
     ...(ledger?.assets ?? []).map((a, i) => ({ key: `a${i}`, label: a.label, amount: a.amount * a.zakatablePortion, kind: "asset" as const })),
     ...(ledger?.liabilities ?? []).map((d, i) => ({ key: `d${i}`, label: d.label, amount: -d.amount, kind: "debt" as const })),

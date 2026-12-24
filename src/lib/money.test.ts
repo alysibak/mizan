@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, moneyParts } from "./money";
+import { formatMoney, moneyLocale, moneyParts } from "./money";
 
 describe("formatMoney", () => {
   it("writes money as people do: whole amounts without .00, cents as two digits", () => {
@@ -66,5 +66,45 @@ describe("moneyParts", () => {
 
   it("keeps a minus sign with the amount", () => {
     expect(moneyParts(-1800, "CAD", "en-CA")[0]).toEqual({ text: "\u2212", quiet: false });
+  });
+});
+
+describe("money written where it is spent", () => {
+  it("writes a currency the way its language does where it is spent", () => {
+    // Lakhs in India, "Rs" in Pakistan, "RM" in Malaysia, rather than a bare code.
+    expect(formatMoney(1234567.5, "INR", "en-CA")).toBe("₹12,34,567.50");
+    expect(formatMoney(36000, "PKR", "en-CA")).toMatch(/^Rs\s36,000$/);
+    expect(formatMoney(2500, "MYR", "en-CA")).toMatch(/^RM\s2,500$/);
+    expect(formatMoney(5000, "NGN", "en-CA")).toBe("₦5,000");
+    expect(formatMoney(12000, "DZD", "fr-FR")).toMatch(/^12\s000\sDA$/);
+    expect(formatMoney(12000, "CAD", "fr-FR")).toMatch(/^12\s000\s\$$/);
+  });
+
+  it("keeps other dollars marked, so a Canadian never takes one for their own", () => {
+    expect(formatMoney(300, "CAD", "en-CA")).toBe("$300");
+    expect(formatMoney(300, "USD", "en-CA")).toBe("US$300");
+    expect(formatMoney(300, "AUD", "en-CA")).toBe("A$300");
+  });
+
+  it("leaves a currency whose country writes numbers with other marks", () => {
+    // South Africa writes "R 1 234,50": a decimal comma among the app's points.
+    expect(formatMoney(1234.5, "ZAR", "en-CA")).toMatch(/^ZAR\s1,234\.50$/);
+  });
+
+  it("writes a sum in another currency as the account's own sums are", () => {
+    // A Pakistani rupee account with savings in Mauritian rupees: one "Rs" only.
+    expect(formatMoney(1000, "MUR", "en-CA", { home: "PKR" })).toMatch(/^MUR\s1,000$/);
+    expect(formatMoney(1000, "MUR", "en-CA")).toMatch(/^Rs\s1,000$/);
+    // Rupees on a Canadian account are written the Canadian way.
+    expect(formatMoney(1000, "PKR", "en-CA", { home: "CAD" })).toMatch(/^PKR\s1,000$/);
+    const text = moneyParts(1000, "MUR", "en-CA", { home: "PKR" }).map((p) => p.text).join("");
+    expect(text).toBe(formatMoney(1000, "MUR", "en-CA", { home: "PKR" }));
+  });
+
+  it("leaves every other language, and any other English, as it is", () => {
+    expect(moneyLocale("ur-PK-u-nu-latn", "INR")).toBe("ur-PK-u-nu-latn");
+    expect(moneyLocale("ar-u-nu-latn", "DZD")).toBe("ar-u-nu-latn");
+    expect(moneyLocale("en", "INR")).toBe("en");
+    expect(moneyLocale("en-CA", "EUR")).toBe("en-CA");
   });
 });

@@ -31,16 +31,20 @@ export type RegisterDebt = Pick<
   "id" | "label" | "amount" | "deductible"
 > & { days: number | null };
 
-/** "US$1,000.00 @ 1.3725": a holding kept in another currency, at the person's own rate. */
+/**
+ * "US$1,000.00 @ 1.3725": a holding kept in another currency, at the person's
+ * own rate, written as the account's own sums are (`home` is its currency).
+ */
 export function foreignNote(
   a: Pick<Asset, "foreignCurrency" | "foreignAmount" | "fxRate">,
   intl: string,
+  home: string,
 ): string | null {
   if (!a.foreignCurrency || a.foreignAmount == null || !a.fxRate) return null;
   const rate = new Intl.NumberFormat(intl, { maximumFractionDigits: 6 }).format(
     a.fxRate,
   );
-  return `${formatMoney(a.foreignAmount, a.foreignCurrency, intl)} @ ${rate}`;
+  return `${formatMoney(a.foreignAmount, a.foreignCurrency, intl, { home })} @ ${rate}`;
 }
 
 /** "20 g × 91.6% gold": a metal valued by its weight at today's price. */
@@ -225,7 +229,7 @@ export default function Register({
                           <span className="row-detail whitespace-normal">
                             {pieces([
                               same ? null : kindName,
-                              weightNote(x, t, intl) ?? foreignNote(x, intl),
+                              weightNote(x, t, intl) ?? foreignNote(x, intl, currency),
                               x.hawlStartDate
                                 ? fmt(a.reminderOn, {
                                     date: readableDay(x.hawlStartDate, dates),
