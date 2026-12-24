@@ -194,7 +194,7 @@ export default function MosqueKitPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-10 md:pt-10 print:max-w-none print:p-0">
+      <main className="mx-auto max-w-6xl px-gutter pb-20 pt-6 md:px-10 md:pt-10 print:max-w-none print:p-0">
         <div className="max-w-3xl print:max-w-none">
           <header className="max-w-2xl print:hidden">
             <p className="eyebrow">For mosques</p>

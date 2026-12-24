@@ -39,7 +39,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
     // the foot of the screen, under the thumb.
     <div className="flex min-h-[100dvh] flex-col bg-porcelain">
       <header className="sticky top-0 z-20 border-b border-mist bg-porcelain pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-5 py-1 md:px-10">
+        <div className="mx-auto flex max-w-2xl items-center justify-between px-gutter py-1 md:px-10">
           <Link href={home} className="inline-flex min-h-[44px] items-center font-serif text-[1.375rem] text-ink">
             Mizan
           </Link>
@@ -58,7 +58,7 @@ export default function GuideView({ locale }: { locale: Locale }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pt-5 sm:pb-12 md:px-10 md:pt-8">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-gutter pt-5 sm:pb-12 md:px-10 md:pt-8">
         {/* Small, so each question, not the page title, is what is seen first. */}
         <h1 className="text-sm font-semibold text-sage">{m.title}</h1>
         <div className="mt-3 flex flex-1 flex-col">

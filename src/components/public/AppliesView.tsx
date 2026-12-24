@@ -92,7 +92,7 @@ export default function AppliesView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-10 md:pt-10">
+      <main className="mx-auto max-w-6xl px-gutter pb-20 pt-6 md:px-10 md:pt-10">
         {/* One column at the start of the header's frame. */}
         <div className="max-w-2xl">
         <header>

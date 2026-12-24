@@ -21,7 +21,7 @@ export default function ReportView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-xl space-y-6 px-5 pb-16 pt-6 md:px-10">
+      <main className="mx-auto max-w-xl space-y-6 px-gutter pb-16 pt-6 md:px-10">
         <header>
           <h1 className="font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>
           <p className="mt-3 text-lg leading-relaxed text-sage">{m.lede}</p>

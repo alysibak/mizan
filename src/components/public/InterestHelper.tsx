@@ -38,7 +38,7 @@ export default function InterestHelper({ locale, words: w }: { locale: Locale; w
   const [before, after = ""] = (given ? w.done : w.remind).split("{link}");
 
   return (
-    <section className="card space-y-5 p-5 sm:p-7" aria-labelledby="interest-title">
+    <section className="card space-y-5 px-gutter py-5 sm:p-7" aria-labelledby="interest-title">
       <h2 id="interest-title" className="font-serif text-h2 text-ink">
         {w.title}
       </h2>

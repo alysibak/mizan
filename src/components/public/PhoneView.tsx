@@ -49,7 +49,7 @@ export default function PhoneView({ locale }: { locale: Locale }) {
     <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <SiteHeader locale={locale} />
       {/* As wide as the top bar, so the page lines up under the name; the words keep to a narrower column. */}
-      <main className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-8 md:px-10">
+      <main className="relative z-10 mx-auto max-w-6xl px-gutter pb-20 pt-8 md:px-10">
         <header className="flex max-w-2xl items-end gap-8">
           <div className="min-w-0 flex-1">
             <p className="eyebrow">{m.eyebrow}</p>

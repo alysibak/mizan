@@ -1034,7 +1034,7 @@ function Guide({
           {/* Back and Next stay under the thumb on a phone, however long the
               question; on a wider screen they end the question. */}
           <div className="min-h-8 flex-1 sm:hidden" aria-hidden />
-          <div className="bottom-bar bottom-bar-inline -mx-5 flex gap-3 sm:mx-0 sm:mt-10">
+          <div className="bottom-bar bottom-bar-inline -mx-gutter flex gap-3 sm:mx-0 sm:mt-10">
             {at > 0 ? (
               <button type="button" className="btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]" onClick={() => go(at - 1)}>
                 {m.back}

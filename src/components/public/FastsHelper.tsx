@@ -178,7 +178,7 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
       </section>
 
       {showMakeUp ? (
-        <section className="card space-y-5 p-5 sm:p-7" aria-labelledby="make-up-title">
+        <section className="card space-y-5 px-gutter py-5 sm:p-7" aria-labelledby="make-up-title">
           <h2 id="make-up-title" className="font-serif text-h2 text-ink">
             {w.makeUpTitle}
           </h2>
@@ -226,7 +226,7 @@ export default function FastsHelper({ locale, words }: { locale: Locale; words: 
       ) : null}
 
       {showFood ? (
-        <section className="card space-y-5 p-5 sm:p-7" aria-labelledby="food-title">
+        <section className="card space-y-5 px-gutter py-5 sm:p-7" aria-labelledby="food-title">
           <h2 id="food-title" className="font-serif text-h2 text-ink">
             {w.foodTitle}
           </h2>

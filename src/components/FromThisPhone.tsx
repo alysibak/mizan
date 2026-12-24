@@ -171,7 +171,7 @@ export default function FromThisPhone({
   }
 
   return (
-    <section id="from-phone" className="card scroll-mt-24 border-pine/50 p-5" aria-labelledby="from-phone-title">
+    <section id="from-phone" className="card scroll-mt-24 border-pine/50 px-gutter py-5" aria-labelledby="from-phone-title">
       <h2 id="from-phone-title" className="font-serif text-xl text-ink">
         {home ? f.homeTitle : f.title}
       </h2>

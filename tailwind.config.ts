@@ -21,6 +21,12 @@ const config: Config = {
   future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      spacing: {
+        // The page's side margin: 1.25rem, but never more than a twentieth of the
+        // screen. At normal text it is the same 20 pixels; with large text on a
+        // phone the margin stays put and the room goes to the words.
+        gutter: "min(1.25rem, 5vw)",
+      },
       colors: {
         porcelain: token("porcelain"),
         paper: token("paper"),

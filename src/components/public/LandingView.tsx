@@ -62,7 +62,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
         {/* Someone coming back on a phone: their panel is followed straight
             by the other questions, with a section's space between, not the
             room left for what someone new reads. */}
-        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-5 pb-14 pt-9 md:px-10 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-20 max-md:[html.returning_&]:pb-8">
+        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-gutter pb-14 pt-9 md:px-10 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-20 max-md:[html.returning_&]:pb-8">
           <div className="min-w-0">
             {/* The question people arrive with. */}
             <h1 className="landing-title animate-fade-up">{m.question}</h1>
@@ -161,7 +161,7 @@ export default function LandingView({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <div className="mx-auto max-w-6xl px-5 pb-16 md:px-10 md:pb-24">
+        <div className="mx-auto max-w-6xl px-gutter pb-16 md:px-10 md:pb-24">
           {/* Other answers, as a quiet list, like the tools on Home. */}
           <section aria-labelledby="other-questions">
             <h2 id="other-questions" className="font-serif text-h2 text-ink">

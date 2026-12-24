@@ -41,7 +41,7 @@ export default function MyView({ locale }: { locale: Locale }) {
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
       {/* One column, set at the start of the header's frame. */}
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+      <main className="mx-auto max-w-6xl px-gutter pb-16 pt-6 md:px-10 md:pt-10">
         <div className="max-w-3xl">
           <header className="max-w-2xl">
             <p className="eyebrow">{m.eyebrow}</p>

@@ -91,7 +91,7 @@ export default function TenNightsPlanner({
   }
 
   return (
-    <section className="card scroll-mt-24 space-y-5 p-5 sm:p-7" aria-labelledby="nights-title">
+    <section className="card scroll-mt-24 space-y-5 px-gutter py-5 sm:p-7" aria-labelledby="nights-title">
       <div>
         <h2 id="nights-title" className="scroll-mt-24 font-serif text-h2 text-ink">
           {w.title}

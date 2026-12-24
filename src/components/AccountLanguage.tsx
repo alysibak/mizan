@@ -157,7 +157,7 @@ export function AccountFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-porcelain">
       <header className="border-b border-mist pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-x-4 px-5 py-1 md:px-10">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-x-4 px-gutter py-1 md:px-10">
           <Link
             href={localePath(locale, "/")}
             className="inline-flex min-h-[44px] items-center font-serif text-[1.375rem] text-ink"
@@ -167,7 +167,7 @@ export function AccountFrame({ children }: { children: React.ReactNode }) {
           <LanguagePicker />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16 pt-8 md:px-10 md:pt-14">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-gutter pb-16 pt-8 md:px-10 md:pt-14">
         <div className="max-w-md">{children}</div>
       </main>
     </div>

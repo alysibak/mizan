@@ -81,13 +81,13 @@ export default function TroublePage({
       {/* The name where it sits on every other page; the menu and the rest of
           the header would add their weight to every page this travels with. */}
       <header className="border-b border-mist print:hidden">
-        <div className="mx-auto flex max-w-6xl items-center px-5 py-2 md:px-10 md:py-3">
+        <div className="mx-auto flex max-w-6xl items-center px-gutter py-2 md:px-10 md:py-3">
           <a href={home} className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink">
             Mizan
           </a>
         </div>
       </header>
-      <main className={`mx-auto max-w-6xl px-5 pb-16 pt-9 md:px-10 md:pt-16 ${SCRIPT[locale] ?? ""}`}>
+      <main className={`mx-auto max-w-6xl px-gutter pb-16 pt-9 md:px-10 md:pt-16 ${SCRIPT[locale] ?? ""}`}>
         <div className="max-w-xl">
           <h1 className={`text-h1 text-ink sm:text-h1-lg ${SCRIPT[locale] ? "font-semibold" : "font-serif"}`}>{w[kind]}</h1>
           <p className="mt-3 text-base leading-relaxed text-sage">{w[`${kind}Body`]}</p>

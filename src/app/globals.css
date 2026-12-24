@@ -448,7 +448,7 @@
 
   /* The action bar at the foot of a phone screen. */
   .bottom-bar {
-    @apply sticky bottom-0 z-30 border-t border-mist bg-surface px-5 pt-3 shadow-lift;
+    @apply sticky bottom-0 z-30 border-t border-mist bg-surface px-gutter pt-3 shadow-lift;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 

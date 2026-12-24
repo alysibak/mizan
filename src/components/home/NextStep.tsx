@@ -32,7 +32,7 @@ function Step({
   aside?: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={titleId} className="card p-5">
+    <section aria-labelledby={titleId} className="card px-gutter py-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
@@ -167,7 +167,7 @@ export default function NextStep({
 
     case "phone":
       return (
-        <Link href="/assets#from-phone" className="card flex min-h-[64px] items-center justify-between gap-4 p-5 transition-colors hover:border-pine">
+        <Link href="/assets#from-phone" className="card flex min-h-[64px] items-center justify-between gap-4 px-gutter py-5 transition-colors hover:border-pine">
           <span className="text-base font-semibold text-ink">{t.fromPhone.notice}</span>
           <IconArrow className="h-5 w-5 shrink-0 text-pine" />
         </Link>

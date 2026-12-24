@@ -89,7 +89,7 @@ export default function GetReady({ m, children }: { m: Messages["guide"]["ready"
       <p className="mt-4 text-base text-sage">{m.guess}</p>
       {/* On a phone the button waits at the foot of the screen. */}
       <div className="min-h-8 flex-1 sm:hidden" aria-hidden />
-      <div className="bottom-bar bottom-bar-inline -mx-5 sm:mx-0 sm:mt-8">
+      <div className="bottom-bar bottom-bar-inline -mx-gutter sm:mx-0 sm:mt-8">
         <button type="button" className="btn-primary w-full px-6 sm:w-auto sm:min-w-[12rem]" onClick={() => setReady(true)}>
           {m.go}
         </button>

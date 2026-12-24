@@ -82,7 +82,7 @@ export default function SiteMenu({
         }}
         className="m-0 h-full max-h-none w-full max-w-none bg-porcelain p-0 text-ink backdrop:bg-ink/50 sm:m-auto sm:h-auto sm:max-h-[88vh] sm:max-w-3xl sm:rounded-sheet sm:border sm:border-mist sm:shadow-lift"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-mist bg-porcelain px-5 py-2.5">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-mist bg-porcelain px-gutter py-2.5">
           <h2 id={`${id}-title`} className="font-serif text-h2 text-ink">
             {labels.open}
           </h2>
@@ -95,7 +95,7 @@ export default function SiteMenu({
             <IconClose className="h-6 w-6" />
           </button>
         </div>
-        <div className="space-y-8 px-5 pb-10 pt-5">
+        <div className="space-y-8 px-gutter pb-10 pt-5">
           {/* Type a word, see every answer about it. */}
           <form action={search.action} method="get" role="search">
             <label className="label mb-1.5 block" htmlFor={`${id}-q`}>

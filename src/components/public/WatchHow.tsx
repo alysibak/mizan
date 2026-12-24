@@ -144,7 +144,7 @@ export default function WatchHow({ labels, guideHref, locale, intl, className = 
       >
         {open ? (
           <>
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-mist bg-paper px-5 py-2">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-mist bg-paper px-gutter py-2">
               <h2 id={`${id}-title`} className="font-serif text-2xl text-ink">
                 {labels.title}
               </h2>
@@ -157,7 +157,7 @@ export default function WatchHow({ labels, guideHref, locale, intl, className = 
                 <IconClose className="h-6 w-6" />
               </button>
             </div>
-            <div className="px-5 pb-8 pt-4">
+            <div className="px-gutter pb-8 pt-4">
               {still ? (
                 <Storyboard labels={labels} guideHref={guideHref} locale={locale} intl={intl} />
               ) : (

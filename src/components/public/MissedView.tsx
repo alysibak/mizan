@@ -40,7 +40,7 @@ export default function MissedView({ locale }: { locale: Locale }) {
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
       {/* One column at the start of the header's frame, as on every tool. */}
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+      <main className="mx-auto max-w-6xl px-gutter pb-16 pt-6 md:px-10 md:pt-10">
         <div className="max-w-3xl">
         <header className="max-w-2xl">
           <div className="flex items-center justify-between gap-3">

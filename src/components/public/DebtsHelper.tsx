@@ -295,7 +295,7 @@ function AddForm({
 
   return (
     <form
-      className="card space-y-5 p-5 sm:p-6"
+      className="card space-y-5 px-gutter py-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const typed = parseAmount(amount, mark);

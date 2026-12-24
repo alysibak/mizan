@@ -692,7 +692,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
 /** Back stays small at the start of the bar; the main action takes the rest. */
 // The guide's own bar: at the foot of a phone screen, under the thumb, the
 // main button filling it; from 640px simply the end of the question.
-const BAR = "bottom-bar bottom-bar-inline -mx-5 mt-8 sm:mx-0 sm:mt-10";
+const BAR = "bottom-bar bottom-bar-inline -mx-gutter mt-8 sm:mx-0 sm:mt-10";
 const BACK = "btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]";
 // Beside Back while its words fit there; on a line of its own when they do not (large text).
 const NEXT = "btn-primary flex-1 px-6 sm:min-w-[12rem] sm:flex-none";

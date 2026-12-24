@@ -19,7 +19,7 @@ export default async function PartnerLayout({ children }: { children: React.Reac
     <div className="min-h-[100dvh]">
       {/* The site's top bar, with the name where it always sits. */}
       <header className="border-b border-mist">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2 md:px-10 md:py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-gutter py-2 md:px-10 md:py-3">
           <Link href="/" className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink">
             Mizan
           </Link>
@@ -31,7 +31,7 @@ export default async function PartnerLayout({ children }: { children: React.Reac
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-10 md:pt-10">
+      <main className="mx-auto max-w-6xl px-gutter pb-20 pt-6 md:px-10 md:pt-10">
         <div className="max-w-3xl">{children}</div>
       </main>
     </div>

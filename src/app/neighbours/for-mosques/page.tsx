@@ -69,7 +69,7 @@ export default function ForMosquesPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+      <main className="mx-auto max-w-6xl px-gutter pb-16 pt-6 md:px-10 md:pt-10">
         <div className="max-w-2xl">
           <header>
             <p className="eyebrow">Mizan Neighbours</p>

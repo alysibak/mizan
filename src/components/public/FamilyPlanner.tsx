@@ -193,7 +193,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
 
   return (
     <div className="space-y-6">
-      <section className="card p-5 sm:p-6" aria-labelledby="family-prices">
+      <section className="card px-gutter py-5 sm:p-6" aria-labelledby="family-prices">
         <h2 id="family-prices" className="sr-only">
           {w.pricesTitle}
         </h2>
@@ -246,7 +246,7 @@ export default function FamilyPlanner({ locale, words: w }: { locale: Locale; wo
           const child = RELATIONS.find((x) => x.key === m.who)?.child;
           const Icon = child ? IconChild : IconUsers;
           return (
-            <li key={m.id} className="card flex flex-col gap-4 p-5" aria-label={nameOf(m)}>
+            <li key={m.id} className="card flex flex-col gap-4 px-gutter py-5" aria-label={nameOf(m)}>
               <div className="flex items-start gap-3">
                 <Icon className="mt-1 h-7 w-7 shrink-0 text-sage" />
                 <div className="min-w-0 flex-1">
