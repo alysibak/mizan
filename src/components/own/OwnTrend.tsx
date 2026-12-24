@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { addDays, readableDay } from "@/lib/dates";
 import { trendShape, type TrendStep } from "@/lib/trend";
 import { fmt } from "@/i18n/config";
@@ -53,6 +53,20 @@ export default function OwnTrend({
   const span = Math.max(1, daysBetween(from, end));
   const shape = trendShape(steps, { start: from, end });
   const [day, setDay] = useState<string | null>(null);
+  const plot = useRef<HTMLDivElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+
+  // The readout stays inside the drawing, however long the words or large the text.
+  useLayoutEffect(() => {
+    const box = tip.current;
+    const frame = plot.current;
+    if (!box || !frame) return;
+    box.style.translate = "";
+    const t = box.getBoundingClientRect();
+    const f = frame.getBoundingClientRect();
+    const shift = t.left < f.left ? f.left - t.left : t.right > f.right ? f.right - t.right : 0;
+    if (shift) box.style.translate = `${Math.round(shift)}px 0`;
+  }, [day]);
 
   const first = steps[0];
   const last = steps[steps.length - 1];
@@ -117,6 +131,7 @@ export default function OwnTrend({
       </div>
 
       <div
+        ref={plot}
         role="img"
         tabIndex={0}
         aria-label={fmt(labels.summary, { start: money(first.value), from: readableDay(first.day, dates), now: money(last.value) })}
@@ -158,12 +173,13 @@ export default function OwnTrend({
               style={{ insetInlineStart: `calc(${shownAt}% - 4px)`, top: `calc(${shownY}% - 4px)` }}
             />
             <div
+              ref={tip}
               aria-hidden
-              className="pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-lg border border-mist bg-surface px-3 py-1.5 shadow-lift"
+              className="pointer-events-none absolute bottom-full z-10 mb-2 max-w-full rounded-lg border border-mist bg-surface px-3 py-1.5 shadow-lift"
               style={shownAt <= 50 ? { insetInlineStart: `max(0px, calc(${shownAt}% - 1.5rem))` } : { insetInlineEnd: `max(0px, calc(${100 - shownAt}% - 1.5rem))` }}
             >
-              <Money amount={shown.value} currency={currency} locale={intl} className="block font-serif text-lg font-semibold text-ink" />
-              <span className="block text-sm text-sage">{dayName(day!)}</span>
+              <Money amount={shown.value} currency={currency} locale={intl} className="block whitespace-nowrap font-serif text-lg font-semibold text-ink" />
+              <span className="block whitespace-nowrap text-sm text-sage">{dayName(day!)}</span>
             </div>
           </>
         ) : null}
@@ -176,7 +192,7 @@ export default function OwnTrend({
         />
       </div>
 
-      <div aria-hidden className="mt-2 flex justify-between gap-4 text-sm text-sage">
+      <div aria-hidden className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm text-sage">
         <span>{readableDay(from, dates)}</span>
         <span>{labels.today}</span>
       </div>
@@ -195,8 +211,8 @@ export default function OwnTrend({
             .map((s) => (
               <li key={s.day} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-mist py-3">
                 <span className="text-base text-sage">{dayName(s.day)}</span>
-                {/* Two items, so right to left the change stays beside the amount. */}
-                <span className="ms-auto flex items-baseline gap-3">
+                {/* Two items, so right to left the change stays beside the amount; at large text they take a line each. */}
+                <span className="ms-auto flex flex-wrap items-baseline justify-end gap-x-3">
                   {s.by !== null ? (
                     <span className="whitespace-nowrap text-sm text-sage nums">{plainMoney(s.by, currency, intl, { signed: true })}</span>
                   ) : null}
