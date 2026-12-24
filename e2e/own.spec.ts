@@ -169,5 +169,27 @@ test("What I own draws the zakat year from the days kept", async ({ page }) => {
   const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(found.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
   await expectNoHorizontalScroll(page);
+
+  // Each holding's own page has its year: every figure it came to, newest first.
+  await page.getByRole("link", { name: /^Chequing \+ savings/ }).click();
+  const bank = page.getByRole("region", { name: "This zakat year" }).locator("ol > li");
+  await expect(bank).toHaveCount(7);
+  await expect(bank.first()).toContainText("+$900");
+  await expect(bank.first()).toContainText("$9,500");
+  await expect(bank.nth(4)).toContainText("\u2212$345");
+  await expect(bank.last()).toContainText("$6,760");
+  await expectNoHorizontalScroll(page);
+  // Weighed gold, moved by its price.
+  await page.goBack();
+  await page.getByRole("link", { name: /^Gold coins/ }).click();
+  const gold = page.getByRole("region", { name: "This zakat year" }).locator("ol > li");
+  await expect(gold).toHaveCount(5);
+  await expect(gold.first()).toContainText("new price");
+  await expect(gold.first()).toContainText("+$95.02");
+  // A line changed only once, when it was added, has no year to show.
+  await page.goBack();
+  await page.getByRole("link", { name: /^Loan to my brother/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Loan to my brother");
+  await expect(page.getByRole("region", { name: "This zakat year" })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

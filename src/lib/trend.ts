@@ -219,3 +219,66 @@ export function trendShape(
   line += `H${last.x}`;
   return { line, points, last, x };
 }
+
+/** A holding's figure on a day it changed. */
+export interface HoldingEntry {
+  day: string;
+  amount: number;
+  /** The change from the figure before: nothing for the first. */
+  by: number | null;
+  /** How it changed: nothing for the first figure kept, unless a day kept before shows it was not held. */
+  kind: MoveKind | null;
+}
+
+/**
+ * One holding across a stretch of days, from the days kept with holdings:
+ * what it came to on the first day (carried in from the last day kept
+ * before), or the day it was added, then each day it changed, ending on
+ * today's figure. Known by id, or else by kind and name (a restored backup
+ * gives holdings new ids), but never as another holding still held.
+ */
+export function holdingHistory(
+  rows: readonly DayTotal[],
+  live: readonly Holding[],
+  id: string,
+  { start, today, currency }: { start: string; today: string; currency: string },
+): HoldingEntry[] {
+  const now = live.find((h) => h.id === id);
+  if (!now) return [];
+  const others = new Set(live.filter((h) => h.id !== id).map((h) => h.id));
+  const find = (list: readonly Holding[]) =>
+    list.find((h) => h.id === id) ??
+    list.find((h) => !others.has(h.id) && h.category === now.category && h.label === now.label) ??
+    null;
+  const kept = rows
+    .filter((r) => r.currency === currency && r.day < today && r.holdings)
+    .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+  // Each day's figure for the holding, the stretch's first day carried in; a day kept on it says more.
+  const days = new Map<string, Holding | null>();
+  const before = kept.filter((r) => r.day < start).at(-1);
+  if (before) days.set(start, find(before.holdings!));
+  for (const r of kept) if (r.day >= start) days.set(r.day, find(r.holdings!));
+  days.set(today, now);
+
+  const entries: HoldingEntry[] = [];
+  let last: Holding | null = null;
+  // Whether a day kept before this one says what was held: only then is a first figure an addition.
+  let known = false;
+  for (const [day, held] of days) {
+    if (held && !(last && sameMoney(last.amount, held.amount))) {
+      const kind: MoveKind | null = !last
+        ? known
+          ? "added"
+          : null
+        : last.basis && last.basis === held.basis
+          ? last.basis.startsWith("g:")
+            ? "price"
+            : "rate"
+          : "changed";
+      entries.push({ day, amount: held.amount, by: last ? cents(held.amount - last.amount) : null, kind });
+    }
+    last = held;
+    known = true;
+  }
+  return entries;
+}

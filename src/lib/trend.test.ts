@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { holdingMoves, holdingOf, parseHoldings, trendShape, trendSteps, type DayTotal, type Holding } from "./trend";
+import { holdingHistory, holdingMoves, holdingOf, parseHoldings, trendShape, trendSteps, type DayTotal, type Holding } from "./trend";
 
 const day = (d: string, own: number, currency = "CAD"): DayTotal => ({ day: d, own, currency });
 const year = { start: "2026-01-18", end: "2026-12-24", currency: "CAD" };
@@ -193,5 +193,63 @@ describe("holdings behind the steps", () => {
     expect(parseHoldings(JSON.stringify({ id: "x" }))).toBeNull();
     expect(parseHoldings(JSON.stringify([{ ...cash, amount: "1200" }]))).toBeNull();
     expect(parseHoldings(JSON.stringify([{ ...cash, basis: 5 }]))).toBeNull();
+  });
+});
+
+describe("holdingHistory", () => {
+  const bank: Holding = { id: "bank", category: "bank", label: "Chequing", amount: 6760 };
+  const gold: Holding = { id: "gold", category: "gold", label: "Gold coins", amount: 2180, basis: "g:20:0.916:gold" };
+  const loan: Holding = { id: "loan", category: "receivables", label: "Loan to my brother", amount: 800 };
+  const window = { start: "2026-01-18", today: "2026-12-24", currency: "CAD" };
+  const kept = (day: string, holdings: Holding[], currency = "CAD"): DayTotal => ({
+    day,
+    currency,
+    own: holdings.reduce((t, h) => t + h.amount, 0),
+    holdings,
+  });
+  const rows = [
+    kept("2025-12-01", [bank, gold]),
+    kept("2026-02-01", [{ ...bank, amount: 8180 }, gold]),
+    kept("2026-03-01", [{ ...bank, amount: 8180 }, { ...gold, amount: 2395 }, loan]),
+    kept("2026-04-01", [{ ...bank, amount: 8180 }, { ...gold, amount: 2395 }, loan], "USD"),
+  ];
+  const live = [{ ...bank, amount: 9500 }, { ...gold, amount: 2395 }, loan];
+
+  it("starts with the figure carried into the year, then each day it changed, ending today", () => {
+    expect(holdingHistory(rows, live, "bank", window)).toEqual([
+      { day: "2026-01-18", amount: 6760, by: null, kind: null },
+      { day: "2026-02-01", amount: 8180, by: 1420, kind: "changed" },
+      { day: "2026-12-24", amount: 9500, by: 1320, kind: "changed" },
+    ]);
+  });
+
+  it("says when a weighed holding moved with the price, and leaves out today when it is the same", () => {
+    expect(holdingHistory(rows, live, "gold", window)).toEqual([
+      { day: "2026-01-18", amount: 2180, by: null, kind: null },
+      { day: "2026-03-01", amount: 2395, by: 215, kind: "price" },
+    ]);
+  });
+
+  it("begins on the day a holding was added", () => {
+    expect(holdingHistory(rows, live, "loan", window)).toEqual([{ day: "2026-03-01", amount: 800, by: null, kind: "added" }]);
+  });
+
+  it("knows a restored holding by kind and name, but never as another one still held", () => {
+    const restored = [{ ...bank, id: "bank-2", amount: 9500 }, { ...bank, id: "bank-3", amount: 50 }];
+    expect(holdingHistory([kept("2026-02-01", [{ ...bank, amount: 8180 }])], restored, "bank-2", window).map((e) => e.amount)).toEqual([
+      8180, 9500,
+    ]);
+    const both = [{ ...bank, amount: 9500 }, { ...bank, id: "bank-3", amount: 50 }];
+    expect(holdingHistory([kept("2026-02-01", [{ ...bank, amount: 8180 }])], both, "bank-3", window)).toEqual([
+      { day: "2026-12-24", amount: 50, by: null, kind: "added" },
+    ]);
+  });
+
+  it("has nothing for a holding no longer held, and calls no first figure an addition without a day before to say so", () => {
+    expect(holdingHistory(rows, live, "gone", window)).toEqual([]);
+    expect(holdingHistory([{ day: "2026-02-01", currency: "CAD", own: 5 }], live, "bank", window)).toEqual([
+      { day: "2026-12-24", amount: 9500, by: null, kind: null },
+    ]);
+    expect(holdingHistory([kept("2026-02-01", [bank])], live, "bank", window).map((e) => e.kind)).toEqual([null, "changed"]);
   });
 });

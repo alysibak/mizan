@@ -6,8 +6,24 @@ import { getUserSettings } from "./session";
 import { zakatInputFrom } from "./reckoning";
 import { calculateZakat, type ZakatResult } from "./zakat";
 import { sumCents } from "./money";
-import { userTodayIso } from "./today";
+import { userToday, userTodayIso } from "./today";
+import { hawlStatus, parseHijriCalendar } from "./hijri";
+import { isoDay } from "./dates";
 import { holdingOf, parseHoldings, type DayTotal } from "./trend";
+
+/**
+ * The stretch the year's figures cover: this zakat year from its first day,
+ * or the calendar year when no zakat day is set.
+ */
+export function trendWindow(
+  settings: Pick<Settings, "hawlStartDate" | "timezone" | "hijriCalendar">,
+  now: Date = new Date(),
+): { from: string; today: string; hawl: boolean } {
+  const today = userTodayIso(settings.timezone, now);
+  if (!settings.hawlStartDate) return { from: `${today.slice(0, 4)}-01-01`, today, hawl: false };
+  const year = hawlStatus(settings.hawlStartDate, userToday(settings.timezone, now), parseHijriCalendar(settings.hijriCalendar));
+  return { from: isoDay(year.startDate), today, hawl: true };
+}
 
 /** What the figures come to today, as the day's row, with each holding behind the whole. */
 export function figureDay(
