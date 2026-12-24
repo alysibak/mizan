@@ -6,6 +6,7 @@ import { setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store"
 import ReckoningStepNav from "@/components/ReckoningStepNav";
 import { useAppText } from "@/components/AppText";
 import { fmt } from "@/i18n/config";
+import { agoWords } from "@/lib/updated";
 
 const KEY = "mizan-forgotten-checked";
 
@@ -18,7 +19,7 @@ function parseChecked(raw: string | null): Record<string, boolean> {
   }
 }
 
-export default function ForgottenWealthTool() {
+export default function ForgottenWealthTool({ staleDays = null }: { staleDays?: number | null }) {
   const hydrated = useHydrated();
   const { t, intl } = useAppText();
   const k = t.closeYear;
@@ -41,6 +42,18 @@ export default function ForgottenWealthTool() {
         <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{k.steps.forgotten}</h1>
         <p className="mt-3 max-w-prose text-base text-sage">{fmt(k.forgotten.intro, { page: t.nav.assets })}</p>
       </header>
+
+      {/* Figures months old make a zakat months old: bring them up to date first, then come back here. */}
+      {staleDays !== null ? (
+        <div className="mt-6 border-y border-mist py-4">
+          <p id="forgotten-stale" className="text-base text-ink">
+            {fmt(t.home.own.stale, { ago: agoWords(staleDays, intl) })}
+          </p>
+          <Link href="/assets/update?from=close" className="btn-primary mt-3 w-full sm:w-auto" aria-describedby="forgotten-stale">
+            {t.home.own.update}
+          </Link>
+        </div>
+      ) : null}
 
       <p className="mt-8 text-label font-semibold text-sage nums">
         {fmt(k.forgotten.done, { done: number(done), total: number(FORGOTTEN_PROMPTS.length) })}

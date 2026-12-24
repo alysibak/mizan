@@ -38,7 +38,7 @@ export function agoWords(days: number, intl: string): string {
   return rtf.format(-Math.floor(days / 365), "year");
 }
 
-/** After this many days with no figure entered or confirmed, Home suggests going through them. */
+/** After this many days with no figure entered or confirmed, Mizan suggests going through them. */
 export const STALE_AFTER_DAYS = 90;
 
 /**
@@ -57,4 +57,14 @@ export function daysSinceAnyUpdate(
     if (days !== null && (freshest === null || days < freshest)) freshest = days;
   }
   return freshest;
+}
+
+/** Days since any figure was entered or confirmed, when it is long enough to say so; otherwise null. */
+export function staleDays(
+  stamps: readonly (string | null | undefined)[],
+  timeZone: string | null | undefined,
+  now: Date = new Date(),
+): number | null {
+  const days = daysSinceAnyUpdate(stamps, timeZone, now);
+  return days !== null && days >= STALE_AFTER_DAYS ? days : null;
 }

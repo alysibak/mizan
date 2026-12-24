@@ -48,11 +48,14 @@ export default function UpdateFlow({
   currency,
   madhhab,
   prices,
+  from,
 }: {
   items: UpdateItem[];
   currency: string;
   madhhab: Madhhab;
   prices: AssetPrices;
+  /** Came from closing the year's first step, and goes back there when done. */
+  from?: "close";
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -67,13 +70,14 @@ export default function UpdateFlow({
   const item = items[step - 1];
 
   function finish(count: number) {
+    if (from === "close") return router.push("/tools/forgotten");
     router.push(count > 0 ? `/assets?done=updated&n=${count}` : "/assets");
   }
 
   function next(count: number) {
     if (step >= items.length) return finish(count);
     setMoved(true);
-    window.history.pushState(null, "", `/assets/update?step=${step + 1}`);
+    window.history.pushState(null, "", `/assets/update?step=${step + 1}${from ? `&from=${from}` : ""}`);
   }
 
   function saved(id: string, row: Saved) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STALE_AFTER_DAYS, agoWords, daysSince, daysSinceAnyUpdate } from "./updated";
+import { STALE_AFTER_DAYS, agoWords, daysSince, daysSinceAnyUpdate, staleDays } from "./updated";
 
 describe("daysSince", () => {
   const now = new Date("2026-12-22T15:00:00Z");
@@ -61,5 +61,16 @@ describe("daysSinceAnyUpdate", () => {
 
   it("calls figures old after about three months", () => {
     expect(STALE_AFTER_DAYS).toBe(90);
+  });
+});
+
+describe("staleDays", () => {
+  const now = new Date("2026-12-22T15:00:00Z");
+
+  it("says how old the figures are from three months on, and nothing before", () => {
+    expect(staleDays(["2026-09-23T10:00:00.000Z"], "UTC", now)).toBe(90);
+    expect(staleDays(["2026-09-24T10:00:00.000Z"], "UTC", now)).toBeNull();
+    expect(staleDays(["2026-09-23T10:00:00.000Z", "2026-12-01T10:00:00.000Z"], "UTC", now)).toBeNull();
+    expect(staleDays([null], "UTC", now)).toBeNull();
   });
 });

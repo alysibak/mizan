@@ -17,7 +17,8 @@ export async function generateMetadata() {
  * Update your figures: every line of What I own, in the register's order,
  * one a screen, debts last.
  */
-export default async function UpdatePage() {
+export default async function UpdatePage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
   const user = (await getCurrentUser())!;
   const settings = await getUserSettings(user.id);
   const [assetRows, liabilityRows] = await Promise.all([
@@ -61,6 +62,8 @@ export default async function UpdatePage() {
       currency={settings.currency}
       madhhab={parseMadhhab(settings.madhhab)}
       prices={{ goldPricePerGram: settings.goldPricePerGram, silverPricePerGram: settings.silverPricePerGram }}
+      // Only this one way back is honoured: the address cannot send anyone elsewhere.
+      from={from === "close" ? "close" : undefined}
     />
   );
 }

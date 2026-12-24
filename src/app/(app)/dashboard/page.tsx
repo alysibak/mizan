@@ -20,7 +20,7 @@ import { messagesFor } from "@/i18n/messages";
 import { fmt } from "@/i18n/config";
 import { accountText, ledgerLabels } from "@/lib/account-locale";
 import { accountTitle } from "@/i18n/app/page-title";
-import { STALE_AFTER_DAYS, daysSinceAnyUpdate } from "@/lib/updated";
+import { staleDays } from "@/lib/updated";
 
 export async function generateMetadata() {
   return accountTitle((t) => t.nav.home);
@@ -59,8 +59,7 @@ export default async function DashboardPage({
   const h = t.home;
   const c = settings.currency;
   // No figure entered or confirmed for a while: What you own says so (not in the read-only demo).
-  const sinceUpdate = daysSinceAnyUpdate([...assetRows, ...liabilities].map((r) => r.updatedAt), settings.timezone);
-  const staleDays = !demo && sinceUpdate !== null && sinceUpdate >= STALE_AFTER_DAYS ? sinceUpdate : null;
+  const oldFor = demo ? null : staleDays([...assetRows, ...liabilities].map((r) => r.updatedAt), settings.timezone);
   // Nothing added yet: one thing to do, and nothing to weigh or price.
   const empty = assetRows.length === 0;
 
@@ -172,7 +171,7 @@ export default async function DashboardPage({
         </div>
         {/* What they own comes before any nudge: it is what Home is for. */}
         <div className="space-y-10">
-          <OwnSummary lines={result.lines} liabilities={liabilities} staleDays={staleDays} currency={c} t={t} intl={intl} />
+          <OwnSummary lines={result.lines} liabilities={liabilities} staleDays={oldFor} currency={c} t={t} intl={intl} />
           <NextStep
             prices={metals.stale ? { reason: metals.reason, ageDays: metals.ageDays } : null}
             offerPhone={!demo}
