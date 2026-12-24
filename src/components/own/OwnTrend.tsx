@@ -50,19 +50,19 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 export default function OwnTrend({
   steps,
   moves,
-  from,
   today,
   currency,
   intl,
   dates,
   labels,
 }: {
-  /** At least two: where the year began, and each change since. */
+  /**
+   * At least two: where the year began (or, when nothing was kept before it,
+   * the first day kept in it), and each change since. The line starts there.
+   */
   steps: TrendStep[];
   /** For each step, what each holding did, largest first: empty when not kept. */
   moves: TrendMove[][];
-  /** The zakat year's first day, YYYY-MM-DD. */
-  from: string;
   today: string;
   currency: string;
   intl: string;
@@ -70,6 +70,9 @@ export default function OwnTrend({
   labels: TrendLabels;
 }) {
   const id = useId();
+  const first = steps[0];
+  const last = steps[steps.length - 1];
+  const from = first.day;
   // Each day is a stretch of the line, so today's own stretch ends it.
   const end = addDays(today, 1);
   const span = Math.max(1, daysBetween(from, end));
@@ -90,8 +93,6 @@ export default function OwnTrend({
     if (shift) box.style.translate = `${Math.round(shift)}px 0`;
   }, [day]);
 
-  const first = steps[0];
-  const last = steps[steps.length - 1];
   const change = last.value - first.value;
   const money = (amount: number) => plainMoney(amount, currency, intl);
   const dayName = (d: string) => (d === today ? labels.today : readableDay(d, dates));
@@ -113,8 +114,7 @@ export default function OwnTrend({
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
     const along = (rtl ? box.right - event.clientX : event.clientX - box.left) / box.width;
     const index = Math.min(span - 1, Math.max(0, Math.floor(along * span)));
-    const d = addDays(from, index);
-    setDay(d < first.day ? first.day : d);
+    setDay(addDays(from, index));
   }
 
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -214,9 +214,16 @@ export default function OwnTrend({
         />
       </div>
 
-      <div aria-hidden className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm text-sage">
-        <span>{readableDay(from, dates)}</span>
-        <span>{labels.today}</span>
+      {/* The line's two ends, named and with what they came to, so it reads without pointing at it. */}
+      <div aria-hidden className="mt-2 flex flex-wrap justify-between gap-x-4">
+        <span className="flex flex-col items-start">
+          <span className="text-sm text-sage">{readableDay(from, dates)}</span>
+          <Money amount={first.value} currency={currency} locale={intl} className="whitespace-nowrap font-serif text-base font-medium text-ink" />
+        </span>
+        <span className="ms-auto flex flex-col items-end">
+          <span className="text-sm text-sage">{labels.today}</span>
+          <Money amount={last.value} currency={currency} locale={intl} className="whitespace-nowrap font-serif text-base font-medium text-ink" />
+        </span>
       </div>
 
       <details className="group mt-3">

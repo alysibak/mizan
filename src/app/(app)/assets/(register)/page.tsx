@@ -178,7 +178,6 @@ export default async function AssetsPage({
           <OwnTrend
             steps={steps.map(({ day, value }) => ({ day, value }))}
             moves={moves}
-            from={from}
             today={today}
             currency={c}
             intl={intl}
