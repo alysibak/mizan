@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 780 unit tests
+npm run lint && npm run typecheck && npm test   # 783 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 

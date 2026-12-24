@@ -39,7 +39,7 @@ export function EightGroups({ title, groups, label }: { title: string; groups: r
         {title}
       </h2>
       <figure className="mt-3">
-        <ol aria-label={label} className="grid border-t border-mist sm:grid-cols-2 sm:gap-x-8">
+        <ol aria-label={label} className="grid grid-cols-1 border-t border-mist sm:grid-cols-2 sm:gap-x-8">
           {groups.map((group, i) => {
             const Icon = GROUP_ICONS[i] ?? IconOpenHand;
             return (
@@ -48,7 +48,7 @@ export function EightGroups({ title, groups, label }: { title: string; groups: r
                   {i + 1}
                 </span>
                 <Icon className="h-6 w-6 shrink-0 text-sage" />
-                <span className="text-base leading-snug text-ink">{group}</span>
+                <span className="min-w-0 text-base leading-snug text-ink">{group}</span>
               </li>
             );
           })}

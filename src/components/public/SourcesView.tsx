@@ -52,7 +52,7 @@ export default function SourcesView({ locale }: { locale: Locale }) {
               </span>
               <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
-                <p className="font-serif text-xl leading-snug text-ink">
+                <p className="min-w-0 font-serif text-xl leading-snug text-ink">
                   {item.rule}
                 </p>
                 <ReadAloud
