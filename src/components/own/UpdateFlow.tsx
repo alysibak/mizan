@@ -17,6 +17,7 @@ import { Money } from "@/components/home/Money";
 import { LineIcon } from "./kinds";
 import { foreignNote, updatedNote, weightNote } from "./Register";
 import { plainMoney } from "@/components/plain-money";
+import { rememberBefore, type Totals } from "@/components/own/UpdateChange";
 
 export type UpdateItem =
   | ({ type: "asset"; days: number | null } & Pick<
@@ -49,6 +50,7 @@ export default function UpdateFlow({
   madhhab,
   prices,
   from,
+  before,
 }: {
   items: UpdateItem[];
   currency: string;
@@ -56,6 +58,8 @@ export default function UpdateFlow({
   prices: AssetPrices;
   /** Came from closing the year's first step, and goes back there when done. */
   from?: "close";
+  /** What the figures came to as the walk-through began. */
+  before?: Totals;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -71,6 +75,8 @@ export default function UpdateFlow({
 
   function finish(count: number) {
     if (from === "close") return router.push("/tools/forgotten");
+    // For What I own to say how the figures changed: kept in this tab, never in the address.
+    if (count > 0 && before) rememberBefore(before);
     router.push(count > 0 ? `/assets?done=updated&n=${count}` : "/assets");
   }
 

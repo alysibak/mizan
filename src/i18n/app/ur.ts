@@ -538,6 +538,7 @@ const app: AppMessages = {
       saved: "محفوظ ہو گیا",
       removed: "ہٹا دیا گیا",
       updated: { one: "{count} رقم تازہ ہو گئی", other: "{count} رقمیں تازہ ہو گئیں" },
+      change: "{from} ← {to}",
     },
     update: {
       of: "{total} میں سے {n}",

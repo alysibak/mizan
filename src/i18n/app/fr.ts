@@ -543,6 +543,7 @@ const app: AppMessages = {
       saved: "Enregistré",
       removed: "Retiré",
       updated: { one: "{count} chiffre à jour", other: "{count} chiffres à jour" },
+      change: "{from} → {to}",
     },
     update: {
       of: "{n} sur {total}",

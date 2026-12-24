@@ -539,6 +539,7 @@ const app: AppMessages = {
       saved: "Disimpan",
       removed: "Dibuang",
       updated: { one: "{count} angka dikemas kini", other: "{count} angka dikemas kini" },
+      change: "{from} → {to}",
     },
     update: {
       of: "{n} daripada {total}",

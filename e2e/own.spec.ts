@@ -69,6 +69,13 @@ test("What I own: add, change, bring up to date, remove", async ({ page }) => {
     await page.getByRole("button", { name: "Same as before" }).click();
     await page.waitForURL(/\/assets\?done=updated&n=2/);
     await expect(page.getByRole("status").filter({ hasText: "2 figures up to date" })).toBeAttached();
+    // Under it, what changed: the whole and the zakat, before and now.
+    const changed = page.locator("dl").filter({ hasText: "What you own" });
+    await expect(changed).toContainText("What you own$5,200 → $5,350.25");
+    await expect(changed).toContainText("Zakat this year");
+    // Read once: a reload says only what the page says.
+    await page.reload();
+    await expect(page.locator("dl").filter({ hasText: "What you own" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /^Chequing/ })).toContainText("5,350.25");
     await expect(page.getByRole("link", { name: /^Credit card/ })).toContainText("600");
   });

@@ -5,6 +5,9 @@ import { assets, liabilities } from "@/db/schema";
 import { getCurrentUser, getUserSettings } from "@/lib/session";
 import { parseMadhhab } from "@/lib/madhhab";
 import { daysSince } from "@/lib/updated";
+import { calculateZakat } from "@/lib/zakat";
+import { zakatInputFrom } from "@/lib/reckoning";
+import { sumCents } from "@/lib/money";
 import { byKind } from "@/components/own/kinds";
 import UpdateFlow, { type UpdateItem } from "@/components/own/UpdateFlow";
 import { accountTitle } from "@/i18n/app/page-title";
@@ -56,6 +59,12 @@ export default async function UpdatePage({ searchParams }: { searchParams: Promi
     })),
   ];
 
+  // What the figures come to now, so What I own can say afterwards how they changed.
+  const before = {
+    own: sumCents(assetRows.map((r) => r.amount)),
+    due: calculateZakat(zakatInputFrom(settings, assetRows, liabilityRows)).zakatDue,
+  };
+
   return (
     <UpdateFlow
       items={items}
@@ -64,6 +73,7 @@ export default async function UpdatePage({ searchParams }: { searchParams: Promi
       prices={{ goldPricePerGram: settings.goldPricePerGram, silverPricePerGram: settings.silverPricePerGram }}
       // Only this one way back is honoured: the address cannot send anyone elsewhere.
       from={from === "close" ? "close" : undefined}
+      before={before}
     />
   );
 }

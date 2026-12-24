@@ -547,6 +547,7 @@ const app: AppMessages = {
         many: "حُدِّث {count} رقمًا",
         other: "حُدِّث {count} رقم",
       },
+      change: "{from} ← {to}",
     },
     update: {
       of: "{n} من {total}",

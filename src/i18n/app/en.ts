@@ -581,6 +581,8 @@ const app = {
       saved: "Saved",
       removed: "Removed",
       updated: { one: "{count} figure up to date", other: "{count} figures up to date" } as Plural,
+      /** Under "4 figures up to date": a total before and now, "$28,300 → $29,500". The arrow points the way the language reads. */
+      change: "{from} → {to}",
     },
     /** Update your figures: one line of What I own a screen. */
     update: {

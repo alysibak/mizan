@@ -18,6 +18,7 @@ import BottomBar from "@/components/BottomBar";
 import DoneLine from "@/components/DoneLine";
 import { BigFigure, Money } from "@/components/home/Money";
 import Register from "@/components/own/Register";
+import UpdateChange from "@/components/own/UpdateChange";
 import { accountTitle } from "@/i18n/app/page-title";
 
 export async function generateMetadata() {
@@ -115,7 +116,18 @@ export default async function AssetsPage({
 
   return (
     <div>
-      {done ? <DoneLine text={done} /> : null}
+      {done ? (
+        <DoneLine text={done}>
+          {params.done === "updated" ? (
+            <UpdateChange
+              now={{ own: total, due: result.zakatDue }}
+              currency={c}
+              locale={intl}
+              labels={{ own: a.title, zakat: t.home.hero.thisYear, change: a.done.change }}
+            />
+          ) : null}
+        </DoneLine>
+      ) : null}
       <header className="md:flex md:items-end md:justify-between md:gap-8">
         <div className="min-w-0 flex-1 [container-type:inline-size]">
           <h1>

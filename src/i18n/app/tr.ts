@@ -538,6 +538,7 @@ const app: AppMessages = {
       saved: "Kaydedildi",
       removed: "Silindi",
       updated: { one: "{count} rakam güncellendi", other: "{count} rakam güncellendi" },
+      change: "{from} → {to}",
     },
     update: {
       of: "{n} / {total}",
