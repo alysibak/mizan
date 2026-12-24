@@ -167,6 +167,13 @@ test("a full zakat year on a phone", async ({ page }) => {
     expect(await language()).toBe("tr");
     expect((await settings.post("/api/import", { data: inFrench })).status()).toBe(200);
     expect(await language()).toBe("fr");
+    // Two holdings as large as a box takes come to more than a box takes, and still go back in.
+    for (const label of ["One", "Two"]) {
+      expect((await settings.post("/api/assets", { data: { category: "cash", label, amount: 900_000_000_000 } })).status()).toBe(201);
+    }
+    const large = await (await settings.get("/api/export")).json();
+    expect(large.days.at(-1).own).toBeGreaterThan(1_800_000_000_000);
+    expect((await settings.post("/api/import", { data: large })).status()).toBe(200);
     await settings.post("/api/import", { data: backup });
     await settings.post("/api/settings/language", { data: { locale: "en" } });
 

@@ -11,7 +11,7 @@ one to a few mosques, for feedback.
 | 2 | **Clear.** Ten real people (an elder, a student, a shopkeeper, an Urdu and a Bengali reader…) each finish the guide without help and can say what they owe and when. | **Not started.** Script ready: `docs/USABILITY-TESTS.md`. |
 | 3 | **Consistent.** One way to say what you have, one answer page, one zakat day. | **Nearly.** One "What do you have?" and one zakat day since 21 December; My zakat is still long. See "Flow" below. |
 | 4 | **Trusted.** A scholar's name on the method (`REVIEWED_BY`), and native speakers have checked each language that is promoted. | **Not started.** |
-| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (783 unit, 313 end-to-end, including every page in all eight languages and the whole Ramadan season). A page that breaks on a phone reports itself to `/admin/feedback`; a quiet week has not been watched for yet. |
+| 5 | **Stable.** A week with no errors from real phones, and a backup and restore tried by hand. | Tests pass (793 unit, 314 end-to-end, including every page in all eight languages and the whole Ramadan season). A page that breaks on a phone reports itself to `/admin/feedback`; a quiet week has not been watched for yet. |
 
 ## What has been checked
 

@@ -6,7 +6,7 @@ State of the work, for whoever continues it.
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test   # 783 unit tests
+npm run lint && npm run typecheck && npm test   # 793 unit tests
 npm run build && npm run test:e2e               # Playwright: phone + desktop + axe
 ```
 
@@ -312,11 +312,16 @@ schema-drift check, and a Docker build that must boot and pass `/api/health`.
 - `src/lib/api.ts` guards every route: `signedInUser`, `writableUser` (refuses
   the demo), `confirmPassword` (shares the sign-in lockout), `overRowLimit`,
   `readJson` (size-capped). The proxy refuses oversized bodies.
-- Migrations through 0020: one-time tokens, email and reminder columns and
+- Migrations through 0021: one-time tokens, email and reminder columns and
   two-step sign-in (to 0012), then phone moves, Google sign-in, tester
   feedback, Neighbours, phone reminders (0017), the account's language (0018),
-  when a figure was last updated (0019) and when an account was linked to
-  Google (0020).
+  when a figure was last updated (0019), when an account was linked to
+  Google (0020) and what the figures came to each day (0021).
+- What I own draws the zakat year (`OwnTrend`): `figure_days` keeps one row
+  for each day a holding, a debt, a price or the currency changed
+  (`recordFigureDay` in `src/lib/figure-days.ts`, after the change is saved),
+  and `src/lib/trend.ts` turns the rows into steps. They are in the backup,
+  go with the account, and the privacy page tells of them.
 - Eight languages on the public pages (`src/i18n`): the message files are
   typed against English, and a unit test checks placeholders and gaps. Pages
   under `[locale]` and `nisab/[currency]` use `dynamicParams = false`;

@@ -488,7 +488,8 @@ work.
   "Something else" opens the full list of kinds, a shop is added as goods
   for sale with a link to the shop page, and crops, family, bank interest
   and missed years link to their own pages, since the account holds no
-  such line.
+  such line. Once the figures have changed on a second day, it draws what
+  you own across the zakat year, with each change in a list.
 - **Giving log.** The zakat given, Zakat al-Fitr, and interest given away,
   with optional asnaf tags. Nothing asks for sadaqah to be noted (it can be,
   for anyone who wants to). Only zakat clears what is owed for
@@ -659,6 +660,7 @@ src/
     farm.ts · family.ts · fitr.ts · missed.ts · interest.ts · fasts.ts
     price-sources.ts   parsing and sanity checks for free price feeds (pure)
     reckoning.ts       one loader for every reckoning screen
+    trend.ts           what is owned across the year, from the days kept (pure)
     api.ts             route guards: signed in, writable, password re-check,
                        row limits, capped body reads
     auth.ts · session.ts · rate-limit.ts · validation.ts · site.ts
@@ -793,7 +795,7 @@ mizan.example {
 ## Testing
 
 ```bash
-npm run lint && npm run typecheck && npm test   # 783 unit tests
+npm run lint && npm run typecheck && npm test   # 793 unit tests
 npm run build && npm run test:e2e               # Playwright, needs Chromium
 ```
 

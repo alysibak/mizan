@@ -45,7 +45,8 @@ const snapshotBackupSchema = z.object({
     }, "A frozen year in this backup is damaged."),
 });
 
-const dayFigure = z.number().finite().min(0).max(MAX_AMOUNT);
+// A day adds up every holding, so it may come to more than one holding may.
+const dayFigure = z.number().finite().min(0).max(MAX_AMOUNT * ROW_LIMITS.assets);
 const dayBackupSchema = z.object({
   day: isoDaySchema,
   currency: currencySchema,

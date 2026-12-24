@@ -12,6 +12,28 @@ const theirs = Object.entries(schema)
   .filter(([, table]) => is(table, SQLiteTable) && "userId" in getTableColumns(table))
   .map(([name]) => name);
 
+// The privacy page lists what an account stores. These are its words for each
+// table with a person's id in it, so a new table must be told there too.
+const page = readFileSync(new URL("../app/privacy/page.tsx", import.meta.url), "utf8").replace(/\s+/g, " ");
+const TOLD: Record<string, string> = {
+  assets: "holdings and debts",
+  liabilities: "holdings and debts",
+  givingRecords: "giving records",
+  yearSnapshots: "frozen year snapshots",
+  figureDays: "What it all came to on each day a figure changed",
+  settings: "settings",
+  sessions: "random token whose hash is stored on the server",
+  oneTimeTokens: "One-time links are stored only as hashes",
+  partnerMembers: "Mizan keeps which mosque they belong to",
+};
+
+describe("the privacy page", () => {
+  it("tells of every table with a person's id in it", () => {
+    expect(Object.keys(TOLD).sort()).toEqual([...theirs].sort());
+    expect(Object.values(TOLD).filter((words) => !page.includes(words))).toEqual([]);
+  });
+});
+
 describe("deleting an account", () => {
   it("empties every table with a person's id in it", () => {
     expect(theirs).toContain("assets");

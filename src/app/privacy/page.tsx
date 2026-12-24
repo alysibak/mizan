@@ -76,6 +76,11 @@ export default function PrivacyPage() {
             snapshots, and letters to your future self.
           </li>
           <li>
+            What it all came to on each day a figure changed: what you own,
+            what counts for zakat, and the nisab. What I own shows you the
+            year from these.
+          </li>
+          <li>
             Your time zone, so dates match your calendar, the language you read
             in, and when you last signed in.
           </li>
