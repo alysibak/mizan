@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { formatMoney } from "@/lib/money";
+
 import type { SnapshotPayload } from "@/lib/snapshot";
 import { readableDay } from "@/lib/dates";
 import type { AppMessages } from "@/i18n/app/en";
 import { withParts } from "@/i18n/app/formats";
+import { plainMoney } from "@/components/plain-money";
 
 type Freeze = {
   id: string;
@@ -35,7 +36,7 @@ export default function SnapshotCompare({
 
   const c = a.settings.currency;
   const w = t.year.compare;
-  const money = (amount: number) => formatMoney(amount, c, intl);
+  const money = (amount: number) => plainMoney(amount, c, intl);
   const rows = [
     {
       label: w.counted,
@@ -82,7 +83,7 @@ export default function SnapshotCompare({
                     "whitespace-nowrap text-sm nums " + (delta > 0 ? "text-gain" : delta < 0 ? "text-danger" : "text-sage")
                   }
                 >
-                  {formatMoney(delta, c, intl, { signed: true })}
+                  {plainMoney(delta, c, intl, { signed: true })}
                 </span>
               </dd>
             </div>

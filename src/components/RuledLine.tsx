@@ -1,3 +1,7 @@
+import type { CSSProperties } from "react";
+import { Money } from "@/components/home/Money";
+import { moneyParts } from "@/lib/money";
+
 /**
  * One ruled line of a document (a statement, a kept year): the words at the
  * start, the figure at the end, a hairline between lines and a firm rule
@@ -30,13 +34,51 @@ export function RuledLine({
   );
 }
 
-/** The sum a document comes to, under a double rule, its figure the largest on the sheet. */
+/**
+ * The sum a document comes to, under a double rule, its figure the largest
+ * on the sheet. The line is the measure its TotalSum fits itself to.
+ */
 export function TotalLine({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[3px] border-double border-ink pb-1 pt-3">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[3px] border-double border-ink pb-1 pt-3 [container-type:inline-size]">
       <dt className="text-label font-semibold text-ink">{label}</dt>
       <dd className="ms-auto text-end">{value}</dd>
     </div>
+  );
+}
+
+/** How wide a sum sets, in ems: a little over Newsreader's figures, so it always fits. */
+function sumEms(text: string): number {
+  let w = 0.2;
+  for (const ch of text) {
+    if (/\d/.test(ch)) w += 0.63;
+    else if (/[\u200e\u200f\u061c\u2068\u2069]/.test(ch)) w += 0;
+    else if (/[.,'’]/.test(ch)) w += 0.24;
+    else if (/\s/.test(ch)) w += 0.21;
+    else w += 0.74;
+  }
+  return w;
+}
+
+/**
+ * The figure of a TotalLine: as large as a heading, and never wider than its
+ * line. A long sum, a narrow phone or very large text steps it down to fit,
+ * as a panel's big figure does (.figure-fit), rather than run off the page.
+ */
+export function TotalSum({ amount, currency, locale }: { amount: number; currency: string; locale: string }) {
+  const text = moneyParts(amount, currency, locale, { cents: "always" })
+    .map((p) => p.text)
+    .join("");
+  return (
+    <span style={{ "--sum-em": sumEms(text).toFixed(2) } as CSSProperties}>
+      <Money
+        amount={amount}
+        currency={currency}
+        locale={locale}
+        cents="always"
+        className="whitespace-nowrap font-serif text-[length:min(2rem,calc(100cqi/var(--sum-em)))] font-medium leading-tight text-ink"
+      />
+    </span>
   );
 }
 

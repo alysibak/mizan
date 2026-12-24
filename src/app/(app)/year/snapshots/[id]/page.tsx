@@ -16,7 +16,7 @@ import PrintButton from "@/components/PrintButton";
 import RollHawlButton from "@/components/RollHawlButton";
 import { Money } from "@/components/home/Money";
 import { QUIET_LINK } from "@/components/quiet-link";
-import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
+import { RuledLine, SHEET, SHEET_HEADING, TotalLine, TotalSum } from "@/components/RuledLine";
 import type { Metadata } from "next";
 import { accountTitle } from "@/i18n/app/page-title";
 import { latinKeepsSize } from "@/components/latin-words";
@@ -159,7 +159,7 @@ export default async function SnapshotPage({ params }: Ctx) {
               label={k.zakat}
               value={
                 r.isDue ? (
-                  figure(r.zakatDue, "font-serif text-[2rem] font-medium leading-tight text-ink")
+                  <TotalSum amount={r.zakatDue} currency={c} locale={intl} />
                 ) : (
                   <span className="text-base text-sage">{k.noneBelow}</span>
                 )

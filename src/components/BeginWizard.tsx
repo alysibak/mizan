@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Settings } from "@/db/schema";
 import { categoryForMadhhab, parseMadhhab, type Madhhab } from "@/lib/madhhab";
-import { formatMoney } from "@/lib/money";
+
 import { metalsLookLikeDefaults } from "@/lib/giving-window";
 import { CurrencySelect } from "@/components/public/VisitorCurrency";
 import { sendJson } from "@/lib/client-fetch";
@@ -44,6 +44,7 @@ import {
   zakatDayOf,
   type ZakatDay,
 } from "@/lib/my-zakat";
+import { plainMoney } from "@/components/plain-money";
 
 // One question a screen: the zakat day (with the money and today's prices
 // filled in, changeable on the same screen), what you have, and how much.
@@ -105,7 +106,7 @@ export default function BeginWizard(props: WizardProps) {
 function Wizard({ name, settings, labels, have, day }: WizardProps) {
   const router = useRouter();
   const { t, locale, intl, dates } = useAppText();
-  const money = (n: number, code: string) => formatMoney(n, code, intl);
+  const money = (n: number, code: string) => plainMoney(n, code, intl);
   const [step, setStep] = useState(resumeStep);
   const [busy, setBusy] = useState(false);
   // Said in the bar, just above the button that caused it, so it is in view

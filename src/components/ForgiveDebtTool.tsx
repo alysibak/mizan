@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { moneyParts, toCents } from "@/lib/money";
+import { toCents } from "@/lib/money";
+import { plainMoney } from "@/components/plain-money";
 import { sendJson } from "@/lib/client-fetch";
 import { useAppText } from "@/components/AppText";
 import { fmt } from "@/i18n/config";
@@ -13,14 +14,11 @@ type Receivable = { id: string; label: string; amount: number };
 
 /**
  * A line and its sum as the plain words of an <option>, which cannot hold
- * <bdi>: Unicode isolates keep a Latin name and the currency whole in right
- * to left text, as Money does, so Arabic shows "CA$ 1,500", never "$CA".
+ * <bdi>: the name isolated, so a Latin name keeps its brackets in place
+ * right to left, and the sum's currency kept whole ("CA$ 1,500", not "$CA").
  */
 function optionText(label: string, amount: number, currency: string, locale: string): string {
-  const sum = moneyParts(amount, currency, locale)
-    .map((p) => (p.isolate ? `\u2068${p.text}\u2069` : p.text))
-    .join("");
-  return `\u2068${label}\u2069 (${sum})`;
+  return `\u2068${label}\u2069 (${plainMoney(amount, currency, locale)})`;
 }
 
 /**

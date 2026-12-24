@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/session";
 import { loadReckoning, sumTypeInWindow } from "@/lib/reckoning";
 import { formatHijri, gregorianToHijri } from "@/lib/hijri";
 import { readableDay } from "@/lib/dates";
-import { formatMoney, formatPercent, sumCents } from "@/lib/money";
+import { formatPercent, sumCents } from "@/lib/money";
 import { parseMadhhab } from "@/lib/madhhab";
 import { dateInWindow } from "@/lib/giving-window";
 import { parseGivingType } from "@/lib/giving";
@@ -15,9 +15,10 @@ import EstimateBanner from "@/components/EstimateBanner";
 import CycleActions from "@/components/CycleActions";
 import { Money } from "@/components/home/Money";
 import { QUIET_LINK } from "@/components/quiet-link";
-import { RuledLine, SHEET, SHEET_HEADING, TotalLine } from "@/components/RuledLine";
+import { RuledLine, SHEET, SHEET_HEADING, TotalLine, TotalSum } from "@/components/RuledLine";
 import { ASNAF } from "@/lib/asnaf";
 import { accountTitle } from "@/i18n/app/page-title";
+import { plainMoney } from "@/components/plain-money";
 
 const HEADING = SHEET_HEADING;
 const Line = RuledLine;
@@ -70,7 +71,7 @@ export default async function StatementPage() {
   const hijriYear = gregorianToHijri(today, calendar).year;
   const madhhab = parseMadhhab(settings.madhhab);
   const c = settings.currency;
-  const money = (amount: number) => formatMoney(amount, c, intl);
+  const money = (amount: number) => plainMoney(amount, c, intl);
   // A figure on the sheet: tabular, cents always, the currency a step quieter.
   const figure = (amount: number, className = "font-serif text-lg font-medium text-ink") => (
     <Money amount={amount} currency={c} locale={intl} cents="always" className={"whitespace-nowrap " + className} />
@@ -304,7 +305,7 @@ export default async function StatementPage() {
               label={phase === "payable" ? k.zakatDue : k.zakatSoFar}
               value={
                 r.isDue ? (
-                  figure(r.zakatDue, "font-serif text-[2rem] font-medium leading-tight text-ink")
+                  <TotalSum amount={r.zakatDue} currency={c} locale={intl} />
                 ) : (
                   <span className="text-base text-sage">{t.copy.noneBelow}</span>
                 )

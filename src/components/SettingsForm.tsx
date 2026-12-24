@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { nisabGrams } from "@/lib/nisab";
-import { formatMoney, formatPercent } from "@/lib/money";
+import { formatPercent } from "@/lib/money";
 import { MADHHABS, parseMadhhab, type Madhhab } from "@/lib/madhhab";
 import { zakatRate } from "@/lib/zakat";
 import type { Settings } from "@/db/schema";
@@ -18,6 +18,7 @@ import { fmt, localePath } from "@/i18n/config";
 import { nisabWeight } from "@/i18n/app/formats";
 import { IconBalance, IconGoldBar, IconTick, IconYear } from "@/components/icons";
 import { QUIET_LINK } from "@/components/quiet-link";
+import { plainMoney } from "@/components/plain-money";
 
 /** What the price lookup said: where today's prices came from, or why there are none. */
 type PriceHint = { source: string; asOf: string } | { error: string };
@@ -137,10 +138,10 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
       ) : null}
     </div>
   );
-  const money = (n: number) => formatMoney(n, settings.currency, intl);
+  const money = (n: number) => plainMoney(n, settings.currency, intl);
   /** The minimum at the prices in the boxes, in the money chosen above. */
   const minimum = (n: number) => (
-    <span className="font-semibold text-ink nums">{formatMoney(n, currency, intl)}</span>
+    <span className="font-semibold text-ink nums">{plainMoney(n, currency, intl)}</span>
   );
   const standard = settings.nisabStandard === "gold" ? "gold" : "silver";
   const jewellery = madhhab === "general" || madhhab === "hanafi" ? madhhab : "others";

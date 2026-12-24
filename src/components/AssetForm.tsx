@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CATEGORY_LIST, type CategoryMeta } from "@/lib/categories";
 import { categoryForMadhhab, type Madhhab } from "@/lib/madhhab";
 import { KARAT_PURITY, isWeighable, metalFor, pricePerGram, valueByWeight, type Metal } from "@/lib/metals";
-import { formatMoney, toCents } from "@/lib/money";
+import { toCents } from "@/lib/money";
 import { inAccountLanguage, sendJson } from "@/lib/client-fetch";
 import type { Asset } from "@/db/schema";
 import { fmt } from "@/i18n/config";
@@ -13,6 +13,7 @@ import { useAppText } from "@/components/AppText";
 import AmountField from "@/components/AmountField";
 import BottomBar from "@/components/BottomBar";
 import { haveKind, type HaveKind } from "@/lib/have-kinds";
+import { plainMoney } from "@/components/plain-money";
 
 /** The groups of the full list, in order; their names are in the account's language. */
 const GROUPS: CategoryMeta["group"][] = ["liquid", "metals", "investments", "business", "other"];
@@ -74,7 +75,7 @@ export default function AssetForm({
 }) {
   const { intl, t } = useAppText();
   const a = t.assets;
-  const money = (amount: number) => formatMoney(amount, currency, intl);
+  const money = (amount: number) => plainMoney(amount, currency, intl);
   const editing = Boolean(asset);
   const idPrefix = asset ? `asset-${asset.id}` : "asset-new";
   const offered = kind ? (haveKind(kind).categories as readonly string[]) : [];

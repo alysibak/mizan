@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { amountParam, formatMoney } from "@/lib/money";
+import { amountParam } from "@/lib/money";
 import ReckoningStepNav from "@/components/ReckoningStepNav";
 import AmountField from "@/components/AmountField";
 import { useAppText, withParts } from "@/components/AppText";
 import { fmt, localePath } from "@/i18n/config";
+import { plainMoney } from "@/components/plain-money";
 
 /** Closing the year, step 2: give it, then say so. */
 export default function EnvelopeTool({
@@ -56,7 +57,7 @@ export default function EnvelopeTool({
           href={`/giving?type=zakat&amount=${amountParam(totalNum)}`}
           className="btn-primary mt-6 w-full px-6 sm:w-auto"
         >
-          {fmt(k.envelopes.gave, { amount: formatMoney(totalNum, currency, intl) })}
+          {fmt(k.envelopes.gave, { amount: plainMoney(totalNum, currency, intl) })}
         </Link>
       ) : null}
 
