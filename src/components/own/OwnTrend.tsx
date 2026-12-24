@@ -248,9 +248,15 @@ export default function OwnTrend({
                     <ul className="mt-2 w-full space-y-1 border-s-2 border-mist ps-3">
                       {(fold ? s.moves.slice(0, SHOWN) : s.moves).map((m, k) => (
                         <li key={k} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                          {/* The name as typed, in its own direction; the word after it keeps its dot. */}
                           <span className="min-w-0 break-words text-ink">
-                            {m.label}
-                            {m.kind === "changed" ? null : <span className="text-sage"> · {labels[m.kind]}</span>}
+                            <bdi>{m.label}</bdi>
+                            {m.kind === "changed" ? null : (
+                              <>
+                                {" "}
+                                <span className="inline-block text-sage">· {labels[m.kind]}</span>
+                              </>
+                            )}
                           </span>
                           <span className="ms-auto whitespace-nowrap text-sage nums">{plainMoney(m.by, currency, intl, { signed: true })}</span>
                         </li>
