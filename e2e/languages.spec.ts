@@ -115,6 +115,14 @@ test("nisab pages answer for every currency and lead into the calculator", async
   expect(missing?.status()).toBe(404);
 });
 
+test("the nisab page starts with the reader's own currency", async ({ request }) => {
+  const own = { ar: "sar", ur: "pkr", bn: "bdt", id: "idr", ms: "myr", tr: "try", fr: "eur" };
+  for (const [locale, code] of [["", "usd"], ...Object.entries(own)]) {
+    const html = await (await request.get(`${locale && `/${locale}`}/nisab`)).text();
+    expect(html.match(/<tbody.*?\/nisab\/([a-z]{3})"/s)?.[1], locale || "en").toBe(code);
+  }
+});
+
 test("Zakat al-Fitr in Urdu, with the household total", async ({ page }) => {
   await page.goto("/ur/zakat-al-fitr");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

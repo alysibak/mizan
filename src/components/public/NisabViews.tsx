@@ -41,9 +41,10 @@ const POPULAR = [
   "NGN",
   "ZAR",
 ];
-const HOME_CURRENCY: Partial<Record<Locale, string>> = {
+const HOME_CURRENCY: Record<Exclude<Locale, "en">, string> = {
   ar: "SAR",
   ur: "PKR",
+  bn: "BDT",
   id: "IDR",
   ms: "MYR",
   tr: "TRY",
@@ -141,8 +142,8 @@ export async function NisabIndexView({ locale }: { locale: Locale }) {
   const all = messagesFor(locale);
   const m = all.nisabPage;
   const intl = LOCALE_INFO[locale].intl;
-  const home = HOME_CURRENCY[locale];
-  const order = home ? [home, ...POPULAR.filter((c) => c !== home)] : POPULAR;
+  const home = locale === "en" ? POPULAR[0] : HOME_CURRENCY[locale];
+  const order = [home, ...POPULAR.filter((c) => c !== home)];
   const rows = await Promise.all(
     order.map(async (c) => [c, await getMetalPrices(c)] as const),
   );
