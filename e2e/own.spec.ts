@@ -103,6 +103,19 @@ test("What I own: add, change, bring up to date, remove", async ({ page }) => {
     await expect(page.getByRole("region", { name: "This zakat year" })).toHaveCount(0);
   });
 
+  await test.step("the line starts on the first day with figures, however long ago the zakat year began", async () => {
+    // The same account, as if it had been set up yesterday.
+    const backup = await (await page.request.get("/api/export")).json();
+    backup.days[0].day = daysAgo(1);
+    expect((await page.request.post("/api/import", { data: backup })).status()).toBe(200);
+    expect((await page.request.post("/api/assets", { data: { category: "cash", label: "In a coat", amount: 20 } })).status()).toBe(201);
+    await page.goto("/assets");
+    const year = page.getByRole("region", { name: "This zakat year" });
+    await expect(year.getByText("+$20").first()).toBeVisible();
+    // From one edge to the other: yesterday, then today.
+    await expect(year.locator("svg path")).toHaveAttribute("d", /^M0 [\d.]+H500V[\d.]+H1000$/);
+  });
+
   await test.step("an address that is not one of your lines is not found", async () => {
     const res = await page.request.get("/assets/not-one-of-mine");
     expect(res.status()).toBe(404);

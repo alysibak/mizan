@@ -221,8 +221,9 @@ export const yearSnapshots = sqliteTable(
 /**
  * What the figures came to, one row a day: the whole, what counted for zakat
  * and the minimum (nisab) that day, in the account's currency then. Kept
- * whenever a figure changes, and once on a day What I own is opened, so What
- * I own can show how the whole moved across the zakat year.
+ * whenever a figure changes, and when What I own is opened if the whole is
+ * not what was last kept, so What I own can show how the whole moved across
+ * the zakat year.
  */
 export const figureDays = sqliteTable(
   "figure_days",

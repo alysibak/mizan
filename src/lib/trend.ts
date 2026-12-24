@@ -19,7 +19,9 @@ const sameMoney = (a: number, b: number) => Math.abs(a - b) < 0.005;
  * The whole across a stretch of days, as steps: what it came to on the first
  * day (carried in from the last day kept before it), then each day it changed.
  * Only days kept in the account's currency count, and a day on which the whole
- * came to the same as before adds nothing.
+ * came to the same as before adds nothing. Nor does the nothing before the
+ * first figure: setting up an account keeps a day at 0, and typing in what
+ * was owned all along is not getting richer.
  */
 export function trendSteps(
   rows: readonly DayTotal[],
@@ -42,7 +44,8 @@ export function trendSteps(
     if (last && sameMoney(last.value, r.own)) continue;
     steps.push({ day: r.day, value: r.own });
   }
-  return steps;
+  const first = steps.findIndex((s) => s.value > 0);
+  return first < 0 ? [] : steps.slice(first);
 }
 
 export interface TrendShape {

@@ -36,6 +36,20 @@ describe("trendSteps", () => {
     ]);
   });
 
+  it("begins with the first figure entered, not the nothing kept while setting up", () => {
+    expect(trendSteps([day("2026-03-01", 0), day("2026-03-02", 8000), day("2026-05-01", 9000)], year)).toEqual([
+      { day: "2026-03-02", value: 8000 },
+      { day: "2026-05-01", value: 9000 },
+    ]);
+    expect(trendSteps([day("2025-12-01", 0), day("2026-03-02", 8000)], year)).toEqual([{ day: "2026-03-02", value: 8000 }]);
+    expect(trendSteps([day("2026-03-01", 0)], year)).toEqual([]);
+    // Coming to nothing later on is a change like any other.
+    expect(trendSteps([day("2026-03-01", 500), day("2026-04-01", 0)], year)).toEqual([
+      { day: "2026-03-01", value: 500 },
+      { day: "2026-04-01", value: 0 },
+    ]);
+  });
+
   it("leaves out days kept in another currency, and days after the last", () => {
     const rows = [day("2026-02-01", 5000, "USD"), day("2026-03-01", 7000), day("2026-12-25", 9000)];
     expect(trendSteps(rows, year)).toEqual([{ day: "2026-03-01", value: 7000 }]);

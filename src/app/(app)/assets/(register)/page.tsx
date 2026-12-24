@@ -178,7 +178,9 @@ export default async function AssetsPage({
         <div className="mt-10">
           <OwnTrend
             steps={steps}
-            from={from}
+            // The year's first day only when figures were kept by then: for an
+            // account made late in its year, most of the drawing would be empty.
+            from={steps[0].day}
             today={today}
             currency={c}
             intl={intl}

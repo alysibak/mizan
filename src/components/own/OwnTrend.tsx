@@ -22,8 +22,9 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 
 /**
  * What you own across the zakat year, as the register's year line: an ink
- * line in steps from the year's first day to today, each step a day the
- * figures changed, and today's pine dot at the end. No wash under it: the
+ * line in steps from the year's first day, or the first day anything was
+ * entered, to today, each step a day the figures changed, and today's pine
+ * dot at the end. No wash under it: the
  * box fits the year's figures rather than starting at nothing. Point at it, or tab to
  * it and use the arrow keys, to read the whole on any day; "Each change"
  * lists the same as a table.
@@ -39,7 +40,7 @@ export default function OwnTrend({
 }: {
   /** At least two: where the year began, and each change since. */
   steps: TrendStep[];
-  /** The zakat year's first day, YYYY-MM-DD. */
+  /** The first day drawn, YYYY-MM-DD: the zakat year's first, or the first with figures. */
   from: string;
   today: string;
   currency: string;
