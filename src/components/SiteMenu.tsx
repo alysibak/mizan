@@ -36,7 +36,7 @@ type MenuLook = "quiet" | "row";
 
 const TRIGGER: Record<MenuLook, string> = {
   quiet:
-    "inline-flex min-h-[44px] items-center gap-2 rounded-control px-3 text-label font-semibold text-ink transition hover:bg-mist/60",
+    "inline-flex min-h-[44px] items-center gap-2 rounded-control px-3 text-label font-semibold text-ink transition hover:bg-mist/60 [@container(max-width:13rem)]:px-2",
   row: "flex min-h-[44px] w-full items-center gap-3 rounded-control px-3 text-start text-label font-medium text-sage transition hover:bg-mist/50 hover:text-ink",
 };
 

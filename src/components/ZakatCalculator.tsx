@@ -1204,9 +1204,9 @@ function HoldingField({
           </div>
         )}
         {field.portion ? (
-          <div className="flex items-center gap-3 text-sm text-sage">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sage">
             <label htmlFor={`${id}-portion`}>{m.countedShare}</label>
-            <div className="relative w-24">
+            <div className="relative w-24 shrink-0">
               <input
                 id={`${id}-portion`}
                 type="text"

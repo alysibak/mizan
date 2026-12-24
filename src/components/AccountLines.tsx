@@ -27,9 +27,9 @@ function Percent({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-3 text-sm text-sage">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sage">
       <label htmlFor={id}>{label}</label>
-      <div className="relative w-24">
+      <div className="relative w-24 shrink-0">
         <input
           id={id}
           type="text"

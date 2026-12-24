@@ -33,7 +33,7 @@ export function ReadyList({ items, className = "" }: { items: readonly string[];
         return (
           <li key={item} className="flex items-start gap-3.5 text-base leading-snug text-ink">
             <Icon className="mt-px h-6 w-6 shrink-0 text-sage" />
-            <span>{item}</span>
+            <span className="min-w-0">{item}</span>
           </li>
         );
       })}

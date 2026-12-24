@@ -522,7 +522,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
           <Spacer />
           <div className={BAR}>
             {errorLine}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button type="submit" className={NEXT} disabled={busy || lookup === "loading"}>
                 {t.common.continue}
               </button>
@@ -569,7 +569,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
           <Spacer />
           <div className={BAR}>
             {errorLine}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button type="button" className={BACK} onClick={() => go(0)}>
                 {t.common.back}
               </button>
@@ -629,7 +629,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
           <Spacer />
           <div className={BAR}>
             {errorLine}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 className={BACK}
@@ -683,7 +683,7 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
           <Spacer />
           <div className={BAR}>
             {errorLine}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button type="button" className={BACK} onClick={() => go(1)}>
                 {t.common.back}
               </button>
@@ -703,7 +703,8 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
 // main button filling it; from 640px simply the end of the question.
 const BAR = "bottom-bar bottom-bar-inline -mx-5 mt-8 sm:mx-0 sm:mt-10";
 const BACK = "btn-ghost min-h-[52px] shrink-0 px-5 md:min-h-[48px]";
-const NEXT = "btn-primary min-w-0 flex-1 px-6 sm:min-w-[12rem] sm:flex-none";
+// Beside Back while its words fit there; on a line of its own when they do not (large text).
+const NEXT = "btn-primary flex-1 px-6 sm:min-w-[12rem] sm:flex-none";
 
 /** Where someone is in setup, as short segments: those reached filled. The words above say the same aloud. */
 function Segments({ n, total }: { n: number; total: number }) {

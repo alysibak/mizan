@@ -10,6 +10,12 @@
     overflow-wrap: break-word;
   }
 
+  /* A fieldset is otherwise never narrower than its longest word, so a group
+     of choices could push past the side of a small phone at large text. */
+  fieldset {
+    min-inline-size: 0;
+  }
+
   /* "Larger text": every rem-based size grows with the root. */
   html.text-large {
     font-size: 118.75%;

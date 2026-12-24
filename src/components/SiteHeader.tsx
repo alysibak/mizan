@@ -47,7 +47,7 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-5 py-2 [container-type:inline-size] md:px-10 md:py-3">
           <Link
             href={localePath(locale, "/")}
-            className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink"
+            className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink [@container(max-width:13rem)]:text-[1.375rem]"
           >
             Mizan
           </Link>
