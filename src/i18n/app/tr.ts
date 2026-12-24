@@ -544,6 +544,11 @@ const app: AppMessages = {
       summary: "{from} tarihinde {start}, bugün {now}",
       changes: "Her değişiklik",
       today: "Bugün",
+      added: "eklendi",
+      removed: "kaldırıldı",
+      price: "yeni fiyat",
+      rate: "yeni kur",
+      more: { one: "{count} kalem daha", other: "{count} kalem daha" },
     },
     update: {
       of: "{n} / {total}",

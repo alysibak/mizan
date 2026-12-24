@@ -21,6 +21,8 @@ import {
   yearSnapshots,
   figureDays,
 } from "./schema";
+import { sumCents } from "../lib/money";
+import { holdingOf } from "../lib/trend";
 
 const DEMO_EMAIL = process.env.DEMO_EMAIL?.trim().toLowerCase() || "demo@mizan.app";
 const DEMO_PASSWORD = "mizan1234";
@@ -74,7 +76,7 @@ async function main() {
     hijriCalendar: "tabular",
   });
 
-  await db.insert(assets).values([
+  const held = await db.insert(assets).values([
     { userId: user.id, category: "cash", label: "Cash on hand", amount: 1500, updatedAt: checked(2) },
     { userId: user.id, category: "bank", label: "Chequing + savings", amount: 9500, updatedAt: checked(2) },
     {
@@ -112,7 +114,7 @@ async function main() {
       amount: 800,
       updatedAt: checked(150),
     },
-  ]);
+  ]).returning();
 
   await db.insert(liabilities).values([
     { userId: user.id, label: "Credit card balance", amount: 1800, deductible: true, updatedAt: checked(2) },
@@ -153,28 +155,47 @@ async function main() {
     },
   ]);
 
-  // What the figures came to across the year, so What I own draws its line:
-  // carried in from before the zakat year, then a raise, a purchase, a bonus
-  // and steady saving, ending on today's whole. What counted moves with it
-  // (the long-term shares, the jewellery and the card come off the same way).
-  const kept: [number, number][] = [
-    [-372, 29840],
-    [-301, 31260],
-    [-247, 30415],
-    [-183, 33180],
-    [-126, 34060],
-    [-58, 35325.5],
-    [-2, 36520.52],
+  // What each holding came to on the days kept across the year, so What I own
+  // draws its line and says what moved it: carried in from before the zakat
+  // year, then a raise, a purchase, a bonus, the loan and steady saving, with
+  // the gold moving by its price, ending on today's figures. What counted
+  // moves with the whole (the long-term shares, the jewellery and the card
+  // come off the same way).
+  const order = [
+    "Cash on hand",
+    "Chequing + savings",
+    "Gold coins (20 g, 22k)",
+    "Wedding jewellery",
+    "Active brokerage",
+    "Index funds (long-term)",
+    "Loan to my brother",
+  ];
+  const kept: [number, (number | null)[]][] = [
+    [-372, [1200, 6760, 2180, 4000, 5200, 10500, null]],
+    [-301, [1200, 8180, 2180, 4000, 5200, 10500, null]],
+    [-247, [700, 7835, 2180, 4000, 5200, 10500, null]],
+    [-183, [700, 9485, 2395, 4000, 5600, 11000, null]],
+    [-126, [1300, 8200, 2560, 4000, 5800, 11400, 800]],
+    [-58, [1300, 8600, 2625.5, 4000, 6000, 12000, 800]],
+    [-2, [1500, 9500, 2720.52, 4000, 6000, 12000, 800]],
   ];
   await db.insert(figureDays).values(
-    kept.map(([offset, own]) => ({
-      userId: user.id,
-      day: day(offset),
-      currency: "CAD",
-      own,
-      counted: Math.round((own - 14200.12) * 100) / 100,
-      nisab: 1100.75,
-    })),
+    kept.map(([offset, amounts]) => {
+      const holdings = order.flatMap((label, i) => {
+        const row = held.find((h) => h.label === label)!;
+        return amounts[i] === null ? [] : [{ ...row, amount: amounts[i] }];
+      });
+      const own = sumCents(holdings.map((h) => h.amount));
+      return {
+        userId: user.id,
+        day: day(offset),
+        currency: "CAD",
+        own,
+        counted: Math.round((own - 14200.12) * 100) / 100,
+        nisab: 1100.75,
+        holdings: JSON.stringify(holdings.map(holdingOf)),
+      };
+    }),
   );
 
   console.log("Seeded demo account.");

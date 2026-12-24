@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trendShape, trendSteps, type DayTotal } from "./trend";
+import { holdingMoves, holdingOf, parseHoldings, trendShape, trendSteps, type DayTotal, type Holding } from "./trend";
 
 const day = (d: string, own: number, currency = "CAD"): DayTotal => ({ day: d, own, currency });
 const year = { start: "2026-01-18", end: "2026-12-24", currency: "CAD" };
@@ -88,5 +88,110 @@ describe("trendShape", () => {
       "M0 100H1000V100H1000",
     );
     expect(trendShape([], { start: "2026-01-01", end: "2026-01-02" })).toMatchObject({ line: "", points: [], last: null });
+  });
+});
+
+describe("holdings behind the steps", () => {
+  const cash: Holding = { id: "cash", category: "cash", label: "Cash at home", amount: 1200 };
+  const bank: Holding = { id: "bank", category: "bank", label: "Chequing", amount: 8605 };
+  const gold: Holding = { id: "gold", category: "gold", label: "Gold coins", amount: 6600, basis: "g:50:0.999:gold" };
+  const usd: Holding = { id: "usd", category: "bank", label: "US savings", amount: 1360, basis: "fx:USD:1000" };
+
+  it("carries each step's holdings, and keeps a step's own when the whole comes to the same", () => {
+    const moved = [{ ...cash, amount: 700 }, { ...bank, amount: 9105 }];
+    const steps = trendSteps(
+      [
+        { day: "2025-12-01", currency: "CAD", own: 9805, holdings: [cash, bank] },
+        { day: "2026-01-10", currency: "CAD", own: 9805, holdings: moved },
+        { day: "2026-02-01", currency: "CAD", own: 10_000, holdings: null },
+      ],
+      { start: "2026-01-01", end: "2026-03-01", currency: "CAD" },
+    );
+    expect(steps).toEqual([
+      { day: "2026-01-01", value: 9805, holdings: [cash, bank] },
+      { day: "2026-02-01", value: 10_000 },
+    ]);
+  });
+
+  it("gives a step kept without its holdings those of a later day with the same whole", () => {
+    const steps = trendSteps(
+      [
+        { day: "2026-02-01", currency: "CAD", own: 9805 },
+        { day: "2026-03-01", currency: "CAD", own: 9805, holdings: [cash, bank] },
+      ],
+      { start: "2026-01-01", end: "2026-04-01", currency: "CAD" },
+    );
+    expect(steps).toEqual([{ day: "2026-02-01", value: 9805, holdings: [cash, bank] }]);
+  });
+
+  it("says what each holding did, largest first, adding up to the move", () => {
+    const moves = holdingMoves(
+      [cash, bank, gold, usd, { id: "car", category: "receivables", label: "Loan to Ali", amount: 2000 }],
+      [
+        { ...cash, amount: 1500, label: "Cash in the drawer" },
+        bank,
+        { ...gold, amount: 6720.52 },
+        { ...usd, amount: 1371.1 },
+        { id: "new", category: "investments", label: "Index fund", amount: 4000 },
+      ],
+    );
+    expect(moves).toEqual([
+      { id: "new", label: "Index fund", category: "investments", by: 4000, kind: "added" },
+      { id: "car", label: "Loan to Ali", category: "receivables", by: -2000, kind: "removed" },
+      { id: "cash", label: "Cash in the drawer", category: "cash", by: 300, kind: "changed" },
+      { id: "gold", label: "Gold coins", category: "gold", by: 120.52, kind: "price" },
+      { id: "usd", label: "US savings", category: "bank", by: 11.1, kind: "rate" },
+    ]);
+    const sum = moves.reduce((t, m) => t + m.by, 0);
+    expect(sum).toBeCloseTo(1500 + 8605 + 6720.52 + 1371.1 + 4000 - (1200 + 8605 + 6600 + 1360 + 2000), 2);
+  });
+
+  it("knows a restored holding by its kind and name", () => {
+    const restored = [
+      { ...cash, id: "cash-2", amount: 1500 },
+      { ...bank, id: "bank-2" },
+      { ...bank, id: "bank-3", label: "Savings", amount: 300 },
+    ];
+    expect(holdingMoves([cash, bank], restored)).toEqual([
+      { id: "cash-2", label: "Cash at home", category: "cash", by: 300, kind: "changed" },
+      { id: "bank-3", label: "Savings", category: "bank", by: 300, kind: "added" },
+    ]);
+  });
+
+  it("counts a new weight as the person's change, not the price's", () => {
+    const [move] = holdingMoves([gold], [{ ...gold, amount: 7920, basis: "g:60:0.999:gold" }]);
+    expect(move.kind).toBe("changed");
+  });
+
+  it("leaves out holdings that came to the same, and empty ones added or removed", () => {
+    expect(
+      holdingMoves(
+        [cash, { id: "zero", category: "cash", label: "Old wallet", amount: 0 }],
+        [{ ...cash, amount: 1200.001 }, { id: "z2", category: "cash", label: "New wallet", amount: 0 }],
+      ),
+    ).toEqual([]);
+  });
+
+  it("keeps what a holding was entered as", () => {
+    expect(
+      holdingOf({ id: "g", category: "gold", label: "Ring", amount: 900, grams: 7.5, purity: 0.75, metal: "gold", foreignCurrency: null, foreignAmount: null }),
+    ).toEqual({ id: "g", category: "gold", label: "Ring", amount: 900, basis: "g:7.5:0.75:gold" });
+    expect(holdingOf({ id: "u", category: "bank", label: "US savings", amount: 1360, foreignCurrency: "USD", foreignAmount: 1000 })).toEqual({
+      id: "u",
+      category: "bank",
+      label: "US savings",
+      amount: 1360,
+      basis: "fx:USD:1000",
+    });
+    expect(holdingOf({ id: "c", category: "cash", label: "Cash", amount: 50 })).toEqual({ id: "c", category: "cash", label: "Cash", amount: 50 });
+  });
+
+  it("reads kept holdings back, and nothing from anything else", () => {
+    expect(parseHoldings(JSON.stringify([cash, gold]))).toEqual([cash, gold]);
+    expect(parseHoldings(null)).toBeNull();
+    expect(parseHoldings("not json")).toBeNull();
+    expect(parseHoldings(JSON.stringify({ id: "x" }))).toBeNull();
+    expect(parseHoldings(JSON.stringify([{ ...cash, amount: "1200" }]))).toBeNull();
+    expect(parseHoldings(JSON.stringify([{ ...cash, basis: 5 }]))).toBeNull();
   });
 });

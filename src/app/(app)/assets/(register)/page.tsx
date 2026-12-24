@@ -14,7 +14,7 @@ import { daysSince } from "@/lib/updated";
 import { hawlStatus, parseHijriCalendar } from "@/lib/hijri";
 import { isoDay } from "@/lib/dates";
 import { userToday, userTodayIso } from "@/lib/today";
-import { trendSteps } from "@/lib/trend";
+import { holdingMoves, holdingOf, trendSteps } from "@/lib/trend";
 import { figureDay, figureDaysFrom, keepFigureDay } from "@/lib/figure-days";
 import { fmt } from "@/i18n/config";
 import { plural, withParts } from "@/i18n/app/formats";
@@ -123,20 +123,25 @@ export default async function AssetsPage({
   // The whole across this zakat year (or calendar year, with no zakat day
   // set), from the days kept. When the whole differs from the last day kept,
   // or nothing is kept yet, today's row is kept here too: the line then ends
-  // on the figure above it, and the first look gives the year its start.
+  // on the figure above it, and the first look gives the year its start. So
+  // is a last day kept without its holdings, so the next change can say what moved.
   const today = userTodayIso(settings.timezone, now);
   const from = settings.hawlStartDate
     ? isoDay(hawlStatus(settings.hawlStartDate, userToday(settings.timezone, now), parseHijriCalendar(settings.hijriCalendar)).startDate)
     : `${today.slice(0, 4)}-01-01`;
   const kept = await figureDaysFrom(user.id, from);
   const latest = kept.reduce<(typeof kept)[number] | null>((a, d) => (!a || d.day > a.day ? d : a), null);
-  if (!demo && (!latest || latest.currency !== c || Math.abs(latest.own - total) >= 0.005)) {
-    await keepFigureDay(figureDay(user.id, settings, total, result, now));
+  if (!demo && (!latest || latest.currency !== c || Math.abs(latest.own - total) >= 0.005 || !latest.holdings)) {
+    await keepFigureDay(figureDay(user.id, settings, assetRows, result, now));
   }
-  const steps = trendSteps([...kept.filter((d) => d.day !== today), { day: today, currency: c, own: total }], {
-    start: from,
-    end: today,
-    currency: c,
+  const steps = trendSteps(
+    [...kept.filter((d) => d.day !== today), { day: today, currency: c, own: total, holdings: assetRows.map(holdingOf) }],
+    { start: from, end: today, currency: c },
+  );
+  // What moved the whole at each step, when both days' holdings were kept.
+  const moves = steps.map((s, i) => {
+    const before = steps[i - 1]?.holdings;
+    return before && s.holdings ? holdingMoves(before, s.holdings).map(({ label, by, kind }) => ({ label, by, kind })) : [];
   });
 
   return (
@@ -177,7 +182,8 @@ export default async function AssetsPage({
       {steps.length > 1 ? (
         <div className="mt-10">
           <OwnTrend
-            steps={steps}
+            steps={steps.map(({ day, value }) => ({ day, value }))}
+            moves={moves}
             from={from}
             today={today}
             currency={c}

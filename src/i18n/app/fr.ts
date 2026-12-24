@@ -549,6 +549,11 @@ const app: AppMessages = {
       summary: "{start} le {from}, {now} aujourd’hui",
       changes: "Chaque changement",
       today: "Aujourd’hui",
+      added: "nouvelle ligne",
+      removed: "ligne retirée",
+      price: "nouveau prix",
+      rate: "nouveau taux",
+      more: { one: "{count} autre ligne", other: "{count} autres lignes" },
     },
     update: {
       of: "{n} sur {total}",

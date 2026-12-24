@@ -237,6 +237,9 @@ export const figureDays = sqliteTable(
     own: real("own").notNull(),
     counted: real("counted").notNull(),
     nisab: real("nisab").notNull(),
+    // Each holding at the day's end, as JSON (see lib/trend.ts, Holding): two
+    // days' lists say what moved the whole between them. Empty for days kept before it was.
+    holdings: text("holdings"),
     createdAt: now(),
   },
   (t) => [uniqueIndex("figure_days_user_day_idx").on(t.userId, t.day)],

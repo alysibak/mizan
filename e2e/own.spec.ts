@@ -100,6 +100,8 @@ test("What I own: add, change, bring up to date, remove", async ({ page }) => {
     const backup = await (await page.request.get("/api/export")).json();
     expect(backup.days).toHaveLength(1);
     expect(backup.days[0]).toMatchObject({ currency: "CAD", own: 5350.25, counted: 5350.25 });
+    // With the holding behind the whole, so a later change can say what moved.
+    expect(backup.days[0].holdings).toEqual([expect.objectContaining({ label: expect.stringMatching(/^Chequing/), amount: 5350.25 })]);
     await expect(page.getByRole("region", { name: "This zakat year" })).toHaveCount(0);
   });
 
@@ -145,6 +147,24 @@ test("What I own draws the zakat year from the days kept", async ({ page }) => {
   await expect(rows.first()).toContainText("$36,520.52");
   await expect(rows.nth(4)).toContainText("\u2212$845");
   await expect(rows.last()).toContainText("$29,840");
+
+  // Under each change, what moved the whole, largest first: the person's own
+  // changes, and the gold's new price.
+  const moved = rows.first().locator("ul > li");
+  await expect(moved).toHaveCount(3);
+  await expect(moved.nth(0)).toContainText("Chequing + savings");
+  await expect(moved.nth(0)).toContainText("+$900");
+  await expect(moved.nth(1)).toContainText("Cash on hand");
+  await expect(moved.nth(1)).toContainText("+$200");
+  await expect(moved.nth(2)).toContainText("Gold coins (20 g, 22k) · new price");
+  await expect(moved.nth(2)).toContainText("+$95.02");
+  // The loan to a brother, lent from the bank.
+  const lent = rows.nth(2).locator("ul > li");
+  await expect(lent.nth(0)).toContainText("\u2212$1,285");
+  await expect(lent.nth(1)).toContainText("Loan to my brother · added");
+  await expect(lent.nth(1)).toContainText("+$800");
+  // The year's first day is where it began: nothing before it to have moved.
+  await expect(rows.last().locator("ul")).toHaveCount(0);
 
   const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(found.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);

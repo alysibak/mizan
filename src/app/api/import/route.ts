@@ -45,12 +45,22 @@ const snapshotBackupSchema = z.object({
 });
 
 const dayFigure = z.number().finite().min(0).max(MAX_AMOUNT);
+/** A holding as kept with a day (see lib/trend.ts, Holding). */
+const dayHoldingSchema = z.object({
+  id: z.string().min(1).max(64),
+  category: z.string().min(1).max(40),
+  label: z.string().max(200),
+  amount: dayFigure,
+  basis: z.string().max(120).optional(),
+});
 const dayBackupSchema = z.object({
   day: isoDaySchema,
   currency: currencySchema,
   own: dayFigure,
   counted: dayFigure,
   nisab: dayFigure,
+  // Older backups, and days kept before holdings were, have none.
+  holdings: z.array(dayHoldingSchema).max(ROW_LIMITS.assets).optional(),
 });
 /** A day a year for half a century and more. */
 const MAX_BACKUP_DAYS = 20_000;
@@ -118,7 +128,14 @@ export async function POST(request: Request) {
   const snaps = data.snapshots ?? [];
   const snapshotRows = snaps.map((s) => ({ userId: user.id, ...s }));
   // One row a day: a hand-edited backup that repeats a day keeps the last.
-  const dayRows = [...new Map((data.days ?? []).map((d) => [d.day, { userId: user.id, ...d }])).values()];
+  const dayRows = [
+    ...new Map(
+      (data.days ?? []).map(({ holdings, ...d }) => [
+        d.day,
+        { userId: user.id, ...d, holdings: holdings ? JSON.stringify(holdings) : null },
+      ]),
+    ).values(),
+  ];
 
   // One batch is one transaction: the old ledger is only removed if every
   // row of the backup lands. A failure part-way leaves the account untouched.

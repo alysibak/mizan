@@ -553,6 +553,18 @@ const app: AppMessages = {
       summary: "{start} في {from}، و{now} اليوم",
       changes: "كل تغيير",
       today: "اليوم",
+      added: "بند جديد",
+      removed: "بند محذوف",
+      price: "سعر جديد",
+      rate: "سعر صرف جديد",
+      more: {
+        zero: "لا بنود أخرى",
+        one: "بند آخر",
+        two: "بندان آخران",
+        few: "{count} بنود أخرى",
+        many: "{count} بندًا آخر",
+        other: "{count} بند آخر",
+      },
     },
     update: {
       of: "{n} من {total}",

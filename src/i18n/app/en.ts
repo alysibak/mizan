@@ -591,6 +591,15 @@ const app = {
       /** Opens the same as a list, newest first. */
       changes: "Each change",
       today: "Today",
+      /** Beside a holding's name in a change, how it moved the whole ("Gold coins · new price"). */
+      added: "added",
+      removed: "removed",
+      /** Weighed gold or silver, moved by a new price per gram. */
+      price: "new price",
+      /** Money in another currency, moved by a new exchange rate. */
+      rate: "new rate",
+      /** The rest of a long change, in one line with what they came to. */
+      more: { one: "{count} more", other: "{count} more" } as Plural,
     },
     /** Update your figures: one line of What I own a screen. */
     update: {

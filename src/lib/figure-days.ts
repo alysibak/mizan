@@ -7,13 +7,13 @@ import { zakatInputFrom } from "./reckoning";
 import { calculateZakat, type ZakatResult } from "./zakat";
 import { sumCents } from "./money";
 import { userTodayIso } from "./today";
-import type { DayTotal } from "./trend";
+import { holdingOf, parseHoldings, type DayTotal } from "./trend";
 
-/** What the figures come to today, as the day's row. */
+/** What the figures come to today, as the day's row, with each holding behind the whole. */
 export function figureDay(
   userId: string,
   settings: Pick<Settings, "currency" | "timezone">,
-  own: number,
+  holdings: readonly Parameters<typeof holdingOf>[0][],
   result: Pick<ZakatResult, "netZakatable" | "nisab">,
   now: Date = new Date(),
 ) {
@@ -21,9 +21,10 @@ export function figureDay(
     userId,
     day: userTodayIso(settings.timezone, now),
     currency: settings.currency,
-    own,
+    own: sumCents(holdings.map((h) => h.amount)),
     counted: result.netZakatable,
     nisab: result.nisab,
+    holdings: JSON.stringify(holdings.map(holdingOf)),
   };
 }
 
@@ -37,7 +38,7 @@ export async function keepFigureDay(row: FigureDayRow): Promise<void> {
       .values(row)
       .onConflictDoUpdate({
         target: [figureDays.userId, figureDays.day],
-        set: { currency: row.currency, own: row.own, counted: row.counted, nisab: row.nisab },
+        set: { currency: row.currency, own: row.own, counted: row.counted, nisab: row.nisab, holdings: row.holdings },
       });
   } catch (error) {
     console.error("A day's figures were not kept", error);
@@ -56,7 +57,7 @@ export async function recordFigureDay(userId: string): Promise<void> {
       db.select().from(liabilities).where(eq(liabilities.userId, userId)),
     ]);
     const result = calculateZakat(zakatInputFrom(settings, assetRows, liabilityRows));
-    await keepFigureDay(figureDay(userId, settings, sumCents(assetRows.map((r) => r.amount)), result));
+    await keepFigureDay(figureDay(userId, settings, assetRows, result));
   } catch (error) {
     console.error("A day's figures were not kept", error);
   }
@@ -64,7 +65,7 @@ export async function recordFigureDay(userId: string): Promise<void> {
 
 /** The days kept from `start` on, and the last one before it, which carries into the first. */
 export async function figureDaysFrom(userId: string, start: string): Promise<DayTotal[]> {
-  const pick = { day: figureDays.day, currency: figureDays.currency, own: figureDays.own };
+  const pick = { day: figureDays.day, currency: figureDays.currency, own: figureDays.own, holdings: figureDays.holdings };
   try {
     const [before, within] = await Promise.all([
       db
@@ -75,7 +76,7 @@ export async function figureDaysFrom(userId: string, start: string): Promise<Day
         .limit(1),
       db.select(pick).from(figureDays).where(and(eq(figureDays.userId, userId), gte(figureDays.day, start))),
     ]);
-    return [...before, ...within];
+    return [...before, ...within].map((r) => ({ ...r, holdings: parseHoldings(r.holdings) }));
   } catch (error) {
     // The page shows without its trend rather than not at all.
     console.error("The kept days could not be read", error);

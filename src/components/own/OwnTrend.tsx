@@ -2,8 +2,10 @@
 
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { addDays, readableDay } from "@/lib/dates";
-import { trendShape, type TrendStep } from "@/lib/trend";
+import { trendShape, type MoveKind, type TrendStep } from "@/lib/trend";
 import { fmt } from "@/i18n/config";
+import { plural } from "@/i18n/app/formats";
+import type { Plural } from "@/i18n/app/en";
 import { Money } from "@/components/home/Money";
 import { plainMoney } from "@/components/plain-money";
 
@@ -15,7 +17,24 @@ export interface TrendLabels {
   /** The fold that lists each change: the drawing as a table. */
   changes: string;
   today: string;
+  /** Beside a holding's name in a change, how it moved the whole. */
+  added: string;
+  removed: string;
+  price: string;
+  rate: string;
+  /** The rest of a long change, folded into one line: "4 more". */
+  more: Plural;
 }
+
+/** What one holding did at a step. */
+export interface TrendMove {
+  label: string;
+  by: number;
+  kind: MoveKind;
+}
+
+/** A change shows this many holdings, and folds the rest into one line when there are two or more besides. */
+const SHOWN = 5;
 
 const DAY = 86_400_000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
@@ -30,6 +49,7 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
  */
 export default function OwnTrend({
   steps,
+  moves,
   from,
   today,
   currency,
@@ -39,6 +59,8 @@ export default function OwnTrend({
 }: {
   /** At least two: where the year began, and each change since. */
   steps: TrendStep[];
+  /** For each step, what each holding did, largest first: empty when not kept. */
+  moves: TrendMove[][];
   /** The zakat year's first day, YYYY-MM-DD. */
   from: string;
   today: string;
@@ -206,20 +228,46 @@ export default function OwnTrend({
         </summary>
         <ol className="border-t border-mist">
           {steps
-            .map((s, i) => ({ ...s, by: i > 0 ? s.value - steps[i - 1].value : null }))
+            .map((s, i) => ({ ...s, by: i > 0 ? s.value - steps[i - 1].value : null, moves: moves[i] ?? [] }))
             .reverse()
-            .map((s) => (
-              <li key={s.day} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-mist py-3">
-                <span className="text-base text-sage">{dayName(s.day)}</span>
-                {/* Two items, so right to left the change stays beside the amount; at large text they take a line each. */}
-                <span className="ms-auto flex flex-wrap items-baseline justify-end gap-x-3">
-                  {s.by !== null ? (
-                    <span className="whitespace-nowrap text-sm text-sage nums">{plainMoney(s.by, currency, intl, { signed: true })}</span>
+            .map((s) => {
+              const fold = s.moves.length > SHOWN + 1;
+              const rest = fold ? s.moves.slice(SHOWN) : [];
+              return (
+                <li key={s.day} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-mist py-3">
+                  <span className="text-base text-sage">{dayName(s.day)}</span>
+                  {/* Two items, so right to left the change stays beside the amount; at large text they take a line each. */}
+                  <span className="ms-auto flex flex-wrap items-baseline justify-end gap-x-3">
+                    {s.by !== null ? (
+                      <span className="whitespace-nowrap text-sm text-sage nums">{plainMoney(s.by, currency, intl, { signed: true })}</span>
+                    ) : null}
+                    <Money amount={s.value} currency={currency} locale={intl} className="whitespace-nowrap font-serif text-lg font-medium text-ink" />
+                  </span>
+                  {s.moves.length ? (
+                    // What moved the whole that day, as the register's sub-entries.
+                    <ul className="mt-2 w-full space-y-1 border-s-2 border-mist ps-3">
+                      {(fold ? s.moves.slice(0, SHOWN) : s.moves).map((m, k) => (
+                        <li key={k} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                          <span className="min-w-0 break-words text-ink">
+                            {m.label}
+                            {m.kind === "changed" ? null : <span className="text-sage"> · {labels[m.kind]}</span>}
+                          </span>
+                          <span className="ms-auto whitespace-nowrap text-sage nums">{plainMoney(m.by, currency, intl, { signed: true })}</span>
+                        </li>
+                      ))}
+                      {fold ? (
+                        <li className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-sage">
+                          <span className="min-w-0">{plural(labels.more, rest.length, intl)}</span>
+                          <span className="ms-auto whitespace-nowrap nums">
+                            {plainMoney(rest.reduce((t, m) => t + m.by, 0), currency, intl, { signed: true })}
+                          </span>
+                        </li>
+                      ) : null}
+                    </ul>
                   ) : null}
-                  <Money amount={s.value} currency={currency} locale={intl} className="whitespace-nowrap font-serif text-lg font-medium text-ink" />
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
         </ol>
       </details>
     </section>

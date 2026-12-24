@@ -544,6 +544,11 @@ const app: AppMessages = {
       summary: "{from} کو {start}، آج {now}",
       changes: "ہر تبدیلی",
       today: "آج",
+      added: "نیا اندراج",
+      removed: "ہٹا دیا گیا",
+      price: "نئی قیمت",
+      rate: "نئی شرحِ تبادلہ",
+      more: { one: "مزید {count}", other: "مزید {count}" },
     },
     update: {
       of: "{total} میں سے {n}",

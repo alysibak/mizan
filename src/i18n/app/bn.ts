@@ -544,6 +544,11 @@ const app: AppMessages = {
       summary: "{from} তারিখে {start}, আজ {now}",
       changes: "প্রতিটি পরিবর্তন",
       today: "আজ",
+      added: "যোগ হয়েছে",
+      removed: "সরানো হয়েছে",
+      price: "নতুন দাম",
+      rate: "নতুন বিনিময় হার",
+      more: { one: "আরও {count}টি", other: "আরও {count}টি" },
     },
     update: {
       of: "{total}টির মধ্যে {n}",

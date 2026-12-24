@@ -544,6 +544,11 @@ const app: AppMessages = {
       summary: "{start} pada {from}, {now} hari ini",
       changes: "Setiap perubahan",
       today: "Hari ini",
+      added: "ditambahkan",
+      removed: "dihapus",
+      price: "harga baru",
+      rate: "kurs baru",
+      more: { one: "{count} lainnya", other: "{count} lainnya" },
     },
     update: {
       of: "{n} dari {total}",
