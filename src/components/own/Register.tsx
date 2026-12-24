@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Asset, Liability } from "@/db/schema";
 import { formatMoney, sumCents, toCents } from "@/lib/money";
 import { readableDay } from "@/lib/dates";
-import { agoWords } from "@/lib/updated";
+import { STALE_AFTER_DAYS, agoWords } from "@/lib/updated";
 import { fmt } from "@/i18n/config";
 import type { AppMessages } from "@/i18n/app/en";
 import { categoryWords, withParts } from "@/i18n/app/formats";
@@ -73,10 +73,16 @@ export function updatedNote(
     : fmt(t.assets.updated, { when: agoWords(days, intl) });
 }
 
+/** "Updated 4 months ago", marked when the figure is old enough to go through again. */
+function updatedPiece(days: number | null, t: AppMessages, intl: string): React.ReactNode {
+  const note = updatedNote(days, t, intl);
+  return note && days !== null && days >= STALE_AFTER_DAYS ? <span className="font-semibold text-warn">{note}</span> : note;
+}
+
 /** A detail line's pieces, one after another, each kept whole in its own direction. */
-function pieces(parts: (string | null | undefined)[]) {
+function pieces(parts: React.ReactNode[]) {
   return parts
-    .filter((p): p is string => Boolean(p))
+    .filter((p) => p !== null && p !== undefined && p !== false && p !== "")
     .map((p, i) => (
       <span key={i}>
         {i ? " · " : null}
@@ -225,7 +231,7 @@ export default function Register({
                                     date: readableDay(x.hawlStartDate, dates),
                                   })
                                 : null,
-                              updatedNote(x.days, t, intl),
+                              updatedPiece(x.days, t, intl),
                             ])}
                           </span>
                         </span>
@@ -283,7 +289,7 @@ export default function Register({
                       <span className="row-detail whitespace-normal">
                         {pieces([
                           d.deductible ? a.takenOff : a.notTakenOff,
-                          updatedNote(d.days, t, intl),
+                          updatedPiece(d.days, t, intl),
                         ])}
                       </span>
                     </span>
