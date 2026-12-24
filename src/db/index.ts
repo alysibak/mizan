@@ -6,6 +6,13 @@ import * as schema from "./schema";
 export type AppDatabase = LibSQLDatabase<typeof schema>;
 
 /**
+ * How long to wait when another program has the database file open: a backup
+ * being taken, say, or the password script. Without it a save made at that
+ * moment is refused at once. A hosted database has no file, and ignores it.
+ */
+const WAIT_FOR_FILE_MS = 5_000;
+
+/**
  * Local:  DATABASE_URL=file:mizan.db  (default)
  * Turso:  DATABASE_URL=libsql://...    DATABASE_AUTH_TOKEN=...
  *
@@ -23,9 +30,11 @@ function createDb(): AppDatabase {
     process.env.DATABASE_AUTH_TOKEN?.trim() ||
     process.env.TURSO_AUTH_TOKEN?.trim() ||
     undefined;
-  const client: Client = createClient(
-    authToken ? { url, authToken } : { url },
-  );
+  const client: Client = createClient({
+    url,
+    ...(authToken ? { authToken } : {}),
+    timeout: WAIT_FOR_FILE_MS,
+  });
   return drizzle(client, { schema });
 }
 

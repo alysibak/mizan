@@ -29,7 +29,8 @@ const authToken =
   undefined;
 
 async function main() {
-  const client = createClient(authToken ? { url, authToken } : { url });
+  // The server may be writing to the same file at this moment: wait for it.
+  const client = createClient({ url, ...(authToken ? { authToken } : {}), timeout: 5_000 });
   const found = await client.execute({
     sql: "SELECT id FROM users WHERE email = ?",
     args: [email],

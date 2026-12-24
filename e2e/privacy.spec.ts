@@ -1,8 +1,6 @@
-import { createHash } from "crypto";
-import path from "path";
-import { createClient } from "@libsql/client";
+import { createHash, randomBytes } from "crypto";
 import { expect, test } from "@playwright/test";
-import { CRON_SECRET, registerWithNothing, uniqueEmail } from "./helpers";
+import { CRON_SECRET, registerWithNothing, serverDatabase, uniqueEmail } from "./helpers";
 
 // Promises on /privacy that only a running site can show are kept. That the
 // code moving a phone's figures is never sent is in my.spec.ts, with the move.
@@ -17,10 +15,10 @@ test("the privacy page names every cookie Mizan leaves", async ({ page }) => {
 });
 
 test("a network address cannot be worked back, and the daily run clears what was kept for a while", async ({ request }) => {
-  const db = createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}` });
+  const db = serverDatabase();
   const hours = (n: number) => new Date(Date.now() + n * 3_600_000).toISOString();
-  const [late, waiting] = ["a", "b"].map((c) => c.repeat(64));
-  const oldCount = `login:${"c".repeat(32)}`;
+  const [late, waiting] = [randomBytes(32), randomBytes(32)].map((id) => id.toString("hex"));
+  const oldCount = `login:${randomBytes(16).toString("hex")}`;
   await db.batch([
     { sql: "insert into phone_moves (id, sealed, expires_at) values (?, 'v1.AAAA.AAAA', ?)", args: [late, hours(-1)] },
     { sql: "insert into phone_moves (id, sealed, expires_at) values (?, 'v1.AAAA.AAAA', ?)", args: [waiting, hours(1)] },

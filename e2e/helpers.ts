@@ -172,12 +172,17 @@ export async function calcCurrency(page: Page, code: string) {
   await page.selectOption("#calc-currency", code);
 }
 
+/** The test server's own database, for what its pages cannot show or do. It waits for the server's writes. */
+export function serverDatabase() {
+  return createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}`, timeout: 5_000 });
+}
+
 /**
  * Make an account's gold and silver prices look saved `days` ago. The test
  * server's clock cannot be moved, so its database is changed instead.
  */
 export async function agePrices(email: string, days: number) {
-  const db = createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}` });
+  const db = serverDatabase();
   try {
     await db.execute({
       sql: "update settings set metals_updated_at = ? where user_id = (select id from users where email = ?)",
@@ -190,7 +195,7 @@ export async function agePrices(email: string, days: number) {
 
 /** As if `n` pages had broken in people's browsers just now, each sending its own report. */
 export async function breakPages(n: number) {
-  const db = createClient({ url: `file:${path.join(__dirname, "..", "e2e.db")}` });
+  const db = serverDatabase();
   try {
     await db.batch(
       Array.from({ length: n }, (_, i) => ({

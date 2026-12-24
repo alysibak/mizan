@@ -1,15 +1,11 @@
 import { createECDH, randomBytes } from "crypto";
 import fs from "fs";
-import path from "path";
-import { createClient } from "@libsql/client";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/messages/en";
 import ur from "../src/i18n/messages/ur";
 import { gregorianToHijri } from "../src/lib/hijri";
 import { userToday } from "../src/lib/today";
-import { CRON_SECRET, PUSH_OUTBOX } from "./helpers";
-
-const DB = `file:${path.join(__dirname, "..", "e2e.db")}`;
+import { CRON_SECRET, PUSH_OUTBOX, serverDatabase } from "./helpers";
 
 /**
  * A test browser cannot reach a real push service, so the phone's side is
@@ -48,7 +44,7 @@ async function fakePushService(page: Page, endpoint: string) {
 }
 
 async function kept(endpoint: string) {
-  const db = createClient({ url: DB });
+  const db = serverDatabase();
   try {
     const res = await db.execute({ sql: "select * from push_subscriptions where endpoint = ?", args: [endpoint] });
     return res.rows;
@@ -58,7 +54,7 @@ async function kept(endpoint: string) {
 }
 
 async function update(endpoint: string, set: Record<string, string | number | null>) {
-  const db = createClient({ url: DB });
+  const db = serverDatabase();
   try {
     const cols = Object.keys(set);
     await db.execute({
