@@ -143,8 +143,10 @@ export default async function StatementPage() {
         <p className="nums hidden font-serif text-[1.75rem] font-medium leading-none text-ink print:mb-5 print:block">Mizan</p>
         <p className="eyebrow">{k.eyebrow}</p>
         <h1 className="mt-1 font-serif text-h1 text-ink md:text-h1-lg">{title}</h1>
+        {/* The school's name keeps whole ("General / undecided"), breaking only when wider than the line. */}
         <p className="mt-2 text-base text-sage">
-          {fmt(k.preparedFor, { name: user.name, date: printed })} · {t.settings.counted.madhhabs[madhhab]}
+          {fmt(k.preparedFor, { name: user.name, date: printed })} ·{" "}
+          <span className="inline-block">{t.settings.counted.madhhabs[madhhab]}</span>
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden">
           <PrintButton label={t.copy.print} />
