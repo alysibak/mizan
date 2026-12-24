@@ -20,6 +20,13 @@ export interface MethodChange {
 
 export const METHOD_CHANGES: MethodChange[] = [
   {
+    date: "2026-12-24",
+    version: "1.1.1",
+    what: "A new account counts its year on the Umm al-Qura calendar, as My zakat and reminders on a phone do. An account made earlier keeps the calendar it has, and Settings offers both.",
+    why: "The zakat day was picked on one calendar and then counted on another, so on about half of all days it had a different name in the account, and could come round a day apart.",
+    reviewedBy: null,
+  },
+  {
     date: "2026-12-07",
     version: "1.1",
     what: "New guidance: mahr, wedding gold and jewellery; your first zakat as a new Muslim; income that goes up and down; students; and giving to family abroad.",

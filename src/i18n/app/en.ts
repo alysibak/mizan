@@ -281,7 +281,7 @@ const app = {
       label: "Your zakat year began on",
       calendar: "Islamic calendar",
       calendars: {
-        tabular: "Worked out (used in most places)",
+        tabular: "Worked out by a fixed rule",
         umalqura: "Saudi calendar (Umm al-Qura)",
       },
       calendarHelp: "Either may be a day off from the moon where you live.",

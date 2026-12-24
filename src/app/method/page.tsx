@@ -87,9 +87,9 @@ export default function MethodPage() {
         <p className="text-sm leading-relaxed text-sage">
           Zakat is due once a full lunar (Hijri) year has passed since you first had the minimum, and on that day every
           year after. Money that arrives during the year joins the year already running. Mizan counts the year on the
-          standard Hijri calendar, or the Umm al-Qura calendar if you choose it; either may be a day off from the moon
-          where you live. If you dropped below the minimum during the year, the madhhabs differ on whether the year starts
-          again, and the account lets you choose.
+          Umm al-Qura calendar, or, in an account, on one worked out by a fixed rule if you choose it; either may be a
+          day off from the moon where you live. If you dropped below the minimum during the year, the madhhabs differ on
+          whether the year starts again, and the account lets you choose.
         </p>
       </section>
 

@@ -5,6 +5,8 @@ import {
   daysAgo,
   expectNoHorizontalScroll,
   registerAndSetUp,
+  registerOnly,
+  setPrices,
   uniqueEmail,
   untilInteractive,
   watchConsole,
@@ -251,6 +253,29 @@ test("a full zakat year on a phone", async ({ page }) => {
   });
 
   expect(errors).toEqual([]);
+});
+
+test("the zakat day picked in setup has the same name in the account", async ({ page }) => {
+  // A day that the two calendars name differently: 15 Rajab on one, 14 on the other.
+  await page.clock.setFixedTime(new Date("2026-12-24T12:00:00Z"));
+  await registerOnly(page, uniqueEmail("same-day"));
+  await page.click("#change-currency");
+  await page.selectOption("#currency", "CAD");
+  await setPrices(page, "120", "1.5");
+  const today = page.getByRole("button", { name: /^Today/ });
+  await expect(today).toContainText("15 Rajab");
+  await today.click();
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  await page.click("button:has-text('Continue')");
+  await page.click("text=Skip for now");
+  await page.waitForURL(/\/dashboard/);
+
+  await page.goto("/year");
+  await expect(page.getByText("Your zakat year began 15 Rajab 1448 AH.")).toBeVisible();
+
+  // Settings can still change the calendar, and opening setup again keeps that.
+  await page.goto("/settings");
+  await expect(page.locator("#hijriCalendar")).toHaveValue("umalqura");
 });
 
 test("a year broken by a dip starts again from a day after it began", async ({ page }) => {

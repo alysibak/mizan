@@ -12,7 +12,12 @@ import { PHONE_KEYS } from "./phone-features";
 import { GUIDE_KEY } from "./guide-state";
 
 export const MY_KEY = "mizan-my-v1";
-const CALENDAR: HijriCalendar = "umalqura";
+/**
+ * The calendar that names every day outside the account: My zakat, Ramadan,
+ * reminders on a phone. Setup picks the zakat day in it, so the account goes
+ * on counting in it; Settings can change that.
+ */
+export const MY_CALENDAR: HijriCalendar = "umalqura";
 
 /**
  * Every key Mizan keeps in a visitor's browser, for backing up, restoring and
@@ -121,19 +126,19 @@ function utcDay(d: Date): Date {
 /** The next time the zakat day comes round, today included, as a UTC date. */
 export function nextZakatDay(zd: ZakatDay, today: Date): Date {
   const t = utcDay(today);
-  const h = gregorianToHijri(t, CALENDAR);
-  const thisYear = hijriToGregorian({ year: h.year, month: zd.month, day: zd.day }, CALENDAR);
+  const h = gregorianToHijri(t, MY_CALENDAR);
+  const thisYear = hijriToGregorian({ year: h.year, month: zd.month, day: zd.day }, MY_CALENDAR);
   return thisYear.getTime() >= t.getTime()
     ? thisYear
-    : hijriToGregorian({ year: h.year + 1, month: zd.month, day: zd.day }, CALENDAR);
+    : hijriToGregorian({ year: h.year + 1, month: zd.month, day: zd.day }, MY_CALENDAR);
 }
 
 /** The zakat day's next few occurrences, for calendar reminders. */
 export function zakatDays(zd: ZakatDay, today: Date, years = 5): Date[] {
   const first = nextZakatDay(zd, today);
-  const h = gregorianToHijri(first, CALENDAR);
+  const h = gregorianToHijri(first, MY_CALENDAR);
   return Array.from({ length: years }, (_, i) =>
-    hijriToGregorian({ year: h.year + i, month: zd.month, day: zd.day }, CALENDAR),
+    hijriToGregorian({ year: h.year + i, month: zd.month, day: zd.day }, MY_CALENDAR),
   );
 }
 
@@ -144,7 +149,7 @@ export function daysUntil(date: Date, today: Date): number {
 
 /** The Hijri year a date falls in. */
 export function hijriYearOf(date: Date): number {
-  return gregorianToHijri(utcDay(date), CALENDAR).year;
+  return gregorianToHijri(utcDay(date), MY_CALENDAR).year;
 }
 
 export function paymentsTotal(payments: Payment[]): number {
@@ -354,8 +359,8 @@ export function draftAmount(n: number, decimal: DecimalMark | null): string {
 export function lastZakatDay(zd: ZakatDay, today: Date): Date {
   const next = nextZakatDay(zd, today);
   if (daysUntil(next, today) === 0) return next;
-  const h = gregorianToHijri(next, CALENDAR);
-  return hijriToGregorian({ year: h.year - 1, month: zd.month, day: zd.day }, CALENDAR);
+  const h = gregorianToHijri(next, MY_CALENDAR);
+  return hijriToGregorian({ year: h.year - 1, month: zd.month, day: zd.day }, MY_CALENDAR);
 }
 
 /**
@@ -391,7 +396,7 @@ export function monthlyPlan(
 
 /** A date's Hijri day as a zakat day, the 30th kept to the 29th so every year has it. */
 export function zakatDayOf(date: Date): ZakatDay {
-  const h = gregorianToHijri(utcDay(date), CALENDAR);
+  const h = gregorianToHijri(utcDay(date), MY_CALENDAR);
   return { month: h.month, day: Math.min(29, h.day) };
 }
 
@@ -542,16 +547,16 @@ export function islamicYearEvents(zakatDay: ZakatDay | null, today: Date, years 
     days.push({ ...zakatDay, ...w.zakatDay });
   }
   const start = utcDay(today);
-  const h = gregorianToHijri(start, CALENDAR);
+  const h = gregorianToHijri(start, MY_CALENDAR);
   const events: YearEvent[] = [];
   for (let y = h.year; y <= h.year + years; y++) {
     for (const d of days) {
-      let date = hijriToGregorian({ year: y, month: d.month, day: d.day }, CALENDAR);
+      let date = hijriToGregorian({ year: y, month: d.month, day: d.day }, MY_CALENDAR);
       if (d.evening) date = new Date(date.getTime() - 86_400_000);
       if (date < start) continue;
       events.push({ day: date.toISOString().slice(0, 10), summary: d.summary, description: `${d.description} ${check}` });
     }
   }
-  const end = hijriToGregorian({ year: h.year + years, month: h.month, day: Math.min(h.day, 29) }, CALENDAR);
+  const end = hijriToGregorian({ year: h.year + years, month: h.month, day: Math.min(h.day, 29) }, MY_CALENDAR);
   return events.filter((e) => new Date(`${e.day}T00:00:00Z`) <= end).sort((a, b) => a.day.localeCompare(b.day));
 }

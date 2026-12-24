@@ -465,9 +465,10 @@ work.
   shares held to trade or for the long term, crypto, business stock, money owed
   to you, pensions, and holdings kept in other currencies at your own rate.
   School-profile defaults for disputed items. CSV import.
-- **Hawl on the Hijri calendar.** Tabular or Umm al-Qura. Restart after a dip
-  below nisab, and a private calendar feed so your own calendar app reminds you
-  of the reckoning day (on a computer, one link adds it to Google Calendar).
+- **Hawl on the Hijri calendar.** Umm al-Qura, as on every page without an
+  account, or tabular, chosen in Settings. Restart after a dip below nisab, and
+  a private calendar feed so your own calendar app reminds you of the
+  reckoning day (on a computer, one link adds it to Google Calendar).
 - **Closing the year, step by step.** Setup wizard, then three steps on the
   zakat day (anything forgotten, give your zakat, close the year). Closing
   keeps a copy of the year, with a note to next year if wanted, and starts

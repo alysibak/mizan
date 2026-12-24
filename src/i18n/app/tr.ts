@@ -265,7 +265,7 @@ const app: AppMessages = {
       label: "Zekât yılınızın başladığı gün",
       calendar: "Hicri takvim",
       calendars: {
-        tabular: "Hesapla (çoğu yerde kullanılır)",
+        tabular: "Sabit bir kuralla hesaplanan",
         umalqura: "Suudi takvimi (Ümmü’l-Kurâ)",
       },
       calendarHelp: "İkisi de yaşadığınız yerdeki hilalden bir gün sapabilir.",

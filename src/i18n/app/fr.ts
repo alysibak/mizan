@@ -270,7 +270,7 @@ const app: AppMessages = {
       label: "Votre année de zakat a commencé le",
       calendar: "Calendrier hégirien",
       calendars: {
-        tabular: "Calculé (utilisé presque partout)",
+        tabular: "Calculé selon une règle fixe",
         umalqura: "Calendrier saoudien (Umm al-Qura)",
       },
       calendarHelp: "L’un comme l’autre peut avoir un jour d’écart avec la lune là où vous vivez.",

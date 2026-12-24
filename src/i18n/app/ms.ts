@@ -266,7 +266,7 @@ const app: AppMessages = {
       label: "Tahun zakat anda bermula pada",
       calendar: "Kalendar Hijrah",
       calendars: {
-        tabular: "Dikira (digunakan di kebanyakan tempat)",
+        tabular: "Dikira dengan peraturan tetap",
         umalqura: "Kalendar Saudi (Umm al-Qura)",
       },
       calendarHelp: "Kedua-duanya mungkin berbeza sehari daripada anak bulan di tempat anda.",

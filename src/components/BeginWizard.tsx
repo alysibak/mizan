@@ -33,6 +33,7 @@ import {
 } from "@/lib/calculator";
 import { GUIDE_KEY } from "@/lib/guide-state";
 import {
+  MY_CALENDAR,
   MY_KEY,
   comingZakatDay,
   lastZakatDay,
@@ -207,6 +208,10 @@ function Wizard({ name, settings, labels, have, day }: WizardProps) {
       goldPricePerGram: gold || settings.goldPricePerGram,
       silverPricePerGram: silver || settings.silverPricePerGram,
       hawlStartDate: hawlStartDate || null,
+      // The calendar the day is picked in here, or it would have another name
+      // in the account on about half of all days, and come round a day apart.
+      // Someone who set up before keeps the calendar they have.
+      hijriCalendar: settings.setupComplete ? settings.hijriCalendar : MY_CALENDAR,
       madhhab,
       trustedAckAt: settings.trustedAckAt,
       setupComplete: false,
