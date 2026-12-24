@@ -744,7 +744,9 @@ environment variables; with Docker, in `.env` next to `docker-compose.yml`.
   working, and Settings says so. (Otherwise someone who signed up first with
   another person's email would keep a way in after that person used Google.)
   Such an account with two-step sign-in asks for its code instead and changes
-  nothing. One already linked to another Google account, or the demo, is
+  nothing. One linked before 2 December 2026, when linking left the old
+  password working, is taken over the same way the next time it signs in with
+  Google. One already linked to another Google account, or the demo, is
   refused. Google stands in for the password, never for two-step sign-in.
   Accounts made with Google have no password; their sensitive changes need a
   sign-in from the last ten minutes instead.
