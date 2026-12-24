@@ -232,9 +232,13 @@ test("the mosque kit: one part prints on its own, and the slide has a page of it
   await expect(page.getByRole("heading", { name: /a guide for volunteers/ })).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
+  // A phone keeps what is typed on it, so volunteers are told to clear the one on the table.
+  await expect(page.getByText(/tap “Not you\? Start again”/)).toBeVisible();
+
   await page.getByRole("link", { name: "Show it full screen" }).click();
   await page.waitForURL("**/mosque-kit/slide");
   await expect(page.getByText("Work out your zakat in five minutes")).toBeVisible();
+  await expect(page.getByText("what you type stays on your phone")).toBeVisible();
   await expect(page.getByRole("img", { name: /^Scan to open the guide/ })).toBeVisible();
   await page.getByRole("link", { name: /Back to the mosque kit/ }).click();
   await page.waitForURL("**/mosque-kit");

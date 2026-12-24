@@ -54,7 +54,9 @@ work.
   button never flashes up for someone coming back. Clearing the figures
   clears the place too. "Not you? Start again" on the welcome card (after a
   yes to "Clear everything you entered?") clears the figures and the place,
-  keeping the currency and today's prices, for a phone shared in a family.
+  keeping the currency and today's prices, for a phone shared in a family or
+  at a mosque's clinic table. What My zakat and the tools keep is asked about
+  by itself, as it may be somebody's record of years.
   Signed in, Mizan knows it: the logo inside the account leads to the
   account's home, and the home page greets them with "Welcome back" and "My
   account" as the big button (beside whatever this phone holds) instead of

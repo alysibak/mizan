@@ -14,6 +14,7 @@ import {
 } from "@/components/icons";
 import KitSlide from "@/components/public/KitSlide";
 import PrintPart from "@/components/public/PrintPart";
+import { messagesFor } from "@/i18n/messages";
 import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
 };
 
 type Icon = ComponentType<{ className?: string }>;
+
+/** The button that clears a shared phone, as it reads on the first page. */
+const START_AGAIN = messagesFor("en").landing.back.fresh;
 
 /** Everything in the kit, as pictures to tap. */
 const KIT: { href: string; title: string; body: string; Icon: Icon }[] = [
@@ -53,7 +57,7 @@ const STEPS: { when: string; what: string; links: { href: string; label: string 
   },
   {
     when: "At the table",
-    what: "Sit with each person and work it out together, line by line. Write nothing down and keep nothing. Before they leave, help them put Mizan on their phone for next year.",
+    what: "Sit with each person and work it out together, line by line. Write nothing down, and clear the phone or tablet before the next person sits down. Before they leave, help them put Mizan on their own phone for next year.",
     links: [
       { href: "#volunteers", label: "Volunteer guide" },
       { href: "/phone", label: "Put Mizan on a phone" },
@@ -82,7 +86,7 @@ const IMAM: { title: string; body: string }[] = [
   { title: "Zakat al-Fitr.", body: "For every member of the household, before the Eid prayer." },
   {
     title: "How to start.",
-    body: "Scan the code on the poster, or sit with a volunteer at the clinic table today. Nothing anyone types is kept. If you are unsure of a ruling, ask.",
+    body: "Scan the code on the poster, or sit with a volunteer at the clinic table today. What you type stays on your phone, and the one on the table is cleared after each person. If you are unsure of a ruling, ask.",
   },
 ];
 
@@ -92,7 +96,7 @@ const VOLUNTEERS: { when: string; items: string[] }[] = [
     when: "Before",
     items: [
       "Print worksheets and bring pens. Put the poster up a week before, in the languages your people read.",
-      "A quiet table, two chairs for each volunteer, and a phone or tablet with the guide open.",
+      "A quiet table, two chairs for each volunteer, and a phone or tablet with the guide open. Not one with your own zakat on it: it is cleared after each person.",
       "Turn on read aloud and larger text for elders: both are on every page.",
       "Know who to send fiqh questions to: the imam, or a named teacher.",
     ],
@@ -110,6 +114,7 @@ const VOLUNTEERS: { when: string; items: string[] }[] = [
   {
     when: "After",
     items: [
+      `Clear the table’s phone or tablet, so the next person does not see their figures: on Mizan’s first page, tap “${START_AGAIN}” and say yes to what it asks.`,
       "They take the worksheet home. Offer to set a reminder on their phone for next year’s zakat day.",
       "Help them put Mizan on their phone: open “Put Mizan on your phone” on yours, and let them scan its code.",
       "Count how many people you helped, and nothing else: no names, no amounts.",
@@ -189,7 +194,7 @@ export default function MosqueKitPage() {
             Jumu‘ah, a few volunteers and this kit are all a clinic needs.
           </p>
           <ul className="mt-5 flex flex-wrap gap-2">
-            {["Free", "No sign-up", "Nothing anyone types is kept"].map((b) => (
+            {["Free", "No sign-up", "What you type stays on the phone"].map((b) => (
               <li
                 key={b}
                 className="inline-flex items-center gap-1.5 rounded-full border border-pine/25 bg-pine/5 px-3 py-1.5 text-sm font-medium text-pine"

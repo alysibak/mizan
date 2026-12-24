@@ -117,6 +117,8 @@ const tr: Messages = {
       saved: "Rakamlarınız kayıtlı.",
       day: "Zekât gününüz: {day}. Bir sonraki: {date}.",
       fresh: "Siz değil misiniz? Baştan başlayın",
+      clearMine:
+        "“Zekâtım” da silinsin mi? Zekât günü, verilenler, geçmiş yıllar ve borçlar bu telefondan kalıcı olarak silinir.",
     },
     quick: {
       dueHint: "{amount} tutarının %2,5’i, üzerinden bir yıl geçince.",

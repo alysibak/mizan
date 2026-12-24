@@ -209,6 +209,90 @@ test("not you? start again: on a shared phone, the next person starts from the b
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeHidden();
 });
 
+test("not you? the next person does not read who was given what, and nobody loses it by accident", async ({ page }) => {
+  const kept = () =>
+    page.evaluate(() => ({
+      my: localStorage.getItem("mizan-my-v1"),
+      debts: localStorage.getItem("mizan-debts-v1"),
+      figures: JSON.parse(localStorage.getItem("mizan-calculator-v1") ?? "null")?.amounts,
+      currency: localStorage.getItem("mizan-visitor-currency"),
+    }));
+  const usedBySomeone = async () => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      const day = new Date(Date.now() - 5 * 86_400_000).toISOString().slice(0, 10);
+      localStorage.setItem("mizan-visitor-currency", "GBP");
+      localStorage.setItem(
+        "mizan-calculator-v1",
+        JSON.stringify({
+          v: 1,
+          currency: "GBP",
+          decimal: ".",
+          goldPrice: "80",
+          silverPrice: "1",
+          pricesAsOf: new Date().toISOString(),
+          amounts: { cash: "9000" },
+          byWeight: {},
+          grams: {},
+          purity: {},
+          portions: {},
+          debts: "",
+          standard: "silver",
+          basis: "lunar",
+          jewelleryCounted: false,
+          given: "",
+        }),
+      );
+      localStorage.setItem(
+        "mizan-my-v1",
+        JSON.stringify({
+          zakatDay: { month: 9, day: 1 },
+          payments: [{ id: "p1", day, amount: 200, to: "Ahmed next door" }],
+          history: [],
+        }),
+      );
+      localStorage.setItem(
+        "mizan-debts-v1",
+        JSON.stringify({
+          notes: [{ id: "d1", kind: "lent", who: "Bilal", amount: "50", paid: "", due: "", made: day, status: "open" }],
+        }),
+      );
+    });
+    await page.goto("/my");
+    await expect(page.getByText(/Ahmed next door/)).toBeVisible();
+    await page.goto("/");
+  };
+  /** Tap the button and answer each question it asks, in order. */
+  const startAgain = async (...answers: boolean[]) => {
+    const asked: string[] = [];
+    page.removeAllListeners("dialog");
+    page.on("dialog", (d) => {
+      asked.push(d.message());
+      void (answers[asked.length - 1] ? d.accept() : d.dismiss());
+    });
+    await page.getByRole("button", { name: "Not you? Start again" }).click();
+    await page.waitForURL("**/guide?start");
+    return asked;
+  };
+
+  // The figures go; the record of what was given is asked about, and kept on "Cancel".
+  await usedBySomeone();
+  const before = await kept();
+  expect(await startAgain(true, false)).toEqual([
+    "Clear everything you entered?",
+    "Delete My zakat too? The zakat day, what was given, past years and debts will be gone from this phone for good.",
+  ]);
+  expect(await kept()).toEqual({ ...before, figures: {} });
+
+  // On "OK" it goes too, and My zakat is as new. The currency stays.
+  await usedBySomeone();
+  await startAgain(true, true);
+  expect(await kept()).toEqual({ my: null, debts: null, figures: {}, currency: "GBP" });
+  await page.goto("/my");
+  await expect(page.getByRole("heading", { name: "Your zakat year, in one place" })).toBeVisible();
+  await expect(page.getByText(/Ahmed next door/)).toHaveCount(0);
+});
+
 test("the guide asks what they have, and points to the pages for the rest", async ({ page }) => {
   await page.route("**/api/metals?*", (route) =>
     route.fulfill({ json: { currency: "USD", goldPricePerGram: 100, silverPricePerGram: 1.2, source: "test" } }),

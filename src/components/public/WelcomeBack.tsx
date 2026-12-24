@@ -15,10 +15,17 @@ import {
   IconNecklace,
   IconReceipt,
 } from "@/components/icons";
-import { CALC_STORAGE_KEY, computeDraft, draftIsEmpty, emptyDraft, parseDraft } from "@/lib/calculator";
+import {
+  CALC_STORAGE_KEY,
+  VISITOR_CURRENCY_KEY,
+  computeDraft,
+  draftIsEmpty,
+  emptyDraft,
+  parseDraft,
+} from "@/lib/calculator";
 import { readStoredValue, setStoredValue, useHydrated, useStoredValue } from "@/lib/client-store";
 import { GUIDE_KEY, isReturning, parseGuideState, stoppedPartWay, type GuideStep } from "@/lib/guide-state";
-import { MY_KEY, nextZakatDay, parseMy } from "@/lib/my-zakat";
+import { BACKUP_KEYS, MY_KEY, nextZakatDay, parseMy } from "@/lib/my-zakat";
 import { formatMoney } from "@/lib/money";
 import { yearNow } from "@/lib/zakat-year";
 import { LOCALE_INFO, fmt, localePath, type Locale } from "@/i18n/config";
@@ -48,9 +55,14 @@ export interface WelcomeBackLabels {
   start: string;
   /** Asked before the figures are cleared. */
   clearConfirm: string;
+  /** Asked next, about what My zakat and the tools keep. */
+  clearMine: string;
   /** Each question's title, to show where they stopped. */
   questions: Partial<Record<GuideStep, string>>;
 }
+
+/** What My zakat and the tools keep beside the figures: it may be somebody's record of years. */
+const RECORDS = BACKUP_KEYS.filter((k) => k !== CALC_STORAGE_KEY && k !== GUIDE_KEY && k !== VISITOR_CURRENCY_KEY);
 
 const ICON: Record<GuideStep, ComponentType<{ className?: string }>> = {
   have: IconCheckCircle,
@@ -129,7 +141,9 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
 
   // Someone else on this phone, or a fresh start: the figures and the guide's
   // place go (the currency and today's prices stay), and the guide opens at
-  // its beginning, with what to have ready. My zakat is left as it is.
+  // its beginning, with what to have ready. My zakat and the tools are asked
+  // about by themselves: the next person should not read who was given what,
+  // and nobody should lose their record of it by a tap meant for the figures.
   function startAgain() {
     if (!window.confirm(labels.clearConfirm)) return;
     const old = parseDraft(readStoredValue(CALC_STORAGE_KEY));
@@ -145,6 +159,9 @@ export default function WelcomeBack({ locale, labels }: { locale: Locale; labels
         : null,
     );
     setStoredValue(GUIDE_KEY, null);
+    if (RECORDS.some((k) => readStoredValue(k) !== null) && window.confirm(labels.clearMine)) {
+      for (const k of RECORDS) setStoredValue(k, null);
+    }
     router.push(`${guidePath}?start`);
   }
   const fresh = (

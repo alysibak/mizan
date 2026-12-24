@@ -117,6 +117,8 @@ const id: Messages = {
       saved: "Angka Anda tersimpan.",
       day: "Hari zakat Anda: {day}. Berikutnya: {date}.",
       fresh: "Bukan Anda? Mulai dari awal",
+      clearMine:
+        "Hapus “Zakat Saya” juga? Hari zakat, yang sudah diberikan, tahun-tahun lalu, dan utang akan hilang dari ponsel ini untuk selamanya.",
     },
     quick: {
       dueHint: "2,5% dari {amount}, setelah dimiliki satu tahun.",

@@ -117,6 +117,8 @@ const fr: Messages = {
       saved: "Vos chiffres sont enregistrés.",
       day: "Votre jour de zakat : {day}. Prochain : {date}.",
       fresh: "Ce n’est pas vous ? Recommencer",
+      clearMine:
+        "Effacer aussi « Ma zakat » ? Le jour de zakat, ce qui a été donné, les années passées et les dettes seront effacés définitivement de ce téléphone.",
     },
     quick: {
       dueHint: "2,5 % de {amount}, une fois l’année passée.",

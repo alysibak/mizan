@@ -134,6 +134,9 @@ const en = {
       saved: "Your figures are saved.",
       day: "Your zakat day: {day}. Next: {date}.",
       fresh: "Not you? Start again",
+      /** Asked next, when My zakat or a tool keeps something too. */
+      clearMine:
+        "Delete My zakat too? The zakat day, what was given, past years and debts will be gone from this phone for good.",
     },
     quick: {
       dueHint: "2.5% of {amount}, once you have had it for a year.",
