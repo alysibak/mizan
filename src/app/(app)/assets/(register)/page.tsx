@@ -121,17 +121,17 @@ export default async function AssetsPage({
   const total = sumCents(assetRows.map((r) => r.amount));
 
   // The whole across this zakat year (or calendar year, with no zakat day
-  // set), from the days kept. Today's row is kept here too, so the line ends
-  // on the figure above it and a day that was only looked at still counts.
+  // set), from the days kept. When the whole differs from the last day kept,
+  // or nothing is kept yet, today's row is kept here too: the line then ends
+  // on the figure above it, and the first look gives the year its start.
   const today = userTodayIso(settings.timezone, now);
   const from = settings.hawlStartDate
     ? isoDay(hawlStatus(settings.hawlStartDate, userToday(settings.timezone, now), parseHijriCalendar(settings.hijriCalendar)).startDate)
     : `${today.slice(0, 4)}-01-01`;
   const kept = await figureDaysFrom(user.id, from);
-  if (!demo) {
-    const row = figureDay(user.id, settings, total, result, now);
-    const was = kept.find((d) => d.day === row.day);
-    if (!was || was.currency !== row.currency || Math.abs(was.own - row.own) >= 0.005) await keepFigureDay(row);
+  const latest = kept.reduce<(typeof kept)[number] | null>((a, d) => (!a || d.day > a.day ? d : a), null);
+  if (!demo && (!latest || latest.currency !== c || Math.abs(latest.own - total) >= 0.005)) {
+    await keepFigureDay(figureDay(user.id, settings, total, result, now));
   }
   const steps = trendSteps([...kept.filter((d) => d.day !== today), { day: today, currency: c, own: total }], {
     start: from,
