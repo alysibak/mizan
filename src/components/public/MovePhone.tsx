@@ -146,7 +146,7 @@ export default function MovePhone({ w, locale }: { w: MoveWords; locale: Locale 
       {/* The new phone: the code typed in. */}
       {typing ? (
         <form className="flex flex-wrap items-end gap-3" onSubmit={receive}>
-          <div className="min-w-[12rem] flex-1">
+          <div className="min-w-[min(12rem,100%)] flex-1">
             <label className="label mb-1.5" htmlFor="move-code">
               {w.codeLabel}
             </label>
@@ -288,7 +288,7 @@ export function MoveFromLink({ asked = false, w, locale }: { asked?: boolean; w:
         <form className="mt-2" onSubmit={bring}>
           <p className="text-base text-sage">{w.howTo}</p>
           <div className="mt-4 flex flex-wrap items-end gap-3">
-            <div className="min-w-[12rem] flex-1">
+            <div className="min-w-[min(12rem,100%)] flex-1">
               <label className="label mb-1.5" htmlFor="move-link-code">
                 {w.codeLabel}
               </label>

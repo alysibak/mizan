@@ -608,7 +608,7 @@ function Settings() {
                 if (await act(`/api/neighbours/manage/partner/${partner.id}`, "POST", { email })) setEmail("");
               }}
             >
-              <div className="min-w-[14rem] flex-1">
+              <div className="min-w-[min(14rem,100%)] flex-1">
                 <label className="label mb-1.5" htmlFor="p-add">Add someone by the email of their Mizan account</label>
                 <input id="p-add" type="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
