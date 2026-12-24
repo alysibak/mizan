@@ -330,11 +330,7 @@ const tr: Messages = {
     needsSilverPrice: "Nisapla karşılaştırmak için bugünkü gümüş fiyatını girin.",
     needsGoldPrice: "Nisapla karşılaştırmak için bugünkü altın fiyatını girin.",
     enterHoldings: "Ne kadar zekât düştüğünü görmek için sahip olduklarınızı girin.",
-    dueSummarySilver: "{net} tutarının {rate} kadarı; bu tutar gümüş nisabına eşit veya üzerinde.",
-    dueSummaryGold: "{net} tutarının {rate} kadarı; bu tutar altın nisabına eşit veya üzerinde.",
     noneDue: "Zekât gerekmiyor",
-    belowSummarySilver: "{net}, {nisab} tutarındaki gümüş nisabının {gap} altında.",
-    belowSummaryGold: "{net}, {nisab} tutarındaki altın nisabının {gap} altında.",
     shareOf: "{amount} tutarının {share} kadarı",
     netWealth: "Zekâta tabi net servet",
     nisabSilver: "Nisap (gümüş)",
@@ -1233,8 +1229,6 @@ const tr: Messages = {
     year: "Hicri {year}",
     top: {
       title: "Bu yılın zekâtı",
-      due: "{net} tutarının %2,5’i; nisap olan {nisab} tutarının üzerinde.",
-      below: "{net}, nisap olan {nisab} tutarının altında.",
       lastYear: "Geçen yıl ({year}): {amount}.",
       same: "Bu yıl da aşağı yukarı aynı.",
       more: "Bu yıl {amount} daha fazla: çok değişen bir şey varsa kontrol edin.",
@@ -1245,8 +1239,6 @@ const tr: Messages = {
       notCounted: "{amount} · sayılmadı",
       notCountedLine: "{label} (sayılmadı)",
       inCurrency: "{currency} cinsinden para",
-      yours: "Malınız",
-      nisab: "Nisap",
       calculator: "Her rakamı tam hesaplayıcıda görün",
       inAccount: "Hesabınız, girdiğiniz her şeyden hesaplanan bu yılın zekâtını ve verdiklerinizi tutar.",
       openAccount: "Hesabımı aç",
@@ -1747,7 +1739,6 @@ const tr: Messages = {
     why: "Delilleri",
     planner: {
       whatTitle: "Neler sayılır, neler sayılmaz",
-      whatBody: "Sattığınız mallar ve getirdiği para sayılır. Dükkânı işletmek için kullandıklarınız sayılmaz.",
       counted: "Sayılır",
       notCounted: "Sayılmaz",
       items: {

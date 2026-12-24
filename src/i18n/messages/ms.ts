@@ -331,11 +331,7 @@ const ms: Messages = {
     needsSilverPrice: "Masukkan harga perak hari ini untuk dibandingkan dengan nisab.",
     needsGoldPrice: "Masukkan harga emas hari ini untuk dibandingkan dengan nisab.",
     enterHoldings: "Masukkan harta anda untuk melihat zakat yang wajib.",
-    dueSummarySilver: "{rate} daripada {net}, yang mencapai atau melebihi nisab perak.",
-    dueSummaryGold: "{rate} daripada {net}, yang mencapai atau melebihi nisab emas.",
     noneDue: "Tiada zakat yang wajib",
-    belowSummarySilver: "{net} kurang {gap} daripada nisab perak sebanyak {nisab}.",
-    belowSummaryGold: "{net} kurang {gap} daripada nisab emas sebanyak {nisab}.",
     shareOf: "{share} daripada {amount}",
     netWealth: "Harta bersih wajib zakat",
     nisabSilver: "Nisab (perak)",
@@ -1232,8 +1228,6 @@ const ms: Messages = {
     year: "{year} H",
     top: {
       title: "Zakat tahun ini",
-      due: "2.5% daripada {net}, melebihi nisab {nisab}.",
-      below: "{net} di bawah nisab {nisab}.",
       lastYear: "Tahun lalu ({year}): {amount}.",
       same: "Lebih kurang sama tahun ini.",
       more: "{amount} lebih tahun ini: semak apa-apa yang banyak berubah.",
@@ -1244,8 +1238,6 @@ const ms: Messages = {
       notCounted: "{amount} · tidak dikira",
       notCountedLine: "{label} (tidak dikira)",
       inCurrency: "Wang dalam {currency}",
-      yours: "Harta anda",
-      nisab: "Nisab",
       calculator: "Lihat setiap angka dalam kalkulator penuh",
       inAccount: "Akaun anda menyimpan zakat tahun ini, dikira daripada semua yang anda masukkan, serta apa yang telah anda berikan.",
       openAccount: "Buka akaun saya",
@@ -1746,7 +1738,6 @@ const ms: Messages = {
     why: "Dalilnya",
     planner: {
       whatTitle: "Apa yang dikira, dan apa yang tidak",
-      whatBody: "Barang yang anda jual, dan wang yang dihasilkannya, dikira. Kelengkapan untuk menjalankan kedai tidak.",
       counted: "Dikira",
       notCounted: "Tidak dikira",
       items: {

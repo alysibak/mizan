@@ -337,11 +337,7 @@ const ur: Messages = {
     needsSilverPrice: "نصاب سے موازنے کے لیے آج کی چاندی کی قیمت درج کریں۔",
     needsGoldPrice: "نصاب سے موازنے کے لیے آج کی سونے کی قیمت درج کریں۔",
     enterHoldings: "واجب رقم دیکھنے کے لیے اپنی ملکیت درج کریں۔",
-    dueSummarySilver: "{net} کا {rate}، جو چاندی کے نصاب کے برابر یا اس سے زیادہ ہے۔",
-    dueSummaryGold: "{net} کا {rate}، جو سونے کے نصاب کے برابر یا اس سے زیادہ ہے۔",
     noneDue: "کوئی زکوٰۃ واجب نہیں",
-    belowSummarySilver: "{net} چاندی کے نصاب ({nisab}) سے {gap} کم ہے۔",
-    belowSummaryGold: "{net} سونے کے نصاب ({nisab}) سے {gap} کم ہے۔",
     shareOf: "{amount} کا {share}",
     netWealth: "خالص قابلِ زکوٰۃ مال",
     nisabSilver: "نصاب (چاندی)",
@@ -1237,8 +1233,6 @@ const ur: Messages = {
     year: "{year} ھ",
     top: {
       title: "اس سال کی زکوٰۃ",
-      due: "{net} کا 2.5%، جو {nisab} کے نصاب سے زیادہ ہے۔",
-      below: "{net}، {nisab} کے نصاب سے کم ہے۔",
       lastYear: "پچھلا سال ({year}): {amount}۔",
       same: "اس سال بھی تقریباً اتنی ہی۔",
       more: "اس سال {amount} زیادہ: جو چیز بہت بدلی ہو اسے دیکھ لیں۔",
@@ -1249,8 +1243,6 @@ const ur: Messages = {
       notCounted: "{amount} · شامل نہیں",
       notCountedLine: "{label} (شامل نہیں)",
       inCurrency: "{currency} میں رقم",
-      yours: "آپ کا مال",
-      nisab: "نصاب",
       calculator: "مکمل کیلکولیٹر میں ہر عدد دیکھیں",
       inAccount: "آپ کا اکاؤنٹ اس سال کی زکوٰۃ رکھتا ہے، جو آپ کی درج کی ہوئی ہر چیز سے حساب ہوتی ہے، اور یہ بھی کہ آپ نے کتنی دی۔",
       openAccount: "میرا اکاؤنٹ کھولیں",
@@ -1752,7 +1744,6 @@ const ur: Messages = {
     why: "دلائل",
     planner: {
       whatTitle: "کیا شمار ہوتا ہے، اور کیا نہیں",
-      whatBody: "جو آپ بیچتے ہیں، اور اس سے آنے والی رقم، شمار ہوتی ہے۔ دکان چلانے کا سامان نہیں۔",
       counted: "شمار ہوتا ہے",
       notCounted: "شمار نہیں ہوتا",
       items: {

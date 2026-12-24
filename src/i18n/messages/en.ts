@@ -367,11 +367,7 @@ const en = {
     needsSilverPrice: "Enter today’s silver price to compare against nisab.",
     needsGoldPrice: "Enter today’s gold price to compare against nisab.",
     enterHoldings: "Enter what you own to see what is due.",
-    dueSummarySilver: "{rate} of {net}, which is at or above the silver nisab.",
-    dueSummaryGold: "{rate} of {net}, which is at or above the gold nisab.",
     noneDue: "No zakat due",
-    belowSummarySilver: "{net} is {gap} below the silver nisab of {nisab}.",
-    belowSummaryGold: "{net} is {gap} below the gold nisab of {nisab}.",
     shareOf: "{share} of {amount}",
     netWealth: "What counts",
     nisabSilver: "Nisab (silver)",
@@ -1331,8 +1327,6 @@ const en = {
     /** This year's zakat, at the top, as large as the answer's. */
     top: {
       title: "This year’s zakat",
-      due: "2.5% of {net}, above the nisab of {nisab}.",
-      below: "{net} is below the nisab of {nisab}.",
       lastYear: "Last year ({year}): {amount}.",
       same: "About the same this year.",
       more: "{amount} more this year: check anything that changed a lot.",
@@ -1344,8 +1338,6 @@ const en = {
       /** In the summary to send: a line that is not counted. */
       notCountedLine: "{label} (not counted)",
       inCurrency: "Money in {currency}",
-      yours: "Yours",
-      nisab: "Nisab",
       calculator: "See every figure in the full calculator",
       /** Signed in, with nothing worked out on this phone. */
       inAccount: "Your account keeps this year’s zakat, worked out from everything you have put in it, and what you have given.",
@@ -1923,7 +1915,6 @@ const en = {
     /** The planner: what counts in pictures, then the figures and the answer. */
     planner: {
       whatTitle: "What counts, and what does not",
-      whatBody: "What you sell, and the money it brings in, is counted. What you use to run the shop is not.",
       counted: "Counted",
       notCounted: "Not counted",
       /** The pictures: counted first, then not. */

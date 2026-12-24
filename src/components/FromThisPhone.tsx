@@ -42,26 +42,6 @@ export function usePhoneHasFigures(): boolean {
 }
 
 /**
- * The dashboard's one line: figures worked out on the public pages are
- * waiting on this phone, and the holdings page can bring them in.
- */
-export function FromThisPhoneNotice() {
-  const hydrated = useHydrated();
-  const { any } = usePhoneFigures();
-  const { t } = useAppText();
-  if (!hydrated || !any) return null;
-  return (
-    <Link
-      href="/assets#from-phone"
-      className="flex items-center justify-between gap-3 border border-pine/40 bg-pine/5 px-4 py-3 text-sm font-medium text-pine transition hover:border-pine"
-    >
-      <span>{t.fromPhone.notice}</span>
-      <span aria-hidden className="rtl:rotate-180">→</span>
-    </Link>
-  );
-}
-
-/**
  * Figures worked out on the public pages, offered to someone already signed
  * in. On the holdings page they sit above what the ledger holds, so the
  * visitor can see what is already there and tick only what is new. On Home,

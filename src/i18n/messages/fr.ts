@@ -332,11 +332,7 @@ const fr: Messages = {
     needsSilverPrice: "Saisissez le cours de l’argent du jour pour comparer au nisab.",
     needsGoldPrice: "Saisissez le cours de l’or du jour pour comparer au nisab.",
     enterHoldings: "Indiquez ce que vous possédez pour voir ce qui est dû.",
-    dueSummarySilver: "{rate} de {net}, qui atteint ou dépasse le nisab de l’argent.",
-    dueSummaryGold: "{rate} de {net}, qui atteint ou dépasse le nisab de l’or.",
     noneDue: "Aucune zakat due",
-    belowSummarySilver: "{net} est inférieur de {gap} au nisab de l’argent ({nisab}).",
-    belowSummaryGold: "{net} est inférieur de {gap} au nisab de l’or ({nisab}).",
     shareOf: "{share} de {amount}",
     netWealth: "Patrimoine net soumis à la zakat",
     nisabSilver: "Nisab (argent)",
@@ -1229,8 +1225,6 @@ const fr: Messages = {
     year: "{year} H",
     top: {
       title: "La zakat de cette année",
-      due: "2,5 % de {net}, au-dessus du nisab de {nisab}.",
-      below: "{net} est sous le nisab de {nisab}.",
       lastYear: "L’an dernier ({year}) : {amount}.",
       same: "À peu près pareil cette année.",
       more: "{amount} de plus cette année : vérifiez ce qui a beaucoup changé.",
@@ -1241,8 +1235,6 @@ const fr: Messages = {
       notCounted: "{amount} · non compté",
       notCountedLine: "{label} (non compté)",
       inCurrency: "Argent en {currency}",
-      yours: "Vos biens",
-      nisab: "Nisab",
       calculator: "Voir chaque chiffre dans le calculateur complet",
       inAccount: "Votre compte garde la zakat de cette année, calculée à partir de tout ce que vous y avez saisi, et ce que vous avez donné.",
       openAccount: "Ouvrir mon compte",
@@ -1743,7 +1735,6 @@ const fr: Messages = {
     why: "Les preuves",
     planner: {
       whatTitle: "Ce qui compte, et ce qui ne compte pas",
-      whatBody: "Ce que vous vendez, et l’argent que cela rapporte, compte. Ce qui sert à faire tourner le commerce ne compte pas.",
       counted: "Compté",
       notCounted: "Non compté",
       items: {

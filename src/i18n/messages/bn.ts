@@ -333,11 +333,7 @@ const bn: Messages = {
     needsSilverPrice: "নিসাবের সাথে মেলাতে আজকের রূপার দাম লিখুন।",
     needsGoldPrice: "নিসাবের সাথে মেলাতে আজকের সোনার দাম লিখুন।",
     enterHoldings: "কত দিতে হবে দেখতে আপনার যা আছে তা লিখুন।",
-    dueSummarySilver: "{net}-এর {rate}, যা রূপার নিসাবের সমান বা বেশি।",
-    dueSummaryGold: "{net}-এর {rate}, যা সোনার নিসাবের সমান বা বেশি।",
     noneDue: "যাকাত ফরজ নয়",
-    belowSummarySilver: "{net} রূপার নিসাব {nisab}-এর চেয়ে {gap} কম।",
-    belowSummaryGold: "{net} সোনার নিসাব {nisab}-এর চেয়ে {gap} কম।",
     shareOf: "{amount}-এর {share}",
     netWealth: "যাকাতযোগ্য নিট সম্পদ",
     nisabSilver: "নিসাব (রূপা)",
@@ -1276,8 +1272,6 @@ const bn: Messages = {
     year: "{year} হিজরি",
     top: {
       title: "এ বছরের যাকাত",
-      due: "{net}-এর 2.5%, যা {nisab} নিসাবের বেশি।",
-      below: "{net}, {nisab} নিসাবের কম।",
       lastYear: "গত বছর ({year}): {amount}।",
       same: "এ বছরও প্রায় একই।",
       more: "এ বছর {amount} বেশি: যা অনেক বদলেছে তা একবার দেখে নিন।",
@@ -1288,8 +1282,6 @@ const bn: Messages = {
       notCounted: "{amount} · ধরা হয়নি",
       notCountedLine: "{label} (ধরা হয়নি)",
       inCurrency: "{currency}-তে টাকা",
-      yours: "আপনার সম্পদ",
-      nisab: "নিসাব",
       calculator: "পূর্ণ ক্যালকুলেটরে প্রতিটি অঙ্ক দেখুন",
       inAccount: "আপনার অ্যাকাউন্টে এ বছরের যাকাত রাখা আছে, সেখানে আপনি যা যা লিখেছেন তা থেকে হিসাব করা, আর আপনি কত দিয়েছেন সেটাও।",
       openAccount: "আমার অ্যাকাউন্ট খুলুন",
@@ -1790,7 +1782,6 @@ const bn: Messages = {
     why: "দলিল",
     planner: {
       whatTitle: "কী গণ্য হয়, আর কী হয় না",
-      whatBody: "যা বিক্রি করেন, আর তা থেকে আসা টাকা, গণ্য হয়। দোকান চালানোর জিনিসপত্র নয়।",
       counted: "গণ্য হয়",
       notCounted: "গণ্য হয় না",
       items: {

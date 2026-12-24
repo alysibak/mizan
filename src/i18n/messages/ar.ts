@@ -337,11 +337,7 @@ const ar: Messages = {
     needsSilverPrice: "أدخل سعر الفضة اليوم للمقارنة بالنصاب.",
     needsGoldPrice: "أدخل سعر الذهب اليوم للمقارنة بالنصاب.",
     enterHoldings: "أدخل ما تملكه لترى ما يجب عليك.",
-    dueSummarySilver: "{rate} من {net}، وهو يبلغ نصاب الفضة أو يزيد عليه.",
-    dueSummaryGold: "{rate} من {net}، وهو يبلغ نصاب الذهب أو يزيد عليه.",
     noneDue: "لا زكاة واجبة",
-    belowSummarySilver: "{net} أقل من نصاب الفضة ({nisab}) بمقدار {gap}.",
-    belowSummaryGold: "{net} أقل من نصاب الذهب ({nisab}) بمقدار {gap}.",
     shareOf: "{share} من {amount}",
     netWealth: "صافي المال الزكوي",
     nisabSilver: "النصاب (الفضة)",
@@ -1234,8 +1230,6 @@ const ar: Messages = {
     year: "{year} هـ",
     top: {
       title: "زكاة هذا العام",
-      due: "2.5% من {net}، وهو فوق النصاب البالغ {nisab}.",
-      below: "{net} أقل من النصاب البالغ {nisab}.",
       lastYear: "العام الماضي ({year}): {amount}.",
       same: "قريبة من العام الماضي.",
       more: "أكثر بـ{amount} هذا العام: راجع ما تغيّر كثيرًا.",
@@ -1246,8 +1240,6 @@ const ar: Messages = {
       notCounted: "{amount} · غير محسوب",
       notCountedLine: "{label} (غير محسوب)",
       inCurrency: "مال بعملة {currency}",
-      yours: "مالك",
-      nisab: "النصاب",
       calculator: "اطّلع على كل رقم في الحاسبة الكاملة",
       inAccount: "يحفظ حسابك زكاة هذا العام، محسوبة من كل ما أدخلته فيه، وما أعطيته.",
       openAccount: "افتح حسابي",
@@ -1784,7 +1776,6 @@ const ar: Messages = {
     why: "الأدلة",
     planner: {
       whatTitle: "ما يُحسب وما لا يُحسب",
-      whatBody: "ما تبيعه، والمال الذي يأتيك منه، يُحسب. وما تستعمله في تشغيل المتجر لا يُحسب.",
       counted: "يُحسب",
       notCounted: "لا يُحسب",
       items: {
