@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  /* A word wider than its whole line (a long Turkish word in a big heading,
+     at large text on a small phone) breaks rather than run off the side.
+     Only such words: everything else wraps as before. */
+  body {
+    overflow-wrap: break-word;
+  }
+
   /* "Larger text": every rem-based size grows with the root. */
   html.text-large {
     font-size: 118.75%;
@@ -174,27 +181,29 @@
   .script-arabic .tab-label {
     overflow-wrap: normal;
   }
-  /* A quiet list of tools: two to a row on a phone, three on a wider screen
-     (four on a large one with .tool-grid-4), and one to a row when the text is
-     too large for two, so each name keeps room beside its icon. The narrowest
-     column is in rem, so it grows with the person's text size. */
-  .tool-grid {
-    --tool-cols: 2;
+  /* Columns that fit their words: two to a row on a phone, three on a wider
+     screen (four on a large one with .fit-grid-4), and fewer when the text is
+     too large for them, so each keeps room for its words. The narrowest
+     column (--fit-min) is in rem, so it grows with the person's text size. */
+  .fit-grid {
+    --fit-cols: 2;
+    --fit-min: 8rem;
+    --fit-gap: 1.25rem;
     display: grid;
-    column-gap: 1.25rem;
+    column-gap: var(--fit-gap);
     grid-template-columns: repeat(
       auto-fill,
-      minmax(min(100%, max(8rem, (100% - (var(--tool-cols) - 1) * 1.25rem) / var(--tool-cols))), 1fr)
+      minmax(min(100%, max(var(--fit-min), (100% - (var(--fit-cols) - 1) * var(--fit-gap)) / var(--fit-cols))), 1fr)
     );
   }
   @media (min-width: 640px) {
-    .tool-grid {
-      --tool-cols: 3;
+    .fit-grid {
+      --fit-cols: 3;
     }
   }
   @media (min-width: 1024px) {
-    .tool-grid-4 {
-      --tool-cols: 4;
+    .fit-grid-4 {
+      --fit-cols: 4;
     }
   }
   /* Amounts and prices are typed or spoken, not nudged a cent at a time, so

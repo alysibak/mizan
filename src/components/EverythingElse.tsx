@@ -71,7 +71,7 @@ export default function EverythingElse({
       </h2>
       {/* A quiet list, two to a row even on a phone (one at large text): every
           tool a tap away, none of them asking for attention. */}
-      <ul className="tool-grid tool-grid-4 mt-3">
+      <ul className="fit-grid fit-grid-4 mt-3">
         {desk ? (
           <li className="col-span-full border-t border-mist">
             <Link href="/partner" className="flex min-h-[56px] items-center gap-3 py-2.5 text-ink transition-colors hover:text-pine">

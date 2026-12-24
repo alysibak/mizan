@@ -44,7 +44,7 @@ export function HaveTiles({
   className?: string;
 }) {
   return (
-    <ul className={"grid grid-cols-2 gap-2.5 sm:grid-cols-3 " + className} aria-label={label}>
+    <ul className={"fit-grid gap-y-2.5 [--fit-gap:0.625rem] [--fit-min:8.5rem] " + className} aria-label={label}>
       {HAVE_KINDS.map(({ value, Icon }) => (
         <HaveTile key={value} on={isOn(value)} label={names[value]} Icon={Icon} onClick={() => onPick(value)} />
       ))}

@@ -90,7 +90,7 @@ export default function UpdateFlow({
   return (
     <div className="max-w-xl">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-label font-semibold text-sage">{t.home.own.update}</h1>
+        <h1 className="min-w-0 text-label font-semibold text-sage">{t.home.own.update}</h1>
         <button
           type="button"
           onClick={() => finish(done.size)}

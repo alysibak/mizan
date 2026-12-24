@@ -41,14 +41,15 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
       <ZakatDayNotice locale={locale} words={all.my.notice} />
       {/* The top bar stays in view while reading, so the menu is always one tap away. */}
       <header className="sticky top-0 z-30 border-b border-mist bg-porcelain print:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2 md:px-10 md:py-3">
+        {/* One row; at large text on a small phone, the links drop under the wordmark rather than off the side. */}
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-5 py-2 md:px-10 md:py-3">
           <Link
             href={localePath(locale, "/")}
             className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink"
           >
             Mizan
           </Link>
-          <div className="flex min-w-0 items-center gap-1 text-sm sm:gap-3">
+          <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1 text-sm sm:gap-3">
             <MyZakatChip href={localePath(locale, "/my")} label={all.my.nav} />
             {/* Everything Mizan does, one tap away on every page. */}
             <SiteMenu

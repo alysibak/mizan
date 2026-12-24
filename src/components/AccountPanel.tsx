@@ -373,7 +373,7 @@ export default function AccountPanel({
   const { t } = useAppText();
   const k = t.security;
   // The address stays left to right inside a right-to-left sentence.
-  const address = <bdi dir="ltr">{email}</bdi>;
+  const address = <bdi dir="ltr" className="[overflow-wrap:anywhere]">{email}</bdi>;
   return (
     <section className="divide-y divide-mist">
       <Part>

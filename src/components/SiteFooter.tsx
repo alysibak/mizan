@@ -86,8 +86,8 @@ function LinkColumn({
   return (
     <nav aria-label={title}>
       <p className="eyebrow mb-1 text-sage">{title}</p>
-      {/* Two to a row on a phone, where the footer is one long column. */}
-      <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-1">
+      {/* Two to a row on a phone, where the footer is one long column (one at large text). */}
+      <ul className="fit-grid [--fit-gap:1.5rem] sm:grid-cols-1">
         {links.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className={TAP + " text-sage hover:text-ink"}>
