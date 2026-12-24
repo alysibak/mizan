@@ -97,9 +97,18 @@ export default async function StatementPage() {
   const fitrPaid = sumTypeInWindow(givingRows, "fitr", window);
   const yearGiving = givingRows.filter((g) => dateInWindow(g.date, window));
   const printed = day(today);
+  // Each day in the title keeps whole on a line, and breaks only when wider than it (large text).
   const title =
     window.kind === "hawl"
-      ? fmt(k.titleHawl, { start: day(window.cycleStart), end: day(window.end) })
+      ? k.titleHawl.split(/(\{start\}|\{end\})/).map((part, i) =>
+          part === "{start}" || part === "{end}" ? (
+            <span key={i} className="inline-block">
+              {day(part === "{start}" ? window.cycleStart : window.end)}
+            </span>
+          ) : (
+            part
+          ),
+        )
       : fmt(k.titleYear, { year: window.cycleStart.slice(0, 4), hijri: String(hijriYear) });
 
   const asnafTotals = ASNAF.map((a) => ({
