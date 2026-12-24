@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeUrl, existingAccountStep, newGoogleStart, readIdToken } from "./google";
+import { authorizeUrl, existingAccountStep, linkedAccountStep, newGoogleStart, readIdToken } from "./google";
 
 const CLIENT = "client-123.apps.googleusercontent.com";
 const NOW = new Date("2026-10-22T12:00:00Z");
@@ -93,5 +93,28 @@ describe("existingAccountStep", () => {
     expect(existingAccountStep({ ...account, emailVerifiedAt: confirmed, googleSub: "other" })).toBe("refuse");
     expect(existingAccountStep({ ...account, emailVerifiedAt: confirmed }, { demo: true })).toBe("refuse");
     expect(existingAccountStep(account, { demo: true })).toBe("refuse");
+  });
+});
+
+describe("linkedAccountStep", () => {
+  // Linked before links were dated, when the password it had was left working.
+  const account = { googleLinkedAt: null, passwordHash: "hash", totpSecret: null };
+  const linked = "2026-12-23T00:00:00.000Z";
+
+  it("claims an account linked while linking left its password working", () => {
+    expect(linkedAccountStep(account)).toBe("claim");
+  });
+
+  it("claims it once: a password set after that stays", () => {
+    expect(linkedAccountStep({ ...account, googleLinkedAt: linked })).toBe("enter");
+  });
+
+  it("enters an account that has no password, so no way in but Google", () => {
+    expect(linkedAccountStep({ ...account, passwordHash: "" })).toBe("enter");
+    expect(linkedAccountStep({ ...account, passwordHash: "", googleLinkedAt: linked })).toBe("enter");
+  });
+
+  it("leaves an account with two-step sign-in to its code", () => {
+    expect(linkedAccountStep({ ...account, totpSecret: "S" })).toBe("enter");
   });
 });

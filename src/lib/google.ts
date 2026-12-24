@@ -132,6 +132,28 @@ export function existingAccountStep(
   return account.totpSecret ? "code" : "claim";
 }
 
+/**
+ * What signing in with Google does to the account already linked to it:
+ * - enter: signs in.
+ * - claim: signs in, and first turns off every way in that was there before,
+ *   as above. Until 2 December 2026 linking left the account's password
+ *   working, whoever had made it, and links were not dated. So a link with no
+ *   date and a password gets, once, what a new one gets when it is made.
+ *
+ * Two-step sign-in is left to its code, as above: turning it on took the
+ * password, so whoever has the code is whoever has the password.
+ */
+export type LinkedAccountStep = "enter" | "claim";
+
+export function linkedAccountStep(account: {
+  googleLinkedAt: string | null;
+  passwordHash: string;
+  totpSecret: string | null;
+}): LinkedAccountStep {
+  if (account.googleLinkedAt || !account.passwordHash || account.totpSecret) return "enter";
+  return "claim";
+}
+
 /** Trade the code Google sent back for the ID token. */
 export async function exchangeCode(code: string, start: GoogleStart): Promise<string | null> {
   const config = googleConfig();
