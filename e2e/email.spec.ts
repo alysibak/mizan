@@ -1,7 +1,11 @@
 import { test, expect } from "@playwright/test";
+import frApp from "../src/i18n/app/fr";
 import urApp from "../src/i18n/app/ur";
+import { EMAILS } from "../src/i18n/emails";
 import {
   CRON_SECRET,
+  PASSWORD,
+  asNewVisitor,
   confirmEmail,
   daysAgo,
   emailsTo,
@@ -117,6 +121,63 @@ test("a year that was never closed still has the next one's reminders", async ({
   expect(days).toHaveLength(2);
   expect(days[0] < today).toBe(true);
   expect(days[1] > today).toBe(true);
+});
+
+test("every email is in the account's language, and so is its page on a phone new to Mizan", async ({
+  page,
+  request,
+  browser,
+}) => {
+  const email = uniqueEmail("langue");
+  const subjects = () => emailsTo(email).map((m) => m.subject);
+  const readsUrdu = { name: "mizan-lang", value: "ur", url: "http://localhost:3210" };
+  await registerAndSetUp(page, { email, hawlStart: daysAgo(350), amount: "20000" });
+
+  // Chosen in Settings: that one, though this phone last read Mizan in Urdu.
+  expect((await page.request.post("/api/settings/language", { data: { locale: "fr" } })).ok()).toBe(true);
+  await page.context().addCookies([readsUrdu]);
+  expect((await page.request.post("/api/account/email")).ok()).toBe(true);
+  expect(subjects()).toEqual(["Confirmez votre e-mail pour Mizan"]);
+
+  // Read on a phone that has never opened Mizan: French there too, and on to signing in.
+  const inbox = await (await browser.newContext()).newPage();
+  await inbox.goto(linkInEmail(email, "Confirmez votre e-mail pour Mizan")!);
+  await expect(inbox).toHaveTitle(new RegExp(frApp.confirmEmail.title));
+  await inbox.getByRole("button", { name: frApp.confirmEmail.button }).click();
+  await expect(inbox.getByText(frApp.confirmEmail.done)).toBeVisible();
+  await inbox.getByRole("link", { name: frApp.login.signIn }).click();
+  await inbox.waitForURL("**/login");
+  await expect(inbox.getByRole("heading", { name: frApp.login.title })).toBeVisible();
+  await inbox.context().close();
+
+  // The daily run has no device to go by.
+  expect((await page.request.put("/api/account/email", { data: { reminders: true } })).ok()).toBe(true);
+  await request.get("/api/cron/reminders", { headers: { authorization: `Bearer ${CRON_SECRET}` } });
+  expect(subjects().at(-1)).toMatch(/^Votre année de zakat se termine (dans \d\sjours|demain)$/);
+
+  // Asked for from someone else's phone, which reads English.
+  await request.post("/api/auth/reset-request", {
+    data: { email },
+    headers: { "x-forwarded-for": "10.9.9.11", cookie: "mizan-lang=en" },
+  });
+  await expect.poll(() => subjects().at(-1)).toBe("Réinitialisez votre mot de passe Mizan");
+  const another = await (await browser.newContext()).newPage();
+  await another.goto(linkInEmail(email, "Réinitialisez votre mot de passe Mizan")!);
+  await expect(another.getByRole("heading", { name: frApp.reset.title })).toBeVisible();
+  await expect(another.getByText(frApp.reset.oneStep)).toBeVisible();
+  await another.context().close();
+
+  // An account that never had a language saved: this phone's.
+  const older = uniqueEmail("older");
+  await page.context().clearCookies();
+  await asNewVisitor(page);
+  const made = await page.request.post("/api/auth/register", {
+    data: { name: "Amina Test", email: older, password: PASSWORD },
+  });
+  expect(made.ok()).toBe(true);
+  await page.context().addCookies([readsUrdu]);
+  expect((await page.request.post("/api/account/email")).ok()).toBe(true);
+  expect(emailsTo(older).map((m) => m.subject)).toEqual([EMAILS.ur.verify.subject]);
 });
 
 test("reset requests look the same for unknown and unconfirmed addresses", async ({

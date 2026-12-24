@@ -3,6 +3,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { cronAuthorized } from "@/lib/cron";
 import { settings, users } from "@/db/schema";
+import { isLocale } from "@/i18n/config";
 import { emailEnabled, emailLink, sendEmail } from "@/lib/email";
 import { REMINDER_GRACE_DAYS, reminderDue, reminderEmailMessage, reminderKey } from "@/lib/email-content";
 import { parseHijriCalendar, zakatDayFrom } from "@/lib/hijri";
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
       hijriCalendar: settings.hijriCalendar,
       timezone: settings.timezone,
       reminderSentFor: settings.reminderSentFor,
+      locale: settings.locale,
     })
     .from(settings)
     .innerJoin(users, eq(users.id, settings.userId))
@@ -81,6 +83,7 @@ export async function GET(request: Request) {
             due: when,
             calendar,
             link: emailLink("/year"),
+            locale: isLocale(row.locale) ? row.locale : "en",
           }),
         );
         if (!ok) {

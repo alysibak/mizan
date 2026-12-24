@@ -1,19 +1,26 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { peekToken } from "@/lib/one-time-tokens";
-import { accountLocale } from "@/lib/account-locale";
+import { linkLocale } from "@/lib/account-locale";
 import { appMessagesFor } from "@/i18n/app";
 import LanguageFrame from "@/components/LanguageFrame";
 import { AppText } from "@/components/AppText";
 import ResetForm from "./ResetForm";
 import { AccountTop } from "@/components/AccountLanguage";
 
-export async function generateMetadata(): Promise<Metadata> {
+type Props = { searchParams: Promise<{ token?: string }> };
+
+/** Whose link it is, while it still works. */
+const linkOwner = cache((token = "") => peekToken(token, "reset"));
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const locale = await linkLocale(await linkOwner((await searchParams).token));
   return {
-    title: appMessagesFor(await accountLocale()).reset.title,
+    title: appMessagesFor(locale).reset.title,
     robots: { index: false, follow: false },
   };
 }
@@ -21,13 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 /** Where an emailed reset link lands. The link is only used up on submit. */
-export default async function ResetPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
+export default async function ResetPage({ searchParams }: Props) {
   const { token = "" } = await searchParams;
-  const userId = await peekToken(token, "reset");
+  const userId = await linkOwner(token);
   const [owner] = userId
     ? await db
         .select({ totpSecret: users.totpSecret })
@@ -37,8 +40,7 @@ export default async function ResetPage({
     : [];
   const live = Boolean(owner);
   const twoStep = Boolean(owner?.totpSecret);
-  // In the language this device last read Mizan in, like signing in.
-  const locale = await accountLocale();
+  const locale = await linkLocale(userId);
   const t = appMessagesFor(locale);
 
   return (

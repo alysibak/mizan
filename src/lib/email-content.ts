@@ -1,6 +1,11 @@
-// What Mizan's emails say, and when a hawl reminder is due. Pure functions,
-// so the wording and timing are tested without sending anything.
+// What Mizan's emails say, in the account's language (the words are in
+// i18n/emails.ts), and when a hawl reminder is due. Pure functions, so the
+// wording and timing are tested without sending anything.
 
+import { appMessagesFor } from "@/i18n/app";
+import { appFormats, hijriWords } from "@/i18n/app/formats";
+import { daysText, fmt, type Locale } from "@/i18n/config";
+import { EMAILS, type EmailWords } from "@/i18n/emails";
 import { daysBetween, formatHijri, type HijriCalendar } from "./hijri";
 import type { EmailMessage } from "./email";
 
@@ -40,46 +45,54 @@ export function reminderKey(dueDay: string, kind: ReminderKind): string {
   return `${dueDay}:${kind}`;
 }
 
-function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] || "there";
+/** Each part a paragraph of its own; a link a line of its own. */
+const paragraphs = (...parts: string[]) => parts.join("\n\n");
+
+/** "Assalamu alaikum Aisha,": by the first name, or by none. */
+function greeting(w: EmailWords, name: string): string {
+  const first = name.trim().split(/\s+/)[0];
+  return first ? fmt(w.greeting, { name: first }) : w.greeting.replace(/\s*\{name\}/, "");
 }
 
-function longDate(day: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+const signOff = (w: EmailWords) => paragraphs("— Mizan", w.signOff);
+
+export function verifyEmailMessage(opts: { to: string; name: string; link: string; locale: Locale }): EmailMessage {
+  const w = EMAILS[opts.locale];
+  return {
+    to: opts.to,
+    subject: w.verify.subject,
+    text: paragraphs(
+      greeting(w, opts.name),
+      w.verify.why,
+      opts.link,
+      fmt(w.verify.once, { hours: VERIFY_LINK_HOURS }),
+      signOff(w),
+    ),
+  };
+}
+
+export function resetEmailMessage(opts: { to: string; link: string; locale: Locale }): EmailMessage {
+  const w = EMAILS[opts.locale];
+  return {
+    to: opts.to,
+    subject: w.reset.subject,
+    text: paragraphs(w.reset.why, opts.link, fmt(w.reset.once, { minutes: RESET_LINK_MINUTES }), signOff(w)),
+  };
+}
+
+/** The day in both calendars, as the language writes them. */
+function bothDates(day: string, calendar: HijriCalendar, locale: Locale): string {
+  const { dates } = appFormats(locale);
+  const long = new Intl.DateTimeFormat(dates, {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${day}T00:00:00Z`));
-}
-
-const SIGN_OFF = "\n\n— Mizan\n\nYou are receiving this because of your account on Mizan.";
-
-export function verifyEmailMessage(opts: { to: string; name: string; link: string }): EmailMessage {
-  return {
-    to: opts.to,
-    subject: "Confirm your email for Mizan",
-    text:
-      `Assalamu alaikum ${firstName(opts.name)},\n\n` +
-      `Confirm this address to receive password-reset links and, if you turn them on, zakat day reminders:\n\n` +
-      `${opts.link}\n\n` +
-      `The link works once, for ${VERIFY_LINK_HOURS} hours. If you did not ask for it, ignore this message.` +
-      SIGN_OFF,
-  };
-}
-
-export function resetEmailMessage(opts: { to: string; link: string }): EmailMessage {
-  return {
-    to: opts.to,
-    subject: "Reset your Mizan password",
-    text:
-      `Someone asked to reset the password for this Mizan account. If it was you, choose a new one here:\n\n` +
-      `${opts.link}\n\n` +
-      `The link works once, for ${RESET_LINK_MINUTES} minutes, and signs out every other device. ` +
-      `If it was not you, ignore this message: your password has not changed.` +
-      SIGN_OFF,
-  };
+  const hijri = formatHijri(day, calendar, hijriWords(appMessagesFor(locale)));
+  // Turkish writes the era in brackets of its own: "1 Ramazan 1448 (Hicri)".
+  return hijri.includes("(") ? `${long}, ${hijri}` : `${long} (${hijri})`;
 }
 
 export function reminderEmailMessage(opts: {
@@ -89,30 +102,28 @@ export function reminderEmailMessage(opts: {
   due: ReminderDue;
   calendar: HijriCalendar;
   link: string;
+  locale: Locale;
 }): EmailMessage {
-  const when = `${longDate(opts.dueDay)} (${formatHijri(opts.dueDay, opts.calendar)})`;
+  const w = EMAILS[opts.locale];
+  const { reminder } = w;
   const { kind, daysLeft } = opts.due;
   const subject =
     kind === "day"
-      ? "Your zakat year is complete"
+      ? reminder.subject.today
       : daysLeft === 1
-        ? "Your zakat year closes tomorrow"
-        : `Your zakat year closes in ${daysLeft} days`;
-  const lead =
-    kind === "week"
-      ? `Your zakat day is ${when}: your zakat year completes then.`
-      : daysLeft === 0
-        ? `Your zakat day is today, ${when}: your zakat year completes today.`
-        : `Your zakat day was ${when}: your zakat year completed then.`;
+        ? reminder.subject.tomorrow
+        : fmt(reminder.subject.ahead, { days: daysText(daysLeft, appFormats(opts.locale).intl) });
+  const lead = kind === "week" ? reminder.ahead : daysLeft === 0 ? reminder.today : reminder.past;
+  const date = bothDates(opts.dueDay, opts.calendar, opts.locale);
   return {
     to: opts.to,
     subject,
-    text:
-      `Assalamu alaikum ${firstName(opts.name)},\n\n` +
-      `${lead} That is the day to check what you own and work out your zakat. ` +
-      `Confirm the date with your local moon-sighting if you follow one.\n\n` +
-      `Open your year in Mizan:\n${opts.link}\n\n` +
-      `To stop these reminders, turn them off in Settings.` +
-      SIGN_OFF,
+    text: paragraphs(
+      greeting(w, opts.name),
+      `${fmt(lead, { date })} ${reminder.what}`,
+      `${reminder.open}\n${opts.link}`,
+      reminder.stop,
+      signOff(w),
+    ),
   };
 }

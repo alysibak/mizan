@@ -2,9 +2,12 @@ import { NextResponse, after } from "next/server";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { oneTimeTokens, users } from "@/db/schema";
+import { isLocale } from "@/i18n/config";
+import { deviceLocale } from "@/lib/account-locale";
 import { emailEnabled, emailLink, sendEmail } from "@/lib/email";
 import { RESET_LINK_MINUTES, resetEmailMessage } from "@/lib/email-content";
 import { createToken } from "@/lib/one-time-tokens";
+import { getUserSettings } from "@/lib/session";
 import { firstIssue, resetRequestSchema } from "@/lib/validation";
 import { errorJson, readJson } from "@/lib/api";
 import { isDemoUser } from "@/lib/demo";
@@ -27,6 +30,7 @@ export async function POST(request: Request) {
   // The lookup and the send happen after the response, so how long the
   // answer takes says nothing about whether the address has an account.
   const email = parsed.data.email;
+  const asking = await deviceLocale();
   after(async () => {
     const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (!user || !user.emailVerifiedAt || isDemoUser(user)) return;
@@ -47,8 +51,11 @@ export async function POST(request: Request) {
       )
       .limit(1);
     if (recent) return;
+    // In the account's own language; until it has one, that of whoever asks.
+    const { locale: own } = await getUserSettings(user.id);
+    const locale = isLocale(own) ? own : (asking ?? "en");
     const token = await createToken(user.id, "reset", RESET_LINK_MINUTES);
-    await sendEmail(resetEmailMessage({ to: user.email, link: emailLink(`/reset?token=${token}`) }));
+    await sendEmail(resetEmailMessage({ to: user.email, link: emailLink(`/reset?token=${token}`), locale }));
   });
   return NextResponse.json({ ok: true });
 }

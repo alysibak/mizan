@@ -1,7 +1,8 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { peekToken } from "@/lib/one-time-tokens";
-import { accountLocale } from "@/lib/account-locale";
+import { linkLocale } from "@/lib/account-locale";
 import { getCurrentUser } from "@/lib/session";
 import { appMessagesFor } from "@/i18n/app";
 import LanguageFrame from "@/components/LanguageFrame";
@@ -9,9 +10,15 @@ import { AppText } from "@/components/AppText";
 import { AccountTop } from "@/components/AccountLanguage";
 import ConfirmEmailButton from "./ConfirmEmailButton";
 
-export async function generateMetadata(): Promise<Metadata> {
+type Props = { searchParams: Promise<{ token?: string }> };
+
+/** Whose link it is, while it still works. */
+const linkOwner = cache((token = "") => peekToken(token, "verify"));
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const locale = await linkLocale(await linkOwner((await searchParams).token));
   return {
-    title: appMessagesFor(await accountLocale()).confirmEmail.title,
+    title: appMessagesFor(locale).confirmEmail.title,
     robots: { index: false, follow: false },
   };
 }
@@ -23,16 +30,12 @@ export const dynamic = "force-dynamic";
  * button does (see `api/auth/verify-email`), so a mail scanner that opens the
  * link cannot confirm the address for someone else.
  */
-export default async function ConfirmEmailPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
+export default async function ConfirmEmailPage({ searchParams }: Props) {
   const { token = "" } = await searchParams;
-  const live = Boolean(await peekToken(token, "verify"));
+  const ownerId = await linkOwner(token);
+  const live = Boolean(ownerId);
   const signedIn = Boolean(await getCurrentUser());
-  // In the language this device last read Mizan in, like signing in.
-  const locale = await accountLocale();
+  const locale = await linkLocale(ownerId);
   const t = appMessagesFor(locale);
 
   return (

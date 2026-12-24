@@ -7,6 +7,7 @@ import { messagesFor } from "@/i18n/messages";
 import type { CalcFieldKey, LedgerLabels } from "@/lib/calculator";
 import type { AccountKey } from "@/lib/accounts";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
+import { getUserSettings } from "@/lib/session";
 
 /** The language this device last read Mizan in, if it has one. */
 export async function deviceLocale(): Promise<Locale | null> {
@@ -18,6 +19,17 @@ export async function deviceLocale(): Promise<Locale | null> {
 export async function accountLocale(saved?: string | null): Promise<Locale> {
   if (isLocale(saved)) return saved;
   return (await deviceLocale()) ?? "en";
+}
+
+/**
+ * For a page that an emailed link opens: the language this device last read
+ * Mizan in, like signing in. A phone new to Mizan has none, so there the page
+ * goes on in the account's, as the email did.
+ */
+export async function linkLocale(ownerId: string | null): Promise<Locale> {
+  const device = await deviceLocale();
+  if (device || !ownerId) return device ?? "en";
+  return accountLocale((await getUserSettings(ownerId)).locale);
 }
 
 /** The account's language, its words, and the Intl tags for its money and dates. */

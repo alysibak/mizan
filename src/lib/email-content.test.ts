@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { LOCALES, type Locale } from "@/i18n/config";
+import { EMAILS } from "@/i18n/emails";
 import {
   REMINDER_LEAD_DAYS,
   reminderDue,
@@ -38,30 +40,72 @@ describe("reminderDue", () => {
   });
 });
 
+/** Every email there is, in one language. */
+const everyEmail = (locale: Locale) => [
+  verifyEmailMessage({ to: "a@b.c", name: "Aisha Khan", link: "https://m.app/x", locale }),
+  resetEmailMessage({ to: "a@b.c", link: "https://m.app/y", locale }),
+  ...[
+    { kind: "week" as const, daysLeft: 3 },
+    { kind: "week" as const, daysLeft: 1 },
+    { kind: "day" as const, daysLeft: 0 },
+    { kind: "day" as const, daysLeft: -1 },
+  ].map((due) =>
+    reminderEmailMessage({
+      to: "a@b.c",
+      name: "Aisha Khan",
+      dueDay: "2026-11-20",
+      due,
+      calendar: "tabular",
+      link: "https://m.app/year",
+      locale,
+    }),
+  ),
+];
+
 describe("email messages", () => {
-  it("never carry amounts", () => {
-    const messages = [
-      verifyEmailMessage({ to: "a@b.c", name: "Aisha Khan", link: "https://m.app/x" }),
-      resetEmailMessage({ to: "a@b.c", link: "https://m.app/y" }),
-      reminderEmailMessage({
-        to: "a@b.c",
-        name: "Aisha Khan",
-        dueDay: "2026-11-20",
-        due: { kind: "week", daysLeft: 3 },
-        calendar: "tabular",
-        link: "https://m.app/year",
-      }),
-    ];
-    for (const m of messages) {
+  it.each(LOCALES)("never carry amounts, and are filled in: %s", (locale) => {
+    for (const m of everyEmail(locale)) {
       expect(m.text).not.toMatch(/[$£€]\s?\d|\d+\.\d{2}\b/);
       expect(m.to).toBe("a@b.c");
+      expect(`${m.subject}\n${m.text}`).not.toMatch(/[{}]|undefined|null/);
+      // A link on a line of its own: no full stop runs into it, and none of a right-to-left line.
+      expect(m.text.split("\n").filter((line) => line.includes("https://"))).toEqual([
+        expect.stringMatching(/^https:\/\/m\.app\/\w+$/),
+      ]);
     }
   });
 
+  it("say how long a link works in every language, and what turning reminders off is called", () => {
+    for (const locale of LOCALES) {
+      const [verify, reset, reminder] = everyEmail(locale);
+      expect(verify.text, locale).toContain("24");
+      expect(reset.text, locale).toContain("30");
+      expect(reminder.text, locale).toContain("20");
+      expect(reminder.text, locale).toContain(EMAILS[locale].reminder.stop);
+    }
+  });
+
+  it("are in the account's language, dates and months too", () => {
+    const [verify, reset, soon, tomorrow, today, past] = everyEmail("fr");
+    expect(verify.subject).toBe("Confirmez votre e-mail pour Mizan");
+    expect(verify.text).toMatch(/^Assalamu alaykoum Aisha,\n\n/);
+    expect(reset.subject).toBe("Réinitialisez votre mot de passe Mizan");
+    expect(soon.subject).toBe("Votre année de zakat se termine dans 3\u00a0jours");
+    expect(tomorrow.subject).toBe("Votre année de zakat se termine demain");
+    expect(today.subject).toBe("Votre année de zakat est terminée");
+    expect(soon.text).toContain("Votre jour de zakat est le vendredi 20 novembre 2026 (9 Joumada ath-thania 1448 H)");
+    expect(past.text).toContain("Votre jour de zakat était le vendredi 20 novembre 2026");
+
+    expect(everyEmail("ar")[2].subject).toBe("يكتمل عام زكاتك بعد 3 أيام");
+    expect(everyEmail("tr")[2].text).toContain("20 Kasım 2026 Cuma, 9 Cemaziyelahir 1448 (Hicri): ");
+  });
+
   it("greet by first name and include the link", () => {
-    const m = verifyEmailMessage({ to: "a@b.c", name: "  Aisha  Khan ", link: "https://m.app/v?t=1" });
-    expect(m.text).toContain("Assalamu alaikum Aisha,");
-    expect(m.text).toContain("https://m.app/v?t=1");
+    const greeted = (name: string) =>
+      verifyEmailMessage({ to: "a@b.c", name, link: "https://m.app/v?t=1", locale: "en" }).text;
+    expect(greeted("  Aisha  Khan ")).toMatch(/^Assalamu alaikum Aisha,\n\n/);
+    expect(greeted("  Aisha  Khan ")).toContain("https://m.app/v?t=1");
+    expect(greeted(" ")).toMatch(/^Assalamu alaikum,\n\n/);
   });
 
   it("date the reminder in both calendars", () => {
@@ -72,6 +116,7 @@ describe("email messages", () => {
       due: { kind: "day", daysLeft: 0 },
       calendar: "tabular",
       link: "https://m.app/year",
+      locale: "en",
     });
     expect(m.subject).toBe("Your zakat year is complete");
     expect(m.text).toContain("completes today");
@@ -90,6 +135,7 @@ describe("lead reminder subject", () => {
       due: { kind: "week", daysLeft },
       calendar: "tabular",
       link: "https://m.app/year",
+      locale: "en",
     }).subject;
 
   it("counts the real days left", () => {
