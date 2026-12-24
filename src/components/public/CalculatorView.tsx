@@ -39,7 +39,7 @@ export default function CalculatorView({ locale }: { locale: Locale }) {
   return (
     <div className="min-h-screen pb-20 lg:pb-0">
       <SiteHeader locale={locale} />
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10 md:pt-10">
+      <main className="mx-auto max-w-6xl px-gutter pb-16 pt-6 md:px-10 md:pt-10">
         <header className="max-w-2xl">
           <p className="eyebrow">{m.eyebrow}</p>
           <h1 className="mt-2 font-serif text-h1 text-ink sm:text-h1-lg">{m.title}</h1>

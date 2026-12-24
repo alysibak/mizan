@@ -155,8 +155,8 @@ export default function AccountLines({
         })}
       </div>
       <details className="group mt-1 border-s-2 border-brass/60 ps-3">
-        <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-pine [&::-webkit-details-marker]:hidden">
-          {words.differ}
+        <summary className="inline-flex min-h-[44px] max-w-full cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-pine [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">{words.differ}</span>
           <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
         <div className="space-y-2 pb-2 text-sm leading-relaxed text-sage">

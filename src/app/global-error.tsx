@@ -20,7 +20,7 @@ export default function GlobalError({
       <body>
         {/* The root layout failed, so none of its fonts or header: the name,
             the plain words, and the one thing to do. */}
-        <main className="mx-auto max-w-6xl px-5 pb-16 pt-6 md:px-10">
+        <main className="mx-auto max-w-6xl px-gutter pb-16 pt-6 md:px-10">
           <p className="font-serif text-[1.625rem] tracking-tight text-ink">Mizan</p>
           <div className="mt-9 max-w-xl">
             <h1 className="font-serif text-h1 text-ink">Mizan could not load</h1>

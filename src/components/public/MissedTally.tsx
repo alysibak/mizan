@@ -65,7 +65,7 @@ export default function MissedTally({
 
   return (
     <div className="space-y-6">
-    <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="tally">
+    <section className="card space-y-6 px-gutter py-5 sm:p-7" aria-labelledby="tally">
       <h2 id="tally" className="font-serif text-h2 text-ink">
         {m.tallyTitle}
       </h2>

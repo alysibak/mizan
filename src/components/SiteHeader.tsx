@@ -44,7 +44,7 @@ export default function SiteHeader({ locale = "en" }: { locale?: Locale }) {
         {/* One row. With little room (a small phone, large text), Sign in and My zakat step into the Menu,
             which has both, then the Menu keeps only its pictogram; past that the links wrap under the
             wordmark rather than run off the side. The room is measured in rem, so text size counts. */}
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-5 py-2 [container-type:inline-size] md:px-10 md:py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-gutter py-2 [container-type:inline-size] md:px-10 md:py-3">
           <Link
             href={localePath(locale, "/")}
             className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] tracking-tight text-ink [@container(max-width:13rem)]:text-[1.375rem]"

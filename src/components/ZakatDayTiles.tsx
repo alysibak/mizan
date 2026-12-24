@@ -8,13 +8,13 @@ export interface ZakatDayTile {
 }
 
 /**
- * The zakat day as tiles, two to a row: today or 1 Ramadan, and a day kept
- * before. The guide's answer and account setup both ask with these, so
+ * The zakat day as tiles, two to a row (one, when the text is too large for
+ * two): today or 1 Ramadan, and a day kept before. The guide's answer and account setup both ask with these, so
  * the choice looks the same in both.
  */
 export default function ZakatDayTiles({ label, days }: { label: string; days: ZakatDayTile[] }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5" role="group" aria-label={label}>
+    <div className="fit-grid gap-y-2.5 [--fit-gap:0.625rem] sm:[--fit-cols:2]" role="group" aria-label={label}>
       {days.map((d) => (
         <button
           key={d.key}

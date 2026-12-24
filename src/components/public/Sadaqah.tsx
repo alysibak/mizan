@@ -76,7 +76,7 @@ export function TodaysDeed({
   const w = words.deeds[deed.key];
   const ref = graded ? w.ref : withoutGrade(w.ref);
   return (
-    <section className="card p-5 sm:p-8" aria-labelledby="today-deed">
+    <section className="card px-gutter py-5 sm:p-8" aria-labelledby="today-deed">
       <div className="flex items-start justify-between gap-4">
         <p className="eyebrow">{skip === 0 ? words.today : words.orThis}</p>
         {Icon ? <Icon className="h-10 w-10 shrink-0 text-sage" /> : null}

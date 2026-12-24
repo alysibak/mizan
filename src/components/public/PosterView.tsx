@@ -41,7 +41,7 @@ export default function PosterView({ locale }: { locale: Locale }) {
     <div className="min-h-screen">
       <SiteHeader locale={locale} />
       {/* At the start of the header's frame, as on every public page; the sheet alone when printed. */}
-      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-10 print:max-w-none print:p-0">
+      <main className="mx-auto max-w-6xl px-gutter pb-20 pt-6 md:px-10 print:max-w-none print:p-0">
         <div className="max-w-3xl print:max-w-none">
           <header className="print:hidden">
             <p className="eyebrow">{m.eyebrow}</p>

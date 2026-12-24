@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-9 md:px-10 md:pt-16">
+      <main className="mx-auto max-w-6xl px-gutter pb-16 pt-9 md:px-10 md:pt-16">
         <div className="max-w-xl">
           <h1 className="font-serif text-h1 text-ink sm:text-h1-lg">Nothing on this page</h1>
           <p className="mt-3 text-base leading-relaxed text-sage">

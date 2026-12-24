@@ -144,7 +144,7 @@ export default function ShopPlanner({ locale, words: w }: { locale: Locale; word
         </div>
       </section>
 
-      <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="shop-figures">
+      <section className="card space-y-6 px-gutter py-5 sm:p-7" aria-labelledby="shop-figures">
         <h2 id="shop-figures" className="font-serif text-h2 text-ink">
           {w.figuresTitle}
         </h2>

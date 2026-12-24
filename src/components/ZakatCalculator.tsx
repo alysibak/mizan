@@ -60,8 +60,8 @@ export function Difference({ label, text }: { label: string; text?: string | nul
   if (!text) return null;
   return (
     <details className="group mt-1 border-s-2 border-brass/60 ps-3">
-      <summary className="inline-flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-pine [&::-webkit-details-marker]:hidden">
-        {label}
+      <summary className="inline-flex min-h-[40px] max-w-full cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-pine [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">{label}</span>
         <IconChevron className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
       </summary>
       <p className="pb-1 text-sm leading-relaxed text-sage">{text}</p>
@@ -543,7 +543,7 @@ function Calculator({
         </section>
 
         {/* 1. Holdings */}
-        <section aria-labelledby="calc-own" className="card p-5 sm:p-7">
+        <section aria-labelledby="calc-own" className="card px-gutter py-5 sm:p-7">
           <p className="eyebrow">{fmt(m.step, { n: 1 })}</p>
           <h2 id="calc-own" className="mt-1 font-serif text-h2 text-ink">
             {m.ownTitle}
@@ -588,7 +588,7 @@ function Calculator({
         </section>
 
         {/* 2. Debts */}
-        <section aria-labelledby="calc-owe" className="card p-5 sm:p-7">
+        <section aria-labelledby="calc-owe" className="card px-gutter py-5 sm:p-7">
           <p className="eyebrow">{fmt(m.step, { n: 2 })}</p>
           <h2 id="calc-owe" className="mt-1 font-serif text-h2 text-ink">
             {m.oweTitle}
@@ -1116,7 +1116,7 @@ function HoldingField({
             : null;
 
   return (
-    <div className="grid gap-2.5 py-4 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-start sm:gap-5 sm:py-5">
+    <div className="grid grid-cols-1 gap-2.5 py-4 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-start sm:gap-5 sm:py-5">
       <div>
         <label htmlFor={byWeight ? `${id}-grams` : id} className="text-base font-semibold text-ink">
           {text.label}
@@ -1131,7 +1131,7 @@ function HoldingField({
         {field.key === "jewellery" ? (
           <fieldset className="mt-2">
             <legend className="sr-only">{m.jewelleryQuestion}</legend>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
               <Choice name="jewellery-counted" checked={!draft.jewelleryCounted} onChange={() => onJewellery(false)} title={m.jewelleryNo} />
               <Choice name="jewellery-counted" checked={draft.jewelleryCounted} onChange={() => onJewellery(true)} title={m.jewelleryYes} />
             </div>

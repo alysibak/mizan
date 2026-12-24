@@ -42,7 +42,7 @@ export default function ZakatDayNotice({
   if (left > AHEAD || dismissed === day) return null;
 
   return (
-    <div className="relative z-40 flex items-center gap-3 bg-pine px-5 py-2.5 text-sm text-surface print:hidden" role="status">
+    <div className="relative z-40 flex items-center gap-3 bg-pine px-gutter py-2.5 text-sm text-surface print:hidden" role="status">
       <p className="min-w-0 flex-1">
         <span className="font-medium">
           {left === 0 ? words.today : fmt(words.soon, { days: daysText(left, LOCALE_INFO[locale].intl) })}

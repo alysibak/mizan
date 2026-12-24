@@ -42,7 +42,7 @@ export default function SiteFooter({
   return (
     <footer className="relative z-10 border-t border-mist pb-12 pt-10 text-sm print:hidden">
       {/* The same frame as the header, so the two edges line up. */}
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:grid-cols-2 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] md:px-10">
+      <div className="mx-auto grid max-w-6xl gap-8 px-gutter sm:grid-cols-2 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] md:px-10">
         <div className="max-w-sm sm:col-span-2 md:col-span-1">
           <p className="font-serif text-[1.25rem] leading-7 text-ink">Mizan</p>
           <p className="mt-2 text-xs leading-relaxed text-sage">

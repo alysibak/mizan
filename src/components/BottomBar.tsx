@@ -19,7 +19,7 @@ export default function BottomBar({
   if (over === "tabs") {
     return (
       <div
-        className={"bottom-bar -mx-5 mt-10 pb-3 md:hidden " + className}
+        className={"bottom-bar -mx-gutter mt-10 pb-3 md:hidden " + className}
         style={{ bottom: "var(--tab-bar, calc(61px + env(safe-area-inset-bottom)))" }}
       >
         {children}
@@ -29,7 +29,7 @@ export default function BottomBar({
   return (
     <div
       className={
-        "bottom-bar -mx-5 mt-8 md:static md:z-auto md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:shadow-none " +
+        "bottom-bar -mx-gutter mt-8 md:static md:z-auto md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:shadow-none " +
         className
       }
     >

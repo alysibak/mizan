@@ -42,7 +42,7 @@ export default async function NeedPage({ params }: Props) {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-4 md:px-10 md:pt-8">
+      <main className="mx-auto max-w-6xl px-gutter pb-16 pt-4 md:px-10 md:pt-8">
         <div className="max-w-2xl">
           <BackLink href="/neighbours">All needs</BackLink>
           {mode === "demo" ? (

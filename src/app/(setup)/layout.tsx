@@ -35,7 +35,7 @@ export default async function SetupLayout({
         <div className="flex min-h-[100dvh] flex-col bg-porcelain">
           <TimezoneSync saved={settings.timezone} />
           <header className="border-b border-mist pt-[env(safe-area-inset-top)]">
-            <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 px-5 py-1 md:px-10">
+            <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 px-gutter py-1 md:px-10">
               <Link
                 href={localePath(locale, "/")}
                 className="inline-flex min-h-[44px] items-center font-serif text-[1.375rem] text-ink"
@@ -51,7 +51,7 @@ export default async function SetupLayout({
               </div>
             </div>
           </header>
-          <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pt-5 md:px-10 md:pb-12 md:pt-8">
+          <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-gutter pt-5 md:px-10 md:pb-12 md:pt-8">
             {children}
           </main>
         </div>

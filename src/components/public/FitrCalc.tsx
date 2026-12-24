@@ -34,7 +34,7 @@ export default function FitrCalc({
 
   return (
     <div className="space-y-6">
-      <section className="card space-y-5 p-5 sm:p-7">
+      <section className="card space-y-5 px-gutter py-5 sm:p-7">
         <div className="sm:max-w-xs">
           <CurrencySelect
             value={currency}

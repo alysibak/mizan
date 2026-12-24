@@ -125,7 +125,7 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
 
   return (
     <div className="space-y-8">
-      <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="crops-title">
+      <section className="card space-y-6 px-gutter py-5 sm:p-7" aria-labelledby="crops-title">
         <div className="flex items-start gap-3">
           <IconSack className="mt-0.5 h-8 w-8 shrink-0 text-pine" />
           <div>
@@ -219,7 +219,7 @@ export default function FarmPlanner({ locale, words: w }: { locale: Locale; word
         ) : null}
       </section>
 
-      <section className="card space-y-6 p-5 sm:p-7" aria-labelledby="animals-title">
+      <section className="card space-y-6 px-gutter py-5 sm:p-7" aria-labelledby="animals-title">
         <div className="flex items-start gap-3">
           <IconGoat className="mt-0.5 h-8 w-8 shrink-0 text-pine" />
           <div>

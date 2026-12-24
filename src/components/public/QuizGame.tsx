@@ -73,7 +73,7 @@ export default function QuizGame({ locale, rounds, words: w }: { locale: Locale;
         label: r.missed.startsWith("{label}") ? r.label : r.label.charAt(0).toLocaleLowerCase(intl) + r.label.slice(1),
       });
     return (
-      <section className="card space-y-5 p-5 sm:p-8" aria-labelledby="quiz-score">
+      <section className="card space-y-5 px-gutter py-5 sm:p-8" aria-labelledby="quiz-score">
         <div>
           <p className="eyebrow">{w.yourScore}</p>
           <h2 id="quiz-score" className="mt-1 font-serif text-[3.5rem] font-medium leading-none text-ink nums">
@@ -127,7 +127,7 @@ export default function QuizGame({ locale, rounds, words: w }: { locale: Locale;
   const Icon = ANSWER_ICONS[round.key];
   const right = picked !== null && picked === round.yes;
   return (
-    <section className="card p-5 sm:p-8" aria-labelledby="quiz-question">
+    <section className="card px-gutter py-5 sm:p-8" aria-labelledby="quiz-question">
       <ol className="flex gap-1" aria-label={fmt(w.question, { n: at + 1, total: rounds.length })}>
         {rounds.map((r, i) => (
           <li

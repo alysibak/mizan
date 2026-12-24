@@ -103,7 +103,7 @@ export default function PhoneInstall({
   return (
     <>
       {standalone || installedNow ? (
-        <section className="card mt-8 flex max-w-2xl items-center gap-5 p-5 sm:p-6">
+        <section className="card mt-8 flex max-w-2xl items-center gap-5 px-gutter py-5 sm:p-6">
           <HomeScreenPicture kind={android ? "android" : "iphone"} className="w-20 shrink-0 sm:w-24" />
           <div className="min-w-0">
             <IconCheckCircle className="h-8 w-8 text-pine" />
@@ -119,7 +119,7 @@ export default function PhoneInstall({
       ) : (
         <>
           {/* On a computer: the code to open this page on the phone, start-aligned beside its words. */}
-          <section className={"card mt-8 max-w-2xl flex-col items-start gap-6 p-5 sm:flex-row sm:items-center sm:p-7 " + ON_COMPUTER}>
+          <section className={"card mt-8 max-w-2xl flex-col items-start gap-6 px-gutter py-5 sm:flex-row sm:items-center sm:p-7 " + ON_COMPUTER}>
             {code("h-40 w-40")}
             <div className="min-w-0">
               <p className="font-serif text-h2 text-ink">{m.onComputer}</p>
