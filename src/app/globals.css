@@ -305,13 +305,14 @@
   /* Large text on a narrow screen. A row measures itself in letters, not
      pixels: where only about a dozen fit across, the pictogram steps aside
      and the figure drops under the name, so neither is squeezed into a
-     sliver and nothing is cut off. (Rows still laid out as flex lines wrap
-     by themselves and are left alone.) */
+     sliver and nothing is cut off. (Rows laid out as flex lines wrap by
+     themselves: only their pictogram steps aside, leaving the name the room.) */
   .row {
     container-type: inline-size;
   }
   @container (max-width: 13.5em) {
-    .row:not(.flex) > svg:first-child {
+    .row:not(.flex) > svg:first-child,
+    .row.flex > :first-child > svg:first-child {
       display: none;
     }
     .row:not(.flex) > svg:first-child + * {
