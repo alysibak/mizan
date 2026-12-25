@@ -178,6 +178,8 @@ test("What I own draws the zakat year from the days kept", async ({ page }) => {
   await expect(bank.first()).toContainText("$9,500");
   await expect(bank.nth(4)).toContainText("\u2212$345");
   await expect(bank.last()).toContainText("$6,760");
+  const holding = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(holding.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
   await expectNoHorizontalScroll(page);
   // Weighed gold, moved by its price.
   await page.goBack();
