@@ -77,8 +77,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             What it all came to on each day a figure changed: what you own,
-            what counts for zakat, and the nisab. What I own shows you the
-            year from these.
+            what counts for zakat, and the nisab. The page “What I own” draws
+            your year from these.
           </li>
           <li>
             Your time zone, so dates match your calendar, the language you read
